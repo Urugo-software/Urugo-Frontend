@@ -7,13 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import type { ViewMode } from "@/utils/portfolio-layout";
 import { PropertyCover } from "./PropertyCover";
-
-export type ViewMode = "grid" | "list";
-
-export function cardLayout(mode: ViewMode) {
-  return mode === "grid" ? "grid gap-5 md:grid-cols-2 xl:grid-cols-3" : "grid gap-4";
-}
 
 export function PortfolioCard({ name, location, cover, folder, mode, tools, action, menu, menuId, children }: {
   name: string;

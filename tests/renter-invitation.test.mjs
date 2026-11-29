@@ -16,6 +16,7 @@ const landlordSource = await readFile(new URL("../components/dashboard/landlord/
 const registrationServiceSource = await readFile(new URL("../services/registration.service.ts", import.meta.url), "utf8");
 const loginHookSource = await readFile(new URL("../hooks/mutate/useLogin.ts", import.meta.url), "utf8");
 const authApiSource = await readFile(new URL("../api/auth.api.ts", import.meta.url), "utf8");
+const otpInputSource = await readFile(new URL("../components/platform/auth/OtpCodeInput.tsx", import.meta.url), "utf8");
 
 test("renter invitation references and capability match backend formats", () => {
   assert.equal(isValidRenterInvitationReference("ref_123456"), true);
@@ -35,14 +36,26 @@ test("OTP and password validation match the backend activation rules", () => {
   assert.equal(isValidRenterActivationPassword("UrugoPass1"), false);
 });
 
+test("six OTP inputs can shrink inside narrow verification cards", () => {
+  assert.match(otpInputSource, /fieldset className="w-full min-w-0/);
+  assert.match(otpInputSource, /grid w-full min-w-0 grid-cols-6 gap-1\.5 sm:gap-2/);
+  assert.match(otpInputSource, /h-11 w-full min-w-0[^`]*sm:h-12/);
+});
+
 test("registration API calls use the backend routes and secret headers", () => {
   assert.match(apiSource, /\/api\/landlord\/renters/);
   assert.match(apiSource, /\/api\/admin\/renters/);
   assert.match(apiSource, /Idempotency-Key/);
+  assert.match(apiSource, /participants\/APPLICANT\/verify/);
+  assert.match(apiSource, /participants\/APPLICANT\/resend/);
+  assert.match(apiSource, /\/api\/auth\/register/);
+  assert.match(apiSource, /requests\/\$\{encodeURIComponent\(requestId\)\}\/password/);
   assert.match(apiSource, /participants\/RENTER\/verify/);
   assert.match(apiSource, /participants\/RENTER\/resend/);
   assert.match(apiSource, /\/renter-password/);
   assert.equal((apiSource.match(/x-capability-token/g) ?? []).length, 3);
+  assert.match(apiSource, /\{ code, password, confirmation, selectedLandlordPlan \}/);
+  assert.doesNotMatch(apiSource.slice(apiSource.indexOf("verifyPublicLandlordRegistrationRequest"), apiSource.indexOf("startAdminRenterInvitationRequest")), /x-capability-token/);
 });
 
 test("resend cooldown honors Retry-After and successful resend replaces the old capability", () => {

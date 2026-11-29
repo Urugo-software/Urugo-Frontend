@@ -17,14 +17,14 @@ export function useStartPublicLandlordRegistration() {
 
 export function useVerifyPublicLandlordRegistration() {
   return useMutation({
-    mutationFn: (input: { requestId: string; capabilityToken: string; code: string }) =>
+    mutationFn: (input: { requestId: string; code: string }) =>
       verifyPublicLandlordRegistration(input),
   });
 }
 
 export function useResendPublicLandlordRegistration() {
   return useMutation({
-    mutationFn: (input: { requestId: string; capabilityToken: string }) =>
+    mutationFn: (input: { requestId: string }) =>
       resendPublicLandlordRegistration(input),
   });
 }
@@ -33,7 +33,7 @@ export function useCompletePublicLandlordRegistration() {
   return useMutation({
     mutationFn: (input: {
       requestId: string;
-      capabilityToken: string;
+      code: string;
       password: string;
       confirmation: string;
       selectedLandlordPlan: LandlordPlan;

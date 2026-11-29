@@ -8,7 +8,6 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useForm } from "react-hook-form";
 
 import { FieldDescription, FieldGroup } from "@/components/ui/field";
-import { useGoogleAuth } from "@/hooks/mutate/useGoogleAuth";
 import { useStartPublicLandlordRegistration } from "@/hooks/mutate/usePublicLandlordRegistration";
 import type { LandlordPlan } from "@/types/auth";
 
@@ -34,7 +33,6 @@ export function SignUpWizard() {
   const tSession = useTranslations("auth.session");
   const searchParams = useSearchParams();
   const isRenterInvite = Boolean(searchParams.get("invite")?.trim());
-  const googleAuth = useGoogleAuth();
   const startRegistration = useStartPublicLandlordRegistration();
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedPlan, setSelectedPlan] = useState<LandlordPlan>("LISTING_ONLY");
@@ -69,27 +67,6 @@ export function SignUpWizard() {
     if (currentStep !== 1 && currentStep !== 2) return;
     const valid = await trigger([...STEP_FIELDS[currentStep]], { shouldFocus: true });
     if (valid) navigateToStep(currentStep + 1);
-  };
-
-  const onGoogleCredential = async (idToken: string) => {
-    const valid = await trigger(["fullName", "email", "telephone", "nationalId"], { shouldFocus: true });
-    if (!valid) {
-      if (getFieldState("fullName").invalid) navigateToStep(1);
-      else if (getFieldState("email").invalid) navigateToStep(1);
-      else if (getFieldState("telephone").invalid || getFieldState("nationalId").invalid) navigateToStep(2);
-      return;
-    }
-    const values = getValues();
-    googleAuth.mutate({
-      idToken,
-      intent: "register",
-      selectedLandlordPlan: selectedPlan,
-      profile: {
-        name: values.fullName.trim(),
-        phoneNumber: values.telephone.trim(),
-        nationalId: values.nationalId.trim(),
-      },
-    });
   };
 
   const createLandlordAccount = async () => {
@@ -209,16 +186,15 @@ export function SignUpWizard() {
           headingRef={headingRef}
         />
 
-        <FieldGroup className="gap-4 sm:gap-5" aria-busy={googleAuth.isPending || startRegistration.isPending}>
+        <FieldGroup className="gap-4 sm:gap-5" aria-busy={startRegistration.isPending}>
           {currentStep === 1 && <FirstStep fields={stepFields[1]} register={register} errors={errors} />}
           {currentStep === 2 && <SecondStep fields={stepFields[2]} register={register} errors={errors} onBack={() => navigateToStep(1)} />}
           {currentStep === 3 && (
             <ThirdStep
               selectedPlan={selectedPlan}
               onSelectPlan={setSelectedPlan}
-              onCredential={onGoogleCredential}
               onCreateAccount={createLandlordAccount}
-              pending={googleAuth.isPending || startRegistration.isPending}
+              pending={startRegistration.isPending}
               creatingAccount={startRegistration.isPending}
               onBack={() => navigateToStep(2)}
             />
@@ -227,12 +203,6 @@ export function SignUpWizard() {
           {registrationError && (
             <p role="alert" className="rounded-xl border border-destructive/20 bg-destructive/5 px-3.5 py-2.5 text-xs leading-relaxed text-destructive">
               {registrationError}
-            </p>
-          )}
-
-          {googleAuth.isError && (
-            <p role="alert" className="rounded-xl border border-destructive/20 bg-destructive/5 px-3.5 py-2.5 text-xs leading-relaxed text-destructive">
-              {googleAuth.error.message || t("googleRegistrationFailed")}
             </p>
           )}
 

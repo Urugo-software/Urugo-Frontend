@@ -43,36 +43,31 @@ export const startPublicLandlordRegistrationRequest = (
 
 export const verifyPublicLandlordRegistrationRequest = (
   requestId: string,
-  capabilityToken: string,
   code: string,
 ) =>
   api.post<RegistrationActionResponse>(
     `/api/requests/${encodeURIComponent(requestId)}/participants/APPLICANT/verify`,
     { code },
-    { headers: { "x-capability-token": capabilityToken } },
   );
 
 export const resendPublicLandlordRegistrationRequest = (
   requestId: string,
-  capabilityToken: string,
 ) =>
   api.post<RegistrationActionResponse>(
     `/api/requests/${encodeURIComponent(requestId)}/participants/APPLICANT/resend`,
     {},
-    { headers: { "x-capability-token": capabilityToken } },
   );
 
 export const completePublicLandlordRegistrationRequest = (
   requestId: string,
-  capabilityToken: string,
+  code: string,
   password: string,
   confirmation: string,
   selectedLandlordPlan: "LISTING_ONLY" | "MANAGED_PLAN",
 ) =>
   api.post<RegistrationActionResponse>(
     `/api/requests/${encodeURIComponent(requestId)}/password`,
-    { password, confirmation, selectedLandlordPlan },
-    { headers: { "x-capability-token": capabilityToken } },
+    { code, password, confirmation, selectedLandlordPlan },
   );
 
 export const startAdminRenterInvitationRequest = (

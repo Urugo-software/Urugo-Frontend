@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import type { LandlordPropertyItem, PropertyGroup } from "@/types/landlord";
 import { useLandlordProperties } from "@/store/landlord-properties.store";
 import { GroupCard, type GroupAction } from "./GroupCard";
-import { cardLayout, type ViewMode } from "./PortfolioCard";
+import { cardLayout, type ViewMode } from "@/utils/portfolio-layout";
 
 export function GroupList({ groups, byGroup, mode, reorderable, onAction, renderMembershipActions }: {
   groups: PropertyGroup[];

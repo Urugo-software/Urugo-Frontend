@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Compass } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ViewMode } from "@/components/dashboard/landlord/properties/PortfolioCard";
+import type { ViewMode } from "@/utils/portfolio-layout";
 import { EmptyStateBox } from "@/components/shared/EmptyStateBox";
 import { Pagination } from "@/components/shared/Pagination";
 import { Button } from "@/components/ui/button";

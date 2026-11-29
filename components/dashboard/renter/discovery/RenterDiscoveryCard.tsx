@@ -11,7 +11,7 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import type { ViewMode } from "@/components/dashboard/landlord/properties/PortfolioCard";
+import type { ViewMode } from "@/utils/portfolio-layout";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import type { AppLocale } from "@/i18n/config";
