@@ -22,6 +22,7 @@ import {
   RegistrationCooldownError,
   RegistrationCodeRejectedError,
   RegistrationInvitationRejectedError,
+  RegistrationResendRejectedError,
 } from "@/utils/renter-invitation";
 
 function apiStatus(error: unknown): number | undefined {
@@ -126,7 +127,7 @@ export async function resendPublicLandlordRegistration(input: {
       throw new RegistrationCooldownError(retryAfterSeconds(error));
     }
     if (apiStatus(error) === 400) {
-      throw new RegistrationInvitationRejectedError();
+      throw new RegistrationResendRejectedError();
     }
     throw new Error(apiMessage(error, "We could not request another verification email."));
   }

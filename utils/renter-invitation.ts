@@ -27,6 +27,13 @@ export class RegistrationCodeRejectedError extends Error {
   }
 }
 
+export class RegistrationResendRejectedError extends Error {
+  constructor() {
+    super("A new verification code could not be requested.");
+    this.name = "RegistrationResendRejectedError";
+  }
+}
+
 export function isValidRenterInvitationReference(value: string): boolean {
   return REQUEST_ID_PATTERN.test(value.trim());
 }

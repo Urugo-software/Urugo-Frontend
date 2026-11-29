@@ -19,7 +19,7 @@ import {
   isValidRenterInvitationCode,
   RegistrationCodeRejectedError,
   RegistrationCooldownError,
-  RegistrationInvitationRejectedError,
+  RegistrationResendRejectedError,
 } from "@/utils/renter-invitation";
 
 type Props = {
@@ -56,7 +56,9 @@ export function LandlordRegistrationCompletion({
         ? t("registrationResumeCooldown")
         : null,
   );
-  const [resendSeconds, setResendSeconds] = useState(retryAfterSeconds);
+  const [resendSeconds, setResendSeconds] = useState(
+    emailStatus === "COOLDOWN" ? retryAfterSeconds || 60 : 60,
+  );
   const completionStarted = useRef(false);
   const isBusy = verify.isPending || resend.isPending || complete.isPending;
 
@@ -105,9 +107,8 @@ export function LandlordRegistrationCompletion({
       if (cause instanceof RegistrationCooldownError) {
         setError(t("resendCooldown", { seconds: cause.retryAfterSeconds }));
         setResendSeconds(cause.retryAfterSeconds);
-      } else if (cause instanceof RegistrationInvitationRejectedError) {
-        setCode("");
-        setError(t("verificationFailed"));
+      } else if (cause instanceof RegistrationResendRejectedError) {
+        setError(t("resendFailed"));
       } else {
         setError(cause instanceof Error ? cause.message : t("resendFailed"));
       }

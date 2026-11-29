@@ -8,6 +8,7 @@ import {
   isValidRenterInvitationReference,
   RegistrationCodeRejectedError,
   RegistrationInvitationRejectedError,
+  RegistrationResendRejectedError,
 } from "../utils/renter-invitation.ts";
 import { RegistrationCooldownError } from "../utils/renter-invitation.ts";
 
@@ -66,8 +67,19 @@ test("resend cooldown honors Retry-After and successful resend replaces the old 
   assert.match(activationSource, /setCapability\(\"\"\)[\s\S]*setStage\(\"access\"\)/);
   assert.equal(new RegistrationInvitationRejectedError().name, "RegistrationInvitationRejectedError");
   assert.equal(new RegistrationCodeRejectedError().name, "RegistrationCodeRejectedError");
+  assert.equal(new RegistrationResendRejectedError().name, "RegistrationResendRejectedError");
   assert.match(registrationServiceSource, /apiStatus\(error\) === 400\) throw new RegistrationCodeRejectedError\(\)/);
+  assert.match(registrationServiceSource, /apiStatus\(error\) === 400\)\s*\{\s*throw new RegistrationResendRejectedError\(\)/);
   assert.match(activationSource, /cause instanceof RegistrationCodeRejectedError/);
+});
+
+test("public landlord resend keeps the verification error separate and starts the cooldown after delivery", async () => {
+  const landlordCompletionSource = await readFile(
+    new URL("../components/platform/auth/sign-up/LandlordRegistrationCompletion.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(landlordCompletionSource, /cause instanceof RegistrationResendRejectedError[\s\S]*t\("resendFailed"\)/);
+  assert.match(landlordCompletionSource, /emailStatus === "COOLDOWN" \? retryAfterSeconds \|\| 60 : 60/);
 });
 
 test("activation keeps the capability in component state and clears it on completion or failure", () => {
