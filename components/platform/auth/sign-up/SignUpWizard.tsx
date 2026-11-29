@@ -36,7 +36,12 @@ export function SignUpWizard() {
   const startRegistration = useStartPublicLandlordRegistration();
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedPlan, setSelectedPlan] = useState<LandlordPlan>("LISTING_ONLY");
-  const [registrationRequest, setRegistrationRequest] = useState<{ requestId: string; email: string } | null>(null);
+  const [registrationRequest, setRegistrationRequest] = useState<{
+    requestId: string;
+    email: string;
+    emailStatus: "QUEUED" | "RESENT" | "COOLDOWN";
+    retryAfterSeconds?: number;
+  } | null>(null);
   const [registrationError, setRegistrationError] = useState<string | null>(null);
   const idempotencyRef = useRef<{ fingerprint: string; key: string } | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -83,7 +88,7 @@ export function SignUpWizard() {
       name: values.fullName.trim(),
       email: values.email.trim().toLowerCase(),
       phoneNumber: values.telephone.trim(),
-      nationalId: values.nationalId.trim(),
+      nationalId: values.nationalId.replace(/\s/g, ""),
     };
     const fingerprint = JSON.stringify({ identity, selectedPlan });
     if (!idempotencyRef.current || idempotencyRef.current.fingerprint !== fingerprint) {
@@ -95,7 +100,12 @@ export function SignUpWizard() {
         identity,
         idempotencyKey: idempotencyRef.current.key,
       });
-      setRegistrationRequest({ requestId: result.requestId, email: identity.email });
+      setRegistrationRequest({
+        requestId: result.requestId,
+        email: identity.email,
+        emailStatus: result.emailStatus,
+        retryAfterSeconds: result.retryAfterSeconds,
+      });
     } catch (cause) {
       setRegistrationError(cause instanceof Error ? cause.message : t("registrationStartFailed"));
     }
@@ -163,6 +173,8 @@ export function SignUpWizard() {
         requestId={registrationRequest.requestId}
         email={registrationRequest.email}
         selectedPlan={selectedPlan}
+        emailStatus={registrationRequest.emailStatus}
+        retryAfterSeconds={registrationRequest.retryAfterSeconds}
       />
     );
   }
@@ -208,7 +220,7 @@ export function SignUpWizard() {
 
           <FieldDescription className="pt-1 text-center text-sm text-body">
             {t("footer.haveAccount")}{" "}
-            <Link href="/auth/sign-in" className="font-semibold text-brand underline-offset-4 hover:text-brand-deep hover:underline">
+            <Link href="/auth/sign-in" className="font-semibold text-brand underline-offset-4 hover:text-brand/80 hover:underline">
               {t("footer.signInLink")}
             </Link>
           </FieldDescription>

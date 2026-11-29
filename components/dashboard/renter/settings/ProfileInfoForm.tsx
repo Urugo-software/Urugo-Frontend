@@ -193,7 +193,7 @@ export function ProfileInfoForm() {
           <Input
             id="renter-profile-phone"
             type="tel"
-            placeholder="+250 788 000 000"
+            placeholder="Phone number"
             className="h-10 rounded-none border-line bg-white"
             {...register("phone", {
               required: t("phoneRequired"),
@@ -229,7 +229,7 @@ export function ProfileInfoForm() {
             <Input
               id="renter-emergency-phone"
               type="tel"
-              placeholder="+250 788 990 112"
+              placeholder="Phone number"
               className="h-10 rounded-none border-line bg-white"
               {...register("emergencyContactPhone")}
             />

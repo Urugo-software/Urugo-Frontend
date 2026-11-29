@@ -144,7 +144,7 @@ export const signUpSteps = [
         label: "Email address",
         type: "email",
         autoComplete: "email",
-        placeholder: "you@example.com",
+        placeholder: "email",
         required: true,
       },
     ],

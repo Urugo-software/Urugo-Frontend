@@ -25,7 +25,7 @@ export function isValidTelephone(value: string): boolean {
 
 export function isValidNationalId(value: string): boolean {
   const compact = value.replace(/\s+/g, "");
-  return compact.length >= 6;
+  return /^\d{16}$/.test(compact);
 }
 
 export function isValidPassword(value: string): boolean {

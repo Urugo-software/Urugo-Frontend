@@ -93,10 +93,15 @@ export function LandlordGreetingHeader({
                   : t("managedPlan")
               }
               tone={serviceMode === "listing_only" ? "info" : "success"}
+              className={
+                serviceMode === "listing_only"
+                  ? "text-[13px] sm:text-sm"
+                  : undefined
+              }
             />
           </Link>
         </div>
-        <p className="text-sm leading-relaxed text-body">
+        <p className="text-sm md:text-[15px] leading-relaxed text-body">
           {serviceMode === "listing_only"
             ? t("listingOnlySubtitle")
             : t("managedSubtitle")}
@@ -110,7 +115,9 @@ export function LandlordGreetingHeader({
             href={href}
             className={cn(
               buttonVariants({ variant: primary ? "default" : "outline" }),
-              "h-10 gap-2 rounded-none px-4 text-xs font-semibold",
+              serviceMode === "listing_only"
+                ? "h-10 gap-2 rounded-none px-4 text-[13px] font-semibold sm:text-sm"
+                : "h-10 gap-2 rounded-none px-4 text-xs font-semibold",
             )}
           >
             <Icon aria-hidden="true" className="size-3.5" />

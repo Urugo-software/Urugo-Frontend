@@ -5,6 +5,7 @@ import { AxiosError } from "axios";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
+import { Swirling } from "@/components/swirling";
 
 import { useAuthSession } from "@/hooks/query/useAuthSession";
 import { AUTH_SESSION_QUERY_KEY } from "@/services/auth.service";
@@ -55,7 +56,12 @@ export function AuthSessionGuard({ children }: { children: React.ReactNode }) {
   }, [authorized, router, user]);
 
   if (session.isPending || (user && !authorized)) {
-    return <div role="status" aria-busy="true" className="grid min-h-[40vh] place-items-center text-sm text-body">{t("checking")}</div>;
+    return (
+      <div role="status" aria-busy="true" className="flex min-h-[40vh] items-center justify-center gap-2.5 text-sm text-body">
+        <Swirling aria-hidden="true" className="size-8 shrink-0 text-brand" />
+        <span>{user && !authorized ? t("redirecting") : t("checking")}</span>
+      </div>
+    );
   }
 
   if (session.isError) {

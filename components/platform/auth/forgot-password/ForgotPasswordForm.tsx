@@ -119,7 +119,9 @@ export function ForgotPasswordForm({
     setShowResendNotice(false);
 
     if (step === "email") {
-      const valid = await trigger(["email", "nationalId"], { shouldFocus: true });
+      const valid = await trigger(["email", "nationalId"], {
+        shouldFocus: true,
+      });
       if (!valid) return;
 
       const trimmedEmail = getValues("email").trim();
@@ -223,60 +225,73 @@ export function ForgotPasswordForm({
         <FieldGroup className="gap-4 sm:gap-5" aria-busy={pending}>
           {step === "email" && (
             <>
-            <Field data-invalid={Boolean(errors.email) || undefined}>
-              <FieldLabel htmlFor="recovery-email" className={AUTH_LABEL_CLASS}>
-                {t("fields.emailLabel")}
-              </FieldLabel>
-              <Input
-                id="recovery-email"
-                type="email"
-                autoComplete="email"
-                disabled={pending}
-                placeholder={t("fields.emailPlaceholder")}
-                aria-invalid={Boolean(errors.email)}
-                aria-describedby={
-                  errors.email ? "recovery-email-error" : undefined
-                }
-                className={AUTH_INPUT_CLASS}
-                {...register("email", {
-                  required: t("validation.emailRequired"),
-                  validate: (value) =>
-                    isValidEmail(value) || t("validation.emailInvalid"),
-                })}
-              />
-              {errors.email?.message && (
-                <FieldError
-                  id="recovery-email-error"
-                  className="text-xs font-medium"
+              <Field data-invalid={Boolean(errors.email) || undefined}>
+                <FieldLabel
+                  htmlFor="recovery-email"
+                  className={AUTH_LABEL_CLASS}
                 >
-                  {errors.email.message}
-                </FieldError>
-              )}
-            </Field>
-            <Field data-invalid={Boolean(errors.nationalId) || undefined}>
-              <FieldLabel htmlFor="recovery-national-id" className={AUTH_LABEL_CLASS}>
-                {t("fields.nationalIdLabel")}
-              </FieldLabel>
-              <Input
-                id="recovery-national-id"
-                type="text"
-                autoComplete="off"
-                disabled={pending}
-                placeholder={t("fields.nationalIdPlaceholder")}
-                aria-invalid={Boolean(errors.nationalId)}
-                aria-describedby={errors.nationalId ? "recovery-national-id-error" : undefined}
-                className={AUTH_INPUT_CLASS}
-                {...register("nationalId", {
-                  required: t("validation.nationalIdRequired"),
-                  validate: (value) => value.trim().length > 0 || t("validation.nationalIdRequired"),
-                })}
-              />
-              {errors.nationalId?.message && (
-                <FieldError id="recovery-national-id-error" className="text-xs font-medium">
-                  {errors.nationalId.message}
-                </FieldError>
-              )}
-            </Field>
+                  {t("fields.emailLabel")}
+                </FieldLabel>
+                <Input
+                  id="recovery-email"
+                  type="email"
+                  autoComplete="email"
+                  disabled={pending}
+                  placeholder={t("fields.emailPlaceholder")}
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby={
+                    errors.email ? "recovery-email-error" : undefined
+                  }
+                  className={AUTH_INPUT_CLASS}
+                  {...register("email", {
+                    required: t("validation.emailRequired"),
+                    validate: (value) =>
+                      isValidEmail(value) || t("validation.emailInvalid"),
+                  })}
+                />
+                {errors.email?.message && (
+                  <FieldError
+                    id="recovery-email-error"
+                    className="text-xs font-medium"
+                  >
+                    {errors.email.message}
+                  </FieldError>
+                )}
+              </Field>
+              <Field data-invalid={Boolean(errors.nationalId) || undefined}>
+                <FieldLabel
+                  htmlFor="recovery-national-id"
+                  className={AUTH_LABEL_CLASS}
+                >
+                  {t("fields.nationalIdLabel")}
+                </FieldLabel>
+                <Input
+                  id="recovery-national-id"
+                  type="text"
+                  autoComplete="off"
+                  disabled={pending}
+                  placeholder={t("fields.nationalIdPlaceholder")}
+                  aria-invalid={Boolean(errors.nationalId)}
+                  aria-describedby={
+                    errors.nationalId ? "recovery-national-id-error" : undefined
+                  }
+                  className={AUTH_INPUT_CLASS}
+                  {...register("nationalId", {
+                    required: t("validation.nationalIdRequired"),
+                    validate: (value) =>
+                      value.trim().length > 0 ||
+                      t("validation.nationalIdRequired"),
+                  })}
+                />
+                {errors.nationalId?.message && (
+                  <FieldError
+                    id="recovery-national-id-error"
+                    className="text-xs font-medium"
+                  >
+                    {errors.nationalId.message}
+                  </FieldError>
+                )}
+              </Field>
             </>
           )}
 
@@ -303,7 +318,8 @@ export function ForgotPasswordForm({
                   {...register("code", {
                     required: t("validation.codeRequired"),
                     validate: (value) =>
-                      /^\d{6}$/.test(value.trim()) || t("validation.codeInvalid"),
+                      /^\d{6}$/.test(value.trim()) ||
+                      t("validation.codeInvalid"),
                   })}
                 />
                 {errors.code?.message && (
@@ -321,7 +337,7 @@ export function ForgotPasswordForm({
                   type="button"
                   onClick={handleResend}
                   disabled={pending}
-                  className="cursor-pointer font-semibold text-brand underline-offset-4 hover:text-brand-deep hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                  className="cursor-pointer font-semibold text-brand underline-offset-4 hover:text-brand/80 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {t("actions.resendCode")}
                 </button>
@@ -354,7 +370,8 @@ export function ForgotPasswordForm({
                         message: t("validation.passwordMin"),
                       },
                       validate: (value) =>
-                        isValidPassword(value) || t("validation.passwordRequirements"),
+                        isValidPassword(value) ||
+                        t("validation.passwordRequirements"),
                     })}
                   />
                   <button
@@ -490,7 +507,7 @@ export function ForgotPasswordForm({
               type="button"
               onClick={startOver}
               disabled={pending}
-              className="cursor-pointer text-center text-xs font-semibold text-brand underline-offset-4 hover:text-brand-deep hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+              className="cursor-pointer text-center text-xs font-semibold text-brand underline-offset-4 hover:text-brand/80 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
             >
               {step === "code"
                 ? t("actions.useDifferentEmail")
@@ -502,7 +519,7 @@ export function ForgotPasswordForm({
             <FieldDescription className="pt-1 text-center text-sm text-body">
               <Link
                 href="/auth/sign-in"
-                className="inline-flex items-center gap-1.5 font-semibold text-brand underline-offset-4 hover:text-brand-deep hover:underline"
+                className="inline-flex items-center gap-1.5 font-semibold text-brand underline-offset-4 hover:text-brand/80 hover:underline"
               >
                 <ArrowLeft aria-hidden="true" className="size-4" />
                 <span>{t("actions.backToSignIn")}</span>

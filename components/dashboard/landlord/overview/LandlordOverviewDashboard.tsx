@@ -266,7 +266,10 @@ export function LandlordOverviewDashboard() {
     <div className="min-h-0 flex-1 space-y-7 overflow-y-auto bg-surface/30 p-4 pb-16 sm:p-8 sm:pb-20 md:p-10 md:pb-24">
       <LandlordGreetingHeader name={profile.fullName} serviceMode={serviceMode} />
 
-      <OverviewStatGrid items={kpiCards} />
+      <OverviewStatGrid
+        items={kpiCards}
+        textSize={serviceMode === "listing_only" ? "listing" : "default"}
+      />
 
       {serviceMode === "listing_only" ? (
         <ListingOverviewPanels

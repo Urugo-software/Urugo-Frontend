@@ -13,6 +13,7 @@ import type { LandlordServiceMode } from "@/types/landlord";
 import { AUTH_SESSION_QUERY_KEY, saveLandlordPlan } from "@/services/auth.service";
 import { useAuthSession } from "@/hooks/query/useAuthSession";
 import type { LandlordPlan } from "@/types/auth";
+import { toLandlordServiceMode } from "@/mappers/landlord-plan.mapper";
 
 const FEATURE_KEYS = ["f1", "f2", "f3", "f4", "f5"] as const;
 
@@ -50,9 +51,8 @@ export function ServiceTab({ onSave }: { onSave: () => void }) {
   ];
 
   const selectedPlan = authSession.data?.selectedLandlordPlan;
-  const currentMode: LandlordServiceMode = selectedPlan
-    ? selectedPlan === "LISTING_ONLY" ? "listing_only" : "managed"
-    : serviceMode;
+  const currentMode: LandlordServiceMode =
+    toLandlordServiceMode(selectedPlan) ?? serviceMode;
 
   const applyMode = async (mode: LandlordServiceMode) => {
     const plan: LandlordPlan = mode === "listing_only" ? "LISTING_ONLY" : "MANAGED_PLAN";

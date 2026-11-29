@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -46,8 +46,9 @@ export function LoginForm({
     mode: "onTouched",
   });
 
-  const { mutate, isPending } = useLogin();
+  const { mutate, isPending, isNavigating } = useLogin();
   const googleAuth = useGoogleAuth();
+  const isSigningIn = isPending || isNavigating || googleAuth.isPending || googleAuth.isNavigating;
 
   const onSubmit = (data: LoginProps) => {
     mutate({
@@ -66,7 +67,10 @@ export function LoginForm({
       <div className="flex flex-col gap-6 sm:gap-7">
         <LoginFormHeader />
 
-        <FieldGroup className="gap-4 sm:gap-5" aria-busy={isPending || googleAuth.isPending}>
+        <FieldGroup
+          className="gap-4 sm:gap-5"
+          aria-busy={isSigningIn}
+        >
           <Field data-invalid={Boolean(errors.identifier) || undefined}>
             <FieldLabel htmlFor="identifier" className={AUTH_LABEL_CLASS}>
               {t("identifierLabel")}
@@ -75,7 +79,7 @@ export function LoginForm({
               id="identifier"
               type="text"
               autoComplete="username"
-              disabled={isPending || googleAuth.isPending}
+              disabled={isSigningIn}
               placeholder={t("identifierPlaceholder")}
               aria-invalid={Boolean(errors.identifier)}
               aria-describedby={
@@ -103,7 +107,7 @@ export function LoginForm({
               </FieldLabel>
               <Link
                 href="/auth/forgot-password"
-                className="text-xs font-medium text-brand underline-offset-4 transition-colors hover:text-brand-deep hover:underline"
+                className="text-xs font-medium text-brand underline-offset-4 transition-all hover:text-blue-800  hover:underline"
               >
                 {t("forgotPassword")}
               </Link>
@@ -113,7 +117,7 @@ export function LoginForm({
                 id="password"
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
-                disabled={isPending || googleAuth.isPending}
+                disabled={isSigningIn}
                 placeholder={t("passwordPlaceholder")}
                 aria-invalid={Boolean(errors.password)}
                 aria-describedby={
@@ -126,7 +130,7 @@ export function LoginForm({
               />
               <button
                 type="button"
-                disabled={isPending || googleAuth.isPending}
+                disabled={isSigningIn}
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={
                   showPassword ? t("hidePassword") : t("showPassword")
@@ -151,10 +155,17 @@ export function LoginForm({
           <Field className="pt-1">
             <Button
               type="submit"
-              disabled={isPending || googleAuth.isPending}
+              disabled={isSigningIn}
               className={AUTH_PRIMARY_BUTTON_CLASS}
             >
-              {isPending ? t("submitting") : t("submit")}
+              {isSigningIn ? (
+                <span className="inline-flex items-center justify-center gap-2">
+                  <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                  {t("submitting")}
+                </span>
+              ) : (
+                t("submit")
+              )}
             </Button>
           </Field>
 
@@ -165,8 +176,10 @@ export function LoginForm({
           <Field>
             <GoogleIdentityButton
               mode="signin_with"
-              disabled={isPending || googleAuth.isPending}
-              onCredential={(idToken) => googleAuth.mutate({ idToken, intent: "sign_in" })}
+              disabled={isSigningIn}
+              onCredential={(idToken) =>
+                googleAuth.mutate({ idToken, intent: "sign_in" })
+              }
             />
           </Field>
 
@@ -174,7 +187,7 @@ export function LoginForm({
             {t("noAccount")}{" "}
             <Link
               href="/auth/sign-up"
-              className="font-semibold text-brand underline-offset-4 hover:text-brand-deep hover:underline"
+              className="font-semibold text-brand  underline-offset-4 hover:text-brand/80 hover:underline"
             >
               {t("signUpLink")}
             </Link>
