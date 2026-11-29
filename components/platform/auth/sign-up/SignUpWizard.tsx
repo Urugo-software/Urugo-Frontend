@@ -220,7 +220,7 @@ export function SignUpWizard() {
 
           <FieldDescription className="pt-1 text-center text-sm text-body">
             {t("footer.haveAccount")}{" "}
-            <Link href="/auth/sign-in" className="font-semibold text-brand underline-offset-4 hover:text-brand-deep hover:underline">
+            <Link href="/auth/sign-in" className="font-semibold text-brand underline-offset-4 hover:text-brand/80 hover:underline">
               {t("footer.signInLink")}
             </Link>
           </FieldDescription>

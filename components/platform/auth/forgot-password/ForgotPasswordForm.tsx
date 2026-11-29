@@ -321,7 +321,7 @@ export function ForgotPasswordForm({
                   type="button"
                   onClick={handleResend}
                   disabled={pending}
-                  className="cursor-pointer font-semibold text-brand underline-offset-4 hover:text-brand-deep hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                  className="cursor-pointer font-semibold text-brand underline-offset-4 hover:text-brand/80 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {t("actions.resendCode")}
                 </button>
@@ -490,7 +490,7 @@ export function ForgotPasswordForm({
               type="button"
               onClick={startOver}
               disabled={pending}
-              className="cursor-pointer text-center text-xs font-semibold text-brand underline-offset-4 hover:text-brand-deep hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+              className="cursor-pointer text-center text-xs font-semibold text-brand underline-offset-4 hover:text-brand/80 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
             >
               {step === "code"
                 ? t("actions.useDifferentEmail")
@@ -502,7 +502,7 @@ export function ForgotPasswordForm({
             <FieldDescription className="pt-1 text-center text-sm text-body">
               <Link
                 href="/auth/sign-in"
-                className="inline-flex items-center gap-1.5 font-semibold text-brand underline-offset-4 hover:text-brand-deep hover:underline"
+                className="inline-flex items-center gap-1.5 font-semibold text-brand underline-offset-4 hover:text-brand/80 hover:underline"
               >
                 <ArrowLeft aria-hidden="true" className="size-4" />
                 <span>{t("actions.backToSignIn")}</span>

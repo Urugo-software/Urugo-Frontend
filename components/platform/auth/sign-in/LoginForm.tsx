@@ -106,7 +106,7 @@ export function LoginForm({
               </FieldLabel>
               <Link
                 href="/auth/forgot-password"
-                className="text-xs font-medium text-brand underline-offset-4 transition-colors hover:text-brand-deep hover:underline"
+                className="text-xs font-medium text-brand underline-offset-4 transition-colors hover:text-brand/80 hover:underline"
               >
                 {t("forgotPassword")}
               </Link>
@@ -179,7 +179,7 @@ export function LoginForm({
             {t("noAccount")}{" "}
             <Link
               href="/auth/sign-up"
-              className="font-semibold text-brand underline-offset-4 hover:text-brand-deep hover:underline"
+              className="font-semibold text-brand underline-offset-4 hover:text-brand/80 hover:underline"
             >
               {t("signUpLink")}
             </Link>
