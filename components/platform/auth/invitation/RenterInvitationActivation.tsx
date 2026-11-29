@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   RegistrationCooldownError,
+  RegistrationCodeRejectedError,
   isValidRenterActivationPassword,
   isValidRenterInvitationCapability,
   isValidRenterInvitationCode,
@@ -85,9 +86,11 @@ export function RenterInvitationActivation() {
       setCode("");
       setStage("password");
     } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : t("verificationFailed"),
-      );
+      if (cause instanceof RegistrationCodeRejectedError) {
+        setError(t("verificationFailed"));
+      } else {
+        setError(cause instanceof Error ? cause.message : t("verificationFailed"));
+      }
     }
   };
 

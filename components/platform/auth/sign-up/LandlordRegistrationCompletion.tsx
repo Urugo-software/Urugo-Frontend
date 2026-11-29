@@ -17,6 +17,7 @@ import type { LandlordPlan } from "@/types/auth";
 import {
   isValidRenterActivationPassword,
   isValidRenterInvitationCode,
+  RegistrationCodeRejectedError,
   RegistrationCooldownError,
   RegistrationInvitationRejectedError,
 } from "@/utils/renter-invitation";
@@ -83,9 +84,11 @@ export function LandlordRegistrationCompletion({
       setStage("password");
     } catch (cause) {
       setVerificationSucceeded(false);
-      setError(
-        cause instanceof Error ? cause.message : t("verificationFailed"),
-      );
+      if (cause instanceof RegistrationCodeRejectedError) {
+        setError(t("verificationFailed"));
+      } else {
+        setError(cause instanceof Error ? cause.message : t("verificationFailed"));
+      }
     }
   };
 
@@ -148,10 +151,26 @@ export function LandlordRegistrationCompletion({
   return (
     <section className="w-full min-w-0 max-w-lg border border-line bg-white p-6 shadow-sm sm:p-8">
       {stage === "complete" ? (
-        <div role="status" aria-live="polite" className="mb-6 flex flex-col items-center text-center">
+        <div
+          role="status"
+          aria-live="polite"
+          className="mb-6 flex flex-col items-center text-center"
+        >
           <div className="registration-success-circle mb-5 flex size-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-9">
-              <path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" className="registration-success-check" />
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              className="size-9"
+            >
+              <path
+                d="m5 12.5 4.5 4.5L19 7.5"
+                stroke="currentColor"
+                strokeWidth="2.25"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="registration-success-check"
+              />
             </svg>
           </div>
           <h1 className="text-xl font-bold text-ink">
@@ -198,7 +217,7 @@ export function LandlordRegistrationCompletion({
           <Button
             type="submit"
             disabled={isBusy}
-            className="w-full rounded-none"
+            className="w-full rounded-sm py-5"
           >
             {verify.isPending ? t("verifying") : t("verify")}
           </Button>
@@ -206,7 +225,7 @@ export function LandlordRegistrationCompletion({
             type="button"
             disabled={isBusy || resendSeconds > 0}
             onClick={resendCode}
-            className="mx-auto flex items-center gap-2 text-sm text-brand-blue underline disabled:cursor-not-allowed disabled:opacity-50"
+            className="mx-auto flex  items-center gap-2 text-sm  text-brand-deep cursor-pointer underline disabled:cursor-not-allowed disabled:opacity-50"
           >
             {resend.isPending
               ? t("resending")
@@ -221,7 +240,7 @@ export function LandlordRegistrationCompletion({
           )}
           <Link
             href="/auth/sign-in"
-            className="block text-center text-sm text-body underline"
+            className="block text-center text-xs text-body hover:underline"
           >
             {t("signIn")}
           </Link>

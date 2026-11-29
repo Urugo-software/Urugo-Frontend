@@ -20,6 +20,13 @@ export class RegistrationInvitationRejectedError extends Error {
   }
 }
 
+export class RegistrationCodeRejectedError extends Error {
+  constructor() {
+    super("The verification code was rejected.");
+    this.name = "RegistrationCodeRejectedError";
+  }
+}
+
 export function isValidRenterInvitationReference(value: string): boolean {
   return REQUEST_ID_PATTERN.test(value.trim());
 }

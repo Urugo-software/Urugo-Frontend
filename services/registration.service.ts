@@ -20,6 +20,7 @@ import {
 } from "@/mappers/registration.mapper";
 import {
   RegistrationCooldownError,
+  RegistrationCodeRejectedError,
   RegistrationInvitationRejectedError,
 } from "@/utils/renter-invitation";
 
@@ -110,6 +111,7 @@ export async function verifyPublicLandlordRegistration(input: {
       input.code,
     );
   } catch (error) {
+    if (apiStatus(error) === 400) throw new RegistrationCodeRejectedError();
     throw new Error(apiMessage(error, "We could not verify that code. Check it and try again."));
   }
 }
@@ -175,6 +177,7 @@ export async function verifyRenterInvitation(input: {
   try {
     await verifyRenterInvitationRequest(input.requestId, input.capabilityToken, input.code);
   } catch (error) {
+    if (apiStatus(error) === 400) throw new RegistrationCodeRejectedError();
     throw new Error(apiMessage(error, "We could not verify that code. Check it or request a new one."));
   }
 }

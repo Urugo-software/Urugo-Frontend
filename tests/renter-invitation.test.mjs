@@ -6,6 +6,7 @@ import {
   isValidRenterInvitationCapability,
   isValidRenterInvitationCode,
   isValidRenterInvitationReference,
+  RegistrationCodeRejectedError,
   RegistrationInvitationRejectedError,
 } from "../utils/renter-invitation.ts";
 import { RegistrationCooldownError } from "../utils/renter-invitation.ts";
@@ -64,6 +65,9 @@ test("resend cooldown honors Retry-After and successful resend replaces the old 
   assert.match(registrationServiceSource, /response\?\.headers\?\.\[\"retry-after\"\]/);
   assert.match(activationSource, /setCapability\(\"\"\)[\s\S]*setStage\(\"access\"\)/);
   assert.equal(new RegistrationInvitationRejectedError().name, "RegistrationInvitationRejectedError");
+  assert.equal(new RegistrationCodeRejectedError().name, "RegistrationCodeRejectedError");
+  assert.match(registrationServiceSource, /apiStatus\(error\) === 400\) throw new RegistrationCodeRejectedError\(\)/);
+  assert.match(activationSource, /cause instanceof RegistrationCodeRejectedError/);
 });
 
 test("activation keeps the capability in component state and clears it on completion or failure", () => {
