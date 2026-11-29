@@ -11,7 +11,8 @@ import { formatRwfLocalized } from "@/i18n/formatting";
 import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
 import type { LandlordPropertyItem, ListingStatus } from "@/types/landlord";
 import { formatPropertyRent } from "@/utils/format";
-import { PortfolioCard, type ViewMode } from "./PortfolioCard";
+import { PortfolioCard } from "./PortfolioCard";
+import type { ViewMode } from "@/utils/portfolio-layout";
 
 const LISTING_TONE: Record<ListingStatus, StatusTone> = {
   Published: "success",

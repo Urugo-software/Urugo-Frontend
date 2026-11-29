@@ -12,7 +12,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { ViewMode } from "./PortfolioCard";
+import type { ViewMode } from "@/utils/portfolio-layout";
 
 export type PropertySortOrder = "default" | "name" | "rent-desc" | "rent-asc";
 

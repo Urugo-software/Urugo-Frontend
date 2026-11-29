@@ -2,17 +2,15 @@ import axios, {
   AxiosError,
   type InternalAxiosRequestConfig,
 } from "axios";
+import { toUserFacingApiError } from "@/lib/api-error";
+import { normalizeApiBaseUrl } from "@/lib/api-url";
 
 // error handler
 export function AxiosErrorHandler(error: unknown) {
-  if (error instanceof AxiosError) {
-    throw new Error(error.response?.data?.message || "Something went wrong.");
-  } else {
-    throw new Error("An unexpected error occurred.");
-  }
+  throw toUserFacingApiError(error);
 }
 
-const configuredApiBaseUrl = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080").replace(/\/+$/, "");
+const configuredApiBaseUrl = normalizeApiBaseUrl(process.env.NEXT_PUBLIC_API_URL);
 
 const api = axios.create({
   baseURL: configuredApiBaseUrl,
@@ -23,8 +21,11 @@ type RetryableAuthRequest = InternalAxiosRequestConfig & { _authRetried?: boolea
 
 let refreshInFlight: Promise<void> | null = null;
 
-function isProtectedApiRequest(url: string | undefined): boolean {
-  return Boolean(url && /^\/api\/(?:auth\/session|auth\/landlord\/plan|admin|landlord|renter|schedules|requests)(?:\/|$)/.test(url));
+function isProtectedApiRequest(request: RetryableAuthRequest | undefined): boolean {
+  const url = request?.url;
+  if (!url) return false;
+  if (/^\/api\/requests\/[^/]+$/.test(url)) return request?.method?.toLowerCase() === "get";
+  return /^\/api\/(?:auth\/session|auth\/landlord\/plan|admin|landlord|renter|schedules)(?:\/|$)/.test(url);
 }
 
 async function refreshSessionOnce(): Promise<void> {
@@ -46,25 +47,26 @@ async function refreshSessionOnce(): Promise<void> {
 api.interceptors.response.use(
   (response) => response,
   async (error: unknown) => {
-    if (!(error instanceof AxiosError) || error.response?.status !== 401) {
-      return Promise.reject(error);
+    if (!(error instanceof AxiosError)) {
+      return Promise.reject(toUserFacingApiError(error));
     }
 
     const request = error.config as RetryableAuthRequest | undefined;
-    if (!request || request._authRetried || !isProtectedApiRequest(request.url)) {
-      return Promise.reject(error);
+    if (error.response?.status === 401 && request && !request._authRetried && isProtectedApiRequest(request)) {
+      request._authRetried = true;
+      try {
+        await refreshSessionOnce();
+        return await api(request);
+      } catch {
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("urugo:auth-expired"));
+        }
+      }
     }
 
-    request._authRetried = true;
-    try {
-      await refreshSessionOnce();
-      return await api(request);
-    } catch {
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new Event("urugo:auth-expired"));
-      }
-      return Promise.reject(error);
-    }
+    const url = error.config?.url ?? "";
+    const context = url.includes("/auth/login") ? "login" : url.includes("/auth/google") ? "google" : "default";
+    return Promise.reject(toUserFacingApiError(error, undefined, context));
   },
 );
 

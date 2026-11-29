@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import type { ViewMode } from "@/components/dashboard/landlord/properties/PortfolioCard";
+import type { ViewMode } from "@/utils/portfolio-layout";
 import { DashboardSearchInput } from "@/components/shared/DashboardSearchInput";
 import { ViewModeToggle } from "@/components/shared/ViewModeToggle";
 import type { AppLocale } from "@/i18n/config";
