@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useLandlordProperties } from "@/store/landlord-properties.store";
 import { partitionProperties, summarizeGroup } from "@/utils/property-groups";
 import type { GroupDialogRequest } from "@/components/dashboard/landlord/properties/GroupDialog";
-import type { ViewMode } from "@/components/dashboard/landlord/properties/PortfolioCard";
+import type { ViewMode } from "@/utils/portfolio-layout";
 
 export function useGroupDetails(id: string) {
   const { groups, properties } = useLandlordProperties();

@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { CheckCircle2, MailCheck } from "lucide-react";
+import { MailCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { OtpCodeInput } from "@/components/platform/auth/OtpCodeInput";
 import {
   useCompletePublicLandlordRegistration,
   useResendPublicLandlordRegistration,
@@ -15,7 +16,6 @@ import {
 import type { LandlordPlan } from "@/types/auth";
 import {
   isValidRenterActivationPassword,
-  isValidRenterInvitationCapability,
   isValidRenterInvitationCode,
   RegistrationCooldownError,
   RegistrationInvitationRejectedError,
@@ -27,24 +27,34 @@ type Props = {
   selectedPlan: LandlordPlan;
 };
 
-export function LandlordRegistrationCompletion({ requestId, email, selectedPlan }: Props) {
+export function LandlordRegistrationCompletion({
+  requestId,
+  email,
+  selectedPlan,
+}: Props) {
   const t = useTranslations("auth.landlordRegistration");
   const verify = useVerifyPublicLandlordRegistration();
   const resend = useResendPublicLandlordRegistration();
   const complete = useCompletePublicLandlordRegistration();
-  const [capability, setCapability] = useState("");
   const [code, setCode] = useState("");
+  const [verificationSucceeded, setVerificationSucceeded] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
-  const [stage, setStage] = useState<"verify" | "password" | "complete">("verify");
+  const [stage, setStage] = useState<"verify" | "password" | "complete">(
+    "verify",
+  );
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [resendSeconds, setResendSeconds] = useState(0);
+  const completionStarted = useRef(false);
   const isBusy = verify.isPending || resend.isPending || complete.isPending;
 
   useEffect(() => {
     if (resendSeconds <= 0) return;
-    const timer = window.setTimeout(() => setResendSeconds((seconds) => seconds - 1), 1000);
+    const timer = window.setTimeout(
+      () => setResendSeconds((seconds) => seconds - 1),
+      1000,
+    );
     return () => window.clearTimeout(timer);
   }, [resendSeconds]);
 
@@ -52,37 +62,30 @@ export function LandlordRegistrationCompletion({ requestId, email, selectedPlan 
     event.preventDefault();
     setError(null);
     setNotice(null);
-    const normalizedCapability = capability.trim();
-    if (!isValidRenterInvitationCapability(normalizedCapability)) {
-      setError(t("invalidCapability"));
-      return;
-    }
     if (!isValidRenterInvitationCode(code)) {
       setError(t("invalidCode"));
       return;
     }
     try {
-      await verify.mutateAsync({ requestId, capabilityToken: normalizedCapability, code });
-      setCapability(normalizedCapability);
-      setCode("");
+      await verify.mutateAsync({ requestId, code });
+      setVerificationSucceeded(true);
+      await new Promise((resolve) => window.setTimeout(resolve, 650));
       setStage("password");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("verificationFailed"));
+      setVerificationSucceeded(false);
+      setError(
+        cause instanceof Error ? cause.message : t("verificationFailed"),
+      );
     }
   };
 
   const resendCode = async () => {
     setError(null);
     setNotice(null);
-    const normalizedCapability = capability.trim();
-    if (!isValidRenterInvitationCapability(normalizedCapability)) {
-      setError(t("invalidCapability"));
-      return;
-    }
     try {
-      await resend.mutateAsync({ requestId, capabilityToken: normalizedCapability });
-      setCapability("");
+      await resend.mutateAsync({ requestId });
       setCode("");
+      setVerificationSucceeded(false);
       setNotice(t("resendQueued"));
       setResendSeconds(60);
     } catch (cause) {
@@ -90,7 +93,6 @@ export function LandlordRegistrationCompletion({ requestId, email, selectedPlan 
         setError(t("resendCooldown", { seconds: cause.retryAfterSeconds }));
         setResendSeconds(cause.retryAfterSeconds);
       } else if (cause instanceof RegistrationInvitationRejectedError) {
-        setCapability("");
         setCode("");
         setError(t("verificationFailed"));
       } else {
@@ -99,8 +101,11 @@ export function LandlordRegistrationCompletion({ requestId, email, selectedPlan 
     }
   };
 
-  const setAccountPassword = async (event: React.FormEvent<HTMLFormElement>) => {
+  const setAccountPassword = async (
+    event: React.FormEvent<HTMLFormElement>,
+  ) => {
     event.preventDefault();
+    if (completionStarted.current) return;
     setError(null);
     if (!isValidRenterActivationPassword(password)) {
       setError(t("passwordRequirements"));
@@ -110,86 +115,162 @@ export function LandlordRegistrationCompletion({ requestId, email, selectedPlan 
       setError(t("passwordMismatch"));
       return;
     }
+    completionStarted.current = true;
     try {
       await complete.mutateAsync({
         requestId,
-        capabilityToken: capability,
+        code,
         password,
         confirmation,
         selectedLandlordPlan: selectedPlan,
       });
-      setCapability("");
       setCode("");
       setPassword("");
       setConfirmation("");
       setStage("complete");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t("completionFailed"));
+    } finally {
+      completionStarted.current = false;
     }
   };
 
   return (
-    <section className="w-full max-w-lg border border-line bg-white p-6 shadow-sm sm:p-8">
-      <div className="mb-6 flex items-center gap-3">
-        <div className="flex size-10 items-center justify-center border border-line bg-surface text-brand-blue">
-          {stage === "complete" ? <CheckCircle2 aria-hidden="true" className="size-5" /> : <MailCheck aria-hidden="true" className="size-5" />}
+    <section className="w-full min-w-0 max-w-lg border border-line bg-white p-6 shadow-sm sm:p-8">
+      {stage === "complete" ? (
+        <div role="status" aria-live="polite" className="mb-6 flex flex-col items-center text-center">
+          <div className="registration-success-circle mb-5 flex size-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-9">
+              <path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" className="registration-success-check" />
+            </svg>
+          </div>
+          <h1 className="text-xl font-bold text-ink">
+            {t(`stages.${stage}.title`)}
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-body">
+            {t(`stages.${stage}.description`, { email })}
+          </p>
         </div>
-        <div>
-          <h1 className="text-xl font-bold text-ink">{t(`stages.${stage}.title`)}</h1>
-          <p className="mt-1 text-sm text-body">{t(`stages.${stage}.description`, { email })}</p>
+      ) : (
+        <div className="mb-6 flex items-center justify-center gap-3">
+          <div className="flex size-10 items-start justify-center text-brand-blue">
+            <MailCheck aria-hidden="true" className="size-5" />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-ink">
+              {t(`stages.${stage}.title`)}
+            </h1>
+            <p className="mt-1 text-sm text-body">
+              {t(`stages.${stage}.description`, { email })}
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       {stage === "verify" && (
         <form onSubmit={verifyEmail} className="space-y-4">
-          <p role="status" className="rounded-lg border border-brand/20 bg-brand-tint/40 p-3 text-xs leading-relaxed text-body">
-            {t("queuedNotice")}
+          <p
+            role="status"
+            className="rounded-lg border border-brand/20 bg-brand-tint/40 p-3 text-xs leading-relaxed text-body"
+          >
+            {t("deliveryNotice", { email })}
           </p>
-          <p className="break-all text-xs text-body">{t("requestReference", { requestId })}</p>
-          <label className="block space-y-1.5 text-sm font-medium text-ink">
-            {t("capabilityLabel")}
-            <Input autoComplete="off" spellCheck={false} value={capability} onChange={(event) => setCapability(event.target.value.trim())} required />
-          </label>
-          <p className="text-xs text-body">{t("capabilityHandling")}</p>
-          <label className="block space-y-1.5 text-sm font-medium text-ink">
-            {t("codeLabel")}
-            <Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} required />
-          </label>
-          <Button type="submit" disabled={isBusy} className="w-full rounded-none">
+          <OtpCodeInput
+            value={code}
+            onChange={(value) => {
+              setCode(value);
+              setVerificationSucceeded(false);
+            }}
+            label={t("codeLabel")}
+            verified={verificationSucceeded}
+            disabled={isBusy}
+          />
+          <Button
+            type="submit"
+            disabled={isBusy}
+            className="w-full rounded-none"
+          >
             {verify.isPending ? t("verifying") : t("verify")}
           </Button>
-          <button type="button" disabled={isBusy || resendSeconds > 0} onClick={resendCode} className="mx-auto flex items-center gap-2 text-sm text-brand-blue underline disabled:cursor-not-allowed disabled:opacity-50">
-            {resend.isPending ? t("resending") : resendSeconds > 0 ? t("resendWait", { seconds: resendSeconds }) : t("resend")}
+          <button
+            type="button"
+            disabled={isBusy || resendSeconds > 0}
+            onClick={resendCode}
+            className="mx-auto flex items-center gap-2 text-sm text-brand-blue underline disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {resend.isPending
+              ? t("resending")
+              : resendSeconds > 0
+                ? t("resendWait", { seconds: resendSeconds })
+                : t("resend")}
           </button>
-          {notice && <p role="status" className="text-sm text-emerald-800">{notice}</p>}
+          {notice && (
+            <p role="status" className="text-sm text-emerald-800">
+              {notice}
+            </p>
+          )}
         </form>
       )}
 
       {stage === "password" && (
         <form onSubmit={setAccountPassword} className="space-y-4">
+          <button
+            type="button"
+            className="text-sm text-brand-blue underline"
+            onClick={() => {
+              setError(null);
+              setStage("verify");
+            }}
+          >
+            {t("changeCode")}
+          </button>
           <label className="block space-y-1.5 text-sm font-medium text-ink">
             {t("passwordLabel")}
-            <Input type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+            <Input
+              type="password"
+              autoComplete="new-password"
+              className="rounded-sm py-5"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+            />
           </label>
           <label className="block space-y-1.5 text-sm font-medium text-ink">
             {t("confirmationLabel")}
-            <Input type="password" autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} required />
+            <Input
+              type="password"
+              autoComplete="new-password"
+              className="rounded-sm py-5"
+              value={confirmation}
+              onChange={(event) => setConfirmation(event.target.value)}
+              required
+            />
           </label>
           <p className="text-xs text-body">{t("passwordRequirements")}</p>
-          <Button type="submit" disabled={isBusy} className="w-full rounded-none">
+          <Button
+            type="submit"
+            disabled={isBusy}
+            className="w-full rounded-sm py-5"
+          >
             {complete.isPending ? t("completing") : t("complete")}
           </Button>
         </form>
       )}
 
       {stage === "complete" && (
-        <div className="space-y-4">
-          <p role="status" className="text-sm text-emerald-800">{t("success")}</p>
-          <Link href="/auth/sign-in" className="block text-center text-sm font-semibold text-brand-blue underline">{t("signIn")}</Link>
-        </div>
+        <Link
+          href="/auth/sign-in"
+          className="block text-center text-sm font-semibold text-brand-blue underline"
+        >
+          {t("signIn")}
+        </Link>
       )}
 
-      {error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-4 text-sm text-red-700">
+          {error}
+        </p>
+      )}
     </section>
   );
 }

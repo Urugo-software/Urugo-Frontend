@@ -14,7 +14,7 @@ import { paginateItems } from "@/utils/pagination";
 import { partitionProperties } from "@/utils/property-groups";
 import { GroupDialog, type GroupDialogRequest } from "./GroupDialog";
 import { GroupList } from "./GroupList";
-import type { ViewMode } from "./PortfolioCard";
+import type { ViewMode } from "@/utils/portfolio-layout";
 import { AddPropertyLink, PropertiesHeader } from "./PropertiesHeader";
 import {
   PropertiesToolbar,

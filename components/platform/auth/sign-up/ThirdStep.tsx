@@ -3,7 +3,6 @@
 import { ArrowLeft, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { GoogleIdentityButton } from "@/components/platform/auth/GoogleIdentityButton";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import type { LandlordPlan } from "@/types/auth";
@@ -13,7 +12,6 @@ import { AUTH_LABEL_CLASS, AUTH_SECONDARY_BUTTON_CLASS } from "../auth-styles";
 type ThirdStepProps = {
   selectedPlan: LandlordPlan;
   onSelectPlan: (plan: LandlordPlan) => void;
-  onCredential: (idToken: string) => void;
   onCreateAccount: () => void;
   pending: boolean;
   creatingAccount: boolean;
@@ -23,7 +21,6 @@ type ThirdStepProps = {
 function ThirdStep({
   selectedPlan,
   onSelectPlan,
-  onCredential,
   onCreateAccount,
   pending,
   creatingAccount,
@@ -31,10 +28,6 @@ function ThirdStep({
 }: ThirdStepProps) {
   const t = useTranslations("auth.signUp.plan");
   const tActions = useTranslations("common.actions");
-  const googleConfigured = Boolean(
-    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim(),
-  );
-
   const plans: LandlordPlan[] = ["LISTING_ONLY", "MANAGED_PLAN"];
 
   return (
@@ -82,18 +75,6 @@ function ThirdStep({
         >
           {creatingAccount ? t("creatingAccount") : t("createAccount")}
         </Button>
-        {googleConfigured && (
-          <>
-            <p className="py-1 text-center text-xs text-faint">
-              {t("orContinueWith")}
-            </p>
-            <GoogleIdentityButton
-              mode="signup_with"
-              onCredential={onCredential}
-              disabled={pending}
-            />
-          </>
-        )}
       </Field>
 
       <Field className="pt-1">

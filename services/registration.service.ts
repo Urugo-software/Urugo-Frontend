@@ -1,4 +1,3 @@
-import type { AxiosError } from "axios";
 import {
   activateRenterInvitationRequest,
   completePublicLandlordRegistrationRequest,
@@ -13,10 +12,27 @@ import {
   type RenterInvitationIdentity,
 } from "@/api/registration.api";
 import type { LandlordPlan } from "@/types/auth";
+import { toUserFacingApiError } from "@/lib/api-error";
 import {
   RegistrationCooldownError,
   RegistrationInvitationRejectedError,
 } from "@/utils/renter-invitation";
+
+function apiStatus(error: unknown): number | undefined {
+  if (typeof error !== "object" || error === null) return undefined;
+  const value = error as { status?: unknown; response?: { status?: unknown } };
+  return typeof value.status === "number" ? value.status
+    : typeof value.response?.status === "number" ? value.response.status
+    : undefined;
+}
+
+function retryAfterSeconds(error: unknown): number {
+  if (typeof error !== "object" || error === null) return 60;
+  const value = error as { retryAfterSeconds?: unknown; response?: { headers?: Record<string, unknown> } };
+  const retryAfter = value.retryAfterSeconds ?? value.response?.headers?.["retry-after"];
+  const seconds = Number(retryAfter);
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : 60;
+}
 
 export interface RenterInvitationQueued {
   requestId: string;
@@ -26,9 +42,10 @@ export interface RenterInvitationQueued {
 export type PublicLandlordRegistrationQueued = RenterInvitationQueued;
 
 function apiMessage(error: unknown, fallback: string): string {
-  const response = (error as AxiosError<{ message?: unknown }> | undefined)
-    ?.response?.data?.message;
-  return typeof response === "string" && response.trim() ? response : fallback;
+  if (error instanceof Error && error.name !== "UserFacingApiError") {
+    return error.message || fallback;
+  }
+  return toUserFacingApiError(error, fallback).message;
 }
 
 function parseQueuedResponse(response: {
@@ -79,13 +96,11 @@ export async function startPublicLandlordRegistration(input: {
 
 export async function verifyPublicLandlordRegistration(input: {
   requestId: string;
-  capabilityToken: string;
   code: string;
 }): Promise<void> {
   try {
     await verifyPublicLandlordRegistrationRequest(
       input.requestId,
-      input.capabilityToken,
       input.code,
     );
   } catch (error) {
@@ -95,18 +110,14 @@ export async function verifyPublicLandlordRegistration(input: {
 
 export async function resendPublicLandlordRegistration(input: {
   requestId: string;
-  capabilityToken: string;
 }): Promise<void> {
   try {
-    await resendPublicLandlordRegistrationRequest(input.requestId, input.capabilityToken);
+    await resendPublicLandlordRegistrationRequest(input.requestId);
   } catch (error) {
-    const axiosError = error as AxiosError;
-    const retryAfter = axiosError.response?.headers?.["retry-after"];
-    if (axiosError.response?.status === 429) {
-      const seconds = Number(retryAfter);
-      throw new RegistrationCooldownError(Number.isFinite(seconds) && seconds > 0 ? seconds : 60);
+    if (apiStatus(error) === 429) {
+      throw new RegistrationCooldownError(retryAfterSeconds(error));
     }
-    if (axiosError.response?.status === 400) {
+    if (apiStatus(error) === 400) {
       throw new RegistrationInvitationRejectedError();
     }
     throw new Error(apiMessage(error, "We could not request another verification email."));
@@ -115,7 +126,7 @@ export async function resendPublicLandlordRegistration(input: {
 
 export async function completePublicLandlordRegistration(input: {
   requestId: string;
-  capabilityToken: string;
+  code: string;
   password: string;
   confirmation: string;
   selectedLandlordPlan: LandlordPlan;
@@ -123,7 +134,7 @@ export async function completePublicLandlordRegistration(input: {
   try {
     await completePublicLandlordRegistrationRequest(
       input.requestId,
-      input.capabilityToken,
+      input.code,
       input.password,
       input.confirmation,
       input.selectedLandlordPlan,
@@ -170,13 +181,10 @@ export async function resendRenterInvitation(input: {
   try {
     await resendRenterInvitationRequest(input.requestId, input.capabilityToken);
   } catch (error) {
-    const axiosError = error as AxiosError;
-    const retryAfter = axiosError.response?.headers?.["retry-after"];
-    if (axiosError.response?.status === 429) {
-      const seconds = Number(retryAfter);
-      throw new RegistrationCooldownError(Number.isFinite(seconds) && seconds > 0 ? seconds : 60);
+    if (apiStatus(error) === 429) {
+      throw new RegistrationCooldownError(retryAfterSeconds(error));
     }
-    if (axiosError.response?.status === 400) {
+    if (apiStatus(error) === 400) {
       throw new RegistrationInvitationRejectedError();
     }
     throw new Error(apiMessage(error, "We could not request another invitation email."));

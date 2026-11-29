@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Card } from "@/components/ui/card";
-import { cardLayout } from "@/components/dashboard/landlord/properties/PortfolioCard";
+import { cardLayout } from "@/utils/portfolio-layout";
 
 export default async function PropertiesLoading() {
   const t = await getTranslations("landlord.pages");

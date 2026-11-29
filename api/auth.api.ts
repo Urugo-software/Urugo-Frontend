@@ -4,13 +4,7 @@ import type { LandlordPlan } from "@/types/auth";
 
 export interface GoogleAuthInput {
   idToken: string;
-  intent: "sign_in" | "register";
-  selectedLandlordPlan?: LandlordPlan;
-  profile?: {
-    name: string;
-    phoneNumber: string;
-    nationalId: string;
-  };
+  intent: "sign_in";
 }
 
 export const loginUserService = (credentials: LoginProps) =>

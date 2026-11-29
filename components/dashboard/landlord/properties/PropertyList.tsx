@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { LandlordPropertyItem } from "@/types/landlord";
-import { cardLayout, type ViewMode } from "./PortfolioCard";
+import { cardLayout, type ViewMode } from "@/utils/portfolio-layout";
 import { PropertyCard } from "./PropertyCard";
 
 export function PropertyList({ properties, mode = "grid", renderMembershipActions }: {

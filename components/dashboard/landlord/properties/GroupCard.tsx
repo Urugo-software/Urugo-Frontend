@@ -9,7 +9,8 @@ import type { AppLocale } from "@/i18n/config";
 import { formatRwfLocalized } from "@/i18n/formatting";
 import type { LandlordPropertyItem, PropertyGroup } from "@/types/landlord";
 import { summarizeGroup } from "@/utils/property-groups";
-import { PortfolioCard, type ViewMode } from "./PortfolioCard";
+import { PortfolioCard } from "./PortfolioCard";
+import type { ViewMode } from "@/utils/portfolio-layout";
 
 export type GroupAction = "rename" | "cover" | "delete";
 

@@ -5,7 +5,7 @@ import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Building2, Plus, SearchX } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ViewMode } from "@/components/dashboard/landlord/properties/PortfolioCard";
+import type { ViewMode } from "@/utils/portfolio-layout";
 import { DashboardSearchInput } from "@/components/shared/DashboardSearchInput";
 import { Pagination } from "@/components/shared/Pagination";
 import { ViewModeToggle } from "@/components/shared/ViewModeToggle";

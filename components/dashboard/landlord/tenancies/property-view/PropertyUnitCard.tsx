@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, BedDouble, Images, Phone, ShieldCheck, UserPlus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import type { ViewMode } from "@/components/dashboard/landlord/properties/PortfolioCard";
+import type { ViewMode } from "@/utils/portfolio-layout";
 import { PropertyCover } from "@/components/dashboard/landlord/properties/PropertyCover";
 import type { AppLocale } from "@/i18n/config";
 import { formatRwfLocalized } from "@/i18n/formatting";

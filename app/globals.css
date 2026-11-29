@@ -200,6 +200,32 @@ body {
   font-family: var(--font-merriweather), Georgia, Cambria, "Times New Roman", Times, serif;
 }
 
+@keyframes registration-success-circle {
+  from { opacity: 0; transform: scale(0.82); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes registration-success-check {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+.registration-success-circle {
+  animation: registration-success-circle 280ms ease-out both;
+}
+
+.registration-success-check {
+  stroke-dasharray: 24;
+  animation: registration-success-check 360ms 180ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .registration-success-circle,
+  .registration-success-check {
+    animation: none;
+  }
+}
+
 /* Print Styles for Lease Agreements & Multi-Page Documents */
 @media print {
   @page {

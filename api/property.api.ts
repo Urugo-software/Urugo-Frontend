@@ -1,4 +1,5 @@
 import api, { AxiosErrorHandler } from "@/lib/axios";
+import { normalizeApiBaseUrl } from "@/lib/api-url";
 
 export interface PublicPropertyListParams {
   page?: number;
@@ -75,8 +76,7 @@ export interface PublicPropertyDetailResponse {
   data: BackendPublicProperty;
 }
 
-const SERVER_API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+const SERVER_API_BASE_URL = normalizeApiBaseUrl(process.env.NEXT_PUBLIC_API_URL);
 
 /** Server rendered property route request with its existing 400/404 semantics. */
 export async function fetchPublicPropertyPageById(
