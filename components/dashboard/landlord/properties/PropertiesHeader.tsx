@@ -71,7 +71,7 @@ export function PropertiesHeader({
         <AddPropertyLink compactOnMobile />
       </div>
 
-      <p className="col-span-2 text-sm text-body sm:col-span-1">
+      <p className="col-span-2 text-sm md:text-[15px] text-body sm:col-span-1">
         {serviceMode === "listing_only"
           ? t("listingOnlySubtitle")
           : t("managedSubtitle")}

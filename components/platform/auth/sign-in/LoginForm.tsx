@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -46,8 +46,9 @@ export function LoginForm({
     mode: "onTouched",
   });
 
-  const { mutate, isPending } = useLogin();
+  const { mutate, isPending, isNavigating } = useLogin();
   const googleAuth = useGoogleAuth();
+  const isSigningIn = isPending || isNavigating || googleAuth.isPending || googleAuth.isNavigating;
 
   const onSubmit = (data: LoginProps) => {
     mutate({
@@ -68,7 +69,7 @@ export function LoginForm({
 
         <FieldGroup
           className="gap-4 sm:gap-5"
-          aria-busy={isPending || googleAuth.isPending}
+          aria-busy={isSigningIn}
         >
           <Field data-invalid={Boolean(errors.identifier) || undefined}>
             <FieldLabel htmlFor="identifier" className={AUTH_LABEL_CLASS}>
@@ -78,7 +79,7 @@ export function LoginForm({
               id="identifier"
               type="text"
               autoComplete="username"
-              disabled={isPending || googleAuth.isPending}
+              disabled={isSigningIn}
               placeholder={t("identifierPlaceholder")}
               aria-invalid={Boolean(errors.identifier)}
               aria-describedby={
@@ -116,7 +117,7 @@ export function LoginForm({
                 id="password"
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
-                disabled={isPending || googleAuth.isPending}
+                disabled={isSigningIn}
                 placeholder={t("passwordPlaceholder")}
                 aria-invalid={Boolean(errors.password)}
                 aria-describedby={
@@ -129,7 +130,7 @@ export function LoginForm({
               />
               <button
                 type="button"
-                disabled={isPending || googleAuth.isPending}
+                disabled={isSigningIn}
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={
                   showPassword ? t("hidePassword") : t("showPassword")
@@ -154,10 +155,17 @@ export function LoginForm({
           <Field className="pt-1">
             <Button
               type="submit"
-              disabled={isPending || googleAuth.isPending}
+              disabled={isSigningIn}
               className={AUTH_PRIMARY_BUTTON_CLASS}
             >
-              {isPending ? t("submitting") : t("submit")}
+              {isSigningIn ? (
+                <span className="inline-flex items-center justify-center gap-2">
+                  <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                  {t("submitting")}
+                </span>
+              ) : (
+                t("submit")
+              )}
             </Button>
           </Field>
 
@@ -168,7 +176,7 @@ export function LoginForm({
           <Field>
             <GoogleIdentityButton
               mode="signin_with"
-              disabled={isPending || googleAuth.isPending}
+              disabled={isSigningIn}
               onCredential={(idToken) =>
                 googleAuth.mutate({ idToken, intent: "sign_in" })
               }
