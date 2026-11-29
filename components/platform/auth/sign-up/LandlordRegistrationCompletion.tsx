@@ -25,12 +25,16 @@ type Props = {
   requestId: string;
   email: string;
   selectedPlan: LandlordPlan;
+  emailStatus?: "QUEUED" | "RESENT" | "COOLDOWN";
+  retryAfterSeconds?: number;
 };
 
 export function LandlordRegistrationCompletion({
   requestId,
   email,
   selectedPlan,
+  emailStatus = "QUEUED",
+  retryAfterSeconds = 0,
 }: Props) {
   const t = useTranslations("auth.landlordRegistration");
   const verify = useVerifyPublicLandlordRegistration();
@@ -44,8 +48,14 @@ export function LandlordRegistrationCompletion({
     "verify",
   );
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [resendSeconds, setResendSeconds] = useState(0);
+  const [notice, setNotice] = useState<string | null>(() =>
+    emailStatus === "RESENT"
+      ? t("registrationResumed")
+      : emailStatus === "COOLDOWN"
+        ? t("registrationResumeCooldown")
+        : null,
+  );
+  const [resendSeconds, setResendSeconds] = useState(retryAfterSeconds);
   const completionStarted = useRef(false);
   const isBusy = verify.isPending || resend.isPending || complete.isPending;
 
@@ -209,6 +219,12 @@ export function LandlordRegistrationCompletion({
               {notice}
             </p>
           )}
+          <Link
+            href="/auth/sign-in"
+            className="block text-center text-sm text-body underline"
+          >
+            {t("signIn")}
+          </Link>
         </form>
       )}
 

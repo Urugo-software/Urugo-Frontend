@@ -14,6 +14,11 @@ import {
 import type { LandlordPlan } from "@/types/auth";
 import { toUserFacingApiError } from "@/lib/api-error";
 import {
+  mapRegistrationStartResponse,
+  type RegistrationStartEmailStatus,
+  type RegistrationStartResult,
+} from "@/mappers/registration.mapper";
+import {
   RegistrationCooldownError,
   RegistrationInvitationRejectedError,
 } from "@/utils/renter-invitation";
@@ -39,7 +44,9 @@ export interface RenterInvitationQueued {
   emailStatus: "QUEUED";
 }
 
-export type PublicLandlordRegistrationQueued = RenterInvitationQueued;
+export interface PublicLandlordRegistrationQueued extends Omit<RegistrationStartResult, "emailStatus"> {
+  emailStatus: RegistrationStartEmailStatus;
+}
 
 function apiMessage(error: unknown, fallback: string): string {
   if (error instanceof Error && error.name !== "UserFacingApiError") {
@@ -48,18 +55,19 @@ function apiMessage(error: unknown, fallback: string): string {
   return toUserFacingApiError(error, fallback).message;
 }
 
-function parseQueuedResponse(response: {
-  data?: { success?: unknown; data?: { requestId?: unknown; emailStatus?: unknown } };
-}): RenterInvitationQueued {
-  const payload = response.data?.data;
-  if (
-    response.data?.success !== true ||
-    typeof payload?.requestId !== "string" ||
-    payload.emailStatus !== "QUEUED"
-  ) {
-    throw new Error("The invitation could not be confirmed. Check for an existing invitation before trying again.");
+function parseQueuedResponse(response: unknown): RenterInvitationQueued;
+function parseQueuedResponse(response: unknown, allowResume: true): PublicLandlordRegistrationQueued;
+function parseQueuedResponse(
+  response: unknown,
+  allowResume = false,
+): RenterInvitationQueued | PublicLandlordRegistrationQueued {
+  const mapped = mapRegistrationStartResponse(response, allowResume);
+  if (!mapped) {
+    throw new Error(
+      "We could not continue registration. If you already have an account, sign in or reset your password. If you started registration earlier, try again using the same email address.",
+    );
   }
-  return { requestId: payload.requestId, emailStatus: "QUEUED" };
+  return mapped as RenterInvitationQueued | PublicLandlordRegistrationQueued;
 }
 
 export async function startLandlordRenterInvitation(input: {
@@ -73,7 +81,6 @@ export async function startLandlordRenterInvitation(input: {
     );
     return parseQueuedResponse(response);
   } catch (error) {
-    if (error instanceof Error && error.message.startsWith("The invitation could not be confirmed")) throw error;
     throw new Error(apiMessage(error, "We could not start the invitation. Please try again."));
   }
 }
@@ -87,9 +94,8 @@ export async function startPublicLandlordRegistration(input: {
       input.identity,
       input.idempotencyKey,
     );
-    return parseQueuedResponse(response);
+    return parseQueuedResponse(response, true);
   } catch (error) {
-    if (error instanceof Error && error.message.startsWith("The invitation could not be confirmed")) throw error;
     throw new Error(apiMessage(error, "We could not start your registration. Please try again."));
   }
 }
@@ -157,7 +163,6 @@ export async function startAdminRenterInvitation(input: {
     );
     return parseQueuedResponse(response);
   } catch (error) {
-    if (error instanceof Error && error.message.startsWith("The invitation could not be confirmed")) throw error;
     throw new Error(apiMessage(error, "We could not start the invitation. Please try again."));
   }
 }
