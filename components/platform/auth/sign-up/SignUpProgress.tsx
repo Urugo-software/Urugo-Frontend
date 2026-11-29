@@ -65,7 +65,7 @@ export function SignUpProgress({
                     })}
                     className={cn(
                       circleClassName,
-                      "cursor-pointer hover:bg-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
+                      "cursor-pointer hover:bg-brand/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
                     )}
                   >
                     <Icon

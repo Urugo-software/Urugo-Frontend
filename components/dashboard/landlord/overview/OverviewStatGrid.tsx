@@ -20,14 +20,29 @@ const ACCENT_VALUE: Record<
   danger: "text-red-600",
 };
 
-export function OverviewStatGrid({ items }: { items: OverviewStatCardItem[] }) {
+interface OverviewStatGridProps {
+  items: OverviewStatCardItem[];
+  textSize?: "default" | "listing";
+}
+
+export function OverviewStatGrid({
+  items,
+  textSize = "default",
+}: OverviewStatGridProps) {
+  const supportingTextSize =
+    textSize === "listing" ? "text-[13px] sm:text-sm" : "text-xs";
+  const helperTextSize =
+    textSize === "listing" ? "text-[13px] sm:text-sm" : "text-[13px]";
+
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
       {items.map((item) => {
         const content = (
           <div className="flex h-full flex-col justify-between border border-line bg-white p-5.5 shadow-2xs transition-colors hover:border-ink/25 sm:p-6">
             <div className="flex items-start justify-between gap-3">
-              <span className="text-xs font-semibold uppercase leading-snug tracking-wider text-faint">
+              <span
+                className={`${supportingTextSize} font-semibold uppercase leading-snug tracking-wider text-faint`}
+              >
                 {item.label}
               </span>
               {item.href && (
@@ -58,7 +73,9 @@ export function OverviewStatGrid({ items }: { items: OverviewStatCardItem[] }) {
                 </div>
               )}
 
-              <p className="mt-3 text-[13px] leading-relaxed text-body">
+              <p
+                className={`mt-3 ${helperTextSize} leading-relaxed tracking-wide text-body`}
+              >
                 {item.helper}
               </p>
             </div>

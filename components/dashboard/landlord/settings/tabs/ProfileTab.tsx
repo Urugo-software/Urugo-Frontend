@@ -73,8 +73,7 @@ export function ProfileTab({ onSave }: { onSave: () => void }) {
             className="h-10 rounded-none"
             aria-invalid={!!errors.fullName}
             {...register("fullName", {
-              validate: (v) =>
-                v.trim().length >= 2 || t("fullNameRequired"),
+              validate: (v) => v.trim().length >= 2 || t("fullNameRequired"),
             })}
           />
           <FieldError>{errors.fullName?.message}</FieldError>

@@ -12,7 +12,11 @@ export type LandlordRegistrationIdentity = RenterInvitationIdentity;
 export interface RenterInvitationStartResponse {
   success: true;
   message: string;
-  data: { requestId: string; emailStatus: "QUEUED" };
+  data: {
+    requestId: string;
+    emailStatus: "QUEUED" | "RESENT" | "COOLDOWN";
+    retryAfterSeconds?: number;
+  };
 }
 
 export interface RegistrationActionResponse {

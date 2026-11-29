@@ -8,6 +8,7 @@ import {
   isValidPassword,
   isValidTelephone,
 } from "../utils/auth-helpers.ts";
+import { toLandlordServiceMode } from "../mappers/landlord-plan.mapper.ts";
 
 test("getPostLoginRoute maps backend account roles to their dashboards", () => {
   assert.equal(getPostLoginRoute("ADMIN"), "/admin");
@@ -17,6 +18,12 @@ test("getPostLoginRoute maps backend account roles to their dashboards", () => {
   assert.equal(getPostLoginRoute("HOME_SEEKER"), "/home-seeker");
   assert.equal(getPostLoginRoute(undefined), "/landlord");
   assert.equal(getPostLoginRoute(""), "/landlord");
+});
+
+test("landlord service mode follows the selected account plan", () => {
+  assert.equal(toLandlordServiceMode("LISTING_ONLY"), "listing_only");
+  assert.equal(toLandlordServiceMode("MANAGED_PLAN"), "managed");
+  assert.equal(toLandlordServiceMode(null), null);
 });
 
 test("isValidEmail validates standard email addresses cleanly", () => {
@@ -43,11 +50,14 @@ test("isValidPassword matches backend password requirements", () => {
   assert.equal(isValidPassword("Urugo space1!"), false);
 });
 
-test("isValidNationalId checks non-empty compact ID length", () => {
+test("isValidNationalId accepts exactly 16 numeric digits", () => {
   assert.equal(isValidNationalId("1 1990 8 0012345 0 12"), true);
-  assert.equal(isValidNationalId("AB123456"), true);
+  assert.equal(isValidNationalId("AB12345678901234"), false);
+  assert.equal(isValidNationalId("1234"), false);
+  assert.equal(isValidNationalId("123456789012345"), false);
+  assert.equal(isValidNationalId("12345678901234567"), false);
+  assert.equal(isValidNationalId("12345678901234-6"), false);
   assert.equal(isValidNationalId("   "), false);
-  assert.equal(isValidNationalId("12345"), false);
 });
 
 test("formatPhotoFileSize formats bytes, KB, and MB safely", () => {

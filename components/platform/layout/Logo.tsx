@@ -10,7 +10,7 @@ function Logo() {
     <Link
       href="/"
       aria-label={t("logoAria")}
-      className="inline-flex items-center text-xl font-extrabold tracking-tight text-brand transition-colors hover:text-brand-deep"
+      className="inline-flex items-center text-xl font-extrabold tracking-tight text-brand transition-colors "
     >
       URUGO
     </Link>
