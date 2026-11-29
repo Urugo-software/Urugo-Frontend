@@ -66,7 +66,10 @@ export function LoginForm({
       <div className="flex flex-col gap-6 sm:gap-7">
         <LoginFormHeader />
 
-        <FieldGroup className="gap-4 sm:gap-5" aria-busy={isPending || googleAuth.isPending}>
+        <FieldGroup
+          className="gap-4 sm:gap-5"
+          aria-busy={isPending || googleAuth.isPending}
+        >
           <Field data-invalid={Boolean(errors.identifier) || undefined}>
             <FieldLabel htmlFor="identifier" className={AUTH_LABEL_CLASS}>
               {t("identifierLabel")}
@@ -166,7 +169,9 @@ export function LoginForm({
             <GoogleIdentityButton
               mode="signin_with"
               disabled={isPending || googleAuth.isPending}
-              onCredential={(idToken) => googleAuth.mutate({ idToken, intent: "sign_in" })}
+              onCredential={(idToken) =>
+                googleAuth.mutate({ idToken, intent: "sign_in" })
+              }
             />
           </Field>
 

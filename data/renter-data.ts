@@ -14,7 +14,7 @@ export const mockRenterProfile: RenterProfile = {
   unitNumber: "A-03",
   propertyName: "Kimironko Heights",
   emergencyContactName: "Marie Claire Uwera",
-  emergencyContactPhone: "+250 788 990 112",
+  emergencyContactPhone: "Phone number",
 };
 
 export const mockRenterProperty: RenterProperty = {
