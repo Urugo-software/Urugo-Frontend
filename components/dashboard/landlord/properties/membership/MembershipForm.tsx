@@ -8,6 +8,7 @@ import { Controller, type UseFormReturn } from "react-hook-form";
 import toast from "react-hot-toast";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { useLandlordProperties } from "@/store/landlord-properties.store";
+import { assignPropertiesToGroup } from "@/services/landlord-properties.service";
 import { partitionProperties } from "@/utils/property-groups";
 import type { MembershipRequest } from "./MembershipDialog";
 import { PropertyChecklist } from "./PropertyChecklist";
@@ -29,7 +30,7 @@ export default function MembershipForm({ request, form, formRef, selectedPropert
 }) {
   const t = useTranslations("landlord.properties.membership");
   const formId = useId();
-  const { groups, properties, changeMembership } = useLandlordProperties();
+  const { groups, properties } = useLandlordProperties();
   const { kind, propertyId } = request;
   const sourceId = request.kind === "add" ? null : request.fromGroupId;
   const fixedTargetId = request.kind === "add" ? request.toGroupId : undefined;
@@ -40,13 +41,14 @@ export default function MembershipForm({ request, form, formRef, selectedPropert
   const groupName = groups.find((group) => group.id === (fixedTargetId ?? sourceId))?.name;
   const Modal = kind === "remove" ? AlertDialog : Dialog;
 
-  function submit(fields: MembershipValues) {
+  async function submit(fields: MembershipValues) {
     const toGroupId = kind === "remove" ? null : fields.toGroupId;
-    const result = changeMembership({ propertyIds: fields.propertyIds, fromGroupId: sourceId, toGroupId });
+const result: { completed: number; failed: number; error?: string | undefined } = await assignPropertiesToGroup(fields.propertyIds, toGroupId);
     if ("error" in result) {
-      toast.error(result.error, feedback);
+      toast.error(result.error ?? "Failed to update property groups.");
       return;
-    } else if (kind === "remove") {
+    }
+    if (kind === "remove") {
       toast.success(
         t("toastRemoved", {
           propertyName: propertyName ?? t("fallbackThePropertyCap"),
@@ -58,9 +60,9 @@ export default function MembershipForm({ request, form, formRef, selectedPropert
         groups.find((group) => group.id === toGroupId)?.name ??
         t("fallbackDestination");
       const subject =
-        result.count === 1
+        result.completed === 1
           ? (propertyName ?? t("oneProperty"))
-          : t("countProperties", { count: result.count });
+          : t("countProperties", { count: result.completed });
       toast.success(
         t(kind === "add" ? "toastAdded" : "toastMoved", {
           subject,

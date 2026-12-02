@@ -163,6 +163,7 @@ test("summarizeGroup aggregates mixed standalone and multi-unit properties clean
       monthlyRevenueRwf: 500000,
       collectedRentThisMonthRwf: 500000,
       status: "Occupied",
+      occupancyStatus: "Occupied",
     },
   ]);
 

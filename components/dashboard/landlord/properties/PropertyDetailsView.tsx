@@ -29,6 +29,11 @@ import { formatRwfLocalized } from "@/i18n/formatting";
 import { cn } from "@/lib/utils";
 import { useLandlordProperties } from "@/store/landlord-properties.store";
 import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
+import {
+  useRemoveLandlordProperty,
+  useUpdateLandlordPropertyStatus,
+} from "@/hooks/query/landlord-properties.hooks";
+import { listingStatusToAvailabilityStatus } from "@/mappers/landlord-property.mapper";
 import type { ListingStatus } from "@/types/landlord";
 import { formatPropertyRent } from "@/utils/format";
 
@@ -63,6 +68,8 @@ export function PropertyDetailsView({ propertyId }: { propertyId: string }) {
   const router = useRouter();
   const { properties, groups, updatePropertyListingStatus, deleteProperty } =
     useLandlordProperties();
+  const updateStatusMutation = useUpdateLandlordPropertyStatus();
+  const removePropertyMutation = useRemoveLandlordProperty();
   const serviceMode = useLandlordWorkspace((s) => s.serviceMode);
   const property = properties.find((p) => p.id === propertyId);
 
@@ -108,15 +115,40 @@ export function PropertyDetailsView({ propertyId }: { propertyId: string }) {
       ? selectedImage
       : gallery[0];
   const listingStatus: ListingStatus =
-    property.listingStatus ??
-    (property.status === "Occupied" ? "Rented" : "Published");
+    property.listingStatus ?? "Published";
   const listingStatusLabel =
     listingStatus === "Rented" ? tStatuses("rentedBadge") : listingStatus;
   const rent = formatPropertyRent(property);
 
-  const setStatus = (nextStatus: ListingStatus, message: string) => {
-    updatePropertyListingStatus(property.id, nextStatus);
-    toast.success(message);
+  const isLifecyclePending =
+    updateStatusMutation.isPending || removePropertyMutation.isPending;
+
+  const setStatus = async (nextStatus: ListingStatus, message: string) => {
+    const status = listingStatusToAvailabilityStatus[nextStatus];
+    if (!status) return;
+
+    try {
+      await updateStatusMutation.mutateAsync({ id: property.id, status });
+      updatePropertyListingStatus(property.id, nextStatus);
+      toast.success(message);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : t("lifecycleUpdateError"),
+      );
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    try {
+      await removePropertyMutation.mutateAsync(property.id);
+      deleteProperty(property.id);
+      toast.success(t("toastDeleted", { name: property.name }));
+      router.push("/landlord/properties");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : t("deletePropertyError"),
+      );
+    }
   };
 
   return (
@@ -336,6 +368,7 @@ export function PropertyDetailsView({ propertyId }: { propertyId: string }) {
                 <Button
                   type="button"
                   onClick={() => setStatus("Published", t("toastPublished"))}
+                  disabled={isLifecyclePending}
                   className="w-full cursor-pointer justify-start rounded-none text-xs"
                 >
                   <CheckCircle2 aria-hidden="true" className="size-4" />
@@ -348,6 +381,7 @@ export function PropertyDetailsView({ propertyId }: { propertyId: string }) {
                   type="button"
                   variant="outline"
                   onClick={() => setStatus("Paused", t("toastPaused"))}
+                  disabled={isLifecyclePending}
                   className="w-full cursor-pointer justify-start rounded-none text-xs"
                 >
                   <PauseCircle aria-hidden="true" className="size-4" />
@@ -355,11 +389,12 @@ export function PropertyDetailsView({ propertyId }: { propertyId: string }) {
                 </Button>
               )}
 
-              {listingStatus !== "Rented" && (
+              {property.mode === "STANDALONE" && listingStatus !== "Rented" && (
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => setStatus("Rented", t("toastRented"))}
+                  disabled={isLifecyclePending}
                   className="w-full cursor-pointer justify-start rounded-none text-xs"
                 >
                   <Building2 aria-hidden="true" className="size-4" />
@@ -372,6 +407,7 @@ export function PropertyDetailsView({ propertyId }: { propertyId: string }) {
                   type="button"
                   variant="outline"
                   onClick={() => setStatus("Archived", t("toastArchived"))}
+                  disabled={isLifecyclePending}
                   className="w-full cursor-pointer justify-start rounded-none text-xs"
                 >
                   <Archive aria-hidden="true" className="size-4" />
@@ -385,6 +421,7 @@ export function PropertyDetailsView({ propertyId }: { propertyId: string }) {
                 type="button"
                 variant="destructive"
                 onClick={() => setConfirmDelete(true)}
+                disabled={isLifecyclePending}
                 className="w-full cursor-pointer justify-start rounded-none text-xs"
               >
                 <Trash2 aria-hidden="true" className="size-4" />
@@ -440,14 +477,13 @@ export function PropertyDetailsView({ propertyId }: { propertyId: string }) {
             <Button
               type="button"
               variant="destructive"
-              onClick={() => {
-                deleteProperty(property.id);
-                toast.success(t("toastDeleted", { name: property.name }));
-                router.push("/landlord/properties");
-              }}
+              onClick={() => void handleConfirmDelete()}
+              disabled={isLifecyclePending}
               className="cursor-pointer rounded-none"
             >
-              {t("confirmDelete")}
+              {removePropertyMutation.isPending
+                ? t("deletingProperty")
+                : t("confirmDelete")}
             </Button>
           </>
         }

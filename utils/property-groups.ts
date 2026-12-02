@@ -57,7 +57,7 @@ export function summarizeGroup(members: LandlordPropertyItem[]) {
       occupiedUnits += member.occupiedUnits ?? 0;
     } else {
       totalUnits += 1;
-      if (member.status === "Occupied") occupiedUnits += 1;
+      if (member.occupancyStatus === "Occupied") occupiedUnits += 1;
     }
 
     const expectedVal = member.expectedMonthlyRentRwf ?? member.monthlyRevenueRwf;

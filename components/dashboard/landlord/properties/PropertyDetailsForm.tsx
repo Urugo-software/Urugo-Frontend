@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
@@ -20,12 +20,41 @@ import { cn } from "@/lib/utils";
 import { useLandlordProperties } from "@/store/landlord-properties.store";
 import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
 import type { LandlordPropertyItem, ListingStatus } from "@/types/landlord";
+import {
+  uploadPendingPropertyPhotos,
+} from "@/services/landlord-properties.service";
+import {
+  listingStatusToAvailabilityStatus,
+  toPropertyWritePayload,
+} from "@/mappers/landlord-property.mapper";
+import {
+  useCreateLandlordProperty,
+  useLandlordPropertyDetail,
+  useUpdateLandlordProperty,
+  useUpdateLandlordPropertyStatus,
+} from "@/hooks/query/landlord-properties.hooks";
+import {
+  existingPhotosToGalleryItems,
+  type PropertyGalleryItem,
+} from "@/utils/property-gallery";
+import {
+  PROPERTY_IMAGE_ERROR_KEYS,
+  validatePropertyImageBatch,
+} from "@/utils/property-image-validation";
+import {
+  normalizeRwandaDistrict,
+  RWANDA_DISTRICTS,
+} from "@/utils/rwanda-districts";
 import { GroupDialog } from "./GroupDialog";
 import { PropertyGalleryField } from "./PropertyGalleryField";
 
 interface PropertyFields {
   name: string;
-  location: string;
+  address: string;
+  city: string;
+  province: string;
+  district: string;
+  sector: string;
   type: LandlordPropertyItem["type"];
   expectedRent: string;
   securityDeposit: string;
@@ -37,7 +66,7 @@ interface PropertyFields {
   listingStatus: ListingStatus;
   hasUnits: boolean;
   groupId: string;
-  gallery: string[];
+  gallery: PropertyGalleryItem[];
 }
 
 const AMENITY_OPTIONS = [
@@ -74,18 +103,25 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
   const tTypes = useTranslations("landlord.properties.types");
   const tStatuses = useTranslations("landlord.properties.statuses");
   const tAmenities = useTranslations("landlord.properties.amenities");
+  const tGallery = useTranslations("landlord.properties.gallery");
   const router = useRouter();
   const serviceMode = useLandlordWorkspace((s) => s.serviceMode);
   const { groups, saveProperty } = useLandlordProperties();
   const currentGroup = groups.find((g) => g.id === property?.groupId);
   const [creatingGroup, setCreatingGroup] = useState(false);
+  const [galleryError, setGalleryError] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const createPropertyMutation = useCreateLandlordProperty();
+  const updatePropertyMutation = useUpdateLandlordProperty();
+  const updateStatusMutation = useUpdateLandlordPropertyStatus();
 
-  const initialGallery =
+  const initialGallery = existingPhotosToGalleryItems(
     property?.gallery && property.gallery.length > 0
       ? property.gallery
       : property?.image
         ? [property.image]
-        : [];
+        : [],
+  );
 
   const {
     register,
@@ -98,7 +134,14 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
   } = useForm<PropertyFields>({
     defaultValues: {
       name: property?.name ?? "",
-      location: property?.location ?? "",
+      address:
+        property?.address ??
+        property?.location?.split(",")[0]?.trim() ??
+        "",
+      city: property?.city?.trim() || "Kigali",
+      province: property?.province?.trim() || "Kigali City",
+      district: normalizeRwandaDistrict(property?.district),
+      sector: property?.sector ?? "",
       type: property?.type ?? "HOUSE",
       groupId: currentGroup?.id ?? "",
       hasUnits: property?.hasUnits ?? false,
@@ -119,6 +162,9 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
   const watchedHasUnits = useWatch({ control, name: "hasUnits" });
   const isMultiUnit = property ? property.hasUnits : watchedHasUnits;
 
+  // Track the initial listingStatus from the property DTO to preserve original backend status
+  const initialListingStatus = useMemo(() => property?.listingStatus ?? "Published", [property]);
+
   function parseOptionalNumber(raw: string): number | undefined {
     const trimmed = raw.trim();
     if (!trimmed) return undefined;
@@ -126,32 +172,27 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
     return Number.isFinite(num) ? num : undefined;
   }
 
-  function submit(values: PropertyFields) {
-    const hasUnits = property?.hasUnits ?? values.hasUnits;
-    const saved = saveProperty(
-      {
-        name: values.name.trim(),
-        type: values.type,
-        location: values.location.trim(),
-        groupId: serviceMode === "managed" ? values.groupId || null : null,
-        image: values.gallery[0],
-        gallery: values.gallery,
-        expectedMonthlyRentRwf: hasUnits
-          ? undefined
-          : parseOptionalNumber(values.expectedRent),
-        securityDepositRwf: parseOptionalNumber(values.securityDeposit),
-        bedrooms: parseOptionalNumber(values.bedrooms),
-        bathrooms: parseOptionalNumber(values.bathrooms),
-        availableFrom: values.availableFrom || undefined,
-        description: values.description.trim() || undefined,
-        amenities: values.amenities,
-        listingStatus: values.listingStatus,
-        hasUnits,
-      },
-      property?.id,
-    );
+  async function submit(values: PropertyFields) {
+    const isNew = !property?.id;
+    const hasUnits = property ? property.hasUnits : values.hasUnits;
+    const amenityFlags = {
+      hasParking: values.amenities.includes("Parking"),
+      hasWifi: values.amenities.includes("WiFi"),
+      securityIncluded: values.amenities.includes("24/7 Security"),
+    };
+    const initialAmenityFlags = {
+      hasParking: property?.amenities?.includes("Parking") ?? false,
+      hasWifi: property?.amenities?.includes("WiFi") ?? false,
+      securityIncluded:
+        property?.amenities?.includes("24/7 Security") ?? false,
+    };
+    setGalleryError(null);
 
-    if (!saved) {
+    if (
+      serviceMode === "managed" &&
+      values.groupId &&
+      !groups.some((group) => group.id === values.groupId)
+    ) {
       setError(
         "groupId",
         { message: t("groupUnavailableError") },
@@ -160,15 +201,171 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
       return;
     }
 
-    const savedStatusLabel = saved.listingStatus
-      ? tStatuses(saved.listingStatus)
-      : "";
-    toast.success(
-      property
-        ? t("toastUpdated", { name: saved.name })
-        : t("toastSaved", { name: saved.name, status: savedStatusLabel }),
+    const pendingFiles = values.gallery.flatMap((item) =>
+      item.file ? [item.file] : [],
     );
-    router.push(`/landlord/properties/${encodeURIComponent(saved.id)}`);
+    const photoError = validatePropertyImageBatch(
+      pendingFiles,
+      values.gallery.length,
+    );
+    if (photoError) {
+      setGalleryError(tGallery(PROPERTY_IMAGE_ERROR_KEYS[photoError]));
+      return;
+    }
+    // New properties require a cover image. Existing zero-photo records remain
+    // editable when the user is changing unrelated details.
+    if (isNew && values.gallery.length === 0) {
+      setGalleryError(tGallery("photosRequired"));
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      // Upload selected files once, before the property JSON. Existing and
+      // already-uploaded URLs keep their place and tokens.
+      const prepared = await uploadPendingPropertyPhotos(values.gallery);
+      if (prepared.items !== values.gallery) {
+        setValue("gallery", prepared.items, { shouldDirty: true });
+      }
+
+      const writeItem: Partial<LandlordPropertyItem> = {
+        name: values.name.trim(),
+        type: values.type,
+        bedrooms: hasUnits
+          ? undefined
+          : (parseOptionalNumber(values.bedrooms) ?? 0),
+        bathrooms: hasUnits
+          ? undefined
+          : (parseOptionalNumber(values.bathrooms) ?? 0),
+        expectedMonthlyRentRwf: hasUnits
+          ? undefined
+          : parseOptionalNumber(values.expectedRent),
+        securityDepositRwf: parseOptionalNumber(values.securityDeposit),
+        availableFrom: values.availableFrom || undefined,
+        description: values.description.trim() || undefined,
+        amenities: values.amenities,
+        groupId: serviceMode === "managed" ? values.groupId || null : null,
+        hasUnits,
+        mode: hasUnits ? "MULTI_UNIT" : "STANDALONE",
+      };
+
+      const payload = toPropertyWritePayload(
+        writeItem,
+        {
+          address: values.address,
+          city: values.city,
+          province: values.province,
+          district: values.district,
+          sector: values.sector,
+          mode: hasUnits ? "MULTI_UNIT" : "STANDALONE",
+          photos: prepared.photos,
+          mediaTokens: prepared.mediaTokens,
+          hasParking:
+            isNew || amenityFlags.hasParking !== initialAmenityFlags.hasParking
+              ? amenityFlags.hasParking
+              : undefined,
+          hasWifi:
+            isNew || amenityFlags.hasWifi !== initialAmenityFlags.hasWifi
+              ? amenityFlags.hasWifi
+              : undefined,
+          securityIncluded:
+            isNew ||
+            amenityFlags.securityIncluded !==
+              initialAmenityFlags.securityIncluded
+              ? amenityFlags.securityIncluded
+              : undefined,
+        },
+        { includeMode: isNew },
+      );
+
+      let saved = isNew
+        ? await createPropertyMutation.mutateAsync(payload)
+        : await updatePropertyMutation.mutateAsync({ id: property!.id, input: payload });
+
+      const shouldApplyAvailability =
+        isNew || values.listingStatus !== initialListingStatus;
+      const availabilityStatus =
+        listingStatusToAvailabilityStatus[values.listingStatus];
+
+      if (shouldApplyAvailability && availabilityStatus) {
+        saved = await updateStatusMutation.mutateAsync({ id: saved.id, status: availabilityStatus });
+      }
+
+      const localProperty = saveProperty(
+        {
+          name: saved.name ?? values.name.trim(),
+          type: saved.type ?? values.type,
+          location:
+            saved.location ??
+            [values.sector, values.district, values.city]
+              .filter((part) => part.trim())
+              .join(", "),
+          groupId: serviceMode === "managed" ? values.groupId || null : null,
+          image: saved.image ?? prepared.photos[0],
+          gallery: saved.gallery ?? prepared.photos,
+          expectedMonthlyRentRwf: hasUnits
+            ? undefined
+            : (saved.expectedMonthlyRentRwf ??
+              parseOptionalNumber(values.expectedRent)),
+          securityDepositRwf:
+            saved.securityDepositRwf ??
+            parseOptionalNumber(values.securityDeposit),
+          bedrooms:
+            saved.bedrooms ??
+            (hasUnits ? undefined : (parseOptionalNumber(values.bedrooms) ?? 0)),
+          bathrooms:
+            saved.bathrooms ??
+            (hasUnits ? undefined : (parseOptionalNumber(values.bathrooms) ?? 0)),
+          availableFrom:
+            saved.availableFrom ?? (values.availableFrom || undefined),
+          description:
+            saved.description ?? (values.description.trim() || undefined),
+          amenities: saved.amenities ?? values.amenities,
+          listingStatus: saved.listingStatus ?? values.listingStatus,
+          hasUnits,
+          address: saved.address ?? values.address.trim(),
+          city: saved.city ?? values.city.trim(),
+          province: saved.province ?? values.province.trim(),
+          district: saved.district ?? values.district,
+          sector: saved.sector ?? (values.sector.trim() || undefined),
+        },
+        saved.id,
+        { createIfMissing: true },
+      );
+
+      if (!localProperty) {
+        setError(
+          "groupId",
+          { message: t("groupUnavailableError") },
+          { shouldFocus: true },
+        );
+        return;
+      }
+
+      const savedStatusLabel = localProperty.listingStatus
+        ? tStatuses(localProperty.listingStatus)
+        : "";
+      toast.success(
+        property
+          ? t("toastUpdated", { name: localProperty.name })
+          : t("toastSaved", {
+              name: localProperty.name,
+              status: savedStatusLabel,
+            }),
+      );
+      router.push(
+        `/landlord/properties/${encodeURIComponent(localProperty.id)}`,
+      );
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Failed to save property to backend.",
+      );
+      // Local state was not updated since API call failed.
+    } finally {
+      setIsUploading(false);
+    }
   }
 
   return (
@@ -176,7 +373,7 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
       <form
         noValidate
         onSubmit={handleSubmit(submit)}
-        className="max-w-3xl space-y-6 border border-line bg-white p-5 shadow-2xs sm:p-6"
+        className="w-full max-w-3xl space-y-6 border border-line bg-white p-5 shadow-2xs sm:p-6"
       >
         {!property && serviceMode === "managed" && (
           <FieldSet>
@@ -287,29 +484,101 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
                 <option value="Published">{t("visibilityPublished")}</option>
                 <option value="Draft">{t("visibilityDraft")}</option>
                 <option value="Paused">{t("visibilityPaused")}</option>
-                <option value="Rented">{t("visibilityRented")}</option>
+                {!isMultiUnit && (
+                  <option value="Rented">{t("visibilityRented")}</option>
+                )}
                 <option value="Archived">{t("visibilityArchived")}</option>
               </select>
             </Field>
 
             <Field className="sm:col-span-2">
-              <FieldLabel htmlFor="property-location" className="text-sm">
-                {t("locationLabel")} <span className="text-rose-600">*</span>
+              <FieldLabel htmlFor="property-address" className="text-sm">
+                {t("addressLabel")} <span className="text-rose-600">*</span>
               </FieldLabel>
               <Input
-                id="property-location"
-                placeholder={t("locationPlaceholder")}
+                id="property-address"
+                placeholder={t("addressPlaceholder")}
                 aria-required
-                aria-invalid={!!errors.location}
-                aria-describedby={errors.location && "property-location-error"}
+                aria-invalid={!!errors.address}
+                aria-describedby={errors.address && "property-address-error"}
                 className="h-10 rounded-none"
-                {...register("location", {
-                  validate: (v) => !!v.trim() || t("locationRequired"),
+                {...register("address", {
+                  validate: (v) => !!v.trim() || t("addressRequired"),
                 })}
               />
-              <FieldError id="property-location-error">
-                {errors.location?.message}
+              <FieldError id="property-address-error">
+                {errors.address?.message}
               </FieldError>
+            </Field>
+
+            <Field>
+              <FieldLabel htmlFor="property-city" className="text-sm">
+                {t("cityLabel")} <span className="text-rose-600">*</span>
+              </FieldLabel>
+              <Input
+                id="property-city"
+                placeholder={t("cityPlaceholder")}
+                aria-required
+                aria-invalid={!!errors.city}
+                className="h-10 rounded-none"
+                {...register("city", {
+                  validate: (v) => !!v.trim() || t("cityRequired"),
+                })}
+              />
+              <FieldError>{errors.city?.message}</FieldError>
+            </Field>
+
+            <Field>
+              <FieldLabel htmlFor="property-province" className="text-sm">
+                {t("provinceLabel")} <span className="text-rose-600">*</span>
+              </FieldLabel>
+              <Input
+                id="property-province"
+                placeholder={t("provincePlaceholder")}
+                aria-required
+                aria-invalid={!!errors.province}
+                className="h-10 rounded-none"
+                {...register("province", {
+                  validate: (v) => !!v.trim() || t("provinceRequired"),
+                })}
+              />
+              <FieldError>{errors.province?.message}</FieldError>
+            </Field>
+
+            <Field>
+              <FieldLabel htmlFor="property-district" className="text-sm">
+                {t("districtLabel")} <span className="text-rose-600">*</span>
+              </FieldLabel>
+              <select
+                id="property-district"
+                aria-required
+                aria-invalid={!!errors.district}
+                className={SELECT_STYLE}
+                {...register("district", {
+                  validate: (v) =>
+                    !!normalizeRwandaDistrict(v) || t("districtRequired"),
+                })}
+              >
+                <option value="">{t("districtPlaceholder")}</option>
+                {RWANDA_DISTRICTS.map((district) => (
+                  <option key={district} value={district}>
+                    {district}
+                  </option>
+                ))}
+              </select>
+              <FieldError>{errors.district?.message}</FieldError>
+            </Field>
+
+            <Field>
+              <FieldLabel htmlFor="property-sector" className="text-sm">
+                {t("sectorLabel")}
+              </FieldLabel>
+              <Input
+                id="property-sector"
+                placeholder={t("sectorPlaceholder")}
+                className="h-10 rounded-none"
+                {...register("sector")}
+              />
             </Field>
 
             {!isMultiUnit && (
@@ -502,6 +771,9 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
               <PropertyGalleryField
                 images={field.value}
                 onChange={field.onChange}
+                error={galleryError}
+                onError={setGalleryError}
+                disabled={isUploading}
               />
             )}
           />
@@ -523,10 +795,10 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
           </Link>
           <Button
             type="submit"
-            disabled={isSubmitting}
+            disabled={isSubmitting || isUploading}
             className="cursor-pointer rounded-none"
           >
-            {isSubmitting
+            {isSubmitting || isUploading
               ? t("saving")
               : property
                 ? t("saveChanges")
@@ -554,48 +826,62 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
 
 export function PropertyDetailsForm({ propertyId }: { propertyId?: string }) {
   const t = useTranslations("landlord.properties.form");
-  const property = useLandlordProperties((state) =>
+  const storeProperty = useLandlordProperties((state) =>
     state.properties.find((item) => item.id === propertyId),
   );
-  const missing = Boolean(propertyId) && !property;
+  // Existing mock/persisted properties stay authoritative in the store, but an
+  // edit link to a backend-only property still loads the real DTO.
+  const detailQuery = useLandlordPropertyDetail(
+    propertyId ?? "",
+    Boolean(propertyId) && !storeProperty,
+  );
+  const property = storeProperty ?? detailQuery.data;
+  const isLoading = Boolean(propertyId) && !property && detailQuery.isPending;
+  const missing = Boolean(propertyId) && !property && !detailQuery.isPending;
 
   return (
-    <main className="min-h-0 flex-1 space-y-5 overflow-y-auto bg-surface/30 p-4 pb-16 sm:p-8 md:p-10">
-      <div className="space-y-2">
-        <Link
-          href={
-            property
-              ? `/landlord/properties/${encodeURIComponent(property.id)}`
-              : "/landlord/properties"
-          }
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-body hover:text-ink hover:underline"
-        >
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          <span>
-            {property
-              ? t("backToProperty", { name: property.name })
-              : t("backToProperties")}
-          </span>
-        </Link>
-        <h2 className="text-2xl font-bold tracking-tight text-ink">
-          {missing
-            ? t("unavailableTitle")
-            : property
-              ? t("editTitle")
-              : t("addTitle")}
-        </h2>
-      </div>
+    <main className="min-h-0 flex-1 overflow-y-auto bg-surface/30">
+      <div className="mx-auto w-full max-w-5xl space-y-5 p-4 pb-16 sm:p-8 md:p-10">
+        <div className="space-y-2">
+          <Link
+            href={
+              property
+                ? `/landlord/properties/${encodeURIComponent(property.id)}`
+                : "/landlord/properties"
+            }
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-body hover:text-ink hover:underline"
+          >
+            <ArrowLeft aria-hidden="true" className="size-4" />
+            <span>
+              {property
+                ? t("backToProperty", { name: property.name })
+                : t("backToProperties")}
+            </span>
+          </Link>
+          <h2 className="text-2xl font-bold tracking-tight text-ink">
+            {missing
+              ? t("unavailableTitle")
+              : property
+                ? t("editTitle")
+                : t("addTitle")}
+          </h2>
+        </div>
 
-      {missing ? (
-        <Link
-          href="/landlord/properties"
-          className={cn(buttonVariants({ variant: "outline" }), "rounded-none")}
-        >
-          {t("backToPropertiesBtn")}
-        </Link>
-      ) : (
-        <PropertyForm key={propertyId ?? "new"} property={property} />
-      )}
+        {missing ? (
+          <Link
+            href="/landlord/properties"
+            className={cn(buttonVariants({ variant: "outline" }), "rounded-none")}
+          >
+            {t("backToPropertiesBtn")}
+          </Link>
+        ) : isLoading ? (
+          <p role="status" className="text-sm text-body">
+            {t("loadingProperty")}
+          </p>
+        ) : (
+          <PropertyForm key={propertyId ?? "new"} property={property} />
+        )}
+      </div>
     </main>
   );
 }

@@ -1,3 +1,9 @@
+import type { PropertyStatus, PropertyMode } from "@/api/landlord-properties.api";
+
+export type LandlordPropertyStatus = PropertyStatus;
+
+export type PropertyOccupancyStatus = "Vacant" | "Occupied" | "Partial";
+
 export type LandlordServiceMode = "listing_only" | "managed";
 
 export type ListingStatus =
@@ -242,6 +248,9 @@ export interface LandlordFAQItem {
 export interface PropertyGroup {
   id: string;
   name: string;
+  totalProperties?: number;
+  availableProperties?: number;
+  occupiedProperties?: number;
   location?: string;
   coverImage?: string;
 }
@@ -256,6 +265,11 @@ export interface LandlordPropertyItem {
   id: string;
   name: string;
   groupId?: PropertyGroup["id"] | null;
+  address: string;
+  city: string;
+  province: string;
+  district: string;
+  sector?: string;
   location: string;
   image?: string;
   gallery?: string[];
@@ -264,6 +278,9 @@ export interface LandlordPropertyItem {
   bathrooms?: number;
   amenities?: string[];
   securityDepositRwf?: number;
+  initialPaymentMonths?: number;
+  mode?: PropertyMode | null;
+  type: "APARTMENT" | "HOUSE" | "COMMERCIAL" | "STUDIO" | "ROOM";
   availableFrom?: string;
   listingStatus?: ListingStatus;
   viewsCount?: number;
@@ -273,8 +290,8 @@ export interface LandlordPropertyItem {
   expectedMonthlyRentRwf?: number;
   collectedRentThisMonthRwf?: number;
   hasUnits: boolean;
-  status?: "Occupied" | "Partial" | "Vacant";
-  type: "APARTMENT" | "HOUSE" | "COMMERCIAL";
+  status?: LandlordPropertyStatus;
+  occupancyStatus?: PropertyOccupancyStatus;
 }
 
 export interface LandlordProfileSettings {

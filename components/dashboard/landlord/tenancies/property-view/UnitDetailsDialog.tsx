@@ -12,6 +12,11 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useLandlordProperties } from "@/store/landlord-properties.store";
 import type { PropertyUnit, PropertyUnitStatus } from "@/types/landlord";
+import {
+  existingPhotosToGalleryItems,
+  readFileAsDataUrl,
+  type PropertyGalleryItem,
+} from "@/utils/property-gallery";
 
 interface UnitFormValues {
   unitNumber: string;
@@ -20,7 +25,7 @@ interface UnitFormValues {
   bathrooms: string;
   monthlyRent: string;
   status: PropertyUnitStatus;
-  images: string[];
+  images: PropertyGalleryItem[];
 }
 
 interface UnitDetailsDialogProps {
@@ -52,11 +57,23 @@ export function UnitDetailsDialog({
       bathrooms: unit?.bathrooms?.toString() ?? "1",
       monthlyRent: unit?.monthlyRentRwf?.toString() ?? "",
       status: unit?.status ?? "Vacant",
-      images: unit?.images ?? [],
+      images: existingPhotosToGalleryItems(unit?.images ?? []),
     },
   });
 
-  const onSubmit = (values: UnitFormValues) => {
+  const onSubmit = async (values: UnitFormValues) => {
+    let images: string[];
+    try {
+      images = await Promise.all(
+        values.images.map((item) =>
+          item.file ? readFileAsDataUrl(item.file) : Promise.resolve(item.url),
+        ),
+      );
+    } catch {
+      toast.error(t("imageReadError"));
+      return;
+    }
+
     const payload = {
       unitNumber: values.unitNumber.trim(),
       floor: values.floor.trim() || undefined,
@@ -64,7 +81,7 @@ export function UnitDetailsDialog({
       bathrooms: values.bathrooms ? Math.max(0, Number(values.bathrooms)) : undefined,
       monthlyRentRwf: Math.round(Number(values.monthlyRent)),
       status: values.status,
-      images: values.images,
+      images,
     };
 
     if (unit) {

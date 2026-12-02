@@ -84,7 +84,7 @@ export function computeManagedStats(input: {
       occupiedSpaces += Math.min(occ, count);
     } else {
       totalSpaces += 1;
-      if (property.status === "Occupied") occupiedSpaces += 1;
+      if (property.occupancyStatus === "Occupied") occupiedSpaces += 1;
     }
   }
 
@@ -188,7 +188,7 @@ export function computeListingOnlyStats(input: {
   const { properties, inquiries, viewings } = input;
   const statusOf = (property: LandlordPropertyItem) =>
     property.listingStatus ??
-    (property.status === "Occupied" ? "Rented" : "Published");
+    (property.occupancyStatus === "Occupied" ? "Rented" : "Published");
 
   let publishedListings = 0;
   let draftListings = 0;
