@@ -2,10 +2,15 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { Toaster } from "react-hot-toast";
+import "@fontsource-variable/epilogue/wght.css";
+import "@fontsource-variable/merriweather/wght.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-mono/600.css";
+import "@fontsource/ibm-plex-mono/700.css";
 
 import { QueryProvider } from "@/components/provider/QueryClient";
 import { TIME_ZONE } from "@/i18n/config";
-import { epilogue, ibm, merriweather } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
@@ -34,10 +39,6 @@ export default async function RootLayout({
       className={cn(
         "h-full",
         "antialiased",
-        ibm.variable,
-        merriweather.variable,
-        epilogue.variable,
-        epilogue.className,
         "font-sans",
       )}
     >

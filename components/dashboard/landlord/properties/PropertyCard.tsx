@@ -22,10 +22,7 @@ const LISTING_TONE: Record<ListingStatus, StatusTone> = {
   Archived: "neutral",
 };
 
-const OCCUPANCY_TONE: Record<
-  NonNullable<LandlordPropertyItem["status"]>,
-  StatusTone
-> = {
+const OCCUPANCY_TONE: Record<string, StatusTone> = {
   Occupied: "success",
   Partial: "info",
   Vacant: "warning",
@@ -43,16 +40,18 @@ export function PropertyCard({
   const t = useTranslations("landlord.properties");
   const locale = useLocale() as AppLocale;
   const serviceMode = useLandlordWorkspace((s) => s.serviceMode);
-  const { id, name, type, location, image, status, hasUnits, totalUnits, occupiedUnits } =
+  const { id, name, type, location, image, hasUnits, totalUnits, occupiedUnits } =
     property;
-  const listingStatus: ListingStatus =
-    property.listingStatus ?? (status === "Occupied" ? "Rented" : "Published");
+  // Listing badge derives only from the UI listing status; backend lifecycle
+  // status and the derived occupancy summary are separate concepts.
+  const listingStatus: ListingStatus = property.listingStatus ?? "Published";
   const monthlyRent = formatPropertyRent(property);
 
   const listingStatusLabel =
     listingStatus === "Rented" ? t("statuses.rentedBadge") : listingStatus;
+  const occupancyStatus = property.occupancyStatus;
   const occupancyStatusLabel =
-    status === "Partial" ? t("statuses.partialBadge") : status;
+    occupancyStatus === "Partial" ? t("statuses.partialBadge") : occupancyStatus;
 
   return (
     <PortfolioCard
@@ -104,12 +103,12 @@ export function PropertyCard({
           label={listingStatusLabel}
           tone={LISTING_TONE[listingStatus]}
         />
-        {serviceMode === "managed" && status && occupancyStatusLabel && (
+        {serviceMode === "managed" && occupancyStatus && occupancyStatusLabel && (
           <>
             <span aria-hidden="true" className="text-line">&middot;</span>
             <StatusBadge
               label={occupancyStatusLabel}
-              tone={OCCUPANCY_TONE[status]}
+              tone={OCCUPANCY_TONE[occupancyStatus]}
             />
           </>
         )}

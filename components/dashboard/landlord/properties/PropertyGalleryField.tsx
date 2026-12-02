@@ -1,97 +1,198 @@
 "use client";
 
 import Image from "next/image";
-import { ImagePlus, Star, Trash2 } from "lucide-react";
+import { Ellipsis, ImagePlus, Replace, Star, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { readImageFile } from "@/utils/image-file";
-
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const MAX_PHOTOS = 6;
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  PROPERTY_IMAGE_ERROR_KEYS,
+  PROPERTY_PHOTO_MAX_COUNT,
+  validatePropertyImageBatch,
+  type PropertyImageErrorCode,
+} from "@/utils/property-image-validation";
+import {
+  galleryPendingFiles,
+  hasDuplicatePropertyImageFiles,
+  isPreviewUrl,
+  type PropertyGalleryItem,
+} from "@/utils/property-gallery";
 
 interface PropertyGalleryFieldProps {
-  images: string[];
-  onChange: (images: string[]) => void;
+  images: PropertyGalleryItem[];
+  onChange: (images: PropertyGalleryItem[]) => void;
+  /** Error text owned by the parent form (selection or submit validation). */
+  error?: string | null;
+  onError?: (message: string | null) => void;
+  /** True while the form is uploading the selected files. */
+  disabled?: boolean;
+  maxPhotos?: number;
+}
+
+let galleryItemSequence = 0;
+
+function nextGalleryItemId(): string {
+  galleryItemSequence += 1;
+  return `gallery-item-${Date.now()}-${galleryItemSequence}`;
 }
 
 export function PropertyGalleryField({
   images,
   onChange,
+  error,
+  onError,
+  disabled = false,
+  maxPhotos = PROPERTY_PHOTO_MAX_COUNT,
 }: PropertyGalleryFieldProps) {
   const t = useTranslations("landlord.properties.gallery");
-  const [error, setError] = useState<string | null>(null);
-  const [isReading, setIsReading] = useState(false);
+  const previewUrls = useRef(new Set<string>());
+  const addInputRef = useRef<HTMLInputElement>(null);
+  const replaceInputRefs = useRef(new Map<string, HTMLInputElement>());
 
-  async function handleFiles(fileList: FileList | null) {
+  // Revoke object URLs that have been removed or replaced after upload. This
+  // runs for the controlled value, so uploaded previews are released without
+  // revoking URLs that are still displayed.
+  useEffect(() => {
+    const active = new Set(
+      images.filter((item) => isPreviewUrl(item.url)).map((item) => item.url),
+    );
+    for (const url of previewUrls.current) {
+      if (!active.has(url)) {
+        URL.revokeObjectURL(url);
+        previewUrls.current.delete(url);
+      }
+    }
+  }, [images]);
+
+  useEffect(() => {
+    const urls = previewUrls.current;
+    return () => {
+      for (const url of urls) URL.revokeObjectURL(url);
+      urls.clear();
+    };
+  }, []);
+
+  function messageFor(code: PropertyImageErrorCode): string {
+    return t(PROPERTY_IMAGE_ERROR_KEYS[code]);
+  }
+
+  async function handleFiles(fileList: FileList | null, replaceIndex?: number) {
     if (!fileList?.length) return;
-    setError(null);
-    const remaining = MAX_PHOTOS - images.length;
-    if (remaining <= 0) {
-      setError(t("maxPhotosError", { max: MAX_PHOTOS }));
+
+    const selected = Array.from(fileList);
+    const baseImages = replaceIndex === undefined ? images : images.filter((_, index) => index !== replaceIndex);
+    const pending = galleryPendingFiles(baseImages);
+    const validationError = validatePropertyImageBatch(
+      [...pending, ...selected],
+      baseImages.length + selected.length,
+    );
+
+    if (validationError) {
+      onError?.(messageFor(validationError));
       return;
     }
 
-    const files = Array.from(fileList).slice(0, remaining);
-    setIsReading(true);
-    try {
-      const added: string[] = [];
-      for (const file of files) {
-        if (!file.type.startsWith("image/")) {
-          setError(t("invalidTypeError"));
-          continue;
-        }
-        if (file.size > MAX_IMAGE_BYTES) {
-          setError(t("maxSizeError"));
-          continue;
-        }
-        added.push(await readImageFile(file));
-      }
-      if (added.length > 0) onChange([...images, ...added]);
-    } catch {
-      setError(t("readError"));
-    } finally {
-      setIsReading(false);
+    if (baseImages.length + selected.length > maxPhotos) {
+      onError?.(t("maxPhotosError", { max: maxPhotos }));
+      return;
     }
+
+    try {
+      if (await hasDuplicatePropertyImageFiles([...pending, ...selected])) {
+        onError?.(t("duplicatePhotoError"));
+        return;
+      }
+    } catch {
+      onError?.(t("readError"));
+      return;
+    }
+
+    const nextItems = selected.map((file) => {
+      const url = URL.createObjectURL(file);
+      previewUrls.current.add(url);
+      return {
+        id: nextGalleryItemId(),
+        url,
+        file,
+      } satisfies PropertyGalleryItem;
+    });
+
+    onChange(replaceIndex === undefined
+      ? [...images, ...nextItems]
+      : [...baseImages.slice(0, replaceIndex), nextItems[0]!, ...baseImages.slice(replaceIndex)]);
+    onError?.(null);
+  }
+
+  function removeAt(index: number) {
+    const removed = images[index];
+    if (removed && isPreviewUrl(removed.url)) {
+      URL.revokeObjectURL(removed.url);
+      previewUrls.current.delete(removed.url);
+    }
+    onChange(images.filter((_, itemIndex) => itemIndex !== index));
+    onError?.(null);
+  }
+
+  function setCover(index: number) {
+    const item = images[index];
+    if (!item || index === 0) return;
+    onChange([item, ...images.filter((_, itemIndex) => itemIndex !== index)]);
+    onError?.(null);
   }
 
   return (
-    <div className="space-y-3">
+    <div className="min-w-0 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-semibold uppercase tracking-wider text-faint">
-          {t("heading", { count: images.length, max: MAX_PHOTOS })}
+          {t("heading", { count: images.length, max: maxPhotos })}
         </span>
-        <label className="inline-flex cursor-pointer items-center gap-2 border border-line bg-white px-3 py-2 text-xs font-semibold text-ink transition-colors hover:bg-surface focus-within:ring-2 focus-within:ring-brand-blue">
+        <Button
+          type="button"
+          variant="outline"
+          disabled={disabled || images.length >= maxPhotos}
+          onClick={() => addInputRef.current?.click()}
+          className="h-auto cursor-pointer rounded-none px-3 py-2 text-xs font-semibold"
+        >
           <ImagePlus aria-hidden="true" className="size-4" />
-          <span>{isReading ? t("uploading") : t("addPhotos")}</span>
-          <input
-            type="file"
-            accept="image/*"
-            multiple
-            disabled={isReading || images.length >= MAX_PHOTOS}
-            className="sr-only"
-            onChange={(event) => {
-              void handleFiles(event.target.files);
-              event.target.value = "";
-            }}
-          />
-        </label>
+          <span>{disabled ? t("uploading") : t("addPhotos")}</span>
+        </Button>
+        <input
+          ref={addInputRef}
+          type="file"
+          accept="image/jpeg,image/jpg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif"
+          multiple
+          disabled={disabled || images.length >= maxPhotos}
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(event) => {
+            void handleFiles(event.target.files);
+            event.target.value = "";
+          }}
+        />
       </div>
 
       {images.length > 0 ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {images.map((src, index) => (
+        <div className="grid min-w-0 grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-3">
+          {images.map((item, index) => (
             <div
-              key={`${src.slice(0, 32)}-${index}`}
-              className="group relative overflow-hidden border border-line bg-surface"
+              key={item.id}
+              className="group relative min-w-0 overflow-hidden border border-line bg-surface"
             >
-              <div className="relative h-28 w-full">
+              <div className="relative h-28 w-full overflow-hidden">
                 <Image
-                  src={src}
+                  src={item.url}
                   alt={t("photoAlt", { index: index + 1 })}
                   fill
-                  unoptimized={!src.startsWith("/")}
-                  sizes="200px"
+                  unoptimized={isPreviewUrl(item.url) || !item.url.startsWith("/")}
+                  sizes="(min-width: 640px) 33vw, (min-width: 420px) 50vw, 100vw"
                   className="object-cover"
                 />
               </div>
@@ -101,28 +202,68 @@ export function PropertyGalleryField({
                     <Star aria-hidden="true" className="size-3 fill-current" />
                     {t("coverBadge")}
                   </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const next = [src, ...images.filter((_, i) => i !== index)];
-                      onChange(next);
-                    }}
-                    className="cursor-pointer text-[11px] font-semibold text-body hover:text-ink"
-                  >
-                    {t("setCover")}
-                  </button>
-                )}
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  aria-label={t("removePhotoAria", { index: index + 1 })}
-                  onClick={() => onChange(images.filter((_, i) => i !== index))}
-                  className="cursor-pointer text-faint hover:text-rose-600"
-                >
-                  <Trash2 aria-hidden="true" className="size-3.5" />
-                </Button>
+                ) : <span />}
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-xs"
+                        disabled={disabled}
+                        aria-label={t("photoActionsAria", { index: index + 1 })}
+                        className="cursor-pointer text-faint hover:text-ink"
+                      >
+                        <Ellipsis aria-hidden="true" className="size-4" />
+                      </Button>
+                    }
+                  />
+                  <DropdownMenuContent align="end" className="min-w-44">
+                    <DropdownMenuItem
+                      onClick={() => replaceInputRefs.current.get(item.id)?.click()}
+                    >
+                      <Replace aria-hidden="true" />
+                      {t("replacePhoto")}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      disabled={images.length >= maxPhotos}
+                      onClick={() => addInputRef.current?.click()}
+                    >
+                      <ImagePlus aria-hidden="true" />
+                      {t("addPhotos")}
+                    </DropdownMenuItem>
+                    {index !== 0 && (
+                      <DropdownMenuItem onClick={() => setCover(index)}>
+                        <Star aria-hidden="true" />
+                        {t("setCover")}
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      variant="destructive"
+                      onClick={() => removeAt(index)}
+                    >
+                      <Trash2 aria-hidden="true" />
+                      {t("removePhotoMenu", { index: index + 1 })}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                <input
+                  ref={(element) => {
+                    if (element) replaceInputRefs.current.set(item.id, element);
+                    else replaceInputRefs.current.delete(item.id);
+                  }}
+                  type="file"
+                  accept="image/jpeg,image/jpg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif"
+                  disabled={disabled}
+                  className="sr-only"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  onChange={(event) => {
+                    void handleFiles(event.target.files, index);
+                    event.target.value = "";
+                  }}
+                />
               </div>
             </div>
           ))}

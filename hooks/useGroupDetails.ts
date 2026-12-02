@@ -40,8 +40,14 @@ export function useGroupDetails(id: string) {
           !query ||
           property.name.toLowerCase().includes(query) ||
           property.location.toLowerCase().includes(query);
+        const isOccupancyFilter =
+          filterStatus === "Occupied" ||
+          filterStatus === "Partial" ||
+          filterStatus === "Vacant";
         const matchesStatus =
-          filterStatus === "all" || property.status === filterStatus;
+          filterStatus === "all" ||
+          (property.listingStatus ?? "Published") === filterStatus ||
+          (isOccupancyFilter && property.occupancyStatus === filterStatus);
         return matchesSearch && matchesStatus;
       }),
     [allMembers, filterStatus, query],

@@ -23,6 +23,7 @@ import {
 import { EagerCoverContext } from "./PropertyCover";
 import { PropertyList } from "./PropertyList";
 import { useMembershipControls } from "./membership/useMembershipControls";
+import type { ListingStatus } from "@/types/landlord";
 
 const PROPERTIES_PER_PAGE = 6;
 
@@ -44,10 +45,18 @@ function matchesPropertyStatus(
   filterStatus: string,
 ): boolean {
   if (filterStatus === "all") return true;
-  const listingStatus =
-    property.listingStatus ??
-    (property.status === "Occupied" ? "Rented" : "Published");
-  return property.status === filterStatus || listingStatus === filterStatus;
+  // Listing statuses and occupancy summaries are distinct concepts. The
+  // toolbar offers both, so match each filter against its own field.
+  const listingStatus: ListingStatus = property.listingStatus ?? "Published";
+  if (listingStatus === filterStatus) return true;
+  if (
+    filterStatus === "Occupied" ||
+    filterStatus === "Partial" ||
+    filterStatus === "Vacant"
+  ) {
+    return property.occupancyStatus === filterStatus;
+  }
+  return false;
 }
 
 export function LandlordPropertiesView() {
