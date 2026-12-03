@@ -114,6 +114,8 @@
   "details": {
     "backToProperties": "Back to Properties",
     "aboutHeading": "About this property",
+    "highlightsHeading": "Highlights",
+    "unitInventorySummary": "Declared units: {declared} · Configured units: {configured} · Available now: {available}",
     "whatsIncluded": "What's included",
     "moreHomes": "More homes to explore",
     "viewAllProperties": "View all properties",

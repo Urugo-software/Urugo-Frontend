@@ -63,6 +63,23 @@ export default async function PropertyDetails({
             </p>
           </section>
 
+          {property.listingType === "SIMILAR_BUILDING" && (
+            <div className="mt-5 rounded-lg border border-line bg-surface/50 p-4 text-sm text-body">
+              {t("details.unitInventorySummary", {
+                declared: property.declaredUnits ?? 0,
+                configured: property.configuredUnits ?? 0,
+                available: property.availableUnits ?? 0,
+              })}
+            </div>
+          )}
+
+          {property.highlights && property.highlights.length > 0 && (
+            <section className="mt-7">
+              <h2 className="mb-3.5 text-lg font-extrabold text-ink">{t("details.highlightsHeading")}</h2>
+              <ul className="grid gap-2 sm:grid-cols-2">{property.highlights.map((highlight, index) => <li key={`${index}-${highlight}`} className="rounded-md border border-line px-3 py-2 text-sm text-body">{highlight}</li>)}</ul>
+            </section>
+          )}
+
           <div className="my-7 h-px bg-line" />
 
           <PropertyAmenities amenities={property.amenities} />

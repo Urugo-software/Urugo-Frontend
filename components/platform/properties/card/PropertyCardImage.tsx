@@ -9,6 +9,7 @@ import type { PropertyCardImageProps } from "@/types";
 
 function PropertyCardImage({
   propertyId,
+  detailHref,
   viewMode = "list",
   image,
   headline,
@@ -58,10 +59,10 @@ function PropertyCardImage({
     viewMode === "list" ? "sm:h-40 sm:w-52" : "sm:h-52"
   } shrink-0 overflow-hidden rounded-xl bg-surface`;
 
-  if (propertyId) {
+  if (propertyId && detailHref) {
     return (
       <Link
-        href={`/properties/${propertyId}`}
+        href={detailHref}
         aria-label={tCard("viewDetailsAria", { headline })}
         className={containerClass}
       >

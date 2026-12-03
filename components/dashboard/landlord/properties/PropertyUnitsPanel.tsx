@@ -19,6 +19,7 @@ import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import PropertyListingCard from "@/components/platform/properties/PropertyListingCard";
 import {
   useCreateLandlordPropertyUnit,
   useRemoveLandlordPropertyUnit,
@@ -49,6 +50,7 @@ interface UnitFormState {
   bedrooms: string;
   bathrooms: string;
   description: string;
+  highlights: string[];
   amenities: string[];
   photos: PropertyGalleryItem[];
 }
@@ -75,6 +77,7 @@ function emptyUnitForm(): UnitFormState {
     bedrooms: "1",
     bathrooms: "1",
     description: "",
+    highlights: [],
     amenities: [],
     photos: [],
   };
@@ -92,6 +95,7 @@ function unitToForm(unit: PropertyUnitDto): UnitFormState {
     bedrooms: unit.bedrooms !== null && unit.bedrooms !== undefined ? String(unit.bedrooms) : "0",
     bathrooms: unit.bathrooms !== null && unit.bathrooms !== undefined ? String(unit.bathrooms) : "0",
     description: unit.description ?? "",
+    highlights: unit.highlights ?? [],
     amenities: unit.amenities ?? [],
     photos: existingPhotosToGalleryItems(unit.photos ?? []),
   };
@@ -165,11 +169,15 @@ function getReviewState(unit: PropertyUnitDto): {
 
 export function PropertyUnitsPanel({
   propertyId,
+  parent,
+  unitListingMode,
   units,
   isPending,
   isError,
 }: {
   propertyId: string;
+  parent: { title: string; address: string; city: string; district: string };
+  unitListingMode: "SIMILAR" | "DIFFERENT" | null;
   units: PropertyUnitDto[];
   isPending: boolean;
   isError: boolean;
@@ -180,6 +188,7 @@ export function PropertyUnitsPanel({
   const removeUnit = useRemoveLandlordPropertyUnit();
   const submitReview = useSubmitLandlordPropertyUnitReview();
   const tGallery = useTranslations("landlord.properties.gallery");
+  const tUnits = useTranslations("landlord.properties.units");
 
   const [editingUnit, setEditingUnit] = useState<PropertyUnitDto | null>(null);
   const [creating, setCreating] = useState(false);
@@ -247,6 +256,7 @@ export function PropertyUnitsPanel({
         bedrooms: form.bedrooms.trim() ? Number(form.bedrooms) : null,
         bathrooms: form.bathrooms.trim() ? Number(form.bathrooms) : null,
         description: form.description.trim() || null,
+        highlights: form.highlights.map((item) => item.trim()).filter(Boolean),
         amenities: form.amenities,
         photos: prepared.photos,
       };
@@ -487,6 +497,18 @@ export function PropertyUnitsPanel({
                 className="rounded-none"
               />
             </Field>
+            <Field className="sm:col-span-2">
+              <FieldLabel>Unit highlights (up to 10)</FieldLabel>
+              <div className="space-y-2">
+                {form.highlights.map((highlight, index) => (
+                  <div key={`${index}-${highlight}`} className="flex gap-2">
+                    <Input maxLength={120} value={highlight} onChange={(event) => setForm((current) => ({ ...current, highlights: current.highlights.map((item, itemIndex) => itemIndex === index ? event.target.value : item) }))} className="rounded-none" />
+                    <Button type="button" variant="outline" onClick={() => setForm((current) => ({ ...current, highlights: current.highlights.filter((_, itemIndex) => itemIndex !== index) }))}>Remove</Button>
+                  </div>
+                ))}
+                {form.highlights.length < 10 && <AddUnitHighlight onAdd={(value) => setForm((current) => ({ ...current, highlights: [...current.highlights, value] }))} />}
+              </div>
+            </Field>
             <Field>
               <FieldLabel htmlFor="unit-type">Unit Type</FieldLabel>
               <Input
@@ -617,6 +639,27 @@ export function PropertyUnitsPanel({
             onError={setGalleryError}
             disabled={isUploading}
           />
+          {unitListingMode === "DIFFERENT" && (
+            <section className="space-y-2 border-t border-line pt-4">
+              <h3 className="text-sm font-semibold text-ink">{tUnits("previewHeading")}</h3>
+              <PropertyListingCard
+                id="unit-preview"
+                image={form.photos[0]?.url || "/assets/home/im1.webp"}
+                headline={form.displayName.trim() || form.unitType.trim() || parent.title}
+                ownerName={parent.title}
+                price={form.monthlyRent && Number(form.monthlyRent) > 0 ? formatRwf(Number(form.monthlyRent)) : tUnits("rentPlaceholder")}
+                currency="RWF"
+                period={tUnits("perMonth")}
+                location={[parent.address, parent.district, parent.city].filter(Boolean).join(", ")}
+                beds={Number(form.bedrooms) || 0}
+                baths={Number(form.bathrooms) || 0}
+                parking={form.amenities.includes("Parking")}
+                isVerified={false}
+                availabilityStatus="Available"
+              />
+              <p className="text-xs text-body">{tUnits("previewNote")}</p>
+            </section>
+          )}
         </div>
       </ModalDialog>
 
@@ -715,4 +758,9 @@ export function PropertyUnitsPanel({
       </ModalDialog>
     </section>
   );
+}
+
+function AddUnitHighlight({ onAdd }: { onAdd: (value: string) => void }) {
+  const [value, setValue] = useState("");
+  return <div className="flex gap-2"><Input maxLength={120} value={value} onChange={(event) => setValue(event.target.value)} className="rounded-none" /><Button type="button" variant="outline" disabled={!value.trim()} onClick={() => { onAdd(value.trim()); setValue(""); }}>Add highlight</Button></div>;
 }

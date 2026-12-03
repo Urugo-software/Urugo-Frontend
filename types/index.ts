@@ -74,6 +74,7 @@ export interface PropertyListingCardProps {
   isVerified: boolean;
   availabilityStatus: string;
   index?: number;
+  detailHref?: string;
 }
 
 export interface PropertyListingProps {
@@ -111,6 +112,7 @@ export interface NavItemProps {
 
 export interface PropertyCardImageProps {
   propertyId?: string;
+  detailHref?: string;
   image: string | StaticImageData;
   headline: string;
   isVerified: boolean;
@@ -119,6 +121,7 @@ export interface PropertyCardImageProps {
 
 export interface PropertyCardHeaderProps {
   id: string;
+  detailHref?: string;
   headline: string;
   ownerName: string;
   location: string;
@@ -129,6 +132,7 @@ export interface PropertyCardHeaderProps {
 
 export interface PropertyCardSpecsProps {
   id: string;
+  detailHref?: string;
   beds: number;
   baths: number;
   parking?: boolean;

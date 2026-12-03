@@ -68,9 +68,9 @@ function PropertyListing({
   const { data, isLoading, isError, error, refetch } =
     usePublicProperties(apiParams);
 
-  const properties = data?.data?.properties ?? [];
-  const totalItems = data?.data?.totalProperties ?? 0;
-  const totalPages = data?.data?.totalPages ?? 0;
+  const properties = data?.data?.items ?? [];
+  const totalItems = data?.data?.pagination.total ?? 0;
+  const totalPages = data?.data?.pagination.totalPages ?? 0;
 
   const activeFilterCount = [
     filters.district !== "All districts",

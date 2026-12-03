@@ -48,6 +48,7 @@ import {
 } from "@/utils/rwanda-districts";
 import { GroupDialog } from "./GroupDialog";
 import { PropertyGalleryField } from "./PropertyGalleryField";
+import PropertyListingCard from "@/components/platform/properties/PropertyListingCard";
 
 interface PropertyFields {
   name: string;
@@ -66,6 +67,9 @@ interface PropertyFields {
   amenities: string[];
   listingStatus: ListingStatus;
   hasUnits: boolean;
+  unitListingMode: "SIMILAR" | "DIFFERENT" | "";
+  declaredUnitCount: string;
+  highlights: string[];
   groupId: string;
   gallery: PropertyGalleryItem[];
 }
@@ -98,6 +102,16 @@ const STRUCTURE_OPTIONS = [
     icon: Building2,
   },
 ] as const;
+
+function AddHighlightRow({ onAdd, label }: { onAdd: (value: string) => void; label: string }) {
+  const [value, setValue] = useState("");
+  return (
+    <div className="flex items-center gap-2">
+      <Input value={value} maxLength={120} className="h-10 rounded-none" onChange={(event) => setValue(event.target.value)} />
+      <Button type="button" variant="outline" disabled={!value.trim()} onClick={() => { onAdd(value.trim()); setValue(""); }}>{label}</Button>
+    </div>
+  );
+}
 
 function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
   const t = useTranslations("landlord.properties.form");
@@ -147,6 +161,9 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
       type: property?.type ?? "HOUSE",
       groupId: property?.groupId ?? "",
       hasUnits: property?.hasUnits ?? false,
+      unitListingMode: property?.unitListingMode ?? "",
+      declaredUnitCount: property?.declaredUnitCount?.toString() ?? "",
+      highlights: property?.highlights ?? [],
       expectedRent:
         (property?.expectedMonthlyRentRwf ?? property?.monthlyRevenueRwf)?.toString() ??
         "",
@@ -162,6 +179,7 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
   });
 
   const watchedHasUnits = useWatch({ control, name: "hasUnits" });
+  const watchedForm = useWatch({ control });
   const isMultiUnit = property ? property.hasUnits : watchedHasUnits;
 
   // Track the initial listingStatus from the property DTO to preserve original backend status
@@ -189,6 +207,11 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
         property?.amenities?.includes("24/7 Security") ?? false,
     };
     setGalleryError(null);
+
+      if (hasUnits && (!values.unitListingMode || !/^\d+$/.test(values.declaredUnitCount) || Number(values.declaredUnitCount) < 1)) {
+        setError("declaredUnitCount", { message: t("unitInventoryRequired") }, { shouldFocus: true });
+        return;
+      }
 
     if (
       serviceMode === "managed" &&
@@ -251,6 +274,9 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
         groupId: serviceMode === "managed" ? values.groupId || null : null,
         hasUnits,
         mode: hasUnits ? "MULTI_UNIT" : "STANDALONE",
+        unitListingMode: values.unitListingMode || undefined,
+        declaredUnitCount: hasUnits ? Number(values.declaredUnitCount) : undefined,
+        highlights: values.highlights,
       };
 
       const payload = toPropertyWritePayload(
@@ -262,6 +288,8 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
           district: values.district,
           sector: values.sector,
           mode: hasUnits ? "MULTI_UNIT" : "STANDALONE",
+          unitListingMode: hasUnits ? values.unitListingMode as "SIMILAR" | "DIFFERENT" : undefined,
+          declaredUnitCount: hasUnits ? Number(values.declaredUnitCount) : undefined,
           photos: prepared.photos,
           mediaTokens: prepared.mediaTokens,
           hasParking:
@@ -327,6 +355,9 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
           amenities: saved.amenities ?? values.amenities,
           listingStatus: saved.listingStatus ?? values.listingStatus,
           hasUnits,
+          unitListingMode: hasUnits ? values.unitListingMode as "SIMILAR" | "DIFFERENT" : null,
+          declaredUnitCount: hasUnits ? Number(values.declaredUnitCount) : null,
+          highlights: values.highlights,
           address: saved.address ?? values.address.trim(),
           city: saved.city ?? values.city.trim(),
           province: saved.province ?? values.province.trim(),
@@ -430,6 +461,26 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
           </FieldSet>
         )}
 
+        {isMultiUnit && (
+          <FieldSet className="space-y-4 border-t border-line pt-5">
+            <FieldLegend className="text-xs font-semibold uppercase tracking-wider text-faint">{t("unitInventoryLegend")}</FieldLegend>
+            <Field>
+              <FieldLabel htmlFor="unit-listing-mode" className="text-sm">{t("unitListingModeLabel")} *</FieldLabel>
+              <select id="unit-listing-mode" className={SELECT_STYLE} {...register("unitListingMode", { required: t("unitListingModeRequired") })}>
+                <option value="">{t("unitListingModePlaceholder")}</option>
+                <option value="SIMILAR">{t("unitListingModeSimilar")}</option>
+                <option value="DIFFERENT">{t("unitListingModeDifferent")}</option>
+              </select>
+              <FieldError>{errors.unitListingMode?.message}</FieldError>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="declared-unit-count" className="text-sm">{t("declaredUnitCountLabel")} *</FieldLabel>
+              <Input id="declared-unit-count" type="number" min={1} step={1} className="h-10 rounded-none" {...register("declaredUnitCount", { required: t("unitInventoryRequired"), validate: (v) => (Number.isInteger(Number(v)) && Number(v) >= 1) || t("unitInventoryRequired") })} />
+              <FieldError>{errors.declaredUnitCount?.message}</FieldError>
+            </Field>
+          </FieldSet>
+        )}
+
         <FieldSet className="space-y-4">
           <FieldLegend className="text-xs font-semibold uppercase tracking-wider text-faint">
             {t("basicInfoLegend")}
@@ -460,6 +511,23 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
                 {errors.name?.message}
               </FieldError>
             </Field>
+
+            <Controller control={control} name="highlights" render={({ field }) => (
+              <Field className="sm:col-span-2">
+                <FieldLabel className="text-sm">{t("highlightsLabel")}</FieldLabel>
+                <div className="space-y-2">
+                  {field.value.map((highlight, index) => (
+                    <div key={`${index}-${highlight}`} className="flex items-center gap-2">
+                      <Input value={highlight} maxLength={120} className="h-10 rounded-none" onChange={(event) => field.onChange(field.value.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} />
+                      <Button type="button" variant="outline" onClick={() => field.onChange(field.value.filter((_, itemIndex) => itemIndex !== index))}>{t("removeHighlight")}</Button>
+                    </div>
+                  ))}
+                  {field.value.length < 10 && (
+                    <AddHighlightRow onAdd={(value) => field.onChange([...field.value, value])} label={t("addHighlight")} />
+                  )}
+                </div>
+              </Field>
+            )} />
 
             <Field>
               <FieldLabel htmlFor="property-type" className="text-sm">
@@ -725,6 +793,32 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
             </Field>
           </div>
         </FieldSet>
+
+        <section className="space-y-3 border-t border-line pt-5" aria-label={t("livePreview")}>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">{t("livePreview")}</h3>
+          {isMultiUnit && watchedForm.unitListingMode === "DIFFERENT" ? (
+            <p className="border border-line bg-surface p-4 text-sm text-body">{t("differentUnitPreviewNote")}</p>
+          ) : (
+            <PropertyListingCard
+              id=""
+              detailHref={undefined}
+              viewMode="list"
+              image={watchedForm.gallery?.[0]?.url || "/assets/home/im1.webp"}
+              headline={watchedForm.name?.trim() || t("propertyNamePlaceholder")}
+              ownerName={t("previewOwner")}
+              price={isMultiUnit ? t("priceAfterUnitSetup") : (Number(watchedForm.expectedRent) > 0 ? Number(watchedForm.expectedRent).toLocaleString() : "—")}
+              currency="RWF"
+              period="month"
+              location={[watchedForm.sector, watchedForm.district, watchedForm.city].filter(Boolean).join(", ") || t("previewLocation")}
+              beds={Number(watchedForm.bedrooms) || 0}
+              baths={Number(watchedForm.bathrooms) || 0}
+              parking={watchedForm.amenities?.includes("Parking")}
+              isVerified={false}
+              availabilityStatus="Available"
+            />
+          )}
+          {isMultiUnit && watchedForm.unitListingMode === "SIMILAR" && <p className="text-xs text-body">{t("similarPreviewEligibilityNote")}</p>}
+        </section>
 
         {/* Amenities */}
         <FieldSet className="border-t border-line pt-5">

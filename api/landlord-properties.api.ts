@@ -16,6 +16,7 @@ export type PropertyStatus =
   | "OFF_MARKET";
 
 export type PropertyMode = "STANDALONE" | "MULTI_UNIT";
+export type UnitListingMode = "SIMILAR" | "DIFFERENT";
 
 export interface PropertyDto {
   id: string;
@@ -26,6 +27,9 @@ export interface PropertyDto {
   district: string;
   sector?: string | null;
   mode?: PropertyMode | null;
+  unitListingMode?: UnitListingMode | null;
+  declaredUnitCount?: number | null;
+  highlights?: string[];
   bedrooms: number | null;
   bathrooms: number | null;
   monthlyRent: number | null;
@@ -71,6 +75,7 @@ export interface PropertyUnitDto {
   photos: string[];
   amenities: string[];
   description?: string | null;
+  highlights?: string[];
   isActive: boolean;
   isPublished: boolean;
   publishedAt?: string | null;

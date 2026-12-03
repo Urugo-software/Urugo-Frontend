@@ -2,20 +2,24 @@ import {
   askPublicAssistant as requestAssistantReply,
   subscribeNewsletter as requestNewsletterSubscription,
   submitPropertyInquiry as requestPropertyInquiry,
+  submitUnitInquiry as requestUnitInquiry,
   submitPublicViewingRequest as requestViewingRequest,
+  submitUnitViewingRequest as requestUnitViewingRequest,
 } from "@/api/property.api";
 import type { PublicAssistantHistoryMessage } from "@/api/property.api";
 
 export function submitPropertyInquiry(
   propertyId: string,
   values: { name: string; phone: string; email: string; message: string },
+  unitId?: string | null,
 ) {
-  return requestPropertyInquiry(propertyId, {
+  const payload = {
     name: values.name.trim(),
     phone: values.phone.trim(),
     email: values.email.trim(),
     message: values.message.trim(),
-  });
+  };
+  return unitId ? requestUnitInquiry(unitId, payload) : requestPropertyInquiry(propertyId, payload);
 }
 
 export function submitPublicViewingRequest(
@@ -28,15 +32,17 @@ export function submitPublicViewingRequest(
     preferredTime: string;
     note: string;
   },
+  unitId?: string | null,
 ) {
-  return requestViewingRequest(propertyId, {
+  const payload = {
     name: values.name.trim(),
     phone: values.phone.trim(),
     email: values.email.trim(),
     preferredDate: values.preferredDate,
     preferredTime: values.preferredTime,
     note: values.note.trim() || undefined,
-  });
+  };
+  return unitId ? requestUnitViewingRequest(unitId, payload) : requestViewingRequest(propertyId, payload);
 }
 
 export function subscribeToNewsletter(email: string) {
