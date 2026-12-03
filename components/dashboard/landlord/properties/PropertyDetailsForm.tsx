@@ -29,6 +29,7 @@ import {
 } from "@/mappers/landlord-property.mapper";
 import {
   useCreateLandlordProperty,
+  useLandlordPropertyGroups,
   useLandlordPropertyDetail,
   useUpdateLandlordProperty,
   useUpdateLandlordPropertyStatus,
@@ -106,8 +107,9 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
   const tGallery = useTranslations("landlord.properties.gallery");
   const router = useRouter();
   const serviceMode = useLandlordWorkspace((s) => s.serviceMode);
-  const { groups, saveProperty } = useLandlordProperties();
-  const currentGroup = groups.find((g) => g.id === property?.groupId);
+  const saveProperty = useLandlordProperties((state) => state.saveProperty);
+  const groupsQuery = useLandlordPropertyGroups("", serviceMode === "managed");
+  const groups = groupsQuery.data?.groups ?? [];
   const [creatingGroup, setCreatingGroup] = useState(false);
   const [galleryError, setGalleryError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -143,7 +145,7 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
       district: normalizeRwandaDistrict(property?.district),
       sector: property?.sector ?? "",
       type: property?.type ?? "HOUSE",
-      groupId: currentGroup?.id ?? "",
+      groupId: property?.groupId ?? "",
       hasUnits: property?.hasUnits ?? false,
       expectedRent:
         (property?.expectedMonthlyRentRwf ?? property?.monthlyRevenueRwf)?.toString() ??
@@ -191,7 +193,9 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
     if (
       serviceMode === "managed" &&
       values.groupId &&
-      !groups.some((group) => group.id === values.groupId)
+      (groupsQuery.isLoading ||
+        groupsQuery.isError ||
+        !groups.some((group) => group.id === values.groupId))
     ) {
       setError(
         "groupId",

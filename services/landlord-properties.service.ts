@@ -1,5 +1,6 @@
 import {
   createLandlordPropertyGroup,
+  assignLandlordPropertiesToGroup,
   createLandlordProperty,
   deleteLandlordProperty,
   deleteLandlordPropertyGroup,
@@ -7,13 +8,13 @@ import {
   getLandlordProperty,
   getLandlordPropertyGroups,
   getLandlordPropertyGroup,
+  reorderLandlordPropertyGroups,
   renameLandlordPropertyGroup,
-  assignLandlordPropertyGroup,
   updateLandlordProperty,
   updateLandlordPropertyAvailability,
   uploadLandlordPropertyPhotos,
   type PropertyListParams,
-  type PropertyStatus,
+  type PropertyGroupUpdateInput,
 } from "@/api/landlord-properties.api";
 import {
   mapLandlordProperty,
@@ -35,15 +36,7 @@ export const landlordPropertyKeys = {
   detail: (id: string) => ["landlord-property", id] as const,
   groups: ["landlord-property-groups"] as const,
   groupDetails: ["landlord-property-group"] as const,
-  group: (
-    id: string,
-    params: {
-      page: number;
-      limit: number;
-      search?: string;
-      status?: PropertyStatus;
-    },
-  ) => ["landlord-property-group", id, params] as const,
+  group: (id: string) => ["landlord-property-group", id] as const,
 };
 
 export async function listLandlordProperties(params: PropertyListParams = {}) {
@@ -95,47 +88,44 @@ export async function listLandlordPropertyGroups(search = "") {
 
 export async function getLandlordPropertyGroupDetails(
   id: string,
-  params: {
-    page: number;
-    limit: number;
-    search?: string;
-    status?: PropertyStatus;
-  },
 ) {
-  const result = await getLandlordPropertyGroup(id, params);
+  const pageSize = 50;
+  const firstPage = await getLandlordPropertyGroup(id, {
+    page: 1,
+    limit: pageSize,
+  });
+  const remainingPages = await Promise.all(
+    Array.from(
+      { length: Math.max(0, firstPage.totalPages - 1) },
+      (_, index) =>
+        getLandlordPropertyGroup(id, { page: index + 2, limit: pageSize }),
+    ),
+  );
+  const pages = [firstPage, ...remainingPages];
   return {
-    ...result,
-    group: mapLandlordPropertyGroup(result.group),
-    items: result.items.map(mapLandlordProperty),
+    ...firstPage,
+    group: mapLandlordPropertyGroup(firstPage.group),
+    items: pages.flatMap((page) => page.items).map(mapLandlordProperty),
   };
 }
 
-export async function createPropertyGroup(name: string) {
-  return mapLandlordPropertyGroup(await createLandlordPropertyGroup({ name }));
+export async function createPropertyGroup(input: { name: string; location?: string | null }) {
+  return mapLandlordPropertyGroup(await createLandlordPropertyGroup(input));
 }
 
-export async function renamePropertyGroup(id: string, name: string) {
+export async function renamePropertyGroup(id: string, input: PropertyGroupUpdateInput) {
   return mapLandlordPropertyGroup(
-    await renameLandlordPropertyGroup(id, { name }),
+    await renameLandlordPropertyGroup(id, input),
   );
+}
+
+export function reorderPropertyGroups(groupIds: string[]) {
+  return reorderLandlordPropertyGroups(groupIds);
 }
 
 export const removePropertyGroup = deleteLandlordPropertyGroup;
-export const setPropertyGroup = assignLandlordPropertyGroup;
-
 export async function assignPropertiesToGroup(propertyIds: string[], groupId: string | null) {
-  const results = await Promise.allSettled(
-    propertyIds.map((propertyId) => assignLandlordPropertyGroup(propertyId, groupId)),
-  );
-  const completed = results.filter((result) => result.status === "fulfilled").length;
-  const firstFailure = results.find((result) => result.status === "rejected");
-  return {
-    completed,
-    failed: results.length - completed,
-    error: firstFailure?.status === "rejected"
-      ? firstFailure.reason instanceof Error ? firstFailure.reason.message : "Some assignments failed."
-      : undefined,
-  };
+  return assignLandlordPropertiesToGroup(propertyIds, groupId);
 }
 
 export const uploadPropertyPhotos = uploadLandlordPropertyPhotos;

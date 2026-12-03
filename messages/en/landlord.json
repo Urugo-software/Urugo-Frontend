@@ -203,8 +203,8 @@
     "groups": {
       "badge": "Property Group",
       "viewGroup": "View Group",
-      "rename": "Rename",
-      "renameGroup": "Rename Group",
+      "rename": "Edit details",
+      "renameGroup": "Edit group details",
       "changeCoverImage": "Change Cover Image",
       "moveUp": "Move up",
       "moveDown": "Move down",
@@ -222,7 +222,9 @@
       "dropBefore": "Drop before",
       "dropAfter": "Drop after",
       "dragHandleTitle": "Drag to reorder, or use Move up or Move down in the group menu",
-      "manageGroupAria": "Manage {name}"
+      "manageGroupAria": "Manage {name}",
+      "orderSaved": "Group order updated.",
+      "orderSaveError": "Group order could not be saved. Please try again."
     },
     "groupStats": {
       "sectionAria": "Group summary metrics",
@@ -250,27 +252,25 @@
     "groupDialog": {
       "titles": {
         "create": "Create Group",
-        "rename": "Rename group",
-        "cover": "Change cover image",
+        "rename": "Edit group details",
         "delete": "Delete group?"
       },
       "deleteDescription": "Delete “{name}”? Its properties will become ungrouped. All properties, units, renters, tenancy history, agreements and payments will be kept.",
       "deleteGroup": "Delete Group",
       "groupNameLabel": "Group name",
+      "locationLabel": "Location",
+      "coverImageLabel": "Cover image",
+      "coverImageNone": "Use the first property image",
       "groupNameRequired": "Enter a group name.",
-      "locationLabel": "Location (optional)",
-      "coverLabel": "Cover image",
-      "coverOptionalSuffix": " (optional)",
-      "coverRequired": "Choose a cover image.",
-      "coverInvalidType": "Choose an image file.",
-      "coverReadError": "This image could not be read. Choose it again.",
-      "removeCurrentCover": "Remove current cover",
+      "groupNameTooLong": "Group names must be 100 characters or fewer.",
       "createSubmit": "Create Group",
       "applyChanges": "Apply changes",
       "cancel": "Cancel",
+      "saving": "Saving...",
+      "saveError": "The group could not be saved. Please try again.",
+      "deleteError": "The group could not be deleted. Please try again.",
       "toastCreated": "Group \"{name}\" created.",
       "toastUpdated": "Group details updated.",
-      "toastCoverUpdated": "Group cover image updated.",
       "toastDeleted": "Group \"{name}\" deleted."
     },
     "membership": {
@@ -312,7 +312,14 @@
       "selectedCount": "{count} selected",
       "toastRemoved": "{propertyName} is now under Ungrouped Properties.",
       "toastAdded": "Added {subject} to {destination}.",
-      "toastMoved": "Moved {subject} to {destination}."
+      "toastMoved": "Moved {subject} to {destination}.",
+      "loadingOptions": "Loading your groups and properties...",
+      "loadBeforeUpdating": "Wait for your groups and properties to finish loading.",
+      "loadError": "Your groups or properties could not be loaded. Close and try again.",
+      "selectAtLeastOne": "Select at least one property.",
+      "maxSelectionError": "Move no more than {max} properties at a time.",
+      "selectionChanged": "A selected property is no longer available in this list. Reload and try again.",
+      "updateError": "The property group membership could not be updated. Please try again."
     },
     "form": {
       "backToProperty": "Back to {name}",

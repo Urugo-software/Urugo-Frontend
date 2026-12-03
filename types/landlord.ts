@@ -248,6 +248,7 @@ export interface LandlordFAQItem {
 export interface PropertyGroup {
   id: string;
   name: string;
+  sortOrder?: number;
   totalProperties?: number;
   availableProperties?: number;
   occupiedProperties?: number;
@@ -273,6 +274,7 @@ export interface LandlordPropertyItem {
   location: string;
   image?: string;
   gallery?: string[];
+  verifiedMedia?: Array<{ id: string; secureUrl: string; position: number }>;
   description?: string;
   bedrooms?: number;
   bathrooms?: number;

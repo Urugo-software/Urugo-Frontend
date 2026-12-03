@@ -36,6 +36,7 @@ export interface PropertyDto {
   status: PropertyStatus;
   isActive: boolean;
   property_photos: string[];
+  mediaAssets?: Array<{ id: string; secureUrl: string; position: number }>;
   amenities: string[];
   description?: string | null;
   groupId?: string | null;
@@ -90,6 +91,9 @@ export interface PropertyListDto {
 export interface PropertyGroupDto {
   id: string;
   name: string;
+  location?: string | null;
+  coverImage?: string | null;
+  sortOrder?: number;
   totalProperties?: number;
   availableProperties?: number;
   occupiedProperties?: number;
@@ -218,11 +222,20 @@ export const getLandlordPropertyGroups = (params: { page?: number; limit?: numbe
 export const getLandlordPropertyGroup = (id: string, params: { page?: number; limit?: number; search?: string; status?: PropertyStatus } = {}) =>
   unwrap<PropertyGroupDetailDto>(api.get(`${landlordBase}/property-groups/${encodeURIComponent(id)}`, { params }));
 
-export const createLandlordPropertyGroup = (input: { name: string }) =>
+export interface PropertyGroupUpdateInput {
+  name?: string;
+  location?: string | null;
+  coverImage?: string | null;
+}
+
+export const createLandlordPropertyGroup = (input: { name: string; location?: string | null }) =>
   unwrap<PropertyGroupDto>(api.post(`${landlordBase}/property-groups`, input));
 
-export const renameLandlordPropertyGroup = (id: string, input: { name: string }) =>
+export const renameLandlordPropertyGroup = (id: string, input: PropertyGroupUpdateInput) =>
   unwrap<PropertyGroupDto>(api.patch(`${landlordBase}/property-groups/${encodeURIComponent(id)}`, input));
+
+export const reorderLandlordPropertyGroups = (groupIds: string[]) =>
+  unwrap<{ groupIds: string[] }>(api.patch(`${landlordBase}/property-groups/order`, { groupIds }));
 
 export const deleteLandlordPropertyGroup = (id: string) =>
   unwrap<unknown>(api.delete(`${landlordBase}/property-groups/${encodeURIComponent(id)}`));
@@ -232,3 +245,14 @@ export const assignLandlordPropertyGroup = (propertyId: string, groupId: string 
     `${landlordBase}/properties/${encodeURIComponent(propertyId)}/group`,
     { groupId },
   ));
+
+export const assignLandlordPropertiesToGroup = (
+  propertyIds: string[],
+  groupId: string | null,
+) =>
+  unwrap<{ propertyIds: string[]; groupId: string | null; updatedCount: number }>(
+    api.patch(`${landlordBase}/property-groups/members/bulk`, {
+      propertyIds,
+      groupId,
+    }),
+  );

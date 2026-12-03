@@ -1,14 +1,10 @@
-"use client";
-
 import { useMemo, useState } from "react";
-import { useLandlordProperties } from "@/store/landlord-properties.store";
-import { partitionProperties, summarizeGroup } from "@/utils/property-groups";
+import { useLandlordPropertyGroupDetail } from "@/hooks/query/landlord-properties.hooks";
 import type { GroupDialogRequest } from "@/components/dashboard/landlord/properties/GroupDialog";
 import type { ViewMode } from "@/utils/portfolio-layout";
 
 export function useGroupDetails(id: string) {
-  const { groups, properties } = useLandlordProperties();
-
+  const query = useLandlordPropertyGroupDetail(id);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
@@ -16,44 +12,25 @@ export function useGroupDetails(id: string) {
     null,
   );
 
-  const group = useMemo(
-    () => groups.find((item) => item.id === id),
-    [groups, id],
-  );
-
-  const allMembers = useMemo(
-    () =>
-      group
-        ? (partitionProperties(groups, properties).byGroup.get(group.id) ?? [])
-        : [],
-    [group, groups, properties],
-  );
-
-  const summary = useMemo(() => summarizeGroup(allMembers), [allMembers]);
-
-  const query = searchTerm.trim().toLowerCase();
+  const group = query.data?.group;
+  const allMembers = query.data?.items ?? [];
+  const queryText = searchTerm.trim().toLocaleLowerCase();
 
   const filteredMembers = useMemo(
     () =>
       allMembers.filter((property) => {
         const matchesSearch =
-          !query ||
-          property.name.toLowerCase().includes(query) ||
-          property.location.toLowerCase().includes(query);
-        const isOccupancyFilter =
-          filterStatus === "Occupied" ||
-          filterStatus === "Partial" ||
-          filterStatus === "Vacant";
+          !queryText ||
+          property.name.toLocaleLowerCase().includes(queryText) ||
+          property.location.toLocaleLowerCase().includes(queryText);
         const matchesStatus =
-          filterStatus === "all" ||
-          (property.listingStatus ?? "Published") === filterStatus ||
-          (isOccupancyFilter && property.occupancyStatus === filterStatus);
+          filterStatus === "all" || property.listingStatus === filterStatus;
         return matchesSearch && matchesStatus;
       }),
-    [allMembers, filterStatus, query],
+    [allMembers, filterStatus, queryText],
   );
 
-  const hasActiveFilters = Boolean(query) || filterStatus !== "all";
+  const hasActiveFilters = Boolean(queryText) || filterStatus !== "all";
 
   function clearFilters() {
     setSearchTerm("");
@@ -64,7 +41,9 @@ export function useGroupDetails(id: string) {
     group,
     allMembers,
     filteredMembers,
-    summary,
+    isLoading: query.isLoading,
+    isError: query.isError,
+    refetch: query.refetch,
     searchTerm,
     setSearchTerm,
     filterStatus,
