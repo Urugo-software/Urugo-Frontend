@@ -21,15 +21,17 @@ import {
   Trash2,
 } from "lucide-react";
 import { EmptyStateBox } from "@/components/shared/EmptyStateBox";
+import SectionLoading from "@/components/shared/SectionLoading";
 import { ModalDialog } from "@/components/shared/ModalDialog";
 import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { AppLocale } from "@/i18n/config";
 import { formatRwfLocalized } from "@/i18n/formatting";
 import { cn } from "@/lib/utils";
-import { useLandlordProperties } from "@/store/landlord-properties.store";
 import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
 import {
+  useLandlordPropertyDetail,
+  useLandlordPropertyGroups,
   useRemoveLandlordProperty,
   useUpdateLandlordPropertyStatus,
 } from "@/hooks/query/landlord-properties.hooks";
@@ -60,23 +62,45 @@ const SEED_PROPERTY_IDS = new Set(["prop-101", "prop-102", "prop-103"]);
 
 export function PropertyDetailsView({ propertyId }: { propertyId: string }) {
   const t = useTranslations("landlord.properties.details");
+  const tPages = useTranslations("landlord.pages");
   const tTypes = useTranslations("landlord.properties.types");
   const tStatuses = useTranslations("landlord.properties.statuses");
   const tAmenities = useTranslations("landlord.properties.amenities");
   const tSeed = useTranslations("landlord.seed.properties");
+  const tCommon = useTranslations("common.states");
   const locale = useLocale() as AppLocale;
   const router = useRouter();
-  const { properties, groups, updatePropertyListingStatus, deleteProperty } =
-    useLandlordProperties();
+  const serviceMode = useLandlordWorkspace((s) => s.serviceMode);
+  const propertyQuery = useLandlordPropertyDetail(propertyId);
+  const groupsQuery = useLandlordPropertyGroups("", serviceMode === "managed");
+  const groups = groupsQuery.data?.groups ?? [];
   const updateStatusMutation = useUpdateLandlordPropertyStatus();
   const removePropertyMutation = useRemoveLandlordProperty();
-  const serviceMode = useLandlordWorkspace((s) => s.serviceMode);
-  const property = properties.find((p) => p.id === propertyId);
+  const property = propertyQuery.data;
 
   const [selectedImage, setSelectedImage] = useState<string | undefined>(
     undefined,
   );
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  if (propertyQuery.isLoading) {
+    return (
+      <main className="min-h-0 flex-1 overflow-y-auto bg-surface/30 p-4 sm:p-8 md:p-10">
+        <SectionLoading message={t("loadingProperty")} />
+      </main>
+    );
+  }
+
+  if (propertyQuery.isError) {
+    return (
+      <main className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-surface/30 p-4 sm:p-8 md:p-10">
+        <p role="alert" className="text-sm text-body">{tCommon("errorDefault")}</p>
+        <Button type="button" variant="outline" onClick={() => void propertyQuery.refetch()}>
+          {tPages("error.tryAgain")}
+        </Button>
+      </main>
+    );
+  }
 
   if (!property) {
     return (
@@ -129,7 +153,6 @@ export function PropertyDetailsView({ propertyId }: { propertyId: string }) {
 
     try {
       await updateStatusMutation.mutateAsync({ id: property.id, status });
-      updatePropertyListingStatus(property.id, nextStatus);
       toast.success(message);
     } catch (error) {
       toast.error(
@@ -141,7 +164,6 @@ export function PropertyDetailsView({ propertyId }: { propertyId: string }) {
   const handleConfirmDelete = async () => {
     try {
       await removePropertyMutation.mutateAsync(property.id);
-      deleteProperty(property.id);
       toast.success(t("toastDeleted", { name: property.name }));
       router.push("/landlord/properties");
     } catch (error) {

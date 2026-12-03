@@ -5,13 +5,14 @@ import { FolderInput, FolderMinus, FolderPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
-import { useLandlordProperties } from "@/store/landlord-properties.store";
+import { useLandlordPropertyGroups } from "@/hooks/query/landlord-properties.hooks";
 import type { LandlordPropertyItem, PropertyGroup } from "@/types/landlord";
 import { MembershipDialog, type MembershipRequest } from "./MembershipDialog";
 
-export function useMembershipControls() {
+export function useMembershipControls(enabled = true) {
   const t = useTranslations("landlord.properties.membership");
-  const groups = useLandlordProperties((state) => state.groups);
+  const groupsQuery = useLandlordPropertyGroups("", enabled);
+  const groups = groupsQuery.data?.groups ?? [];
   const [request, open] = useState<MembershipRequest | null>(null);
 
   function memberItems(fromGroupId: string, returnFocusId: string, propertyId?: string) {

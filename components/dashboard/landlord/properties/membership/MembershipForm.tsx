@@ -7,8 +7,11 @@ import { useTranslations } from "next-intl";
 import { Controller, type UseFormReturn } from "react-hook-form";
 import toast from "react-hot-toast";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { useLandlordProperties } from "@/store/landlord-properties.store";
-import { assignPropertiesToGroup } from "@/services/landlord-properties.service";
+import {
+  useAssignLandlordPropertyGroup,
+  useLandlordPropertyCollection,
+  useLandlordPropertyGroups,
+} from "@/hooks/query/landlord-properties.hooks";
 import { partitionProperties } from "@/utils/property-groups";
 import type { MembershipRequest } from "./MembershipDialog";
 import { PropertyChecklist } from "./PropertyChecklist";
@@ -30,7 +33,11 @@ export default function MembershipForm({ request, form, formRef, selectedPropert
 }) {
   const t = useTranslations("landlord.properties.membership");
   const formId = useId();
-  const { groups, properties } = useLandlordProperties();
+  const groupsQuery = useLandlordPropertyGroups();
+  const propertiesQuery = useLandlordPropertyCollection();
+  const assignmentMutation = useAssignLandlordPropertyGroup();
+  const groups = groupsQuery.data?.groups ?? [];
+  const properties = propertiesQuery.data ?? [];
   const { kind, propertyId } = request;
   const sourceId = request.kind === "add" ? null : request.fromGroupId;
   const fixedTargetId = request.kind === "add" ? request.toGroupId : undefined;
@@ -42,36 +49,65 @@ export default function MembershipForm({ request, form, formRef, selectedPropert
   const Modal = kind === "remove" ? AlertDialog : Dialog;
 
   async function submit(fields: MembershipValues) {
-    const toGroupId = kind === "remove" ? null : fields.toGroupId;
-const result: { completed: number; failed: number; error?: string | undefined } = await assignPropertiesToGroup(fields.propertyIds, toGroupId);
-    if ("error" in result) {
-      toast.error(result.error ?? "Failed to update property groups.");
+    if (groupsQuery.isLoading || propertiesQuery.isLoading) {
+      toast.error(t("loadBeforeUpdating"), feedback);
       return;
     }
-    if (kind === "remove") {
-      toast.success(
-        t("toastRemoved", {
-          propertyName: propertyName ?? t("fallbackThePropertyCap"),
-        }),
-        feedback,
-      );
-    } else {
-      const destination =
-        groups.find((group) => group.id === toGroupId)?.name ??
-        t("fallbackDestination");
-      const subject =
-        result.completed === 1
-          ? (propertyName ?? t("oneProperty"))
-          : t("countProperties", { count: result.completed });
-      toast.success(
-        t(kind === "add" ? "toastAdded" : "toastMoved", {
-          subject,
-          destination,
-        }),
+    if (groupsQuery.isError || propertiesQuery.isError) {
+      toast.error(t("loadError"), feedback);
+      return;
+    }
+    const selectedIds = [...new Set(fields.propertyIds)];
+    if (!selectedIds.length) {
+      toast.error(t("selectAtLeastOne"), feedback);
+      return;
+    }
+    if (selectedIds.length > 100) {
+      toast.error(t("maxSelectionError", { max: 100 }), feedback);
+      return;
+    }
+    const eligibleIds = new Set(eligible.map((property) => property.id));
+    if (selectedIds.some((id) => !eligibleIds.has(id))) {
+      toast.error(t("selectionChanged"), feedback);
+      return;
+    }
+
+    const toGroupId = kind === "remove" ? null : fields.toGroupId;
+    try {
+      const result = await assignmentMutation.mutateAsync({
+        propertyIds: selectedIds,
+        groupId: toGroupId,
+      });
+      if (kind === "remove") {
+        toast.success(
+          t("toastRemoved", {
+            propertyName: propertyName ?? t("fallbackThePropertyCap"),
+          }),
+          feedback,
+        );
+      } else {
+        const destination =
+          groups.find((group) => group.id === toGroupId)?.name ??
+          t("fallbackDestination");
+        const subject =
+          result.updatedCount === 1
+            ? (propertyName ?? t("oneProperty"))
+            : t("countProperties", { count: result.updatedCount });
+        toast.success(
+          t(kind === "add" ? "toastAdded" : "toastMoved", {
+            subject,
+            destination,
+          }),
+          feedback,
+        );
+      }
+      onClose();
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : t("updateError"),
         feedback,
       );
     }
-    onClose();
   }
 
   return (
@@ -92,6 +128,12 @@ const result: { completed: number; failed: number; error?: string | undefined } 
             propertyName: propertyName ?? t("fallbackTheProperty"),
           })}
       </Modal.Description>
+      {(groupsQuery.isLoading || propertiesQuery.isLoading) && (
+        <p role="status" className="text-sm text-body">{t("loadingOptions")}</p>
+      )}
+      {(groupsQuery.isError || propertiesQuery.isError) && (
+        <p role="alert" className="text-sm text-danger">{t("loadError")}</p>
+      )}
       {(kind === "add" || !propertyId) && <Controller control={form.control} name="propertyIds" render={({ field }) => {
         if (kind === "add") return <PropertyChecklist properties={eligible} selected={field.value} onChange={field.onChange} />;
         return (

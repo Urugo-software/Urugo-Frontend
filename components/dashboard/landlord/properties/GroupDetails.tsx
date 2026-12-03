@@ -4,6 +4,8 @@ import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Pagination } from "@/components/shared/Pagination";
+import SectionLoading from "@/components/shared/SectionLoading";
+import { Button } from "@/components/ui/button";
 import { useGroupDetails } from "@/hooks/useGroupDetails";
 import { formatPropertyRent } from "@/utils/format";
 import { paginateItems } from "@/utils/pagination";
@@ -26,6 +28,9 @@ const ITEMS_PER_PAGE = 6;
 
 export function GroupDetails({ id }: { id: string }) {
   const t = useTranslations("landlord.properties");
+  const tPages = useTranslations("landlord.pages");
+  const tCommon = useTranslations("common.states");
+  const tStatuses = useTranslations("landlord.properties.statuses");
   const router = useRouter();
   const mainRef = useRef<HTMLElement>(null);
   const [sortBy, setSortBy] = useState<PropertySortOrder>("default");
@@ -35,7 +40,9 @@ export function GroupDetails({ id }: { id: string }) {
     group,
     allMembers,
     filteredMembers,
-    summary,
+    isLoading,
+    isError,
+    refetch,
     searchTerm,
     setSearchTerm,
     filterStatus,
@@ -49,7 +56,6 @@ export function GroupDetails({ id }: { id: string }) {
   } = useGroupDetails(id);
 
   const membership = useMembershipControls();
-
   const sortedMembers = useMemo(() => {
     if (sortBy === "default") return filteredMembers;
     return [...filteredMembers].sort((a, b) => {
@@ -59,6 +65,25 @@ export function GroupDetails({ id }: { id: string }) {
       return sortBy === "rent-desc" ? rentB - rentA : rentA - rentB;
     });
   }, [filteredMembers, sortBy]);
+
+  if (isLoading) {
+    return (
+      <main className="min-h-0 flex-1 overflow-y-auto bg-surface/30 p-4 sm:p-8 md:p-10">
+        <SectionLoading message={tPages("loadingProperties")} />
+      </main>
+    );
+  }
+
+  if (isError) {
+    return (
+      <main className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-surface/30 p-4 sm:p-8 md:p-10">
+        <p role="alert" className="text-sm text-body">{tCommon("errorDefault")}</p>
+        <Button type="button" variant="outline" onClick={() => void refetch()}>
+          {tPages("error.tryAgain")}
+        </Button>
+      </main>
+    );
+  }
 
   const {
     items: paginatedMembers,
@@ -76,6 +101,13 @@ export function GroupDetails({ id }: { id: string }) {
     );
   }
 
+  const displayGroup = {
+    ...group,
+    location: group.location ?? allMembers[0]?.location,
+    coverImage:
+      group.coverImage ?? allMembers.find((member) => member.image)?.image,
+  };
+
   return (
     <main
       ref={mainRef}
@@ -84,7 +116,7 @@ export function GroupDetails({ id }: { id: string }) {
       <GroupBreadcrumb currentLabel={group.name} />
 
       <GroupHeroHeader
-        group={group}
+        group={displayGroup}
         propertyCount={allMembers.length}
         addPropertiesAction={membership.addButton(group)}
         onGroupAction={(kind) => setDialogRequest({ kind, group })}
@@ -92,10 +124,6 @@ export function GroupDetails({ id }: { id: string }) {
 
       <GroupSummaryStats
         propertyCount={allMembers.length}
-        totalUnits={summary.totalUnits}
-        occupiedUnits={summary.occupiedUnits}
-        expectedRentRwf={summary.expected}
-        collectedRentRwf={summary.collected}
       />
 
       <section aria-labelledby="group-properties-heading" className="space-y-4">
@@ -127,6 +155,14 @@ export function GroupDetails({ id }: { id: string }) {
             onFilterChange={(val) => {
               setFilterStatus(val);
               setCurrentPage(1);
+            }}
+            filterOptions={{
+              all: tStatuses("all"),
+              Published: tStatuses("Published"),
+              Draft: tStatuses("Draft"),
+              Paused: tStatuses("Paused"),
+              Rented: tStatuses("Rented"),
+              Archived: tStatuses("Archived"),
             }}
             sortBy={sortBy}
             onSortChange={(val) => {
@@ -181,6 +217,12 @@ export function GroupDetails({ id }: { id: string }) {
         <GroupDialog
           request={dialogRequest}
           returnFocusId={`group-details-menu-${group.id}`}
+          coverOptions={allMembers.flatMap((member) =>
+            (member.verifiedMedia ?? []).map((asset, index) => ({
+              url: asset.secureUrl,
+              label: `${member.name} — ${index + 1}`,
+            })),
+          )}
           onClose={() => setDialogRequest(null)}
           onDeleted={() => router.push("/landlord/properties")}
         />

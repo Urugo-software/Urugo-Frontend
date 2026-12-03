@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Ellipsis, Folder, ImagePlus, MapPin, Pencil, Trash2 } from "lucide-react";
+import { Ellipsis, Folder, MapPin, Pencil, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
@@ -107,12 +107,6 @@ export function GroupHeroHeader({
                 onClick={() => onGroupAction("rename")}
               >
                 <Pencil className="size-4" /> {t("renameGroup")}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                className="cursor-pointer"
-                onClick={() => onGroupAction("cover")}
-              >
-                <ImagePlus className="size-4" /> {t("changeCoverImage")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
