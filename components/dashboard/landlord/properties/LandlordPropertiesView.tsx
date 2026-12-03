@@ -1,13 +1,19 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import toast from "react-hot-toast";
 import { Building2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { EmptyStateBox } from "@/components/shared/EmptyStateBox";
 import { Pagination } from "@/components/shared/Pagination";
+import SectionLoading from "@/components/shared/SectionLoading";
 import { Button } from "@/components/ui/button";
-import { useLandlordProperties } from "@/store/landlord-properties.store";
 import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
+import {
+  useLandlordPropertyCollection,
+  useLandlordPropertyGroups,
+  useReorderLandlordPropertyGroups,
+} from "@/hooks/query/landlord-properties.hooks";
 import type { LandlordPropertyItem } from "@/types/landlord";
 import { formatPropertyRent } from "@/utils/format";
 import { paginateItems } from "@/utils/pagination";
@@ -61,16 +67,21 @@ function matchesPropertyStatus(
 
 export function LandlordPropertiesView() {
   const t = useTranslations("landlord.properties");
+  const tPages = useTranslations("landlord.pages");
+  const tCommon = useTranslations("common.states");
   const mainRef = useRef<HTMLDivElement>(null);
-  const { properties, groups } = useLandlordProperties();
   const serviceMode = useLandlordWorkspace((s) => s.serviceMode);
-  const membership = useMembershipControls();
+  const propertiesQuery = useLandlordPropertyCollection();
+  const groupsQuery = useLandlordPropertyGroups("", serviceMode === "managed");
+  const properties = propertiesQuery.data ?? [];
+  const groups = groupsQuery.data?.groups ?? [];
+  const membership = useMembershipControls(serviceMode === "managed");
+  const reorderGroupsMutation = useReorderLandlordPropertyGroups();
 
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
   const [sortBy, setSortBy] = useState<PropertySortOrder>("default");
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
-  const [groupOrder, setGroupOrder] = useState("custom");
   const [currentPage, setCurrentPage] = useState(1);
   const [dialog, setDialog] = useState<GroupDialogRequest | null>(null);
 
@@ -114,11 +125,8 @@ export function LandlordPropertiesView() {
         )
       );
     });
-    if (groupOrder === "name") {
-      return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
-    }
     return filtered;
-  }, [byGroup, filterStatus, groupOrder, groups, query, serviceMode]);
+  }, [byGroup, filterStatus, groups, query, serviceMode]);
 
   const {
     items: paginatedProperties,
@@ -157,9 +165,49 @@ export function LandlordPropertiesView() {
     setCurrentPage(1);
   }
 
+  async function moveGroup(groupId: string, offset: -1 | 1) {
+    const nextGroups = [...groups];
+    const currentIndex = nextGroups.findIndex((group) => group.id === groupId);
+    const targetIndex = currentIndex + offset;
+    if (currentIndex < 0 || targetIndex < 0 || targetIndex >= nextGroups.length) return;
+    [nextGroups[currentIndex], nextGroups[targetIndex]] = [
+      nextGroups[targetIndex]!,
+      nextGroups[currentIndex]!,
+    ];
+    try {
+      await reorderGroupsMutation.mutateAsync(nextGroups.map((group) => group.id));
+      toast.success(t("groups.orderSaved"));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t("groups.orderSaveError"));
+    }
+  }
+
   const hasFilters = Boolean(query) || filterStatus !== "all";
   const nothingVisible =
     visibleGroups.length === 0 && visibleProperties.length === 0;
+
+  if (propertiesQuery.isLoading || (serviceMode === "managed" && groupsQuery.isLoading)) {
+    return (
+      <main className="min-h-0 flex-1 overflow-y-auto bg-surface/30 p-4 sm:p-8 md:p-10">
+        <SectionLoading message={tPages("loadingProperties")} />
+      </main>
+    );
+  }
+
+  if (propertiesQuery.isError || (serviceMode === "managed" && groupsQuery.isError)) {
+    return (
+      <main className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-surface/30 p-4 sm:p-8 md:p-10">
+        <p role="alert" className="text-sm text-body">{tCommon("errorDefault")}</p>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => void Promise.all([propertiesQuery.refetch(), groupsQuery.refetch()])}
+        >
+          {tPages("error.tryAgain")}
+        </Button>
+      </main>
+    );
+  }
 
   return (
     <EagerCoverContext.Provider value={firstCover}>
@@ -200,9 +248,9 @@ export function LandlordPropertiesView() {
             }}
             viewMode={viewMode}
             onViewModeChange={setViewMode}
-            groupOrder={groupOrder}
-            onOrderChange={setGroupOrder}
-            showGroupOrder={serviceMode === "managed" && groups.length > 1}
+            groupOrder="custom"
+            onOrderChange={() => {}}
+            showGroupOrder={false}
           />
         )}
 
@@ -251,9 +299,11 @@ export function LandlordPropertiesView() {
                 </div>
                 <GroupList
                   groups={visibleGroups}
+                  orderedGroups={hasFilters ? [] : groups}
                   byGroup={byGroup}
                   mode={viewMode}
-                  reorderable={groupOrder === "custom" && !hasFilters}
+                  moving={reorderGroupsMutation.isPending}
+                  onMove={(group, offset) => void moveGroup(group.id, offset)}
                   onAction={(group, kind) => setDialog({ kind, group })}
                   renderMembershipActions={membership.groupMenu}
                 />

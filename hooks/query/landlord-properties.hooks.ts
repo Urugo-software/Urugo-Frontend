@@ -19,6 +19,7 @@ import {
   createPropertyGroup,
   removeLandlordProperty,
   removePropertyGroup,
+  reorderPropertyGroups,
   renamePropertyGroup,
   updateProperty,
   updatePropertyStatus,
@@ -74,17 +75,12 @@ export function useLandlordPropertyCollection(enabled = true) {
 
 export function useLandlordPropertyGroupDetail(
   id: string,
-  params: {
-    page: number;
-    limit: number;
-    search?: string;
-    status?: import("@/api/landlord-properties.api").PropertyStatus;
-  },
+  enabled = true,
 ) {
   return useQuery({
-    queryKey: landlordPropertyKeys.group(id, params),
-    queryFn: () => getLandlordPropertyGroupDetails(id, params),
-    enabled: Boolean(id),
+    queryKey: landlordPropertyKeys.group(id),
+    queryFn: () => getLandlordPropertyGroupDetails(id),
+    enabled: Boolean(id) && enabled,
   });
 }
 
@@ -134,9 +130,14 @@ export function useCreateLandlordPropertyGroup() {
 export function useRenameLandlordPropertyGroup() {
   const invalidate = useInvalidateLandlordPropertyData();
   return useMutation({
-    mutationFn: ({ id, name }: { id: string; name: string }) => renamePropertyGroup(id, name),
+    mutationFn: ({ id, input }: { id: string; input: Parameters<typeof renamePropertyGroup>[1] }) => renamePropertyGroup(id, input),
     onSuccess: invalidate,
   });
+}
+
+export function useReorderLandlordPropertyGroups() {
+  const invalidate = useInvalidateLandlordPropertyData();
+  return useMutation({ mutationFn: reorderPropertyGroups, onSuccess: invalidate });
 }
 
 export function useRemoveLandlordPropertyGroup() {

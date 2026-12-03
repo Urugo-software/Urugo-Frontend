@@ -203,8 +203,8 @@
     "groups": {
       "badge": "Itsinda ry'amazu",
       "viewGroup": "Reba itsinda",
-      "rename": "Hindura izina",
-      "renameGroup": "Hindura izina ry'itsinda",
+      "rename": "Hindura amakuru",
+      "renameGroup": "Hindura amakuru y'itsinda",
       "changeCoverImage": "Hindura ifoto igaragara",
       "moveUp": "Zamura hejuru",
       "moveDown": "Manura hasi",
@@ -222,7 +222,9 @@
       "dropBefore": "Shyira imbere",
       "dropAfter": "Shyira inyuma",
       "dragHandleTitle": "Kurura utondekanye, cyangwa ukoreshe Zamura hejuru / Manura hasi mu ndangagaciro y'itsinda",
-      "manageGroupAria": "Cunga {name}"
+      "manageGroupAria": "Cunga {name}",
+      "orderSaved": "Uko amatsinda akurikirana kwavuguruwe.",
+      "orderSaveError": "Ntibyashobotse kubika uko amatsinda akurikirana. Ongera ugerageze."
     },
     "groupStats": {
       "sectionAria": "Incamake y'imibare y'itsinda",
@@ -250,27 +252,25 @@
     "groupDialog": {
       "titles": {
         "create": "Hanga itsinda",
-        "rename": "Hindura izina ry'itsinda",
-        "cover": "Hindura ifoto igaragara",
+        "rename": "Hindura amakuru y'itsinda",
         "delete": "Siba itsinda?"
       },
       "deleteDescription": "Urasiba “{name}”? Amazu arimo azasigara atari mu itsinda. Amazu, imiryango, abapangayi, amateka y'ubukode, amasezerano n'ubwishyu bizagumaho.",
       "deleteGroup": "Siba itsinda",
       "groupNameLabel": "Izina ry'itsinda",
+      "locationLabel": "Aho riherereye",
+      "coverImageLabel": "Ifoto igaragara",
+      "coverImageNone": "Koresha ifoto ya mbere y'inzu yo muri iri tsinda",
       "groupNameRequired": "Andika izina ry'itsinda.",
-      "locationLabel": "Aho riherereye (si itegeko)",
-      "coverLabel": "Ifoto igaragara",
-      "coverOptionalSuffix": " (si itegeko)",
-      "coverRequired": "Hitamo ifoto igaragara.",
-      "coverInvalidType": "Hitamo dosiye y'ifoto.",
-      "coverReadError": "Iyi foto ntishoboye gusomwa. Ongera uyihitemo.",
-      "removeCurrentCover": "Kuraho ifoto iriho",
+      "groupNameTooLong": "Amazina y'amatsinda ntarenza inyuguti 100.",
       "createSubmit": "Hanga itsinda",
       "applyChanges": "Bika impinduka",
       "cancel": "Hagarika",
+      "saving": "Birabikwa...",
+      "saveError": "Itsinda ntirishoboye kubikwa. Ongera ugerageze.",
+      "deleteError": "Itsinda ntirishoboye gusibwa. Ongera ugerageze.",
       "toastCreated": "Itsinda \"{name}\" ryahanzwe.",
       "toastUpdated": "Amakuru y'itsinda yavuguruwe.",
-      "toastCoverUpdated": "Ifoto y'itsinda yavuguruwe.",
       "toastDeleted": "Itsinda \"{name}\" ryasibwe."
     },
     "membership": {
@@ -312,7 +312,14 @@
       "selectedCount": "{count} zatoranyijwe",
       "toastRemoved": "{propertyName} ubu iri mu mazu atari mu matsinda.",
       "toastAdded": "Wongeyemo {subject} muri {destination}.",
-      "toastMoved": "Wimuriye {subject} muri {destination}."
+      "toastMoved": "Wimuriye {subject} muri {destination}.",
+      "loadingOptions": "Turimo gupakira amatsinda n'amazu yawe...",
+      "loadBeforeUpdating": "Tegereza amatsinda n'amazu yawe birangize gupakira.",
+      "loadError": "Amatsinda cyangwa amazu ntibyashoboye gupakirwa. Funga wongere ugerageze.",
+      "selectAtLeastOne": "Hitamo nibura inzu imwe.",
+      "maxSelectionError": "Wimure amazu atarenze {max} icyarimwe.",
+      "selectionChanged": "Inzu wahisemo ntikiri kuri uru rutonde. Ongera ufungure wongere ugerageze.",
+      "updateError": "Amakuru y'itsinda ry'inzu ntashoboye kuvugururwa. Ongera ugerageze."
     },
     "form": {
       "backToProperty": "Subira kuri {name}",

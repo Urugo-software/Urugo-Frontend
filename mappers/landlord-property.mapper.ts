@@ -38,6 +38,7 @@ export function mapLandlordProperty(dto: PropertyDto): LandlordPropertyItem {
     location,
     image: gallery[0],
     gallery,
+    verifiedMedia: dto.mediaAssets ?? [],
     description: dto.description ?? undefined,
     bedrooms: dto.bedrooms ?? undefined,
     bathrooms: dto.bathrooms ?? undefined,
@@ -62,6 +63,9 @@ export function mapLandlordPropertyGroup(dto: PropertyGroupDto): PropertyGroup {
   return {
     id: dto.id,
     name: dto.name,
+    location: dto.location ?? undefined,
+    coverImage: dto.coverImage ?? undefined,
+    sortOrder: dto.sortOrder ?? 0,
     totalProperties: dto.totalProperties ?? dto._count?.properties,
     availableProperties: dto.availableProperties,
     occupiedProperties: dto.occupiedProperties,
