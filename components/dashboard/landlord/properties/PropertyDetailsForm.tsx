@@ -234,6 +234,11 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
     };
     setGalleryError(null);
 
+      if (hasUnits && (!values.unitListingMode || !/^\d+$/.test(values.declaredUnitCount) || Number(values.declaredUnitCount) < 1)) {
+        setError("declaredUnitCount", { message: t("unitInventoryRequired") }, { shouldFocus: true });
+        return;
+      }
+
     if (
       hasUnits &&
       (!values.unitListingMode ||
