@@ -21,9 +21,7 @@ import { cn } from "@/lib/utils";
 import { useLandlordProperties } from "@/store/landlord-properties.store";
 import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
 import type { LandlordPropertyItem, ListingStatus } from "@/types/landlord";
-import {
-  uploadPendingPropertyPhotos,
-} from "@/services/landlord-properties.service";
+import { uploadPendingPropertyPhotos } from "@/services/landlord-properties.service";
 import {
   listingStatusToAvailabilityStatus,
   toPropertyWritePayload,
@@ -104,12 +102,33 @@ const STRUCTURE_OPTIONS = [
   },
 ] as const;
 
-function AddHighlightRow({ onAdd, label }: { onAdd: (value: string) => void; label: string }) {
+function AddHighlightRow({
+  onAdd,
+  label,
+}: {
+  onAdd: (value: string) => void;
+  label: string;
+}) {
   const [value, setValue] = useState("");
   return (
     <div className="flex items-center gap-2">
-      <Input value={value} maxLength={120} className="h-10 rounded-none" onChange={(event) => setValue(event.target.value)} />
-      <Button type="button" variant="outline" disabled={!value.trim()} onClick={() => { onAdd(value.trim()); setValue(""); }}>{label}</Button>
+      <Input
+        value={value}
+        maxLength={120}
+        className="h-10 rounded-none"
+        onChange={(event) => setValue(event.target.value)}
+      />
+      <Button
+        type="button"
+        variant="outline"
+        disabled={!value.trim()}
+        onClick={() => {
+          onAdd(value.trim());
+          setValue("");
+        }}
+      >
+        {label}
+      </Button>
     </div>
   );
 }
@@ -153,9 +172,7 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
     defaultValues: {
       name: property?.name ?? "",
       address:
-        property?.address ??
-        property?.location?.split(",")[0]?.trim() ??
-        "",
+        property?.address ?? property?.location?.split(",")[0]?.trim() ?? "",
       city: property?.city?.trim() || "Kigali",
       province: property?.province?.trim() || "Kigali City",
       district: normalizeRwandaDistrict(property?.district),
@@ -167,8 +184,9 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
       declaredUnitCount: property?.declaredUnitCount?.toString() ?? "",
       highlights: property?.highlights ?? [],
       expectedRent:
-        (property?.expectedMonthlyRentRwf ?? property?.monthlyRevenueRwf)?.toString() ??
-        "",
+        (
+          property?.expectedMonthlyRentRwf ?? property?.monthlyRevenueRwf
+        )?.toString() ?? "",
       securityDeposit: property?.securityDepositRwf?.toString() ?? "",
       bedrooms: property?.bedrooms?.toString() ?? "",
       bathrooms: property?.bathrooms?.toString() ?? "",
@@ -183,11 +201,16 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
   const watchedHasUnits = useWatch({ control, name: "hasUnits" });
   const watchedForm = useWatch({ control });
   const isMultiUnit = property ? property.hasUnits : watchedHasUnits;
-  const isDifferentBuilding = isMultiUnit && watchedForm.unitListingMode === "DIFFERENT";
-  const isSimilarBuilding = isMultiUnit && watchedForm.unitListingMode === "SIMILAR";
+  const isDifferentBuilding =
+    isMultiUnit && watchedForm.unitListingMode === "DIFFERENT";
+  const isSimilarBuilding =
+    isMultiUnit && watchedForm.unitListingMode === "SIMILAR";
 
   // Track the initial listingStatus from the property DTO to preserve original backend status
-  const initialListingStatus = useMemo(() => property?.listingStatus ?? "Published", [property]);
+  const initialListingStatus = useMemo(
+    () => property?.listingStatus ?? "Published",
+    [property],
+  );
 
   function parseOptionalNumber(raw: string): number | undefined {
     const trimmed = raw.trim();
@@ -207,15 +230,23 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
     const initialAmenityFlags = {
       hasParking: property?.amenities?.includes("Parking") ?? false,
       hasWifi: property?.amenities?.includes("WiFi") ?? false,
-      securityIncluded:
-        property?.amenities?.includes("24/7 Security") ?? false,
+      securityIncluded: property?.amenities?.includes("24/7 Security") ?? false,
     };
     setGalleryError(null);
 
-      if (hasUnits && (!values.unitListingMode || !/^\d+$/.test(values.declaredUnitCount) || Number(values.declaredUnitCount) < 1)) {
-        setError("declaredUnitCount", { message: t("unitInventoryRequired") }, { shouldFocus: true });
-        return;
-      }
+    if (
+      hasUnits &&
+      (!values.unitListingMode ||
+        !/^\d+$/.test(values.declaredUnitCount) ||
+        Number(values.declaredUnitCount) < 1)
+    ) {
+      setError(
+        "declaredUnitCount",
+        { message: t("unitInventoryRequired") },
+        { shouldFocus: true },
+      );
+      return;
+    }
 
     if (
       serviceMode === "managed" &&
@@ -271,23 +302,35 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
         name: values.name.trim(),
         type: values.type,
         bedrooms: hasUnits
-          ? (isSimilarBuilding ? parseOptionalNumber(values.bedrooms) : undefined)
+          ? isSimilarBuilding
+            ? parseOptionalNumber(values.bedrooms)
+            : undefined
           : (parseOptionalNumber(values.bedrooms) ?? 0),
         bathrooms: hasUnits
-          ? (isSimilarBuilding ? parseOptionalNumber(values.bathrooms) : undefined)
+          ? isSimilarBuilding
+            ? parseOptionalNumber(values.bathrooms)
+            : undefined
           : (parseOptionalNumber(values.bathrooms) ?? 0),
         expectedMonthlyRentRwf: hasUnits
-          ? (isSimilarBuilding ? parseOptionalNumber(values.expectedRent) : undefined)
+          ? isSimilarBuilding
+            ? parseOptionalNumber(values.expectedRent)
+            : undefined
           : parseOptionalNumber(values.expectedRent),
-        securityDepositRwf: hasUnits ? undefined : parseOptionalNumber(values.securityDeposit),
-        availableFrom: hasUnits ? undefined : (values.availableFrom || undefined),
-        description: isDifferentBuilding ? undefined : (values.description.trim() || undefined),
+        securityDepositRwf: hasUnits
+          ? undefined
+          : parseOptionalNumber(values.securityDeposit),
+        availableFrom: hasUnits ? undefined : values.availableFrom || undefined,
+        description: isDifferentBuilding
+          ? undefined
+          : values.description.trim() || undefined,
         amenities: isDifferentBuilding ? [] : values.amenities,
         groupId: serviceMode === "managed" ? values.groupId || null : null,
         hasUnits,
         mode: hasUnits ? "MULTI_UNIT" : "STANDALONE",
         unitListingMode: values.unitListingMode || undefined,
-        declaredUnitCount: hasUnits ? Number(values.declaredUnitCount) : undefined,
+        declaredUnitCount: hasUnits
+          ? Number(values.declaredUnitCount)
+          : undefined,
         highlights: isDifferentBuilding ? [] : values.highlights,
       };
 
@@ -300,8 +343,12 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
           district: values.district,
           sector: values.sector,
           mode: hasUnits ? "MULTI_UNIT" : "STANDALONE",
-          unitListingMode: hasUnits ? values.unitListingMode as "SIMILAR" | "DIFFERENT" : undefined,
-          declaredUnitCount: hasUnits ? Number(values.declaredUnitCount) : undefined,
+          unitListingMode: hasUnits
+            ? (values.unitListingMode as "SIMILAR" | "DIFFERENT")
+            : undefined,
+          declaredUnitCount: hasUnits
+            ? Number(values.declaredUnitCount)
+            : undefined,
           photos: prepared.photos,
           mediaTokens: prepared.mediaTokens,
           hasParking:
@@ -324,17 +371,24 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
 
       let saved = isNew
         ? await createPropertyMutation.mutateAsync(payload)
-        : await updatePropertyMutation.mutateAsync({ id: property!.id, input: payload });
+        : await updatePropertyMutation.mutateAsync({
+            id: property!.id,
+            input: payload,
+          });
 
       // Different-building parents are private containers. Their units carry
       // the public publication state independently.
-      const shouldApplyAvailability = !isDifferentBuilding &&
+      const shouldApplyAvailability =
+        !isDifferentBuilding &&
         (isNew || values.listingStatus !== initialListingStatus);
       const availabilityStatus =
         listingStatusToAvailabilityStatus[values.listingStatus];
 
       if (shouldApplyAvailability && availabilityStatus) {
-        saved = await updateStatusMutation.mutateAsync({ id: saved.id, status: availabilityStatus });
+        saved = await updateStatusMutation.mutateAsync({
+          id: saved.id,
+          status: availabilityStatus,
+        });
       }
 
       const localProperty = saveProperty(
@@ -358,10 +412,14 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
             parseOptionalNumber(values.securityDeposit),
           bedrooms:
             saved.bedrooms ??
-            (hasUnits ? undefined : (parseOptionalNumber(values.bedrooms) ?? 0)),
+            (hasUnits
+              ? undefined
+              : (parseOptionalNumber(values.bedrooms) ?? 0)),
           bathrooms:
             saved.bathrooms ??
-            (hasUnits ? undefined : (parseOptionalNumber(values.bathrooms) ?? 0)),
+            (hasUnits
+              ? undefined
+              : (parseOptionalNumber(values.bathrooms) ?? 0)),
           availableFrom:
             saved.availableFrom ?? (values.availableFrom || undefined),
           description:
@@ -369,7 +427,9 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
           amenities: saved.amenities ?? values.amenities,
           listingStatus: saved.listingStatus ?? values.listingStatus,
           hasUnits,
-          unitListingMode: hasUnits ? values.unitListingMode as "SIMILAR" | "DIFFERENT" : null,
+          unitListingMode: hasUnits
+            ? (values.unitListingMode as "SIMILAR" | "DIFFERENT")
+            : null,
           declaredUnitCount: hasUnits ? Number(values.declaredUnitCount) : null,
           highlights: values.highlights,
           address: saved.address ?? values.address.trim(),
@@ -477,19 +537,46 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
 
         {isMultiUnit && (
           <FieldSet className="space-y-4 border-t border-line pt-5">
-            <FieldLegend className="text-xs font-semibold uppercase tracking-wider text-faint">{t("unitInventoryLegend")}</FieldLegend>
+            <FieldLegend className="text-xs font-semibold uppercase tracking-wider text-faint">
+              {t("unitInventoryLegend")}
+            </FieldLegend>
             <Field>
-              <FieldLabel htmlFor="unit-listing-mode" className="text-sm">{t("unitListingModeLabel")} *</FieldLabel>
-              <select id="unit-listing-mode" disabled={Boolean(property?.unitListingMode)} className={SELECT_STYLE} {...register("unitListingMode", { required: t("unitListingModeRequired") })}>
+              <FieldLabel htmlFor="unit-listing-mode" className="text-sm">
+                {t("unitListingModeLabel")} *
+              </FieldLabel>
+              <select
+                id="unit-listing-mode"
+                disabled={Boolean(property?.unitListingMode)}
+                className={SELECT_STYLE}
+                {...register("unitListingMode", {
+                  required: t("unitListingModeRequired"),
+                })}
+              >
                 <option value="">{t("unitListingModePlaceholder")}</option>
                 <option value="SIMILAR">{t("unitListingModeSimilar")}</option>
-                <option value="DIFFERENT">{t("unitListingModeDifferent")}</option>
+                <option value="DIFFERENT">
+                  {t("unitListingModeDifferent")}
+                </option>
               </select>
               <FieldError>{errors.unitListingMode?.message}</FieldError>
             </Field>
             <Field>
-              <FieldLabel htmlFor="declared-unit-count" className="text-sm">{t("declaredUnitCountLabel")} *</FieldLabel>
-              <Input id="declared-unit-count" type="number" min={1} step={1} className="h-10 rounded-none" {...register("declaredUnitCount", { required: t("unitInventoryRequired"), validate: (v) => (Number.isInteger(Number(v)) && Number(v) >= 1) || t("unitInventoryRequired") })} />
+              <FieldLabel htmlFor="declared-unit-count" className="text-sm">
+                {t("declaredUnitCountLabel")} *
+              </FieldLabel>
+              <Input
+                id="declared-unit-count"
+                type="number"
+                min={1}
+                step={1}
+                className="h-10 rounded-none"
+                {...register("declaredUnitCount", {
+                  required: t("unitInventoryRequired"),
+                  validate: (v) =>
+                    (Number.isInteger(Number(v)) && Number(v) >= 1) ||
+                    t("unitInventoryRequired"),
+                })}
+              />
               <FieldError>{errors.declaredUnitCount?.message}</FieldError>
             </Field>
           </FieldSet>
@@ -526,51 +613,100 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
               </FieldError>
             </Field>
 
-            {!isDifferentBuilding && <Controller control={control} name="highlights" render={({ field }) => (
-              <Field className="sm:col-span-2">
-                <FieldLabel className="text-sm">{t("highlightsLabel")}</FieldLabel>
-                <div className="space-y-2">
-                  {field.value.map((highlight, index) => (
-                    <div key={`${index}-${highlight}`} className="flex items-center gap-2">
-                      <Input value={highlight} maxLength={120} className="h-10 rounded-none" onChange={(event) => field.onChange(field.value.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} />
-                      <Button type="button" variant="outline" onClick={() => field.onChange(field.value.filter((_, itemIndex) => itemIndex !== index))}>{t("removeHighlight")}</Button>
+            {!isDifferentBuilding && (
+              <Controller
+                control={control}
+                name="highlights"
+                render={({ field }) => (
+                  <Field className="sm:col-span-2">
+                    <FieldLabel className="text-sm">
+                      {t("highlightsLabel")}
+                    </FieldLabel>
+                    <div className="space-y-2">
+                      {field.value.map((highlight, index) => (
+                        <div
+                          key={`${index}-${highlight}`}
+                          className="flex items-center gap-2"
+                        >
+                          <Input
+                            value={highlight}
+                            maxLength={120}
+                            className="h-10 rounded-none"
+                            onChange={(event) =>
+                              field.onChange(
+                                field.value.map((item, itemIndex) =>
+                                  itemIndex === index
+                                    ? event.target.value
+                                    : item,
+                                ),
+                              )
+                            }
+                          />
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() =>
+                              field.onChange(
+                                field.value.filter(
+                                  (_, itemIndex) => itemIndex !== index,
+                                ),
+                              )
+                            }
+                          >
+                            {t("removeHighlight")}
+                          </Button>
+                        </div>
+                      ))}
+                      {field.value.length < 10 && (
+                        <AddHighlightRow
+                          onAdd={(value) =>
+                            field.onChange([...field.value, value])
+                          }
+                          label={t("addHighlight")}
+                        />
+                      )}
                     </div>
-                  ))}
-                  {field.value.length < 10 && (
-                    <AddHighlightRow onAdd={(value) => field.onChange([...field.value, value])} label={t("addHighlight")} />
-                  )}
-                </div>
+                  </Field>
+                )}
+              />
+            )}
+
+            {!isDifferentBuilding && (
+              <Field>
+                <FieldLabel htmlFor="property-type" className="text-sm">
+                  {t("propertyTypeLabel")}{" "}
+                  <span className="text-rose-600">*</span>
+                </FieldLabel>
+                <select
+                  id="property-type"
+                  className={SELECT_STYLE}
+                  {...register("type")}
+                >
+                  <option value="HOUSE">{tTypes("HOUSE")}</option>
+                  <option value="APARTMENT">{tTypes("APARTMENT")}</option>
+                  <option value="COMMERCIAL">{tTypes("COMMERCIAL")}</option>
+                </select>
               </Field>
-            )} />}
+            )}
 
-            {!isDifferentBuilding && <Field>
-              <FieldLabel htmlFor="property-type" className="text-sm">
-                {t("propertyTypeLabel")} <span className="text-rose-600">*</span>
-              </FieldLabel>
-              <select
-                id="property-type"
-                className={SELECT_STYLE}
-                {...register("type")}
-              >
-                <option value="HOUSE">{tTypes("HOUSE")}</option>
-                <option value="APARTMENT">{tTypes("APARTMENT")}</option>
-                <option value="COMMERCIAL">{tTypes("COMMERCIAL")}</option>
-              </select>
-            </Field>}
-
-            {!isMultiUnit && <Field>
-              <FieldLabel htmlFor="property-listing-status" className="text-sm">
-                {t("listingVisibilityLabel")}
-              </FieldLabel>
-              <select
-                id="property-listing-status"
-                className={SELECT_STYLE}
-                {...register("listingStatus")}
-              >
-                <option value="Published">{t("visibilityPublished")}</option>
-                <option value="Draft">{t("visibilityDraft")}</option>
-              </select>
-            </Field>}
+            {!isMultiUnit && (
+              <Field>
+                <FieldLabel
+                  htmlFor="property-listing-status"
+                  className="text-sm"
+                >
+                  {t("listingVisibilityLabel")}
+                </FieldLabel>
+                <select
+                  id="property-listing-status"
+                  className={SELECT_STYLE}
+                  {...register("listingStatus")}
+                >
+                  <option value="Published">{t("visibilityPublished")}</option>
+                  <option value="Draft">{t("visibilityDraft")}</option>
+                </select>
+              </Field>
+            )}
 
             <Field className="sm:col-span-2">
               <FieldLabel htmlFor="property-address" className="text-sm">
@@ -665,7 +801,10 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
             {(!isMultiUnit || isSimilarBuilding) && (
               <Field>
                 <FieldLabel htmlFor="property-rent" className="text-sm">
-                  {t("monthlyRentLabel")} {!isSimilarBuilding && <span className="text-rose-600">*</span>}
+                  {t("monthlyRentLabel")}{" "}
+                  {!isSimilarBuilding && (
+                    <span className="text-rose-600">*</span>
+                  )}
                 </FieldLabel>
                 <Input
                   id="property-rent"
@@ -677,7 +816,8 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
                   className="h-10 rounded-none"
                   {...register("expectedRent", {
                     validate: (v) => {
-                      if (!v.trim()) return isSimilarBuilding || t("monthlyRentRequired");
+                      if (!v.trim())
+                        return isSimilarBuilding || t("monthlyRentRequired");
                       const n = Number(v);
                       return (
                         (Number.isInteger(n) && n > 0) ||
@@ -690,68 +830,74 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
               </Field>
             )}
 
-            {!isMultiUnit && <Field>
-              <FieldLabel htmlFor="property-deposit" className="text-sm">
-                {t("securityDepositLabel")}
-              </FieldLabel>
-              <Input
-                id="property-deposit"
-                type="number"
-                min={0}
-                step={1000}
-                placeholder={t("securityDepositPlaceholder")}
-                className="h-10 rounded-none"
-                {...register("securityDeposit", {
-                  validate: (v) =>
-                    !v.trim() ||
-                    Number(v) >= 0 ||
-                    t("depositNonNegative"),
-                })}
-              />
-              <FieldError>{errors.securityDeposit?.message}</FieldError>
-            </Field>}
+            {!isMultiUnit && (
+              <Field>
+                <FieldLabel htmlFor="property-deposit" className="text-sm">
+                  {t("securityDepositLabel")}
+                </FieldLabel>
+                <Input
+                  id="property-deposit"
+                  type="number"
+                  min={0}
+                  step={1000}
+                  placeholder={t("securityDepositPlaceholder")}
+                  className="h-10 rounded-none"
+                  {...register("securityDeposit", {
+                    validate: (v) =>
+                      !v.trim() || Number(v) >= 0 || t("depositNonNegative"),
+                  })}
+                />
+                <FieldError>{errors.securityDeposit?.message}</FieldError>
+              </Field>
+            )}
 
-            {!isDifferentBuilding && <Field>
-              <FieldLabel htmlFor="property-bedrooms" className="text-sm">
-                {t("bedroomsLabel")}
-              </FieldLabel>
-              <Input
-                id="property-bedrooms"
-                type="number"
-                min={0}
-                max={20}
-                placeholder={t("bedroomsPlaceholder")}
-                className="h-10 rounded-none"
-                {...register("bedrooms")}
-              />
-            </Field>}
+            {!isDifferentBuilding && (
+              <Field>
+                <FieldLabel htmlFor="property-bedrooms" className="text-sm">
+                  {t("bedroomsLabel")}
+                </FieldLabel>
+                <Input
+                  id="property-bedrooms"
+                  type="number"
+                  min={0}
+                  max={20}
+                  placeholder={t("bedroomsPlaceholder")}
+                  className="h-10 rounded-none"
+                  {...register("bedrooms")}
+                />
+              </Field>
+            )}
 
-            {!isDifferentBuilding && <Field>
-              <FieldLabel htmlFor="property-bathrooms" className="text-sm">
-                {t("bathroomsLabel")}
-              </FieldLabel>
-              <Input
-                id="property-bathrooms"
-                type="number"
-                min={0}
-                max={20}
-                placeholder={t("bathroomsPlaceholder")}
-                className="h-10 rounded-none"
-                {...register("bathrooms")}
-              />
-            </Field>}
+            {!isDifferentBuilding && (
+              <Field>
+                <FieldLabel htmlFor="property-bathrooms" className="text-sm">
+                  {t("bathroomsLabel")}
+                </FieldLabel>
+                <Input
+                  id="property-bathrooms"
+                  type="number"
+                  min={0}
+                  max={20}
+                  placeholder={t("bathroomsPlaceholder")}
+                  className="h-10 rounded-none"
+                  {...register("bathrooms")}
+                />
+              </Field>
+            )}
 
-            {!isMultiUnit && <Field>
-              <FieldLabel htmlFor="property-available" className="text-sm">
-                {t("availableFromLabel")}
-              </FieldLabel>
-              <Input
-                id="property-available"
-                type="date"
-                className="h-10 rounded-none"
-                {...register("availableFrom")}
-              />
-            </Field>}
+            {!isMultiUnit && (
+              <Field>
+                <FieldLabel htmlFor="property-available" className="text-sm">
+                  {t("availableFromLabel")}
+                </FieldLabel>
+                <Input
+                  id="property-available"
+                  type="date"
+                  className="h-10 rounded-none"
+                  {...register("availableFrom")}
+                />
+              </Field>
+            )}
 
             {serviceMode === "managed" && (
               <Field>
@@ -780,7 +926,9 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
                           {g.name}
                         </option>
                       ))}
-                      <option value="__new__">{t("createNewGroupOption")}</option>
+                      <option value="__new__">
+                        {t("createNewGroupOption")}
+                      </option>
                     </select>
                   )}
                 />
@@ -788,91 +936,262 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
               </Field>
             )}
 
-            {!isDifferentBuilding && <Field className="sm:col-span-2">
-              <FieldLabel htmlFor="property-description" className="text-sm">
-                {t("descriptionLabel")}
-              </FieldLabel>
-              <textarea
-                id="property-description"
-                rows={3}
-                placeholder={t("descriptionPlaceholder")}
-                className="w-full rounded-none border border-input bg-white p-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
-                {...register("description")}
-              />
-            </Field>}
+            {!isDifferentBuilding && (
+              <Field className="sm:col-span-2">
+                <FieldLabel htmlFor="property-description" className="text-sm">
+                  {t("descriptionLabel")}
+                </FieldLabel>
+                <textarea
+                  id="property-description"
+                  rows={3}
+                  placeholder={t("descriptionPlaceholder")}
+                  className="w-full rounded-none border border-input bg-white p-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+                  {...register("description")}
+                />
+              </Field>
+            )}
           </div>
         </FieldSet>
 
-        <section className="space-y-3 border-t border-line pt-5" aria-label={t("livePreview")}>
+        <section
+          className="space-y-3 border-t border-line pt-5"
+          aria-label={t("livePreview")}
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">{t("livePreview")}</h3>
-            <Button type="button" variant="outline" onClick={() => setIsPreviewOpen(true)} className="rounded-none"><Eye aria-hidden="true" className="size-4" />{t("openFullPreview")}</Button>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">
+              {t("livePreview")}
+            </h3>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsPreviewOpen(true)}
+              className="rounded-none"
+            >
+              <Eye aria-hidden="true" className="size-4" />
+              {t("openFullPreview")}
+            </Button>
           </div>
-          <p className="text-sm text-body">{isDifferentBuilding ? t("differentUnitPreviewNote") : t("fullPreviewDescription")}</p>
-          {isSimilarBuilding && <p className="text-xs text-body">{t("similarPreviewEligibilityNote")}</p>}
+          <p className="text-sm text-body">
+            {isDifferentBuilding
+              ? t("differentUnitPreviewNote")
+              : t("fullPreviewDescription")}
+          </p>
+          {isSimilarBuilding && (
+            <p className="text-xs text-body">
+              {t("similarPreviewEligibilityNote")}
+            </p>
+          )}
         </section>
-        <ModalDialog open={isPreviewOpen} onClose={() => setIsPreviewOpen(false)} title={t("livePreview")} description={t("previewOnlyNotice")} maxWidthClassName="max-w-7xl" footer={<Button type="button" variant="outline" onClick={() => setIsPreviewOpen(false)} className="rounded-none">{t("closePreview")}</Button>}>
-          {isDifferentBuilding ? <div className="mx-auto max-w-2xl space-y-3 py-12 text-center"><Building2 className="mx-auto size-10 text-brand" aria-hidden="true" /><h2 className="text-xl font-bold text-ink">{watchedForm.name?.trim() || t("propertyNamePlaceholder")}</h2><p className="text-sm text-body">{t("differentUnitPreviewNote")}</p></div> : (
+        <ModalDialog
+          open={isPreviewOpen}
+          onClose={() => setIsPreviewOpen(false)}
+          title={t("livePreview")}
+          description={t("previewOnlyNotice")}
+          maxWidthClassName="max-w-7xl"
+          footer={
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsPreviewOpen(false)}
+              className="rounded-none"
+            >
+              {t("closePreview")}
+            </Button>
+          }
+        >
+          {isDifferentBuilding ? (
+            <div className="mx-auto max-w-2xl space-y-3 py-12 text-center">
+              <Building2
+                className="mx-auto size-10 text-brand"
+                aria-hidden="true"
+              />
+              <h2 className="text-xl font-bold text-ink">
+                {watchedForm.name?.trim() || t("propertyNamePlaceholder")}
+              </h2>
+              <p className="text-sm text-body">
+                {t("differentUnitPreviewNote")}
+              </p>
+            </div>
+          ) : (
             <article className="mx-auto max-w-6xl space-y-7">
               <div className="grid gap-2 sm:h-[420px] sm:grid-cols-[2fr_1fr] sm:grid-rows-2">
-                {(watchedForm.gallery ?? []).slice(0, 5).map((photo, index) => <div key={`${photo.url}-${index}`} className={cn("relative min-h-44 overflow-hidden bg-surface", index === 0 && "sm:row-span-2")}><Image src={photo.url || "/assets/home/im1.webp"} alt={watchedForm.name || t("livePreview")} fill unoptimized sizes="(max-width: 640px) 100vw, 50vw" className="object-cover" /></div>)}
-                {(!watchedForm.gallery || watchedForm.gallery.length === 0) && <div className="flex min-h-64 items-center justify-center bg-surface text-sm text-faint sm:row-span-2">{t("previewPhotosPlaceholder")}</div>}
+                {(watchedForm.gallery ?? []).slice(0, 5).map((photo, index) => (
+                  <div
+                    key={`${photo.url}-${index}`}
+                    className={cn(
+                      "relative min-h-44 overflow-hidden bg-surface",
+                      index === 0 && "sm:row-span-2",
+                    )}
+                  >
+                    <Image
+                      src={photo.url || "/assets/home/im1.webp"}
+                      alt={watchedForm.name || t("livePreview")}
+                      fill
+                      unoptimized
+                      sizes="(max-width: 640px) 100vw, 50vw"
+                      className="object-cover"
+                    />
+                  </div>
+                ))}
+                {(!watchedForm.gallery || watchedForm.gallery.length === 0) && (
+                  <div className="flex min-h-64 items-center justify-center bg-surface text-sm text-faint sm:row-span-2">
+                    {t("previewPhotosPlaceholder")}
+                  </div>
+                )}
               </div>
               <div className="grid gap-8 md:grid-cols-[1.6fr_1fr]">
-                <div className="space-y-6"><div><p className="text-sm text-body">{[watchedForm.sector, watchedForm.district, watchedForm.city].filter(Boolean).join(", ") || t("previewLocation")}</p><h2 className="mt-2 text-2xl font-extrabold text-ink sm:text-3xl">{watchedForm.name?.trim() || t("propertyNamePlaceholder")}</h2><p className="mt-3 text-sm text-body">{Number(watchedForm.bedrooms) || 0} {t("previewBedrooms")} · {Number(watchedForm.bathrooms) || 0} {t("previewBathrooms")}</p></div>
-                  {watchedForm.description?.trim() && <section className="border-t border-line pt-5"><h3 className="mb-2 font-bold text-ink">{t("descriptionLabel")}</h3><p className="whitespace-pre-wrap text-sm leading-6 text-body">{watchedForm.description}</p></section>}
-                  {(watchedForm.highlights?.length ?? 0) > 0 && <section className="border-t border-line pt-5"><h3 className="mb-3 font-bold text-ink">{t("highlightsLabel")}</h3><ul className="grid gap-2 sm:grid-cols-2">{(watchedForm.highlights ?? []).filter(Boolean).map((item, index) => <li key={`${index}-${item}`} className="border border-line px-3 py-2 text-sm text-body">{item}</li>)}</ul></section>}
-                  {(watchedForm.amenities?.length ?? 0) > 0 && <section className="border-t border-line pt-5"><h3 className="mb-3 font-bold text-ink">{t("amenitiesLegend")}</h3><div className="flex flex-wrap gap-2">{(watchedForm.amenities ?? []).map((item) => <span key={item} className="border border-line px-3 py-2 text-sm text-body">{item}</span>)}</div></section>}
+                <div className="space-y-6">
+                  <div>
+                    <p className="text-sm text-body">
+                      {[
+                        watchedForm.sector,
+                        watchedForm.district,
+                        watchedForm.city,
+                      ]
+                        .filter(Boolean)
+                        .join(", ") || t("previewLocation")}
+                    </p>
+                    <h2 className="mt-2 text-2xl font-extrabold text-ink sm:text-3xl">
+                      {watchedForm.name?.trim() || t("propertyNamePlaceholder")}
+                    </h2>
+                    <p className="mt-3 text-sm text-body">
+                      {Number(watchedForm.bedrooms) || 0} {t("previewBedrooms")}{" "}
+                      · {Number(watchedForm.bathrooms) || 0}{" "}
+                      {t("previewBathrooms")}
+                    </p>
+                  </div>
+                  {watchedForm.description?.trim() && (
+                    <section className="border-t border-line pt-5">
+                      <h3 className="mb-2 font-bold text-ink">
+                        {t("descriptionLabel")}
+                      </h3>
+                      <p className="whitespace-pre-wrap text-sm leading-6 text-body">
+                        {watchedForm.description}
+                      </p>
+                    </section>
+                  )}
+                  {(watchedForm.highlights?.length ?? 0) > 0 && (
+                    <section className="border-t border-line pt-5">
+                      <h3 className="mb-3 font-bold text-ink">
+                        {t("highlightsLabel")}
+                      </h3>
+                      <ul className="grid gap-2 sm:grid-cols-2">
+                        {(watchedForm.highlights ?? [])
+                          .filter(Boolean)
+                          .map((item, index) => (
+                            <li
+                              key={`${index}-${item}`}
+                              className="border border-line px-3 py-2 text-sm text-body"
+                            >
+                              {item}
+                            </li>
+                          ))}
+                      </ul>
+                    </section>
+                  )}
+                  {(watchedForm.amenities?.length ?? 0) > 0 && (
+                    <section className="border-t border-line pt-5">
+                      <h3 className="mb-3 font-bold text-ink">
+                        {t("amenitiesLegend")}
+                      </h3>
+                      <div className="flex flex-wrap gap-2">
+                        {(watchedForm.amenities ?? []).map((item) => (
+                          <span
+                            key={item}
+                            className="border border-line px-3 py-2 text-sm text-body"
+                          >
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    </section>
+                  )}
                 </div>
-                <aside className="h-fit space-y-4 border border-line p-5 shadow-sm"><p className="text-xl font-bold text-brand">{isMultiUnit ? t("priceAfterUnitSetup") : `${Number(watchedForm.expectedRent) > 0 ? Number(watchedForm.expectedRent).toLocaleString() : "—"} RWF`} <span className="text-sm font-normal text-faint">/ {t("previewMonth")}</span></p><p className="text-sm text-body">{t("previewMoveInCost")}: {Number(watchedForm.securityDeposit) > 0 ? `${Number(watchedForm.securityDeposit).toLocaleString()} RWF` : "—"}</p><div className="space-y-2 border-t border-line pt-4"><p className="font-semibold text-ink">{t("previewContactLandlord")}</p><div className="w-full border border-line bg-surface px-4 py-2 text-center text-sm text-faint">{t("previewInquiryAction")}</div><div className="w-full border border-line bg-surface px-4 py-2 text-center text-sm text-faint">{t("previewViewingAction")}</div></div></aside>
+                <aside className="h-fit space-y-4 border border-line p-5 shadow-sm">
+                  <p className="text-xl font-bold text-brand">
+                    {isMultiUnit
+                      ? t("priceAfterUnitSetup")
+                      : `${Number(watchedForm.expectedRent) > 0 ? Number(watchedForm.expectedRent).toLocaleString() : "—"} RWF`}{" "}
+                    <span className="text-sm font-normal text-faint">
+                      / {t("previewMonth")}
+                    </span>
+                  </p>
+                  <p className="text-sm text-body">
+                    {t("previewMoveInCost")}:{" "}
+                    {Number(watchedForm.securityDeposit) > 0
+                      ? `${Number(watchedForm.securityDeposit).toLocaleString()} RWF`
+                      : "—"}
+                  </p>
+                  <div className="space-y-2 border-t border-line pt-4">
+                    <p className="font-semibold text-ink">
+                      {t("previewContactLandlord")}
+                    </p>
+                    <div className="w-full border border-line bg-surface px-4 py-2 text-center text-sm text-faint">
+                      {t("previewInquiryAction")}
+                    </div>
+                    <div className="w-full border border-line bg-surface px-4 py-2 text-center text-sm text-faint">
+                      {t("previewViewingAction")}
+                    </div>
+                  </div>
+                </aside>
               </div>
             </article>
           )}
         </ModalDialog>
         {/* Amenities */}
-        {!isDifferentBuilding && <FieldSet className="border-t border-line pt-5">
-          <FieldLegend className="text-xs font-semibold uppercase tracking-wider text-faint">
-            {t("amenitiesLegend")}
-          </FieldLegend>
-          <Controller
-            control={control}
-            name="amenities"
-            render={({ field }) => (
-              <div className="flex flex-wrap gap-2">
-                {AMENITY_OPTIONS.map(({ value: amenity, key }) => {
-                  const checked = field.value.includes(amenity);
-                  return (
-                    <button
-                      key={amenity}
-                      type="button"
-                      aria-pressed={checked}
-                      onClick={() =>
-                        field.onChange(
+        {!isDifferentBuilding && (
+          <FieldSet className="border-t border-line pt-5">
+            <FieldLegend className="text-xs font-semibold uppercase tracking-wider text-faint">
+              {t("amenitiesLegend")}
+            </FieldLegend>
+            <Controller
+              control={control}
+              name="amenities"
+              render={({ field }) => (
+                <div className="flex flex-wrap gap-2">
+                  {AMENITY_OPTIONS.map(({ value: amenity, key }) => {
+                    const checked = field.value.includes(amenity);
+                    return (
+                      <button
+                        key={amenity}
+                        type="button"
+                        aria-pressed={checked}
+                        onClick={() =>
+                          field.onChange(
+                            checked
+                              ? field.value.filter((item) => item !== amenity)
+                              : [...field.value, amenity],
+                          )
+                        }
+                        className={cn(
+                          "cursor-pointer border px-3 py-1.5 text-xs font-semibold transition-colors",
                           checked
-                            ? field.value.filter((item) => item !== amenity)
-                            : [...field.value, amenity],
-                        )
-                      }
-                      className={cn(
-                        "cursor-pointer border px-3 py-1.5 text-xs font-semibold transition-colors",
-                        checked
-                          ? "border-brand-blue bg-brand-tint text-brand-blue"
-                          : "border-line bg-white text-body hover:bg-surface hover:text-ink",
-                      )}
-                    >
-                      {tAmenities(key)}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          />
-        </FieldSet>}
+                            ? "border-brand-blue bg-brand-tint text-brand-blue"
+                            : "border-line bg-white text-body hover:bg-surface hover:text-ink",
+                        )}
+                      >
+                        {tAmenities(key)}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            />
+          </FieldSet>
+        )}
 
         {/* Gallery */}
         <div className="border-t border-line pt-5">
-          {isSimilarBuilding && <p className="mb-3 text-xs text-body">{tGallery("similarBuildingImagesRequired")}</p>}
-          {isDifferentBuilding && <p className="mb-3 text-xs text-body">{tGallery("differentBuildingCoverOptional")}</p>}
+          {isSimilarBuilding && (
+            <p className="mb-3 text-xs text-body">
+              {tGallery("similarBuildingImagesRequired")}
+            </p>
+          )}
+          {isDifferentBuilding && (
+            <p className="mb-3 text-xs text-body">
+              {tGallery("differentBuildingCoverOptional")}
+            </p>
+          )}
           <Controller
             control={control}
             name="gallery"
@@ -979,7 +1298,10 @@ export function PropertyDetailsForm({ propertyId }: { propertyId?: string }) {
         {missing ? (
           <Link
             href="/landlord/properties"
-            className={cn(buttonVariants({ variant: "outline" }), "rounded-none")}
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "rounded-none",
+            )}
           >
             {t("backToPropertiesBtn")}
           </Link>

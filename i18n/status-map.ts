@@ -21,6 +21,7 @@ const STATUS_KEY_MAP: Record<string, string> = {
   replied: "replied",
   archived: "archived",
   confirmed: "confirmed",
+  passed: "passed",
   rescheduled: "rescheduled",
   cancelled: "cancelled",
   canceled: "cancelled",

@@ -7,13 +7,28 @@ export interface ViewingPagination {
   totalPages: number;
 }
 
+export interface ViewingListingSummaryDto {
+  propertyId: string;
+  propertyName: string;
+  propertyMode: "STANDALONE" | "MULTI_UNIT" | null;
+  unitListingMode: "SIMILAR" | "DIFFERENT" | null;
+  listingType: "STANDALONE_PROPERTY" | "SIMILAR_BUILDING" | "UNIT" | "UNKNOWN";
+  displayName: string | null;
+  coverImage: string | null;
+  images: string[];
+  unitId: string | null;
+  unitName: string | null;
+  parentLocation: string | null;
+}
+
 export interface LandlordScheduleDto {
+  source: "SCHEDULE";
   id: string;
   propertyId: string;
   unitId: string | null;
   unitNameSnapshot: string | null;
   unitMonthlyRentSnapshot: number | null;
-  status: "PENDING" | "CONFIRMED" | "RESCHEDULED" | "REJECTED";
+  status: "PENDING" | "CONFIRMED" | "PASSED" | "RESCHEDULED" | "REJECTED";
   requestedDate: string;
   proposedDate: string | null;
   confirmedDate: string | null;
@@ -21,11 +36,13 @@ export interface LandlordScheduleDto {
   notes: string | null;
   cancelledAt: string | null;
   createdAt: string;
+  listingSummary?: ViewingListingSummaryDto;
   property: { id: string; title: string; address: string; city: string; district: string };
   homeSeeker: { id: string; name: string; email: string; phoneNumber: string };
 }
 
 export interface PublicViewingRequestDto {
+  source: "PUBLIC_REQUEST";
   id: string;
   propertyId: string;
   unitId: string | null;
@@ -37,41 +54,36 @@ export interface PublicViewingRequestDto {
   preferredDate: string;
   preferredTime: string;
   note: string | null;
-  status: "PENDING" | "ACCEPTED" | "RESCHEDULE_PROPOSED" | "DECLINED" | "CANCELLED" | "EXPIRED";
+  status: "PENDING" | "ACCEPTED" | "PASSED" | "RESCHEDULE_PROPOSED" | "DECLINED" | "CANCELLED" | "EXPIRED";
   proposedDate: string | null;
   confirmedDate: string | null;
   declineReason: string | null;
   createdAt: string;
+  listingSummary?: ViewingListingSummaryDto;
   property: { id: string; title: string; address: string; district: string };
 }
 
-export interface PageResponse<T> {
-  items?: T[];
-  schedules?: T[];
-  requests?: T[];
+export type LandlordViewingDto = LandlordScheduleDto | PublicViewingRequestDto;
+
+export interface LandlordViewingsPage {
+  items: LandlordViewingDto[];
   pagination: ViewingPagination;
 }
 
-interface ApiEnvelope<T> {
-  data: T;
-}
-
+type ApiEnvelope<T> = { data: T };
 const landlordBase = "/api/landlord";
 
 async function unwrap<T>(request: Promise<{ data: ApiEnvelope<T> }>): Promise<T> {
   return (await request).data.data;
 }
 
-export function getLandlordSchedules(page = 1, limit = 50) {
-  return unwrap<PageResponse<LandlordScheduleDto>>(
-    api.get(`${landlordBase}/schedules`, { params: { page, limit } }),
-  );
-}
-
-export function getLandlordPublicViewingRequests(page = 1, limit = 50) {
-  return unwrap<PageResponse<PublicViewingRequestDto>>(
-    api.get(`${landlordBase}/public-viewing-requests`, { params: { page, limit } }),
-  );
+export function getLandlordViewings(params: {
+  page: number;
+  limit: number;
+  status?: "Pending" | "Confirmed" | "Passed" | "Rescheduled" | "Rejected";
+  search?: string;
+}) {
+  return unwrap<LandlordViewingsPage>(api.get(`${landlordBase}/viewings`, { params }));
 }
 
 export type ViewingDecision =
@@ -90,13 +102,14 @@ export async function decideLandlordViewing(input: { id: string; decision: Viewi
       : decision.action === "REJECT"
         ? { action: decision.action, rejectionReason: decision.reason }
         : { action: decision.action, proposedDate: decision.proposedDate };
-    return unwrap<unknown>(api.patch(`${landlordBase}/schedules/${encodeURIComponent(id)}/decision`, body));
+    const { data } = await api.patch(`${landlordBase}/schedules/${encodeURIComponent(id)}/decision`, body);
+    return data;
   }
-
   const body = decision.action === "ACCEPT"
     ? { decision: decision.action }
     : decision.action === "DECLINE"
       ? { decision: decision.action, declineReason: decision.reason }
       : { decision: decision.action, proposedDate: decision.proposedDate };
-  return unwrap<unknown>(api.patch(`${landlordBase}/public-viewing-requests/${encodeURIComponent(id)}/decision`, body));
+  const { data } = await api.patch(`${landlordBase}/public-viewing-requests/${encodeURIComponent(id)}/decision`, body);
+  return data;
 }
