@@ -1,4 +1,4 @@
-import type { PublicPropertyListParams, BackendPublicProperty } from "@/api/property.api";
+import type { PublicPropertyListParams, BackendPublicListing } from "@/api/property.api";
 import type { PropertyListingCardProps } from "@/types";
 import type { PublicPropertyFilters } from "@/utils/public-properties";
 
@@ -48,16 +48,23 @@ export function toPublicPropertyQueryParams(
 }
 
 export function toPropertyListingCardProps(
-  property: BackendPublicProperty,
+  property: BackendPublicListing,
   index: number,
 ): PropertyListingCardProps & { index: number } {
   return {
     id: property.id,
     index,
-    image: property.property_photos?.[0] ?? "/assets/home/im1.webp",
-    headline: property.title || `${property.property_type} in ${property.district}`,
+    detailHref: `/properties/${encodeURIComponent(property.id)}?listingType=${property.listingType}`,
+    image: property.photos?.[0] ?? "/assets/home/im1.webp",
+    headline: property.listingType === "UNIT"
+      ? `${property.unitName || property.propertyType} · ${property.title}`
+      : property.listingType === "SIMILAR_BUILDING"
+        ? `${property.title} · ${property.availableUnits} available`
+        : property.title || `${property.propertyType} in ${property.district}`,
     ownerName: "Property owner",
-    price: property.monthlyRent.toLocaleString(),
+    price: property.minRent === property.maxRent
+      ? property.minRent.toLocaleString()
+      : `${property.minRent.toLocaleString()}–${property.maxRent.toLocaleString()}`,
     currency: "RWF",
     period: "month",
     location: [property.address, property.sector, property.district]
@@ -68,6 +75,6 @@ export function toPropertyListingCardProps(
     parking: Boolean(property.hasParking),
     isVerified: false,
     availabilityStatus:
-      property.status === "AVAILABLE" ? "Available" : property.status,
+      "Available",
   };
 }

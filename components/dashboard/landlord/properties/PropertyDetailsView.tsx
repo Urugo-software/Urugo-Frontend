@@ -33,11 +33,13 @@ import {
   useLandlordPropertyDetail,
   useLandlordPropertyGroups,
   useRemoveLandlordProperty,
+  useLandlordPropertyUnits,
   useUpdateLandlordPropertyStatus,
 } from "@/hooks/query/landlord-properties.hooks";
 import { listingStatusToAvailabilityStatus } from "@/mappers/landlord-property.mapper";
 import type { ListingStatus } from "@/types/landlord";
 import { formatPropertyRent } from "@/utils/format";
+import { PropertyUnitsPanel } from "./PropertyUnitsPanel";
 
 const LISTING_TONE: Record<ListingStatus, StatusTone> = {
   Published: "success",
@@ -77,6 +79,7 @@ export function PropertyDetailsView({ propertyId }: { propertyId: string }) {
   const updateStatusMutation = useUpdateLandlordPropertyStatus();
   const removePropertyMutation = useRemoveLandlordProperty();
   const property = propertyQuery.data;
+  const unitsQuery = useLandlordPropertyUnits(propertyId, property?.hasUnits === true);
 
   const [selectedImage, setSelectedImage] = useState<string | undefined>(
     undefined,
@@ -201,7 +204,7 @@ export function PropertyDetailsView({ propertyId }: { propertyId: string }) {
             <Pencil aria-hidden="true" className="size-3.5" />
             <span>{t("editProperty")}</span>
           </Link>
-          {serviceMode === "managed" && (
+          {serviceMode === "managed" && !property.hasUnits && (
             <Link
               href={`/landlord/tenancies?property=${encodeURIComponent(property.id)}`}
               className={cn(
@@ -378,6 +381,7 @@ export function PropertyDetailsView({ propertyId }: { propertyId: string }) {
         {/* Listing Lifecycle & Visibility Controls */}
         <aside className="space-y-5">
           <div className="space-y-4 border border-line bg-white p-5 shadow-2xs">
+            {!(property.hasUnits && property.unitListingMode === "DIFFERENT") && <>
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">
                 {t("visibilityHeading")}
@@ -437,6 +441,7 @@ export function PropertyDetailsView({ propertyId }: { propertyId: string }) {
                 </Button>
               )}
             </div>
+            </>}
 
             <div className="border-t border-line pt-4">
               <Button
@@ -480,12 +485,69 @@ export function PropertyDetailsView({ propertyId }: { propertyId: string }) {
         </aside>
       </div>
 
+      {property.hasUnits && (
+        <section className="space-y-4 border border-line bg-white p-5 shadow-2xs sm:p-6">
+          <div>
+            <h3 className="text-lg font-bold text-ink">{t("inventoryHeading")}</h3>
+            <p className="mt-1 text-sm text-body">
+              {t("inventorySummary", {
+                declared: property.declaredUnitCount ?? 0,
+                configured: unitsQuery.data?.length ?? 0,
+                available: (unitsQuery.data ?? []).filter((unit) => {
+                  const today = new Date().toISOString().slice(0, 10);
+                  const leaseStatuses = new Set(["PENDING", "ACTIVE", "GRACE_PERIOD"]);
+                  return unit.isActive && unit.isPublished && Boolean(unit.availableFrom && unit.availableFrom.slice(0, 10) <= today) &&
+                    !(unit.leases ?? []).some((lease) => leaseStatuses.has(lease.status));
+                }).length,
+              })}
+            </p>
+            <p className="mt-1 text-xs font-medium text-faint">
+              {property.unitListingMode === "SIMILAR" ? t("similarListingMode") : t("differentListingMode")}
+            </p>
+          </div>
+          {unitsQuery.isError && <p role="alert" className="text-sm text-rose-700">{t("unitsLoadError")}</p>}
+          <PropertyUnitsPanel
+            propertyId={property.id}
+            serviceMode={serviceMode}
+            parent={{
+              title: property.name,
+              address: property.address,
+              city: property.city,
+              district: property.district,
+              defaults: {
+                unitType: property.type,
+                bedrooms: property.bedrooms ?? null,
+                bathrooms: property.bathrooms ?? null,
+                monthlyRent: property.expectedMonthlyRentRwf ?? null,
+                amenities: property.amenities ?? [],
+                description: property.description ?? null,
+                highlights: property.highlights ?? [],
+              },
+            }}
+            unitListingMode={property.unitListingMode ?? null}
+            parentStatus={property.status ?? "DRAFT"}
+            parentIsActive={property.isActive ?? false}
+            parentPhotoCount={property.gallery?.length ?? 0}
+            units={unitsQuery.data ?? []}
+            isPending={unitsQuery.isLoading}
+            isError={unitsQuery.isError}
+          />
+        </section>
+      )}
+
+      {property.highlights && property.highlights.length > 0 && (
+        <section className="border border-line bg-white p-5 shadow-2xs sm:p-6">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">{t("highlightsHeading")}</h3>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">{property.highlights.map((highlight, index) => <li key={`${index}-${highlight}`} className="text-sm text-body">• {highlight}</li>)}</ul>
+        </section>
+      )}
+
       <ModalDialog
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
         variant="alert"
         title={t("deleteDialogTitle")}
-        description={t("deleteDialogDesc", { name: property.name })}
+        description={t(property.hasUnits ? "deleteBuildingDialogDesc" : "deleteDialogDesc", { name: property.name })}
         footer={
           <>
             <Button
@@ -511,11 +573,7 @@ export function PropertyDetailsView({ propertyId }: { propertyId: string }) {
         }
       >
         <p className="text-xs text-body">
-          {t("deleteDialogHintBefore")}
-          <strong>{t("deleteDialogPause")}</strong>
-          {t("deleteDialogOr")}
-          <strong>{t("deleteDialogArchive")}</strong>
-          {t("deleteDialogHintAfter")}
+          {property.hasUnits ? t("deleteBuildingDialogHint") : <>{t("deleteDialogHintBefore")}<strong>{t("deleteDialogPause")}</strong>{t("deleteDialogOr")}<strong>{t("deleteDialogArchive")}</strong>{t("deleteDialogHintAfter")}</>}
         </p>
       </ModalDialog>
     </main>

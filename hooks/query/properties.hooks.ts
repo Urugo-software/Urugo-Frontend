@@ -1,6 +1,6 @@
 import {
   getFeaturedProperties,
-  getPublicProperties,
+  getPublicListings,
   getPublicPropertyById,
   type PublicPropertyListParams,
 } from "@/api/property.api";
@@ -16,8 +16,8 @@ export function usePublicFeaturedProperties() {
 
 export function usePublicProperties(params: PublicPropertyListParams) {
   return useQuery({
-    queryKey: ["public-properties", params],
-    queryFn: () => getPublicProperties(params),
+    queryKey: ["public-listings", params],
+    queryFn: () => getPublicListings(params),
   });
 }
 

@@ -114,6 +114,8 @@
   "details": {
     "backToProperties": "Inzu zose",
     "aboutHeading": "Ibyerekeye iyi nzu",
+    "highlightsHeading": "Iby'ingenzi",
+    "unitInventorySummary": "Imiryango yateganyijwe: {declared} · Iboneka muri sisitemu: {configured} · Iraboneka ubu: {available}",
     "whatsIncluded": "Ibikubiyemo",
     "moreHomes": "Izindi nzu wareba",
     "viewAllProperties": "Reba inzu zose",

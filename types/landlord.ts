@@ -207,6 +207,7 @@ export interface LandlordInquiry {
 
 export interface ViewingRequest {
   id: string;
+  source?: "SCHEDULE" | "PUBLIC_REQUEST";
   propertyId: string;
   propertyName: string;
   requesterName: string;
@@ -282,6 +283,9 @@ export interface LandlordPropertyItem {
   securityDepositRwf?: number;
   initialPaymentMonths?: number;
   mode?: PropertyMode | null;
+  unitListingMode?: "SIMILAR" | "DIFFERENT" | null;
+  declaredUnitCount?: number | null;
+  highlights?: string[];
   type: "APARTMENT" | "HOUSE" | "COMMERCIAL" | "STUDIO" | "ROOM";
   availableFrom?: string;
   listingStatus?: ListingStatus;
@@ -293,6 +297,7 @@ export interface LandlordPropertyItem {
   collectedRentThisMonthRwf?: number;
   hasUnits: boolean;
   status?: LandlordPropertyStatus;
+  isActive?: boolean;
   occupancyStatus?: PropertyOccupancyStatus;
 }
 

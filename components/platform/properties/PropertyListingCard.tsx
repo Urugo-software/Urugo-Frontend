@@ -8,6 +8,7 @@ import PropertyCardSpecs from "./card/PropertyCardSpecs";
 
 function PropertyListingCard({
   id,
+  detailHref,
   image,
   headline,
   ownerName,
@@ -34,6 +35,7 @@ function PropertyListingCard({
       {/* Property Image with Badges */}
       <PropertyCardImage
         propertyId={id}
+        detailHref={detailHref}
         viewMode={viewMode}
         image={image}
         headline={headline}
@@ -45,6 +47,7 @@ function PropertyListingCard({
       <div className="min-w-0 flex-1 flex flex-col justify-between py-0.5">
         <PropertyCardHeader
           id={id}
+          detailHref={detailHref}
           viewMode={viewMode}
           headline={headline}
           ownerName={ownerName}
@@ -56,6 +59,7 @@ function PropertyListingCard({
 
         <PropertyCardSpecs
           id={id}
+          detailHref={detailHref}
           beds={beds}
           baths={baths}
           parking={parking}

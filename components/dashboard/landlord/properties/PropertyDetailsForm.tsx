@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
-import { ArrowLeft, Building2, Home } from "lucide-react";
+import { ArrowLeft, Building2, Home, Eye } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Field,
@@ -48,6 +49,7 @@ import {
 } from "@/utils/rwanda-districts";
 import { GroupDialog } from "./GroupDialog";
 import { PropertyGalleryField } from "./PropertyGalleryField";
+import { ModalDialog } from "@/components/shared/ModalDialog";
 
 interface PropertyFields {
   name: string;
@@ -66,6 +68,9 @@ interface PropertyFields {
   amenities: string[];
   listingStatus: ListingStatus;
   hasUnits: boolean;
+  unitListingMode: "SIMILAR" | "DIFFERENT" | "";
+  declaredUnitCount: string;
+  highlights: string[];
   groupId: string;
   gallery: PropertyGalleryItem[];
 }
@@ -99,6 +104,16 @@ const STRUCTURE_OPTIONS = [
   },
 ] as const;
 
+function AddHighlightRow({ onAdd, label }: { onAdd: (value: string) => void; label: string }) {
+  const [value, setValue] = useState("");
+  return (
+    <div className="flex items-center gap-2">
+      <Input value={value} maxLength={120} className="h-10 rounded-none" onChange={(event) => setValue(event.target.value)} />
+      <Button type="button" variant="outline" disabled={!value.trim()} onClick={() => { onAdd(value.trim()); setValue(""); }}>{label}</Button>
+    </div>
+  );
+}
+
 function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
   const t = useTranslations("landlord.properties.form");
   const tTypes = useTranslations("landlord.properties.types");
@@ -113,6 +128,7 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
   const [creatingGroup, setCreatingGroup] = useState(false);
   const [galleryError, setGalleryError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const createPropertyMutation = useCreateLandlordProperty();
   const updatePropertyMutation = useUpdateLandlordProperty();
   const updateStatusMutation = useUpdateLandlordPropertyStatus();
@@ -147,6 +163,9 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
       type: property?.type ?? "HOUSE",
       groupId: property?.groupId ?? "",
       hasUnits: property?.hasUnits ?? false,
+      unitListingMode: property?.unitListingMode ?? "",
+      declaredUnitCount: property?.declaredUnitCount?.toString() ?? "",
+      highlights: property?.highlights ?? [],
       expectedRent:
         (property?.expectedMonthlyRentRwf ?? property?.monthlyRevenueRwf)?.toString() ??
         "",
@@ -162,7 +181,10 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
   });
 
   const watchedHasUnits = useWatch({ control, name: "hasUnits" });
+  const watchedForm = useWatch({ control });
   const isMultiUnit = property ? property.hasUnits : watchedHasUnits;
+  const isDifferentBuilding = isMultiUnit && watchedForm.unitListingMode === "DIFFERENT";
+  const isSimilarBuilding = isMultiUnit && watchedForm.unitListingMode === "SIMILAR";
 
   // Track the initial listingStatus from the property DTO to preserve original backend status
   const initialListingStatus = useMemo(() => property?.listingStatus ?? "Published", [property]);
@@ -189,6 +211,11 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
         property?.amenities?.includes("24/7 Security") ?? false,
     };
     setGalleryError(null);
+
+      if (hasUnits && (!values.unitListingMode || !/^\d+$/.test(values.declaredUnitCount) || Number(values.declaredUnitCount) < 1)) {
+        setError("declaredUnitCount", { message: t("unitInventoryRequired") }, { shouldFocus: true });
+        return;
+      }
 
     if (
       serviceMode === "managed" &&
@@ -218,8 +245,16 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
     }
     // New properties require a cover image. Existing zero-photo records remain
     // editable when the user is changing unrelated details.
-    if (isNew && values.gallery.length === 0) {
+    if (isNew && !isDifferentBuilding && values.gallery.length === 0) {
       setGalleryError(tGallery("photosRequired"));
+      return;
+    }
+    if (isSimilarBuilding && values.gallery.length < 5) {
+      setGalleryError(tGallery("similarBuildingImagesRequired"));
+      return;
+    }
+    if (isDifferentBuilding && values.gallery.length > 1) {
+      setGalleryError(tGallery("differentBuildingCoverLimit"));
       return;
     }
 
@@ -236,21 +271,24 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
         name: values.name.trim(),
         type: values.type,
         bedrooms: hasUnits
-          ? undefined
+          ? (isSimilarBuilding ? parseOptionalNumber(values.bedrooms) : undefined)
           : (parseOptionalNumber(values.bedrooms) ?? 0),
         bathrooms: hasUnits
-          ? undefined
+          ? (isSimilarBuilding ? parseOptionalNumber(values.bathrooms) : undefined)
           : (parseOptionalNumber(values.bathrooms) ?? 0),
         expectedMonthlyRentRwf: hasUnits
-          ? undefined
+          ? (isSimilarBuilding ? parseOptionalNumber(values.expectedRent) : undefined)
           : parseOptionalNumber(values.expectedRent),
-        securityDepositRwf: parseOptionalNumber(values.securityDeposit),
-        availableFrom: values.availableFrom || undefined,
-        description: values.description.trim() || undefined,
-        amenities: values.amenities,
+        securityDepositRwf: hasUnits ? undefined : parseOptionalNumber(values.securityDeposit),
+        availableFrom: hasUnits ? undefined : (values.availableFrom || undefined),
+        description: isDifferentBuilding ? undefined : (values.description.trim() || undefined),
+        amenities: isDifferentBuilding ? [] : values.amenities,
         groupId: serviceMode === "managed" ? values.groupId || null : null,
         hasUnits,
         mode: hasUnits ? "MULTI_UNIT" : "STANDALONE",
+        unitListingMode: values.unitListingMode || undefined,
+        declaredUnitCount: hasUnits ? Number(values.declaredUnitCount) : undefined,
+        highlights: isDifferentBuilding ? [] : values.highlights,
       };
 
       const payload = toPropertyWritePayload(
@@ -262,6 +300,8 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
           district: values.district,
           sector: values.sector,
           mode: hasUnits ? "MULTI_UNIT" : "STANDALONE",
+          unitListingMode: hasUnits ? values.unitListingMode as "SIMILAR" | "DIFFERENT" : undefined,
+          declaredUnitCount: hasUnits ? Number(values.declaredUnitCount) : undefined,
           photos: prepared.photos,
           mediaTokens: prepared.mediaTokens,
           hasParking:
@@ -286,8 +326,10 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
         ? await createPropertyMutation.mutateAsync(payload)
         : await updatePropertyMutation.mutateAsync({ id: property!.id, input: payload });
 
-      const shouldApplyAvailability =
-        isNew || values.listingStatus !== initialListingStatus;
+      // Different-building parents are private containers. Their units carry
+      // the public publication state independently.
+      const shouldApplyAvailability = !isDifferentBuilding &&
+        (isNew || values.listingStatus !== initialListingStatus);
       const availabilityStatus =
         listingStatusToAvailabilityStatus[values.listingStatus];
 
@@ -327,6 +369,9 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
           amenities: saved.amenities ?? values.amenities,
           listingStatus: saved.listingStatus ?? values.listingStatus,
           hasUnits,
+          unitListingMode: hasUnits ? values.unitListingMode as "SIMILAR" | "DIFFERENT" : null,
+          declaredUnitCount: hasUnits ? Number(values.declaredUnitCount) : null,
+          highlights: values.highlights,
           address: saved.address ?? values.address.trim(),
           city: saved.city ?? values.city.trim(),
           province: saved.province ?? values.province.trim(),
@@ -430,6 +475,26 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
           </FieldSet>
         )}
 
+        {isMultiUnit && (
+          <FieldSet className="space-y-4 border-t border-line pt-5">
+            <FieldLegend className="text-xs font-semibold uppercase tracking-wider text-faint">{t("unitInventoryLegend")}</FieldLegend>
+            <Field>
+              <FieldLabel htmlFor="unit-listing-mode" className="text-sm">{t("unitListingModeLabel")} *</FieldLabel>
+              <select id="unit-listing-mode" disabled={Boolean(property?.unitListingMode)} className={SELECT_STYLE} {...register("unitListingMode", { required: t("unitListingModeRequired") })}>
+                <option value="">{t("unitListingModePlaceholder")}</option>
+                <option value="SIMILAR">{t("unitListingModeSimilar")}</option>
+                <option value="DIFFERENT">{t("unitListingModeDifferent")}</option>
+              </select>
+              <FieldError>{errors.unitListingMode?.message}</FieldError>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="declared-unit-count" className="text-sm">{t("declaredUnitCountLabel")} *</FieldLabel>
+              <Input id="declared-unit-count" type="number" min={1} step={1} className="h-10 rounded-none" {...register("declaredUnitCount", { required: t("unitInventoryRequired"), validate: (v) => (Number.isInteger(Number(v)) && Number(v) >= 1) || t("unitInventoryRequired") })} />
+              <FieldError>{errors.declaredUnitCount?.message}</FieldError>
+            </Field>
+          </FieldSet>
+        )}
+
         <FieldSet className="space-y-4">
           <FieldLegend className="text-xs font-semibold uppercase tracking-wider text-faint">
             {t("basicInfoLegend")}
@@ -461,7 +526,24 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
               </FieldError>
             </Field>
 
-            <Field>
+            {!isDifferentBuilding && <Controller control={control} name="highlights" render={({ field }) => (
+              <Field className="sm:col-span-2">
+                <FieldLabel className="text-sm">{t("highlightsLabel")}</FieldLabel>
+                <div className="space-y-2">
+                  {field.value.map((highlight, index) => (
+                    <div key={`${index}-${highlight}`} className="flex items-center gap-2">
+                      <Input value={highlight} maxLength={120} className="h-10 rounded-none" onChange={(event) => field.onChange(field.value.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} />
+                      <Button type="button" variant="outline" onClick={() => field.onChange(field.value.filter((_, itemIndex) => itemIndex !== index))}>{t("removeHighlight")}</Button>
+                    </div>
+                  ))}
+                  {field.value.length < 10 && (
+                    <AddHighlightRow onAdd={(value) => field.onChange([...field.value, value])} label={t("addHighlight")} />
+                  )}
+                </div>
+              </Field>
+            )} />}
+
+            {!isDifferentBuilding && <Field>
               <FieldLabel htmlFor="property-type" className="text-sm">
                 {t("propertyTypeLabel")} <span className="text-rose-600">*</span>
               </FieldLabel>
@@ -474,9 +556,9 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
                 <option value="APARTMENT">{tTypes("APARTMENT")}</option>
                 <option value="COMMERCIAL">{tTypes("COMMERCIAL")}</option>
               </select>
-            </Field>
+            </Field>}
 
-            <Field>
+            {!isMultiUnit && <Field>
               <FieldLabel htmlFor="property-listing-status" className="text-sm">
                 {t("listingVisibilityLabel")}
               </FieldLabel>
@@ -487,13 +569,8 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
               >
                 <option value="Published">{t("visibilityPublished")}</option>
                 <option value="Draft">{t("visibilityDraft")}</option>
-                <option value="Paused">{t("visibilityPaused")}</option>
-                {!isMultiUnit && (
-                  <option value="Rented">{t("visibilityRented")}</option>
-                )}
-                <option value="Archived">{t("visibilityArchived")}</option>
               </select>
-            </Field>
+            </Field>}
 
             <Field className="sm:col-span-2">
               <FieldLabel htmlFor="property-address" className="text-sm">
@@ -585,10 +662,10 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
               />
             </Field>
 
-            {!isMultiUnit && (
+            {(!isMultiUnit || isSimilarBuilding) && (
               <Field>
                 <FieldLabel htmlFor="property-rent" className="text-sm">
-                  {t("monthlyRentLabel")} <span className="text-rose-600">*</span>
+                  {t("monthlyRentLabel")} {!isSimilarBuilding && <span className="text-rose-600">*</span>}
                 </FieldLabel>
                 <Input
                   id="property-rent"
@@ -600,7 +677,7 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
                   className="h-10 rounded-none"
                   {...register("expectedRent", {
                     validate: (v) => {
-                      if (!v.trim()) return t("monthlyRentRequired");
+                      if (!v.trim()) return isSimilarBuilding || t("monthlyRentRequired");
                       const n = Number(v);
                       return (
                         (Number.isInteger(n) && n > 0) ||
@@ -613,7 +690,7 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
               </Field>
             )}
 
-            <Field>
+            {!isMultiUnit && <Field>
               <FieldLabel htmlFor="property-deposit" className="text-sm">
                 {t("securityDepositLabel")}
               </FieldLabel>
@@ -632,9 +709,9 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
                 })}
               />
               <FieldError>{errors.securityDeposit?.message}</FieldError>
-            </Field>
+            </Field>}
 
-            <Field>
+            {!isDifferentBuilding && <Field>
               <FieldLabel htmlFor="property-bedrooms" className="text-sm">
                 {t("bedroomsLabel")}
               </FieldLabel>
@@ -647,9 +724,9 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
                 className="h-10 rounded-none"
                 {...register("bedrooms")}
               />
-            </Field>
+            </Field>}
 
-            <Field>
+            {!isDifferentBuilding && <Field>
               <FieldLabel htmlFor="property-bathrooms" className="text-sm">
                 {t("bathroomsLabel")}
               </FieldLabel>
@@ -662,9 +739,9 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
                 className="h-10 rounded-none"
                 {...register("bathrooms")}
               />
-            </Field>
+            </Field>}
 
-            <Field>
+            {!isMultiUnit && <Field>
               <FieldLabel htmlFor="property-available" className="text-sm">
                 {t("availableFromLabel")}
               </FieldLabel>
@@ -674,7 +751,7 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
                 className="h-10 rounded-none"
                 {...register("availableFrom")}
               />
-            </Field>
+            </Field>}
 
             {serviceMode === "managed" && (
               <Field>
@@ -711,7 +788,7 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
               </Field>
             )}
 
-            <Field className="sm:col-span-2">
+            {!isDifferentBuilding && <Field className="sm:col-span-2">
               <FieldLabel htmlFor="property-description" className="text-sm">
                 {t("descriptionLabel")}
               </FieldLabel>
@@ -722,12 +799,38 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
                 className="w-full rounded-none border border-input bg-white p-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
                 {...register("description")}
               />
-            </Field>
+            </Field>}
           </div>
         </FieldSet>
 
+        <section className="space-y-3 border-t border-line pt-5" aria-label={t("livePreview")}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">{t("livePreview")}</h3>
+            <Button type="button" variant="outline" onClick={() => setIsPreviewOpen(true)} className="rounded-none"><Eye aria-hidden="true" className="size-4" />{t("openFullPreview")}</Button>
+          </div>
+          <p className="text-sm text-body">{isDifferentBuilding ? t("differentUnitPreviewNote") : t("fullPreviewDescription")}</p>
+          {isSimilarBuilding && <p className="text-xs text-body">{t("similarPreviewEligibilityNote")}</p>}
+        </section>
+        <ModalDialog open={isPreviewOpen} onClose={() => setIsPreviewOpen(false)} title={t("livePreview")} description={t("previewOnlyNotice")} maxWidthClassName="max-w-7xl" footer={<Button type="button" variant="outline" onClick={() => setIsPreviewOpen(false)} className="rounded-none">{t("closePreview")}</Button>}>
+          {isDifferentBuilding ? <div className="mx-auto max-w-2xl space-y-3 py-12 text-center"><Building2 className="mx-auto size-10 text-brand" aria-hidden="true" /><h2 className="text-xl font-bold text-ink">{watchedForm.name?.trim() || t("propertyNamePlaceholder")}</h2><p className="text-sm text-body">{t("differentUnitPreviewNote")}</p></div> : (
+            <article className="mx-auto max-w-6xl space-y-7">
+              <div className="grid gap-2 sm:h-[420px] sm:grid-cols-[2fr_1fr] sm:grid-rows-2">
+                {(watchedForm.gallery ?? []).slice(0, 5).map((photo, index) => <div key={`${photo.url}-${index}`} className={cn("relative min-h-44 overflow-hidden bg-surface", index === 0 && "sm:row-span-2")}><Image src={photo.url || "/assets/home/im1.webp"} alt={watchedForm.name || t("livePreview")} fill unoptimized sizes="(max-width: 640px) 100vw, 50vw" className="object-cover" /></div>)}
+                {(!watchedForm.gallery || watchedForm.gallery.length === 0) && <div className="flex min-h-64 items-center justify-center bg-surface text-sm text-faint sm:row-span-2">{t("previewPhotosPlaceholder")}</div>}
+              </div>
+              <div className="grid gap-8 md:grid-cols-[1.6fr_1fr]">
+                <div className="space-y-6"><div><p className="text-sm text-body">{[watchedForm.sector, watchedForm.district, watchedForm.city].filter(Boolean).join(", ") || t("previewLocation")}</p><h2 className="mt-2 text-2xl font-extrabold text-ink sm:text-3xl">{watchedForm.name?.trim() || t("propertyNamePlaceholder")}</h2><p className="mt-3 text-sm text-body">{Number(watchedForm.bedrooms) || 0} {t("previewBedrooms")} · {Number(watchedForm.bathrooms) || 0} {t("previewBathrooms")}</p></div>
+                  {watchedForm.description?.trim() && <section className="border-t border-line pt-5"><h3 className="mb-2 font-bold text-ink">{t("descriptionLabel")}</h3><p className="whitespace-pre-wrap text-sm leading-6 text-body">{watchedForm.description}</p></section>}
+                  {(watchedForm.highlights?.length ?? 0) > 0 && <section className="border-t border-line pt-5"><h3 className="mb-3 font-bold text-ink">{t("highlightsLabel")}</h3><ul className="grid gap-2 sm:grid-cols-2">{(watchedForm.highlights ?? []).filter(Boolean).map((item, index) => <li key={`${index}-${item}`} className="border border-line px-3 py-2 text-sm text-body">{item}</li>)}</ul></section>}
+                  {(watchedForm.amenities?.length ?? 0) > 0 && <section className="border-t border-line pt-5"><h3 className="mb-3 font-bold text-ink">{t("amenitiesLegend")}</h3><div className="flex flex-wrap gap-2">{(watchedForm.amenities ?? []).map((item) => <span key={item} className="border border-line px-3 py-2 text-sm text-body">{item}</span>)}</div></section>}
+                </div>
+                <aside className="h-fit space-y-4 border border-line p-5 shadow-sm"><p className="text-xl font-bold text-brand">{isMultiUnit ? t("priceAfterUnitSetup") : `${Number(watchedForm.expectedRent) > 0 ? Number(watchedForm.expectedRent).toLocaleString() : "—"} RWF`} <span className="text-sm font-normal text-faint">/ {t("previewMonth")}</span></p><p className="text-sm text-body">{t("previewMoveInCost")}: {Number(watchedForm.securityDeposit) > 0 ? `${Number(watchedForm.securityDeposit).toLocaleString()} RWF` : "—"}</p><div className="space-y-2 border-t border-line pt-4"><p className="font-semibold text-ink">{t("previewContactLandlord")}</p><div className="w-full border border-line bg-surface px-4 py-2 text-center text-sm text-faint">{t("previewInquiryAction")}</div><div className="w-full border border-line bg-surface px-4 py-2 text-center text-sm text-faint">{t("previewViewingAction")}</div></div></aside>
+              </div>
+            </article>
+          )}
+        </ModalDialog>
         {/* Amenities */}
-        <FieldSet className="border-t border-line pt-5">
+        {!isDifferentBuilding && <FieldSet className="border-t border-line pt-5">
           <FieldLegend className="text-xs font-semibold uppercase tracking-wider text-faint">
             {t("amenitiesLegend")}
           </FieldLegend>
@@ -764,10 +867,12 @@ function PropertyForm({ property }: { property?: LandlordPropertyItem }) {
               </div>
             )}
           />
-        </FieldSet>
+        </FieldSet>}
 
         {/* Gallery */}
         <div className="border-t border-line pt-5">
+          {isSimilarBuilding && <p className="mb-3 text-xs text-body">{tGallery("similarBuildingImagesRequired")}</p>}
+          {isDifferentBuilding && <p className="mb-3 text-xs text-body">{tGallery("differentBuildingCoverOptional")}</p>}
           <Controller
             control={control}
             name="gallery"

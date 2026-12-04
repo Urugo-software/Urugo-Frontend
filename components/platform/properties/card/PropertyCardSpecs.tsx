@@ -8,6 +8,7 @@ import type { PropertyCardSpecsProps } from "@/types";
 
 function PropertyCardSpecs({
   id,
+  detailHref,
   beds,
   baths,
   parking,
@@ -39,12 +40,12 @@ function PropertyCardSpecs({
         )}
       </div>
 
-      <Link
-        href={`/properties/${id}`}
+      {detailHref && <Link
+        href={detailHref}
         className="ml-auto inline-flex items-center gap-1 text-xs font-bold text-brand transition-colors hover:text-brand-deep hover:underline"
       >
         {t("viewDetails")} &rarr;
-      </Link>
+      </Link>}
     </div>
   );
 }

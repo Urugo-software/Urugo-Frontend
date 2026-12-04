@@ -47,6 +47,15 @@ export interface BackendPublicProperty {
   amenities?: string[];
   status: string;
   description?: string | null;
+  highlights?: string[];
+  listingType?: BackendPublicListing["listingType"];
+  unitId?: string | null;
+  minRent?: number;
+  maxRent?: number;
+  declaredUnits?: number | null;
+  configuredUnits?: number;
+  availableUnits?: number;
+  availableFrom?: string | null;
   contact?: {
     landlord?: {
       name: string;
@@ -74,6 +83,50 @@ export interface PublicPropertyDetailResponse {
   success: boolean;
   message: string;
   data: BackendPublicProperty;
+}
+
+export interface BackendPublicListing {
+  listingType: "STANDALONE_PROPERTY" | "SIMILAR_BUILDING" | "UNIT";
+  id: string;
+  propertyId: string;
+  unitId: string | null;
+  unitName: string | null;
+  title: string;
+  address: string;
+  city: string;
+  province: string;
+  district: string;
+  sector: string | null;
+  bedrooms: number | null;
+  bathrooms: number | null;
+  hasParking: boolean;
+  hasWifi: boolean;
+  securityIncluded: boolean;
+  includesWater: boolean;
+  includesElectricity: boolean;
+  propertyType: string;
+  photos: string[];
+  amenities: string[];
+  highlights: string[];
+  description: string | null;
+  monthlyRent: number | null;
+  minRent: number;
+  maxRent: number;
+  securityDeposit: number | null;
+  initialPaymentMonths: number | null;
+  availableFrom: string | null;
+  initialPaymentPrice: number | null;
+  declaredUnits: number | null;
+  configuredUnits: number;
+  availableUnits: number;
+  contact?: BackendPublicProperty["contact"];
+  createdAt: string;
+}
+
+export interface PublicListingsResponse {
+  success: boolean;
+  message: string;
+  data: { items: BackendPublicListing[]; pagination: { total: number; page: number; limit: number; totalPages: number } };
 }
 
 const SERVER_API_BASE_URL = normalizeApiBaseUrl(process.env.NEXT_PUBLIC_API_URL);
@@ -142,6 +195,24 @@ export async function getPublicProperties(
   }
 }
 
+export async function getPublicListings(params: PublicPropertyListParams = {}) {
+  try {
+    const cleanParams = Object.fromEntries(Object.entries(params).filter(([, value]) => value !== undefined && value !== ""));
+    const { data } = await api.get<PublicListingsResponse>("/api/listings", { params: cleanParams });
+    return data;
+  } catch (error) {
+    AxiosErrorHandler(error);
+  }
+}
+
+export async function fetchPublicListingPageById(listingType: BackendPublicListing["listingType"], id: string): Promise<BackendPublicListing | null> {
+  const response = await fetch(`${SERVER_API_BASE_URL}/api/listings/${listingType}/${encodeURIComponent(id)}`, { cache: "no-store" });
+  if (response.status === 404 || response.status === 400) return null;
+  if (!response.ok) throw new Error(`Failed to fetch listing (${response.status})`);
+  const json = await response.json() as { data?: BackendPublicListing };
+  return json.data ?? null;
+}
+
 export async function getPublicPropertyById(
   id: string,
 ): Promise<PublicPropertyDetailResponse | undefined> {
@@ -170,6 +241,13 @@ export async function submitPropertyInquiry(
   }
 }
 
+export async function submitUnitInquiry(unitId: string, payload: { name: string; phone: string; email: string; message: string }) {
+  try {
+    const { data } = await api.post(`/api/units/${encodeURIComponent(unitId)}/inquiries`, payload);
+    return data;
+  } catch (error) { AxiosErrorHandler(error); }
+}
+
 export async function submitPublicViewingRequest(
   propertyId: string,
   payload: {
@@ -190,6 +268,13 @@ export async function submitPublicViewingRequest(
   } catch (error) {
     AxiosErrorHandler(error);
   }
+}
+
+export async function submitUnitViewingRequest(unitId: string, payload: { name: string; phone: string; email: string; preferredDate: string; preferredTime: string; note?: string }) {
+  try {
+    const { data } = await api.post(`/api/units/${encodeURIComponent(unitId)}/viewing-requests`, payload);
+    return data;
+  } catch (error) { AxiosErrorHandler(error); }
 }
 
 export async function subscribeNewsletter(email: string) {
