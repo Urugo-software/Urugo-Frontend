@@ -17,6 +17,7 @@ import {
 
 interface PropertyLeadActionsProps {
   propertyId: string;
+  unitId?: string | null;
   propertyTitle: string;
   landlordPhone?: string;
 }
@@ -39,6 +40,7 @@ interface InquiryFormValues {
 
 export function PropertyLeadActions({
   propertyId,
+  unitId,
   propertyTitle,
   landlordPhone,
 }: PropertyLeadActionsProps) {
@@ -125,7 +127,7 @@ export function PropertyLeadActions({
           noValidate
           onSubmit={visitForm.handleSubmit(async (vals) => {
             try {
-              await submitPublicViewingRequest(propertyId, vals);
+              await submitPublicViewingRequest(propertyId, vals, unitId);
               toast.success(t("visitModal.successToast"));
               visitForm.reset();
               setModal(null);
@@ -258,7 +260,7 @@ export function PropertyLeadActions({
           noValidate
           onSubmit={inquiryForm.handleSubmit(async (vals) => {
             try {
-              await submitPropertyInquiry(propertyId, vals);
+              await submitPropertyInquiry(propertyId, vals, unitId);
               toast.success(t("inquiryModal.successToast"));
               inquiryForm.reset();
               setModal(null);

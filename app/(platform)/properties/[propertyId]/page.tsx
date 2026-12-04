@@ -12,13 +12,16 @@ interface PropertyPageProps {
   params: Promise<{
     propertyId: string;
   }>;
+  searchParams: Promise<{ listingType?: "STANDALONE_PROPERTY" | "SIMILAR_BUILDING" | "UNIT" }>;
 }
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: PropertyPageProps): Promise<Metadata> {
   const { propertyId } = await params;
-  const property = await getPublicPropertyMetadata(propertyId);
+  const { listingType } = await searchParams;
+  const property = await getPublicPropertyMetadata(propertyId, listingType);
 
   if (!property) {
     const t = await getTranslations("properties.meta");
@@ -31,9 +34,10 @@ export async function generateMetadata({
   return property;
 }
 
-export default async function PropertyPage({ params }: PropertyPageProps) {
+export default async function PropertyPage({ params, searchParams }: PropertyPageProps) {
   const { propertyId } = await params;
-  const propertyPage = await getPublicPropertyPageData(propertyId);
+  const { listingType } = await searchParams;
+  const propertyPage = await getPublicPropertyPageData(propertyId, listingType);
 
   if (!propertyPage) notFound();
 

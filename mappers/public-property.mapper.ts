@@ -1,4 +1,4 @@
-import type { BackendPublicProperty } from "@/api/property.api";
+import type { BackendPublicListing, BackendPublicProperty } from "@/api/property.api";
 import type { Property } from "@/types/properties";
 import { getInitials } from "@/utils/initials";
 
@@ -10,6 +10,44 @@ export interface RelatedPublicProperty {
   price: string;
   currency: string;
   period: string;
+}
+
+export function toPublicPropertyDto(raw: BackendPublicListing): BackendPublicProperty {
+  const rent = raw.monthlyRent ?? raw.minRent;
+  return {
+    id: raw.id,
+    title: raw.listingType === "UNIT" ? raw.unitName || raw.title : raw.title,
+    address: raw.address,
+    city: raw.city,
+    province: raw.province,
+    district: raw.district,
+    sector: raw.sector,
+    bedrooms: raw.bedrooms ?? undefined,
+    bathrooms: raw.bathrooms ?? undefined,
+    hasParking: raw.hasParking,
+    hasWifi: raw.hasWifi,
+    securityIncluded: raw.securityIncluded,
+    includesWater: raw.includesWater,
+    includesElectricity: raw.includesElectricity,
+    monthlyRent: rent,
+    initialPaymentMonths: raw.initialPaymentMonths ?? undefined,
+    initialPaymentPrice: raw.initialPaymentPrice ?? (raw.listingType === "SIMILAR_BUILDING" ? undefined : rent * (raw.initialPaymentMonths ?? 1)),
+    property_type: raw.propertyType,
+    property_photos: raw.photos,
+    amenities: raw.amenities,
+    status: "AVAILABLE",
+    description: raw.description,
+    highlights: raw.highlights,
+    listingType: raw.listingType,
+    unitId: raw.unitId,
+    minRent: raw.minRent,
+    maxRent: raw.maxRent,
+    declaredUnits: raw.declaredUnits,
+    configuredUnits: raw.configuredUnits,
+    availableUnits: raw.availableUnits,
+    availableFrom: raw.availableFrom,
+    contact: raw.contact,
+  };
 }
 
 function getHeadline(property: BackendPublicProperty): string {
@@ -39,9 +77,19 @@ export function toPropertyDetailsModel(raw: BackendPublicProperty): Property {
 
   return {
     id: raw.id,
+    listingType: raw.listingType,
+    unitId: raw.unitId,
+    minRent: raw.minRent ?? raw.monthlyRent,
+    maxRent: raw.maxRent ?? raw.monthlyRent,
+    declaredUnits: raw.declaredUnits,
+    configuredUnits: raw.configuredUnits,
+    availableUnits: raw.availableUnits,
+    highlights: raw.highlights ?? [],
     headline,
     ownerName: landlordName,
-    price: raw.monthlyRent.toLocaleString(),
+    price: raw.minRent !== undefined && raw.maxRent !== undefined && raw.minRent !== raw.maxRent
+      ? `${raw.minRent.toLocaleString()}–${raw.maxRent.toLocaleString()}`
+      : raw.monthlyRent.toLocaleString(),
     currency: "RWF",
     period: "month",
     location: [raw.address, raw.sector, raw.district, raw.city]
@@ -65,13 +113,13 @@ export function toPropertyDetailsModel(raw: BackendPublicProperty): Property {
       name,
       icon: "check",
     })),
-    moveInCosts: [
+    moveInCosts: raw.listingType === "SIMILAR_BUILDING" ? [] : [
       { label: `Initial rent (${initialMonths} mo)`, amount: initialPrice },
     ],
-    recurringCosts: [
+    recurringCosts: raw.listingType === "SIMILAR_BUILDING" ? [] : [
       {
         label: "Monthly rent",
-        amount: raw.monthlyRent,
+        amount: raw.minRent ?? raw.monthlyRent,
         payer: "TENANT",
         isEstimated: false,
       },
@@ -84,7 +132,7 @@ export function toPropertyDetailsModel(raw: BackendPublicProperty): Property {
       whatsapp: landlordPhone,
       isVerified: false,
     },
-    availableFrom: "Immediately",
+    availableFrom: raw.availableFrom ?? "Immediately",
   };
 }
 

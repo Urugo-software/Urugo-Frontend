@@ -13,7 +13,7 @@ import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
+import { useDecideLandlordViewing, useLandlordViewings } from "@/hooks/query/landlord-viewings.hooks";
 import type { ViewingRequest, ViewingStatus } from "@/types/landlord";
 import { paginateItems } from "@/utils/pagination";
 
@@ -48,8 +48,9 @@ export function LandlordViewingsView() {
   const tSeed = useTranslations("landlord.seed.viewings");
   const tStatuses = useTranslations("common.statuses");
   const containerRef = useRef<HTMLDivElement>(null);
-  const { viewings, confirmViewing, rescheduleViewing, rejectViewing } =
-    useLandlordWorkspace();
+  const viewingsQuery = useLandlordViewings();
+  const decisionMutation = useDecideLandlordViewing();
+  const viewings = useMemo(() => viewingsQuery.data ?? [], [viewingsQuery.data]);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"All" | ViewingStatus>("All");
@@ -90,6 +91,22 @@ export function LandlordViewingsView() {
       preferredTime: req.preferredTime,
     });
     setRescheduleTarget(req);
+  };
+
+  const saveDecision = async (req: ViewingRequest, action: "CONFIRM" | "ACCEPT" | "REJECT" | "DECLINE" | "RESCHEDULE" | "PROPOSE", values?: { reason?: string; date?: string; time?: string }) => {
+    const source = req.source ?? "SCHEDULE";
+    const decision = source === "SCHEDULE"
+      ? action === "CONFIRM"
+        ? { source, action: "CONFIRM" as const }
+        : action === "REJECT"
+          ? { source, action: "REJECT" as const, reason: values?.reason ?? "" }
+          : { source, action: "RESCHEDULE" as const, proposedDate: `${values?.date}T${values?.time}:00+02:00` }
+      : action === "ACCEPT"
+        ? { source, action: "ACCEPT" as const }
+        : action === "DECLINE"
+          ? { source, action: "DECLINE" as const, reason: values?.reason ?? "" }
+          : { source, action: "PROPOSE" as const, proposedDate: `${values?.date}T${values?.time}:00+02:00` };
+    await decisionMutation.mutateAsync({ id: req.id, decision });
   };
 
   const tabLabel = (tab: "All" | ViewingStatus) => {
@@ -154,7 +171,14 @@ export function LandlordViewingsView() {
         </div>
       </div>
 
-      {paginated.length === 0 ? (
+      {viewingsQuery.isLoading ? (
+        <p role="status" className="border border-line bg-white p-6 text-sm text-body">{t("loading")}</p>
+      ) : viewingsQuery.isError ? (
+        <div role="alert" className="border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
+          <p>{t("loadError")}</p>
+          <Button type="button" variant="outline" className="mt-3 cursor-pointer rounded-none" onClick={() => void viewingsQuery.refetch()}>{t("retry")}</Button>
+        </div>
+      ) : paginated.length === 0 ? (
         <EmptyStateBox
           icon={Calendar}
           title={t("emptyTitle")}
@@ -181,7 +205,7 @@ export function LandlordViewingsView() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {paginated.map((req) => (
               <div
-                key={req.id}
+                key={`${req.source ?? "SCHEDULE"}:${req.id}`}
                 className="flex flex-col justify-between space-y-4 border border-line bg-white p-5 shadow-2xs"
               >
                 <div className="space-y-3">
@@ -238,29 +262,28 @@ export function LandlordViewingsView() {
                   )}
                 </div>
 
-                {req.status !== "Rejected" && (
+                {req.status !== "Rejected" && req.status !== "Confirmed" && (
                   <div className="flex flex-wrap gap-2 border-t border-line pt-3">
-                    {req.status !== "Confirmed" && (
-                      <Button
+                    <Button
                         type="button"
                         size="sm"
                         onClick={() => {
-                          confirmViewing(req.id);
-                          toast.success(
-                            t("toastConfirmed", { name: req.requesterName }),
-                          );
+                          void saveDecision(req, req.source === "PUBLIC_REQUEST" ? "ACCEPT" : "CONFIRM")
+                            .then(() => toast.success(t("toastConfirmed", { name: req.requesterName })))
+                            .catch(() => toast.error(t("toastFailed")));
                         }}
+                        disabled={decisionMutation.isPending}
                         className="cursor-pointer rounded-none bg-emerald-700 text-xs text-white hover:bg-emerald-800"
                       >
                         <Check aria-hidden="true" className="size-3.5" />
                         {t("confirm")}
-                      </Button>
-                    )}
+                    </Button>
                     <Button
                       type="button"
                       size="sm"
                       variant="outline"
                       onClick={() => openReschedule(req)}
+                      disabled={decisionMutation.isPending}
                       className="cursor-pointer rounded-none text-xs"
                     >
                       {t("reschedule")}
@@ -273,6 +296,7 @@ export function LandlordViewingsView() {
                         rejectForm.reset({ reason: "" });
                         setRejectTarget(req);
                       }}
+                      disabled={decisionMutation.isPending}
                       className="cursor-pointer rounded-none border-rose-200 text-xs text-rose-700 hover:bg-rose-50"
                     >
                       <X aria-hidden="true" className="size-3.5" />
@@ -324,6 +348,7 @@ export function LandlordViewingsView() {
             <Button
               type="submit"
               form="reschedule-viewing-form"
+              disabled={decisionMutation.isPending}
               className="cursor-pointer rounded-none"
             >
               {t("saveNewTime")}
@@ -334,15 +359,15 @@ export function LandlordViewingsView() {
         <form
           id="reschedule-viewing-form"
           noValidate
-          onSubmit={rescheduleForm.handleSubmit((vals) => {
+          onSubmit={rescheduleForm.handleSubmit(async (vals) => {
             if (!rescheduleTarget) return;
-            rescheduleViewing(
-              rescheduleTarget.id,
-              vals.preferredDate,
-              vals.preferredTime,
-            );
-            toast.success(t("toastRescheduled"));
-            setRescheduleTarget(null);
+            try {
+              await saveDecision(rescheduleTarget, rescheduleTarget.source === "PUBLIC_REQUEST" ? "PROPOSE" : "RESCHEDULE", { date: vals.preferredDate, time: vals.preferredTime });
+              toast.success(t("toastRescheduled"));
+              setRescheduleTarget(null);
+            } catch {
+              toast.error(t("toastFailed"));
+            }
           })}
           className="grid grid-cols-1 gap-4 sm:grid-cols-2"
         >
@@ -405,6 +430,7 @@ export function LandlordViewingsView() {
             <Button
               type="submit"
               form="reject-viewing-form"
+              disabled={decisionMutation.isPending}
               variant="destructive"
               className="cursor-pointer rounded-none"
             >
@@ -416,11 +442,15 @@ export function LandlordViewingsView() {
         <form
           id="reject-viewing-form"
           noValidate
-          onSubmit={rejectForm.handleSubmit((vals) => {
+          onSubmit={rejectForm.handleSubmit(async (vals) => {
             if (!rejectTarget) return;
-            rejectViewing(rejectTarget.id, vals.reason.trim());
-            toast.success(t("toastDeclined"));
-            setRejectTarget(null);
+            try {
+              await saveDecision(rejectTarget, rejectTarget.source === "PUBLIC_REQUEST" ? "DECLINE" : "REJECT", { reason: vals.reason.trim() });
+              toast.success(t("toastDeclined"));
+              setRejectTarget(null);
+            } catch {
+              toast.error(t("toastFailed"));
+            }
           })}
           className="space-y-2"
         >
