@@ -50,16 +50,6 @@ export interface PropertyDto {
   updatedAt: string;
 }
 
-export interface PropertyUnitTermsReviewDto {
-  id: string;
-  termsRevision: number;
-  attempt: number;
-  decision: "PENDING" | "APPROVED" | "REJECTED";
-  submittedAt: string;
-  reviewedAt?: string | null;
-  decisionReason?: string | null;
-}
-
 export interface PropertyUnitDto {
   id: string;
   propertyId: string;
@@ -76,13 +66,11 @@ export interface PropertyUnitDto {
   amenities: string[];
   description?: string | null;
   highlights?: string[];
+  defaultOverrideFields: Array<"unitType" | "bedrooms" | "bathrooms" | "monthlyRent" | "amenities" | "description" | "highlights">;
   isActive: boolean;
   isPublished: boolean;
   publishedAt?: string | null;
   termsRevision: number;
-  approvedTermsRevision?: number | null;
-  approvedTermsReviewAttempt?: number | null;
-  termsReviews?: PropertyUnitTermsReviewDto[];
   leases?: Array<{ id: string; status: string }>;
   createdAt: string;
   updatedAt: string;
@@ -205,11 +193,6 @@ export const updateLandlordPropertyUnitAvailability = (
 
 export const deleteLandlordPropertyUnit = (propertyId: string, unitId: string) =>
   unwrap<unknown>(api.delete(`${landlordBase}/properties/${encodeURIComponent(propertyId)}/units/${encodeURIComponent(unitId)}`));
-
-export const submitLandlordPropertyUnitReview = (propertyId: string, unitId: string) =>
-  unwrap<PropertyUnitDto>(
-    api.post(`${landlordBase}/properties/${encodeURIComponent(propertyId)}/units/${encodeURIComponent(unitId)}/submit-review`),
-  );
 
 export const uploadLandlordPropertyPhotos = async (files: File[]) => {
   const formData = new FormData();

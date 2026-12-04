@@ -58,6 +58,7 @@ export function mapLandlordProperty(dto: PropertyDto): LandlordPropertyItem {
     totalUnits: dto._count?.units,
     hasUnits: dto.mode === "MULTI_UNIT",
     status: dto.status as PropertyStatus,
+    isActive: dto.isActive,
     type: dto.property_type,
   };
 }
@@ -175,6 +176,11 @@ export function toPropertyWritePayload(
   if (isMultiUnit) {
     payload.unitListingMode = fields.unitListingMode;
     payload.declaredUnitCount = fields.declaredUnitCount;
+    if (fields.unitListingMode === "SIMILAR") {
+      payload.bedrooms = input.bedrooms;
+      payload.bathrooms = input.bathrooms;
+      payload.monthlyRent = input.expectedMonthlyRentRwf;
+    }
   }
 
   if (!isMultiUnit) {

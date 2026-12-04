@@ -297,6 +297,7 @@ export interface LandlordPropertyItem {
   collectedRentThisMonthRwf?: number;
   hasUnits: boolean;
   status?: LandlordPropertyStatus;
+  isActive?: boolean;
   occupancyStatus?: PropertyOccupancyStatus;
 }
 
