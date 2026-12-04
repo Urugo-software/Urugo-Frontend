@@ -2,10 +2,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { decideViewing, landlordViewingKeys, listLandlordViewings } from "@/services/landlord-viewings.service";
 import type { ViewingDecision } from "@/api/landlord-viewings.api";
 
-export function useLandlordViewings() {
+export function useLandlordViewings(
+  params: { page: number; limit: number; status?: "Pending" | "Confirmed" | "Passed" | "Rescheduled" | "Rejected"; search?: string },
+  options: { enabled?: boolean; refetchInterval?: number } = {},
+) {
   return useQuery({
-    queryKey: landlordViewingKeys.list,
-    queryFn: listLandlordViewings,
+    queryKey: landlordViewingKeys.list(params),
+    queryFn: () => listLandlordViewings(params),
+    enabled: options.enabled ?? true,
+    refetchInterval: options.refetchInterval,
     staleTime: 30_000,
   });
 }

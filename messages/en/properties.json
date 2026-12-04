@@ -191,10 +191,16 @@
         "preferredTime": "Preferred time *",
         "note": "Note (optional)",
         "nameRequired": "Enter your name.",
+        "nameInvalid": "Enter a name between 2 and 100 characters.",
         "phoneRequired": "Enter your phone.",
+        "phoneInvalid": "Enter a phone number between 7 and 30 characters.",
         "emailRequired": "Enter your email.",
+        "emailInvalid": "Enter a valid email address.",
         "dateRequired": "Pick a date.",
-        "timeRequired": "Pick a time."
+        "dateMustBeFuture": "Choose a future date and time in Kigali.",
+        "dateTooFar": "Choose a date within the next 90 days.",
+        "timeRequired": "Pick a time.",
+        "noteTooLong": "Keep the note under 1,000 characters."
       },
       "inquiryModal": {
         "title": "Send Property Inquiry",

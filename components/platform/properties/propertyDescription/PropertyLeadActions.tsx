@@ -10,6 +10,7 @@ import { ModalDialog } from "@/components/shared/ModalDialog";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { getKigaliDateTime, isFutureKigaliDateTime, isWithinKigaliViewingHorizon } from "@/utils/viewing-date";
 import {
   submitPropertyInquiry,
   submitPublicViewingRequest,
@@ -47,6 +48,7 @@ export function PropertyLeadActions({
   const t = useTranslations("properties.details.leads");
   const tActions = useTranslations("common.actions");
   const [modal, setModal] = useState<"visit" | "inquiry" | null>(null);
+  const kigaliNow = getKigaliDateTime();
 
   const visitForm = useForm<VisitFormValues>({
     defaultValues: {
@@ -147,7 +149,7 @@ export function PropertyLeadActions({
               id="visit-name"
               className="h-10 rounded-none"
               {...visitForm.register("name", {
-                validate: (v) => !!v.trim() || t("visitModal.nameRequired"),
+                validate: (v) => v.trim().length >= 2 && v.trim().length <= 100 || t("visitModal.nameInvalid"),
               })}
             />
             <FieldError>{visitForm.formState.errors.name?.message}</FieldError>
@@ -161,7 +163,7 @@ export function PropertyLeadActions({
                 id="visit-phone"
                 className="h-10 rounded-none"
                 {...visitForm.register("phone", {
-                  validate: (v) => !!v.trim() || t("visitModal.phoneRequired"),
+                  validate: (v) => v.trim().length >= 7 && v.trim().length <= 30 || t("visitModal.phoneInvalid"),
                 })}
               />
               <FieldError>
@@ -177,7 +179,7 @@ export function PropertyLeadActions({
                 type="email"
                 className="h-10 rounded-none"
                 {...visitForm.register("email", {
-                  validate: (v) => !!v.trim() || t("visitModal.emailRequired"),
+                  validate: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) || t("visitModal.emailInvalid"),
                 })}
               />
               <FieldError>
@@ -192,8 +194,14 @@ export function PropertyLeadActions({
                 id="visit-date"
                 type="date"
                 className="h-10 rounded-none"
+              min={kigaliNow.date}
                 {...visitForm.register("preferredDate", {
                   required: t("visitModal.dateRequired"),
+                validate: (date) => {
+                  const time = visitForm.getValues("preferredTime");
+                  if (!isFutureKigaliDateTime(date, time)) return t("visitModal.dateMustBeFuture");
+                  return isWithinKigaliViewingHorizon(date, time) || t("visitModal.dateTooFar");
+                },
                 })}
               />
               <FieldError>
@@ -210,6 +218,11 @@ export function PropertyLeadActions({
                 className="h-10 rounded-none"
                 {...visitForm.register("preferredTime", {
                   required: t("visitModal.timeRequired"),
+                validate: (time) => {
+                  const date = visitForm.getValues("preferredDate");
+                  if (!isFutureKigaliDateTime(date, time)) return t("visitModal.dateMustBeFuture");
+                  return isWithinKigaliViewingHorizon(date, time) || t("visitModal.dateTooFar");
+                },
                 })}
               />
               <FieldError>
@@ -223,8 +236,9 @@ export function PropertyLeadActions({
               id="visit-note"
               rows={2}
               className="w-full rounded-none border border-input p-2.5 text-sm"
-              {...visitForm.register("note")}
+            {...visitForm.register("note", { maxLength: { value: 1000, message: t("visitModal.noteTooLong") } })}
             />
+          <FieldError>{visitForm.formState.errors.note?.message}</FieldError>
           </Field>
         </form>
       </ModalDialog>

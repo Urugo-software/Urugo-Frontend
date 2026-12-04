@@ -584,6 +584,7 @@
     "searchAria": "Shakisha ubusabe bwo gusura inzu",
     "filterAria": "Yungurura ubusabe bwo gusura",
     "tabAll": "Byose",
+    "passedDescription": "Igihe cyo gusura cyagenwe cyarangiye. Ntabwo bivuze ko usura yaje.",
     "emptyTitle": "Nta busabe bwo gusura inzu bubonetse",
     "emptyDesc": "Igihe abashaka gukodesha basabye gusura imwe mu nzu zawe, bizagaragara hano.",
     "clearFilters": "Siba",
@@ -612,7 +613,16 @@
     "loading": "Ubusabe bwo gusura burimo gutegurwa…",
     "loadError": "Ubusabe bwo gusura ntibwabashije kuza.",
     "retry": "Ongera ugerageze",
-    "toastFailed": "Ubusabe bwo gusura ntibwabashije guhindurwa. Ongera ugerageze."
+    "toastFailed": "Ubusabe bwo gusura ntibwabashije guhindurwa. Ongera ugerageze.",
+    "requestedBy": "Byasabwe na {name}",
+    "openListingPhotos": "Fungura amafoto y'inzu",
+    "noListingPhoto": "Nta foto y'inzu",
+    "listingTypes": {
+      "STANDALONE_PROPERTY": "Inzu yigenga",
+      "SIMILAR_BUILDING": "Inzu ifite imiryango isa",
+      "UNIT": "Umuryango wihariye",
+      "UNKNOWN": "Amakuru y’itangazo ntabonetse"
+    }
   },
   "renters": {
     "addRenterAria": "Ongeramo umupangayi",
