@@ -584,6 +584,7 @@
     "searchAria": "Search viewing requests",
     "filterAria": "Filter viewing requests",
     "tabAll": "All",
+    "passedDescription": "The scheduled viewing time elapsed. Attendance is not confirmed.",
     "emptyTitle": "No viewing requests found",
     "emptyDesc": "When prospective tenants request to inspect one of your properties, it will appear here.",
     "clearFilters": "Clear filters",
@@ -612,7 +613,16 @@
     "loading": "Loading viewing requests…",
     "loadError": "Viewing requests could not be loaded.",
     "retry": "Try again",
-    "toastFailed": "The viewing request could not be updated. Please try again."
+    "toastFailed": "The viewing request could not be updated. Please try again.",
+    "requestedBy": "Requested by {name}",
+    "openListingPhotos": "Open listing photos",
+    "noListingPhoto": "No listing photo",
+    "listingTypes": {
+      "STANDALONE_PROPERTY": "Standalone property",
+      "SIMILAR_BUILDING": "Similar-unit building",
+      "UNIT": "Individual unit",
+      "UNKNOWN": "Listing details unavailable"
+    }
   },
   "renters": {
     "addRenterAria": "Add renter",

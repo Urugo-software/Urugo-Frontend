@@ -194,22 +194,19 @@ export const roleNavItems: Record<RoleType, NavItemConfig[]> = {
       label: "My Properties",
       href: "/landlord/properties",
       icon: Building2,
-      badge: 6,
     },
-    { label: "Renters", href: "/landlord/renters", icon: User, badge: 8 },
+    { label: "Renters", href: "/landlord/renters", icon: User },
     { label: "Agreements", href: "/landlord/agreements", icon: FileText },
     { label: "Tenancies", href: "/landlord/tenancies", icon: ScrollText },
     {
       label: "Renter History",
       href: "/landlord/renter-history",
       icon: FileText,
-      badge: 1,
     },
     {
       label: "Notifications",
       href: "/landlord/notifications",
       icon: Bell,
-      badge: 2,
     },
   ],
   renter: [
@@ -234,7 +231,6 @@ export const roleNavItems: Record<RoleType, NavItemConfig[]> = {
       label: "Notifications",
       href: "/renter/notifications",
       icon: Bell,
-      badge: 2,
     },
   ],
 };

@@ -16,6 +16,7 @@ import { useRenterWorkspace } from "@/store/renter-workspace.store";
 import type { RoleType } from "@/types";
 import { isIssueActionable } from "@/utils/rental-debt";
 import { getInitials } from "@/utils/renter-helpers";
+import { useLandlordViewings } from "@/hooks/query/landlord-viewings.hooks";
 
 export function useDashboardNavigation(
   pathname: string,
@@ -23,6 +24,14 @@ export function useDashboardNavigation(
 ) {
   const tNav = useTranslations("common.navigation");
   const tWorkspace = useTranslations("common.workspace");
+  const isAdmin = pathname.startsWith("/admin");
+  const isLandlord = pathname.startsWith("/landlord");
+  const isRenter = pathname.startsWith("/renter");
+  const pendingViewingsQuery = useLandlordViewings(
+    { page: 1, limit: 1, status: "Pending" },
+    { enabled: isLandlord, refetchInterval: 60_000 },
+  );
+  const pendingViewingCount = pendingViewingsQuery.data?.pagination.total ?? 0;
   const serviceMode = useLandlordWorkspace((s) => s.serviceMode);
   const landlordProfile = useLandlordWorkspace((s) => s.profile);
   const inquiries = useLandlordWorkspace((s) => s.inquiries);
@@ -42,9 +51,6 @@ export function useDashboardNavigation(
   const adminCases = useAdminWorkspace((s) => s.cases);
   const adminNotifications = useAdminWorkspace((s) => s.notifications);
 
-  const isAdmin = pathname.startsWith("/admin");
-  const isLandlord = pathname.startsWith("/landlord");
-  const isRenter = pathname.startsWith("/renter");
   const derivedRole: RoleType = isRenter
     ? "renter"
     : isLandlord
@@ -93,7 +99,7 @@ export function useDashboardNavigation(
       );
       return getLandlordNavItems(serviceMode, {
         inquiries: inquiries.filter((i) => i.status === "New").length,
-        viewings: viewings.filter((v) => v.status === "Pending").length,
+        viewings: pendingViewingCount,
         payments: landlordPayments.filter((p) => p.status === "Pending").length,
         issues: issues.filter((i) => isIssueActionable(i.status)).length,
         notifications: relevantNotifications.length,
@@ -151,6 +157,7 @@ export function useDashboardNavigation(
     renterProfile.name,
     serviceMode,
     viewings,
+    pendingViewingCount,
   ]);
 
   const navList: NavItemConfig[] = useMemo(

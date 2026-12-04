@@ -14,6 +14,7 @@ import type { LandlordInquiry, ViewingRequest } from "@/types/landlord";
 const VIEWING_TONE: Record<ViewingRequest["status"], StatusTone> = {
   Pending: "warning",
   Confirmed: "success",
+  Passed: "neutral",
   Rescheduled: "info",
   Rejected: "danger",
 };
