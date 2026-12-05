@@ -1,21 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, FileText, ScrollText, UserX } from "lucide-react";
+import { ArrowLeft, UserX } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { EmptyStateBox } from "@/components/shared/EmptyStateBox";
-import { buttonVariants } from "@/components/ui/button";
+import SectionLoading from "@/components/shared/SectionLoading";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { useLandlordRenter } from "@/hooks/query/landlord-renters.hooks";
 import { cn } from "@/lib/utils";
-import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
+import { getLandlordRenterErrorStatus } from "@/utils/landlord-renter-error";
 import { RenterDetailHeader } from "./RenterDetailHeader";
-import { RenterHistorySummary } from "./RenterHistorySummary";
+import { RenterLeasesSection } from "./RenterLeasesSection";
 
 export function RenterDetailView({ renterId }: { renterId: string }) {
   const t = useTranslations("landlord.renters");
-  const { renters, issues } = useLandlordWorkspace();
-  const renter = renters.find((r) => r.id === renterId);
+  const renterQuery = useLandlordRenter(renterId);
 
-  if (!renter) {
+  if (renterQuery.isLoading) {
+    return (
+      <main className="min-h-0 flex-1 overflow-y-auto bg-surface/30 p-4 pb-16 sm:p-8 md:p-10">
+        <SectionLoading message={t("detail.loading")} />
+      </main>
+    );
+  }
+
+  if (
+    renterQuery.isError &&
+    getLandlordRenterErrorStatus(renterQuery.error) === 404
+  ) {
     return (
       <main className="min-h-0 flex-1 space-y-6 overflow-y-auto bg-surface/30 p-4 pb-16 sm:p-8 md:p-10">
         <EmptyStateBox
@@ -35,9 +47,28 @@ export function RenterDetailView({ renterId }: { renterId: string }) {
     );
   }
 
-  const renterIssues = issues.filter(
-    (i) => i.renterId === renter.id || i.renterName === renter.name,
-  );
+  if (renterQuery.isError || !renterQuery.data) {
+    return (
+      <main className="min-h-0 flex-1 space-y-6 overflow-y-auto bg-surface/30 p-4 pb-16 sm:p-8 md:p-10">
+        <div
+          role="alert"
+          className="border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800"
+        >
+          <p>{t("detail.loadError")}</p>
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-3 rounded-none"
+            onClick={() => renterQuery.refetch()}
+          >
+            {t("detail.retry")}
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
+  const renter = renterQuery.data;
 
   return (
     <main className="min-h-0 flex-1 space-y-6 overflow-y-auto bg-surface/30 p-4 pb-16 sm:p-8 sm:pb-20 md:p-10 md:pb-24">
@@ -49,35 +80,10 @@ export function RenterDetailView({ renterId }: { renterId: string }) {
           <ArrowLeft aria-hidden="true" className="size-4" />
           <span>{t("backToRenters")}</span>
         </Link>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href={`/landlord/tenancies/${renter.id}`}
-            className={cn(
-              buttonVariants({ variant: "default" }),
-              "h-9 rounded-none text-xs font-semibold",
-            )}
-          >
-            <ScrollText aria-hidden="true" className="size-3.5" />
-            <span>{t("detail.viewTenancy")}</span>
-          </Link>
-          {renter.agreementId && (
-            <Link
-              href={`/landlord/agreements/${renter.agreementId}`}
-              className={cn(
-                buttonVariants({ variant: "outline" }),
-                "h-9 rounded-none text-xs font-semibold",
-              )}
-            >
-              <FileText aria-hidden="true" className="size-3.5" />
-              <span>{t("detail.leaseAgreement")}</span>
-            </Link>
-          )}
-        </div>
       </div>
 
       <RenterDetailHeader renter={renter} />
-      <RenterHistorySummary issues={renterIssues} />
+      <RenterLeasesSection leases={renter.leases} />
     </main>
   );
 }

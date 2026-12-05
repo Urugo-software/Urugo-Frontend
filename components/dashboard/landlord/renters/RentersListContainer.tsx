@@ -1,60 +1,38 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Pagination } from "@/components/shared/Pagination";
+import SectionLoading from "@/components/shared/SectionLoading";
 import { Button } from "@/components/ui/button";
-import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
-import type { TenancyStatus } from "@/types/landlord";
-import { paginateItems } from "@/utils/pagination";
+import { useLandlordRenters } from "@/hooks/query/landlord-renters.hooks";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { AddRenterAction } from "./AddRenterAction";
 import { RenterSearchFilter } from "./RenterSearchFilter";
 import { RentersTable } from "./RentersTable";
 
 const ITEMS_PER_PAGE = 6;
+const SEARCH_DEBOUNCE_MS = 350;
 
 export function RentersListContainer() {
   const t = useTranslations("landlord.renters.list");
-  const tStatuses = useTranslations("common.statuses");
   const containerRef = useRef<HTMLDivElement>(null);
-  const renters = useLandlordWorkspace((s) => s.renters);
   const [searchQuery, setSearchQuery] = useState("");
-  const [tenancyFilter, setTenancyFilter] = useState<"all" | TenancyStatus>(
-    "all",
-  );
-  const [paymentFilter, setPaymentFilter] = useState<
-    "all" | "Paid" | "Pending" | "Overdue"
-  >("all");
   const [currentPage, setCurrentPage] = useState(1);
+  const debouncedSearch = useDebouncedValue(
+    searchQuery.trim(),
+    SEARCH_DEBOUNCE_MS,
+  );
 
-  const filteredRenters = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    const digits = q.replace(/\D/g, "");
-    return renters.filter((renter) => {
-      const matchesTenancy =
-        tenancyFilter === "all" || renter.tenancyStatus === tenancyFilter;
-      const matchesPayment =
-        paymentFilter === "all" || renter.paymentStatus === paymentFilter;
-      const matchesSearch =
-        !q ||
-        renter.name.toLowerCase().includes(q) ||
-        renter.propertyName.toLowerCase().includes(q) ||
-        renter.unitNumber.toLowerCase().includes(q) ||
-        renter.phone.toLowerCase().includes(q) ||
-        (digits.length > 0 && renter.phone.replace(/\D/g, "").includes(digits));
-      return matchesTenancy && matchesPayment && matchesSearch;
-    });
-  }, [paymentFilter, renters, searchQuery, tenancyFilter]);
+  const rentersQuery = useLandlordRenters({
+    page: currentPage,
+    limit: ITEMS_PER_PAGE,
+    search: debouncedSearch || undefined,
+  });
 
-  const {
-    items: paginated,
-    page,
-    totalPages,
-    totalItems,
-  } = paginateItems(filteredRenters, currentPage, ITEMS_PER_PAGE);
-
-  const hasFilters =
-    Boolean(searchQuery) || tenancyFilter !== "all" || paymentFilter !== "all";
+  const renters = rentersQuery.data?.renters ?? [];
+  const pagination = rentersQuery.data?.pagination;
+  const hasSearch = Boolean(searchQuery.trim());
 
   return (
     <div
@@ -71,85 +49,69 @@ export function RentersListContainer() {
         <AddRenterAction />
       </div>
 
-      {/* Search & Filters */}
       <div className="flex flex-col gap-3 border border-line bg-white p-3 shadow-2xs lg:flex-row lg:items-center">
         <div className="w-full lg:flex-1">
           <RenterSearchFilter
             searchQuery={searchQuery}
-            onSearchChange={(val) => {
-              setSearchQuery(val);
+            onSearchChange={(value) => {
+              setSearchQuery(value);
               setCurrentPage(1);
             }}
           />
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            aria-label={t("filterTenancyAria")}
-            value={tenancyFilter}
-            onChange={(e) => {
-              setTenancyFilter(e.target.value as "all" | TenancyStatus);
-              setCurrentPage(1);
-            }}
-            className="h-10 rounded-none border border-line bg-white px-3 text-xs font-semibold text-ink max-sm:flex-1"
-          >
-            <option value="all">{t("allTenancies")}</option>
-            <option value="Active">{t("tenancyActive")}</option>
-            <option value="Ending">{t("tenancyEnding")}</option>
-            <option value="Closed">{t("tenancyClosed")}</option>
-          </select>
-
-          <select
-            aria-label={t("filterPaymentAria")}
-            value={paymentFilter}
-            onChange={(e) => {
-              setPaymentFilter(
-                e.target.value as "all" | "Paid" | "Pending" | "Overdue",
-              );
-              setCurrentPage(1);
-            }}
-            className="h-10 rounded-none border border-line bg-white px-3 text-xs font-semibold text-ink max-sm:flex-1"
-          >
-            <option value="all">{t("allPayments")}</option>
-            <option value="Paid">{tStatuses("paid")}</option>
-            <option value="Pending">{tStatuses("pending")}</option>
-            <option value="Overdue">{tStatuses("overdue")}</option>
-          </select>
-        </div>
       </div>
 
-      <RentersTable
-        renters={paginated}
-        emptyAction={
-          hasFilters ? (
-            <Button
-              type="button"
-              variant="outline"
-              className="cursor-pointer rounded-none"
-              onClick={() => {
-                setSearchQuery("");
-                setTenancyFilter("all");
-                setPaymentFilter("all");
-                setCurrentPage(1);
-              }}
-            >
-              {t("clearFilters")}
-            </Button>
-          ) : undefined
-        }
-      />
+      {rentersQuery.isLoading ? (
+        <SectionLoading />
+      ) : rentersQuery.isError ? (
+        <div
+          role="alert"
+          className="border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800"
+        >
+          <p>{t("loadError")}</p>
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-3 rounded-none"
+            onClick={() => rentersQuery.refetch()}
+          >
+            {t("retry")}
+          </Button>
+        </div>
+      ) : (
+        <>
+          <RentersTable
+            renters={renters}
+            emptyAction={
+              hasSearch ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="cursor-pointer rounded-none"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setCurrentPage(1);
+                  }}
+                >
+                  {t("clearFilters")}
+                </Button>
+              ) : undefined
+            }
+          />
 
-      <Pagination
-        currentPage={page}
-        totalPages={totalPages}
-        totalItems={totalItems}
-        itemsPerPage={ITEMS_PER_PAGE}
-        itemLabel={t("paginationLabel")}
-        onPageChange={(nextPage) => {
-          setCurrentPage(nextPage);
-          containerRef.current?.scrollTo({ top: 0, behavior: "smooth" });
-        }}
-      />
+          <Pagination
+            currentPage={pagination?.page ?? currentPage}
+            totalPages={pagination?.totalPages ?? 0}
+            totalItems={pagination?.total ?? 0}
+            itemsPerPage={ITEMS_PER_PAGE}
+            itemLabel={t("paginationLabel")}
+            onPageChange={(nextPage) => {
+              setCurrentPage(nextPage);
+              containerRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
+        </>
+      )}
     </div>
   );
 }
