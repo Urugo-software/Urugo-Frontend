@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
@@ -13,6 +13,7 @@ import {
   resolveDashboardTitleKey,
 } from "@/utils/dashboard-titles";
 import { DashboardNotificationsDropdown } from "./DashboardNotificationsDropdown";
+import { DashboardProfileMenu } from "./DashboardProfileMenu";
 import MobileNavWrapper from "./home-seeker/mobile-nav/mobile-nav-wrapper";
 import { useLogout } from "@/hooks/mutate/useLogout";
 
@@ -40,38 +41,40 @@ export function DashboardHeader({ title }: DashboardHeaderProps) {
       </div>
 
       <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-        <LanguageSwitcher variant="compact" shape="square" />
+        <div className="hidden items-center gap-2 sm:gap-3 md:flex">
+          <LanguageSwitcher variant="compact" shape="square" />
 
-        <Link
-          href="/"
-          className={cn(
-            buttonVariants({ variant: "outline" }),
-            "hidden h-9 rounded-none border-line px-4 text-xs font-semibold text-ink hover:bg-brand hover:text-white md:inline-flex",
-          )}
-        >
-          {tActions("backToHome")}
-        </Link>
+          <Link
+            href="/"
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "hidden h-9 rounded-none border-line px-4 text-xs font-semibold text-ink hover:bg-brand hover:text-white md:inline-flex",
+            )}
+          >
+            {tActions("backToHome")}
+          </Link>
 
-        <button
-          type="button"
-          aria-label={logout.isPending ? tActions("signingOut") : tActions("signOut")}
-          onClick={() => logout.mutate()}
-          disabled={logout.isPending}
-          className="inline-flex h-9 items-center gap-2 border border-line bg-white px-3 text-xs font-semibold text-ink transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <LogOut aria-hidden="true" className="size-4" />
-          <span className="hidden sm:inline">{logout.isPending ? tActions("signingOut") : tActions("signOut")}</span>
-        </button>
-
-        <Link
-          href="/"
-          aria-label={tActions("backToHome")}
-          className="flex size-10 items-center justify-center text-ink transition-colors hover:bg-surface md:hidden"
-        >
-          <House aria-hidden="true" className="size-5" />
-        </Link>
+          <button
+            type="button"
+            aria-label={
+              logout.isPending ? tActions("signingOut") : tActions("signOut")
+            }
+            onClick={() => logout.mutate()}
+            disabled={logout.isPending}
+            className="inline-flex h-9 items-center gap-2 border border-line bg-white px-3 text-xs font-semibold text-ink transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <LogOut aria-hidden="true" className="size-4" />
+            <span className="hidden sm:inline">
+              {logout.isPending ? tActions("signingOut") : tActions("signOut")}
+            </span>
+          </button>
+        </div>
 
         <DashboardNotificationsDropdown pathname={pathname} />
+
+        <div className="md:hidden">
+          <DashboardProfileMenu pathname={pathname} />
+        </div>
       </div>
     </header>
   );

@@ -213,6 +213,9 @@
     "newCount": "{count} new",
     "viewAllLink": "View all notifications →"
   },
+  "profileMenu": {
+    "openAria": "Open profile menu"
+  },
   "statuses": {
     "paid": "Paid",
     "pending": "Pending",
