@@ -15,7 +15,7 @@ import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
 import { useRenterWorkspace } from "@/store/renter-workspace.store";
 import type { RoleType } from "@/types";
 import { isIssueActionable } from "@/utils/rental-debt";
-import { getInitials } from "@/utils/renter-helpers";
+import { useDashboardPersona } from "@/hooks/useDashboardPersona";
 import { useLandlordViewings } from "@/hooks/query/landlord-viewings.hooks";
 
 export function useDashboardNavigation(
@@ -23,7 +23,6 @@ export function useDashboardNavigation(
   fallbackRole: RoleType = "home_seeker",
 ) {
   const tNav = useTranslations("common.navigation");
-  const tWorkspace = useTranslations("common.workspace");
   const isAdmin = pathname.startsWith("/admin");
   const isLandlord = pathname.startsWith("/landlord");
   const isRenter = pathname.startsWith("/renter");
@@ -33,7 +32,6 @@ export function useDashboardNavigation(
   );
   const pendingViewingCount = pendingViewingsQuery.data?.pagination.total ?? 0;
   const serviceMode = useLandlordWorkspace((s) => s.serviceMode);
-  const landlordProfile = useLandlordWorkspace((s) => s.profile);
   const inquiries = useLandlordWorkspace((s) => s.inquiries);
   const viewings = useLandlordWorkspace((s) => s.viewings);
   const landlordPayments = useLandlordWorkspace((s) => s.payments);
@@ -45,7 +43,6 @@ export function useDashboardNavigation(
   const renterMaintenance = useRenterWorkspace((s) => s.maintenance);
   const renterNotifications = useRenterWorkspace((s) => s.notifications);
 
-  const currentAdminName = useAdminWorkspace((s) => s.currentAdminName);
   const adminApprovals = useAdminWorkspace((s) => s.approvals);
   const adminProperties = useAdminWorkspace((s) => s.properties);
   const adminCases = useAdminWorkspace((s) => s.cases);
@@ -169,35 +166,7 @@ export function useDashboardNavigation(
     [rawNavList, tNav],
   );
 
-  const persona = isAdmin
-    ? {
-        initials: getInitials(currentAdminName),
-        name: currentAdminName,
-        subtitle: tWorkspace("adminSubtitle"),
-      }
-    : isLandlord
-      ? {
-          initials: getInitials(landlordProfile.fullName),
-          name: landlordProfile.fullName,
-          subtitle:
-            serviceMode === "listing_only"
-              ? tWorkspace("listingOnlyLandlord")
-              : tWorkspace("managedLandlord"),
-        }
-      : isRenter
-        ? {
-            initials: getInitials(renterProfile.name),
-            name: renterProfile.name,
-            subtitle: tWorkspace("renterUnitSubtitle", {
-              unit: renterProfile.unitNumber,
-              property: renterProfile.propertyName,
-            }),
-          }
-        : {
-            initials: "YK",
-            name: "Yves Kamanzi",
-            subtitle: tWorkspace("visitorSubtitle"),
-          };
+  const persona = useDashboardPersona(pathname);
 
   const activeWorkspaceRole: "renter" | "landlord" | "home_seeker" | "admin" =
     isAdmin ? "admin" : derivedRole;
