@@ -213,6 +213,9 @@
     "newCount": "{count} mashya",
     "viewAllLink": "Reba byose →"
   },
+  "profileMenu": {
+    "openAria": "Fungura menu y'umwirondoro"
+  },
   "statuses": {
     "paid": "Yishyuwe",
     "pending": "Itegereje",
