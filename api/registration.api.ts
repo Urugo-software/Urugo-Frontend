@@ -9,6 +9,33 @@ export interface RenterInvitationIdentity {
 
 export type LandlordRegistrationIdentity = RenterInvitationIdentity;
 
+export type LandlordInvitationOutcome = "CREATED" | "IDEMPOTENT_REPLAY";
+export type LandlordInvitationEmailStatus = "QUEUED" | "ALREADY_QUEUED";
+
+export interface LandlordRenterInvitationResponse {
+  success: true;
+  message: string;
+  data: {
+    requestId: string;
+    outcome?: LandlordInvitationOutcome;
+    replayed?: boolean;
+    emailStatus: LandlordInvitationEmailStatus;
+  };
+}
+
+export interface LandlordManualRenterResponse {
+  success: true;
+  message: string;
+  data: {
+    requestId: string;
+    renterId: string;
+    outcome?: LandlordInvitationOutcome;
+    replayed?: boolean;
+    associationStatus?: "ACTIVE";
+    accountStatus?: "PENDING_ACTIVATION";
+  };
+}
+
 export interface RenterInvitationStartResponse {
   success: true;
   message: string;
@@ -29,8 +56,18 @@ export const startLandlordRenterInvitationRequest = (
   identity: RenterInvitationIdentity,
   idempotencyKey: string,
 ) =>
-  api.post<RenterInvitationStartResponse>(
+  api.post<LandlordRenterInvitationResponse>(
     "/api/landlord/renters",
+    { identity },
+    { headers: { "Idempotency-Key": idempotencyKey } },
+  );
+
+export const registerLandlordRenterManuallyRequest = (
+  identity: RenterInvitationIdentity,
+  idempotencyKey: string,
+) =>
+  api.post<LandlordManualRenterResponse>(
+    "/api/landlord/renters/manual",
     { identity },
     { headers: { "Idempotency-Key": idempotencyKey } },
   );

@@ -1,262 +1,124 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useForm } from "react-hook-form";
+import { Info, MailCheck, UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import toast from "react-hot-toast";
+import { Button } from "@/components/ui/button";
+import { useRegisterLandlordRenterManually, useStartLandlordRenterInvitation } from "@/hooks/mutate/useRenterInvitation";
 import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  type Variants,
-} from "framer-motion";
-import {
-  useRenterWizard,
-  validateRenterIdentity,
-} from "@/hooks/mutate/useManualRenterRegistration";
-import { useStartLandlordRenterInvitation } from "@/hooks/mutate/useRenterInvitation";
-import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
-import {
-  RenterRegistrationWizardProps,
-  WizardStep,
-} from "@/types/renter-wizard.types";
-import { AgreementEditor } from "../agreements/editor/AgreementEditor";
-import { Step1TenancyConfig } from "./wizard/Step1TenancyConfig";
-import { Step2RenterDetails } from "./wizard/Step2RenterDetails";
-import { Step3AgreementLanguage } from "./wizard/Step3AgreementLanguage";
-import { WizardCompletionView } from "./wizard/WizardCompletionView";
-import { WizardProgressIndicator } from "./wizard/WizardProgressIndicator";
+  buildInvitationIdentitySignature,
+  EMPTY_LANDLORD_RENTER_INVITATION_FORM,
+  LANDLORD_RENTER_INVITATION_FIELD_ERROR_KEYS,
+  LandlordRenterInvitationError,
+  normalizeLandlordRenterInvitationIdentity,
+  validateLandlordRenterInvitationInput,
+  type LandlordRenterInvitationFieldErrorCode,
+  type LandlordRenterInvitationFormInput,
+} from "@/utils/renter-invitation";
+import { RenterInvitationFeedback, type RenterRegistrationOutcome } from "./invitation/RenterInvitationFeedback";
+import { RenterInvitationFormFields } from "./invitation/RenterInvitationFormFields";
+import { RenterMethodSelector, type RenterRegistrationMethod } from "./invitation/RenterMethodSelector";
 
-const stepVariants: Variants = {
-  enter: (direction: number) => ({
-    x: direction > 0 ? 16 : -16,
-    opacity: 0,
-  }),
-  center: {
-    x: 0,
-    opacity: 1,
-    transition: { duration: 0.22, ease: "easeOut" },
-  },
-  exit: (direction: number) => ({
-    x: direction > 0 ? -16 : 16,
-    opacity: 0,
-    transition: { duration: 0.18, ease: "easeOut" },
-  }),
-};
-
-const reducedMotionVariants: Variants = {
-  enter: { opacity: 0 },
-  center: { opacity: 1, transition: { duration: 0.1 } },
-  exit: { opacity: 0, transition: { duration: 0.1 } },
-};
-
-export function RenterRegistrationWizard({
-  properties,
-  initialMode = "manual",
-}: RenterRegistrationWizardProps) {
-  const router = useRouter();
-  const tInvitation = useTranslations("landlord.renters.wizard.step2");
+export function RenterRegistrationWizard() {
+  const t = useTranslations("landlord.renters.invitation");
   const startInvitation = useStartLandlordRenterInvitation();
-  const invitationKeyRef = useRef<{ signature: string; key: string } | null>(null);
-  const [queuedInvitation, setQueuedInvitation] = useState<{
-    signature: string;
-    requestId: string;
-    emailStatus: "QUEUED";
-  } | null>(null);
-  const existingRenters = useLandlordWorkspace((s) => s.renters);
-  const shouldReduceMotion = useReducedMotion();
+  const registerManually = useRegisterLandlordRenterManually();
+  const idempotencyKeyRef = useRef<{ signature: string; key: string } | null>(null);
+  const inFlightRef = useRef(false);
+  const [method, setMethod] = useState<RenterRegistrationMethod>("invitation");
+  const [result, setResult] = useState<RenterRegistrationOutcome | null>(null);
+  const [submissionError, setSubmissionError] = useState<LandlordRenterInvitationError | null>(null);
 
-  const {
-    step,
-    stepDirection,
-    isSubmitted,
-    mode,
-    setMode,
-    selectedLanguage,
-    setSelectedLanguage,
-    agreementDraft,
-    identityDraft,
-    identityErrors,
-    updateIdentityField,
-    selectExistingRenter,
-    tenancyDraft,
-    tenancyErrors,
-    updateTenancyField,
-    selectProperty,
-    paymentSummary,
-    submission,
-    goToStep1,
-    goToStep2,
-    goToStep3,
-    goToStep4,
-    handleAgreementSaved,
-    handleAgreementConfirmed,
-    resetWizard,
-  } = useRenterWizard(properties, initialMode);
+  const { register, handleSubmit, setError, clearErrors, reset, formState: { errors } } =
+    useForm<LandlordRenterInvitationFormInput>({ defaultValues: EMPTY_LANDLORD_RENTER_INVITATION_FORM });
 
-  const handleCancel = () => router.push("/landlord/renters");
+  const isSubmitting = startInvitation.isPending || registerManually.isPending;
 
-  const handleStepIndicatorClick = (targetStep: WizardStep) => {
-    if (isSubmitted || targetStep === step) return;
-    if (targetStep === 1) goToStep1();
-    else if (targetStep === 2) goToStep2();
-    else if (targetStep === 3) goToStep3();
-    else if (targetStep === 4) goToStep4();
-  };
+  function handleMethodChange(nextMethod: RenterRegistrationMethod) {
+    if (isSubmitting || nextMethod === method) return;
+    setMethod(nextMethod);
+    setResult(null);
+    setSubmissionError(null);
+    clearErrors();
+  }
 
-  const activeVariants = shouldReduceMotion
-    ? reducedMotionVariants
-    : stepVariants;
+  async function onSubmit(values: LandlordRenterInvitationFormInput) {
+    if (inFlightRef.current || isSubmitting) return;
+    clearErrors();
+    setSubmissionError(null);
 
-  const identitySignature = JSON.stringify({
-    name: identityDraft.fullName.trim(),
-    email: identityDraft.email.trim().toLowerCase(),
-    phoneNumber: identityDraft.phoneNumber.replace(/[\s-]/g, ""),
-    nationalId: identityDraft.nationalId.replace(/\s+/g, ""),
-  });
-
-  const handleStartInvitation = async () => {
-    const validation = validateRenterIdentity(identityDraft);
-    if (Object.keys(validation).length > 0) {
-      toast.error(tInvitation("invitationIdentityRequired"));
+    const fieldErrors = validateLandlordRenterInvitationInput(values);
+    const entries = Object.entries(fieldErrors) as Array<[keyof LandlordRenterInvitationFormInput, LandlordRenterInvitationFieldErrorCode]>;
+    if (entries.length > 0) {
+      for (const [field, code] of entries) {
+        setError(field, { type: "validate", message: t(LANDLORD_RENTER_INVITATION_FIELD_ERROR_KEYS[code]) });
+      }
       return;
     }
 
-    const key = invitationKeyRef.current?.signature === identitySignature
-      ? invitationKeyRef.current.key
-      : crypto.randomUUID();
-    invitationKeyRef.current = { signature: identitySignature, key };
+    const identity = normalizeLandlordRenterInvitationIdentity(values);
+    const signature = `${method}:${buildInvitationIdentitySignature(identity)}`;
+    const key = idempotencyKeyRef.current?.signature === signature ? idempotencyKeyRef.current.key : crypto.randomUUID();
+    idempotencyKeyRef.current = { signature, key };
+    inFlightRef.current = true;
 
     try {
-      const result = await startInvitation.mutateAsync({
-        identity: {
-          name: identityDraft.fullName.trim(),
-          email: identityDraft.email.trim().toLowerCase(),
-          phoneNumber: identityDraft.phoneNumber.trim(),
-          nationalId: identityDraft.nationalId.replace(/\s+/g, ""),
-        },
-        idempotencyKey: key,
-      });
-      setQueuedInvitation({ signature: identitySignature, ...result });
+      if (method === "manual") {
+        const data = await registerManually.mutateAsync({ identity, idempotencyKey: key });
+        setResult({ method: "manual", data });
+      } else {
+        const data = await startInvitation.mutateAsync({ identity, idempotencyKey: key });
+        setResult({ method: "invitation", data });
+      }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : tInvitation("invitationStartFailed"));
+      const typed =
+        error instanceof LandlordRenterInvitationError
+          ? error
+          : new LandlordRenterInvitationError("UNEXPECTED_RESPONSE", t("errors.unexpected"));
+      if (typed.code === "IDEMPOTENCY_KEY_REUSED") idempotencyKeyRef.current = null;
+      setSubmissionError(typed);
+    } finally {
+      inFlightRef.current = false;
     }
-  };
+  }
 
-  const currentQueuedInvitation = queuedInvitation?.signature === identitySignature
-    ? queuedInvitation
-    : null;
+  function handleReset() {
+    idempotencyKeyRef.current = null;
+    setResult(null);
+    setSubmissionError(null);
+    reset(EMPTY_LANDLORD_RENTER_INVITATION_FORM);
+  }
+
+  const isManual = method === "manual";
+  const SubmitIcon = isManual ? UserPlus : MailCheck;
 
   return (
-    <div className="border border-line bg-white shadow-2xs">
-      {!isSubmitted && (
-        <WizardProgressIndicator
-          currentStep={step}
-          isReviewing={false}
-          onStepClick={handleStepIndicatorClick}
-        />
-      )}
-
-      <div className={step === 4 ? "p-0" : "p-5 sm:p-8 md:p-10"}>
-        <AnimatePresence mode="wait" custom={stepDirection}>
-          {isSubmitted && submission ? (
-            <motion.div
-              key="completion"
-              custom={stepDirection}
-              variants={activeVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-            >
-              <WizardCompletionView
-                submission={submission}
-                onRegisterAnother={resetWizard}
-                onDone={handleCancel}
-              />
-            </motion.div>
-          ) : step === 1 ? (
-            <motion.div
-              key="step-1"
-              custom={stepDirection}
-              variants={activeVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-            >
-              <Step1TenancyConfig
-                properties={properties}
-                draft={tenancyDraft}
-                errors={tenancyErrors}
-                paymentSummary={paymentSummary}
-                onUpdateDraft={updateTenancyField}
-                onSelectProperty={selectProperty}
-                onCancel={handleCancel}
-                onContinue={goToStep2}
-              />
-            </motion.div>
-          ) : step === 2 ? (
-            <motion.div
-              key="step-2"
-              custom={stepDirection}
-              variants={activeVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-            >
-              <Step2RenterDetails
-                mode={mode}
-                onModeChange={setMode}
-                draft={identityDraft}
-                errors={identityErrors}
-                onFieldChange={updateIdentityField}
-                onSelectExistingRenter={selectExistingRenter}
-                existingRenters={existingRenters}
-                onBack={goToStep1}
-                onContinue={goToStep3}
-                onStartInvitation={handleStartInvitation}
-                isStartingInvitation={startInvitation.isPending}
-                queuedInvitation={currentQueuedInvitation}
-              />
-            </motion.div>
-          ) : step === 3 ? (
-            <motion.div
-              key="step-3"
-              custom={stepDirection}
-              variants={activeVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-            >
-              <Step3AgreementLanguage
-                selectedLanguage={selectedLanguage}
-                onSelectLanguage={setSelectedLanguage}
-                onBack={goToStep2}
-                onContinue={goToStep4}
-              />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="step-4"
-              custom={stepDirection}
-              variants={activeVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              className="flex min-h-[600px] flex-col"
-            >
-              {agreementDraft && (
-                <AgreementEditor
-                  key={`${agreementDraft.id}-${selectedLanguage}-${agreementDraft.financials.monthlyRentRwf}-${agreementDraft.tenancyStartDate ?? ""}-${agreementDraft.renter.name}`}
-                  initialAgreement={agreementDraft}
-                  onEditTenancy={goToStep1}
-                  onBackToTenancy={goToStep3}
-                  onSaveAgreement={handleAgreementSaved}
-                  onConfirmAgreement={handleAgreementConfirmed}
-                />
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
+    <div className="border border-line bg-white p-5 shadow-2xs sm:p-8 md:p-10">
+      <div className="max-w-2xl space-y-6">
+        <div className="space-y-1">
+          <h1 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">{t("title")}</h1>
+          <p className="text-sm text-body">{t("subtitle")}</p>
+        </div>
+        <RenterMethodSelector method={method} onChange={handleMethodChange} disabled={isSubmitting} />
+        <div className="flex items-start gap-2.5 border border-line bg-surface/40 p-3.5 text-xs leading-relaxed text-body">
+          <Info className="mt-0.5 size-4 shrink-0 text-faint" />
+          <p>{isManual ? t("manual.scopeNote") : t("scopeNote")}</p>
+        </div>
+        <RenterInvitationFeedback result={result} error={submissionError} onReset={handleReset} />
+        {!result && (
+          <form onSubmit={(event) => void handleSubmit(onSubmit)(event)} noValidate className="space-y-6">
+            <RenterInvitationFormFields register={register} errors={errors} disabled={isSubmitting} />
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+              <Link href="/landlord/renters" className="text-xs font-semibold text-faint hover:text-ink">{t("cancel")}</Link>
+              <Button type="submit" disabled={isSubmitting} className="h-10 cursor-pointer gap-2 rounded-none bg-ink px-5 text-xs font-semibold text-white hover:bg-black disabled:cursor-not-allowed disabled:opacity-60">
+                <SubmitIcon aria-hidden="true" className="size-4" />
+                <span>{isSubmitting ? t(isManual ? "manual.submitting" : "submitting") : t(isManual ? "manual.submit" : "submit")}</span>
+              </Button>
+            </div>
+          </form>
+        )}
       </div>
     </div>
   );

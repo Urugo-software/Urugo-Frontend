@@ -707,6 +707,82 @@
         }
       }
     },
+    "invitation": {
+      "title": "Add a New Renter",
+      "subtitle": "Choose whether to send an email invitation or register the renter directly in person when they do not have immediate internet or email access.",
+      "methods": {
+        "groupLabel": "Renter registration method",
+        "invitationTitle": "Invitation Registration",
+        "invitationDesc": "Send an email invitation so the renter verifies consent and activates their own account later.",
+        "manualTitle": "Manual Registration",
+        "manualDesc": "Register the renter directly in person now without requiring immediate email access."
+      },
+      "scopeNote": "Inviting a renter registers their account invitation only. It does not assign a property or unit, create a tenancy, or generate a lease agreement. Linking existing Urugo renter accounts is not yet supported.",
+      "submit": "Send Renter Invitation",
+      "submitting": "Submitting invitation…",
+      "cancel": "Cancel",
+      "manual": {
+        "scopeNote": "Manual registration creates a new renter account and links them to your landlord roster using their real identity details. No password is set yet, and no property, unit, tenancy, or lease agreement is created. Linking existing Urugo accounts is not supported here.",
+        "submit": "Register Renter Manually",
+        "submitting": "Registering renter…",
+        "result": {
+          "createdBadge": "Registered · Pending Activation",
+          "createdTitle": "Renter registered manually",
+          "createdBody": "The renter account and active landlord association have been created. No password has been set yet; the renter will set their own password when activating login later.",
+          "replayBadge": "Already Registered · Replayed",
+          "replayTitle": "Manual registration already recorded",
+          "replayBody": "This exact manual registration request was already completed earlier. No duplicate renter account was created.",
+          "noTenancyNote": "No property, unit assignment, tenancy, or lease agreement was created. You can review this renter in your renters directory now.",
+          "registerAnother": "Register Another Renter",
+          "viewProfile": "View Renter Profile"
+        }
+      },
+      "fields": {
+        "nameLabel": "Full Legal Name",
+        "namePlaceholder": "e.g. Divine Uwase",
+        "emailLabel": "Email Address",
+        "emailPlaceholder": "e.g. divine.uwase@example.rw",
+        "phoneLabel": "Phone Number",
+        "phonePlaceholder": "e.g. +250 788 123 456",
+        "nationalIdLabel": "National ID (16 Digits)",
+        "nationalIdPlaceholder": "e.g. 1199670054321098"
+      },
+      "validation": {
+        "nameRequired": "Enter the renter's full legal name.",
+        "nameMin": "Full legal name must be at least 2 characters.",
+        "emailRequired": "Enter the renter's email address.",
+        "emailInvalid": "Enter a valid email address.",
+        "phoneRequired": "Enter the renter's phone number.",
+        "phoneInvalid": "Enter a valid phone number (7 to 15 digits, optional leading +).",
+        "nationalIdRequired": "Enter the renter's 16-digit National ID.",
+        "nationalIdInvalid": "National ID must be exactly 16 numeric digits."
+      },
+      "result": {
+        "createdBadge": "Accepted · Email Queued",
+        "createdTitle": "Renter invitation accepted",
+        "createdBody": "The invitation request has been recorded and an invitation email has been queued for delivery. Queueing does not guarantee that the email has been delivered yet.",
+        "replayBadge": "Already Received · Replayed",
+        "replayTitle": "Invitation request already recorded",
+        "replayBody": "This exact invitation request was already received earlier. No duplicate invitation was created and no new email was queued.",
+        "referenceLabel": "Request reference: {requestId}",
+        "noTenancyNote": "No tenancy, unit assignment, or lease agreement was created. The renter will appear as an active tenant only after completing account activation and lease setup.",
+        "registerAnother": "Invite Another Renter",
+        "inviteAnother": "Invite Another Renter",
+        "backToRenters": "Back to Renters"
+      },
+      "errors": {
+        "duplicateRequest": "An active registration or invitation request already exists for this renter. No duplicate request was created.",
+        "identityConflict": "An Urugo account already exists with matching identity details. Linking existing renter accounts is not supported in this phase.",
+        "idempotencyKeyReused": "That request key was already used for a different registration request. Submit again to create a new request.",
+        "validation": "Please review the renter's identity and contact details and try again.",
+        "unauthorized": "Your session has expired. Sign in again as a landlord to register renters.",
+        "forbidden": "Your account does not have landlord permission to register renters.",
+        "rateLimited": "Too many registration attempts. Please wait about {seconds} seconds before trying again.",
+        "serviceUnavailable": "Urugo could not process the registration right now. Please try again shortly.",
+        "network": "Could not reach Urugo. Check your internet connection and try again — no renter or invitation was created locally.",
+        "unexpected": "We could not confirm the registration status from the server. Please try again."
+      }
+    },
     "wizard": {
       "progress": {
         "navAria": "Tenancy Creation Progress",

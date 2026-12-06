@@ -59,3 +59,21 @@ test("API base URLs do not duplicate the /api prefix already used by request pat
   assert.equal(normalizeApiBaseUrl("api.urugo.dev"), "https://api.urugo.dev");
   assert.equal(normalizeApiBaseUrl(undefined), "http://localhost:8080");
 });
+
+test("conflict errors preserve safe machine-readable error codes without leaking unsafe values", () => {
+  const duplicate = toUserFacingApiError(
+    responseError(409, { code: "DUPLICATE_REQUEST", message: "Duplicate active invitation" }),
+  );
+  assert.equal(duplicate.status, 409);
+  assert.equal(duplicate.code, "DUPLICATE_REQUEST");
+
+  const conflict = toUserFacingApiError(
+    responseError(409, { code: "IDENTITY_CONFLICT", message: "Account already exists" }),
+  );
+  assert.equal(conflict.code, "IDENTITY_CONFLICT");
+
+  const unsafeCode = toUserFacingApiError(
+    responseError(409, { code: "SELECT * FROM users;", message: "Conflict" }),
+  );
+  assert.equal(unsafeCode.code, undefined);
+});

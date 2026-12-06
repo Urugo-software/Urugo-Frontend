@@ -707,6 +707,82 @@
         }
       }
     },
+    "invitation": {
+      "title": "Ongeramo Umupangayi Mushya",
+      "subtitle": "Hitamo kohereza ubutumire kuri imeyili cyangwa kwandika umupangayi ako kanya igihe adafite interineti cyangwa imeyili hafi ye.",
+      "methods": {
+        "groupLabel": "Uburyo bwo kwandika umupangayi",
+        "invitationTitle": "Kwandika ukoresheje Ubutumire",
+        "invitationDesc": "Ohereza ubutumire kuri imeyili kugira ngo umupangayi yemeze uburenganzira bwe kandi afungure konti ye nyuma.",
+        "manualTitle": "Kwandika Ako Kanya (Imbonankubone)",
+        "manualDesc": "Andika umupangayi ako kanya muri kumwe utarinze gutegereza ko afungura imeyili."
+      },
+      "scopeNote": "Gutumira umupangayi bikora ubutumire bwa konti gusa. Ntibitanga inzu cyangwa umuryango, ntibishyiraho ubukode, kandi ntibikora amasezerano. Guhuza konti z'abapangayi basanzwe kuri Urugo ntibiratangira gukora.",
+      "submit": "Ohereza Ubutumire bw'Umupangayi",
+      "submitting": "Ubutumire burimo koherezwa…",
+      "cancel": "Hagarika",
+      "manual": {
+        "scopeNote": "Kwandika ako kanya bihanga konti nshya y'umupangayi bikayihuza n'urutonde rw'abapangayi bawe ukoresheje amakuru ye nyayo. Nta jambo ry'ibanga rishyirwaho ubu, kandi nta nzu, umuryango, ubukode, cyangwa amasezerano bikorwa. Guhuza konti zisanzwe kuri Urugo ntibikorerwa hano.",
+        "submit": "Andika Umupangayi Ako Kanya",
+        "submitting": "Umupangayi arimo kwandikwa…",
+        "result": {
+          "createdBadge": "Yanditswe · Ategereje Gufungura Konti",
+          "createdTitle": "Umupangayi yanditswe ako kanya",
+          "createdBody": "Konti y'umupangayi n'isano ye na nyir'inzu byahanzwe. Nta jambo ry'ibanga rirashyirwaho; umupangayi azishyiriraho ijambo ry'ibanga igihe azafungura kwinjira muri konti ye nyuma.",
+          "replayBadge": "Yari Yanditswe · Byasubiwemo",
+          "replayTitle": "Kwandika uyu mupangayi byari byarakozwe",
+          "replayBody": "Ubu busabe bwo kwandika umupangayi ako kanya bwari bwararangije gukorwa mbere. Nta yindi konti y'umupangayi yongeweho.",
+          "noTenancyNote": "Nta nzu, nta muryango, nta bukode, kandi nta masezerano byakozwe. Ushobora guhita ubona uyu mupangayi ku rutonde rw'abapangayi bawe ubu.",
+          "registerAnother": "Andika Undi Mupangayi",
+          "viewProfile": "Reba Umwirondoro w'Umupangayi"
+        }
+      },
+      "fields": {
+        "nameLabel": "Amazina Yose Yemewe n'Amategeko",
+        "namePlaceholder": "Urugero: Divine Uwase",
+        "emailLabel": "Aderesi ya Imeyili",
+        "emailPlaceholder": "Urugero: divine.uwase@example.rw",
+        "phoneLabel": "Nomero ya Telefoni",
+        "phonePlaceholder": "Urugero: +250 788 123 456",
+        "nationalIdLabel": "Nomero y'Indangamuntu (Imibare 16)",
+        "nationalIdPlaceholder": "Urugero: 1199670054321098"
+      },
+      "validation": {
+        "nameRequired": "Andika amazina yose yemewe y'umupangayi.",
+        "nameMin": "Amazina yose agomba kuba afite nibura inyuguti 2.",
+        "emailRequired": "Andika aderesi ya imeyili y'umupangayi.",
+        "emailInvalid": "Andika aderesi ya imeyili yemewe.",
+        "phoneRequired": "Andika nomero ya telefoni y'umupangayi.",
+        "phoneInvalid": "Andika nomero ya telefoni yemewe (imibare 7 kugeza kuri 15, ishobora gutangirwa na +).",
+        "nationalIdRequired": "Andika nomero y'indangamuntu y'imibare 16.",
+        "nationalIdInvalid": "Nomero y'indangamuntu igomba kuba imibare 16 gusa."
+      },
+      "result": {
+        "createdBadge": "Byakiriwe · Imeyili iri ku murongo",
+        "createdTitle": "Ubutumire bw'umupangayi bwakiriwe",
+        "createdBody": "Ubusabe bw'ubutumire bwanditswe kandi imeyili y'ubutumire yashyizwe ku murongo wo koherezwa. Gushyirwa ku murongo ntibivuze ko imeyili yamaze kugera ku mupangayi.",
+        "replayBadge": "Byari byakiriwe · Byasubiwemo",
+        "replayTitle": "Ubu butumire bwari bwaranditswe mbere",
+        "replayBody": "Ubu busabe bw'ubutumire bwari bwarakiriwe mbere. Nta butumire bushya bwongereweho kandi nta yindi imeyili yashyizwe ku murongo.",
+        "referenceLabel": "Inomero y'ubusabe: {requestId}",
+        "noTenancyNote": "Nta bukode, nta muryango, kandi nta masezerano byakozwe. Umupangayi azagaragara nk'ukodesha igihe azaba yamaze gufungura konti no gushyirirwaho ubukode.",
+        "registerAnother": "Tumira Undi Mupangayi",
+        "inviteAnother": "Tumira Undi Mupangayi",
+        "backToRenters": "Subira ku Bapangayi"
+      },
+      "errors": {
+        "duplicateRequest": "Hari ubusabe bwo kwandika cyangwa ubutumire bukikora kuri uyu mupangayi. Nta bundi busabe bushya bwakozwe.",
+        "identityConflict": "Hari konti ya Urugo isanzwe ihuye n'aya makuru y'umwirondoro. Guhuza abapangayi basanzwe kuri Urugo ntibirashyirwaho muri iki cyiciro.",
+        "idempotencyKeyReused": "Icyo kimenyetso cy'ubusabe cyakoreshejwe ku bundi busabe. Ongera wohereze kugira ngo ukore ubusabe bushya.",
+        "validation": "Nyamuneka suzuma amakuru y'umwirondoro n'ay'itumanaho y'umupangayi wongere ugerageze.",
+        "unauthorized": "Igihe cyo kwinjira cyarangiye. Ongera winjire nka nyir'inzu kugira ngo wandike abapangayi.",
+        "forbidden": "Konti yawe nta burenganzira bwa nyir'inzu ifite bwo kwandika abapangayi.",
+        "rateLimited": "Wagerageje kenshi kwandika abapangayi. Tegereza nibura amasegonda {seconds} wongere ugerageze.",
+        "serviceUnavailable": "Urugo ntishoboye gutunganya ubu busabe ubu. Ongera ugerageze nyuma y'akanya gato.",
+        "network": "Ntibyashobotse guhura na Urugo. Suzuma interineti yawe wongere ugerageze — nta mupangayi cyangwa ubutumire byakozwe.",
+        "unexpected": "Ntibyashobotse kwemeza imiterere y'ubusabe bivuye kuri seriveri. Ongera ugerageze."
+      }
+    },
     "wizard": {
       "progress": {
         "navAria": "Intambwe zo gushyiraho ubukode",

@@ -1,6 +1,7 @@
 import {
   activateRenterInvitationRequest,
   completePublicLandlordRegistrationRequest,
+  registerLandlordRenterManuallyRequest,
   resendRenterInvitationRequest,
   resendPublicLandlordRegistrationRequest,
   startAdminRenterInvitationRequest,
@@ -14,11 +15,16 @@ import {
 import type { LandlordPlan } from "@/types/auth";
 import { toUserFacingApiError } from "@/lib/api-error";
 import {
+  mapLandlordManualRenterResponse,
+  mapLandlordRenterInvitationResponse,
   mapRegistrationStartResponse,
+  type LandlordManualRenterResult,
+  type LandlordRenterInvitationResult,
   type RegistrationStartEmailStatus,
   type RegistrationStartResult,
 } from "@/mappers/registration.mapper";
 import {
+  LandlordRenterInvitationError,
   RegistrationCooldownError,
   RegistrationCodeRejectedError,
   RegistrationInvitationRejectedError,
@@ -72,18 +78,106 @@ function parseQueuedResponse(
   return mapped as RenterInvitationQueued | PublicLandlordRegistrationQueued;
 }
 
+function apiCode(error: unknown): string | undefined {
+  if (typeof error !== "object" || error === null) return undefined;
+  const value = error as {
+    code?: unknown;
+    response?: { data?: { code?: unknown } };
+  };
+  const raw =
+    typeof value.code === "string"
+      ? value.code
+      : typeof value.response?.data?.code === "string"
+        ? value.response.data.code
+        : undefined;
+  return raw && /^[A-Z0-9_]{2,64}$/.test(raw) ? raw : undefined;
+}
+
+function toLandlordInvitationError(error: unknown): LandlordRenterInvitationError {
+  if (error instanceof LandlordRenterInvitationError) return error;
+
+  const status = apiStatus(error);
+  const code = apiCode(error);
+  const fallback = "We could not start the renter invitation. Please try again.";
+  const message = apiMessage(error, fallback);
+
+  if (status === 409) {
+    if (code === "DUPLICATE_REQUEST") {
+      return new LandlordRenterInvitationError("DUPLICATE_REQUEST", message, { status });
+    }
+    if (code === "IDENTITY_CONFLICT") {
+      return new LandlordRenterInvitationError("IDENTITY_CONFLICT", message, { status });
+    }
+    if (code === "IDEMPOTENCY_KEY_REUSED") {
+      return new LandlordRenterInvitationError("IDEMPOTENCY_KEY_REUSED", message, { status });
+    }
+    return new LandlordRenterInvitationError("IDENTITY_CONFLICT", message, { status });
+  }
+  if (status === 400 || status === 422) {
+    return new LandlordRenterInvitationError("VALIDATION_ERROR", message, { status });
+  }
+  if (status === 401) {
+    return new LandlordRenterInvitationError("UNAUTHORIZED", message, { status });
+  }
+  if (status === 403) {
+    return new LandlordRenterInvitationError("FORBIDDEN", message, { status });
+  }
+  if (status === 429) {
+    return new LandlordRenterInvitationError("RATE_LIMITED", message, {
+      status,
+      retryAfterSeconds: retryAfterSeconds(error),
+    });
+  }
+  if (status !== undefined && status >= 500) {
+    return new LandlordRenterInvitationError("SERVICE_UNAVAILABLE", message, { status });
+  }
+  if (status === undefined) {
+    return new LandlordRenterInvitationError("NETWORK_ERROR", message);
+  }
+  return new LandlordRenterInvitationError("UNEXPECTED_RESPONSE", message, { status });
+}
+
 export async function startLandlordRenterInvitation(input: {
   identity: RenterInvitationIdentity;
   idempotencyKey: string;
-}): Promise<RenterInvitationQueued> {
+}): Promise<LandlordRenterInvitationResult> {
   try {
     const response = await startLandlordRenterInvitationRequest(
       input.identity,
       input.idempotencyKey,
     );
-    return parseQueuedResponse(response);
+    const mapped = mapLandlordRenterInvitationResponse(response);
+    if (!mapped) {
+      throw new LandlordRenterInvitationError(
+        "UNEXPECTED_RESPONSE",
+        "The server returned an unexpected invitation response. Please check your invitation status or try again.",
+      );
+    }
+    return mapped;
   } catch (error) {
-    throw new Error(apiMessage(error, "We could not start the invitation. Please try again."));
+    throw toLandlordInvitationError(error);
+  }
+}
+
+export async function registerLandlordRenterManually(input: {
+  identity: RenterInvitationIdentity;
+  idempotencyKey: string;
+}): Promise<LandlordManualRenterResult> {
+  try {
+    const response = await registerLandlordRenterManuallyRequest(
+      input.identity,
+      input.idempotencyKey,
+    );
+    const mapped = mapLandlordManualRenterResponse(response);
+    if (!mapped) {
+      throw new LandlordRenterInvitationError(
+        "UNEXPECTED_RESPONSE",
+        "The server returned an unexpected registration response. Please check your renters list or try again.",
+      );
+    }
+    return mapped;
+  } catch (error) {
+    throw toLandlordInvitationError(error);
   }
 }
 
@@ -179,6 +273,8 @@ export async function verifyRenterInvitation(input: {
     await verifyRenterInvitationRequest(input.requestId, input.capabilityToken, input.code);
   } catch (error) {
     if (apiStatus(error) === 400) throw new RegistrationCodeRejectedError();
+    if (apiStatus(error) === 403) throw new RegistrationInvitationRejectedError();
+    if (apiStatus(error) === 429) throw new RegistrationCooldownError(retryAfterSeconds(error));
     throw new Error(apiMessage(error, "We could not verify that code. Check it or request a new one."));
   }
 }
@@ -190,10 +286,11 @@ export async function resendRenterInvitation(input: {
   try {
     await resendRenterInvitationRequest(input.requestId, input.capabilityToken);
   } catch (error) {
-    if (apiStatus(error) === 429) {
+    const status = apiStatus(error);
+    if (status === 429) {
       throw new RegistrationCooldownError(retryAfterSeconds(error));
     }
-    if (apiStatus(error) === 400) {
+    if (status === 400 || status === 403) {
       throw new RegistrationInvitationRejectedError();
     }
     throw new Error(apiMessage(error, "We could not request another invitation email."));
@@ -214,6 +311,13 @@ export async function activateRenterInvitation(input: {
       input.confirmation,
     );
   } catch (error) {
+    const status = apiStatus(error);
+    if (status === 429) {
+      throw new RegistrationCooldownError(retryAfterSeconds(error));
+    }
+    if (status === 400 || status === 403) {
+      throw new RegistrationInvitationRejectedError();
+    }
     throw new Error(apiMessage(error, "We could not activate this invitation. It may have expired or already been used."));
   }
 }

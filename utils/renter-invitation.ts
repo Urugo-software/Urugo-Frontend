@@ -2,6 +2,135 @@ const REQUEST_ID_PATTERN = /^[A-Za-z0-9_-]{8,128}$/;
 const CAPABILITY_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 const OTP_PATTERN = /^\d{6}$/;
 const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_PATTERN = /^\+?\d{7,15}$/;
+const NATIONAL_ID_PATTERN = /^\d{16}$/;
+
+export type LandlordRenterInvitationErrorCode =
+  | "DUPLICATE_REQUEST"
+  | "IDENTITY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REUSED"
+  | "VALIDATION_ERROR"
+  | "UNAUTHORIZED"
+  | "FORBIDDEN"
+  | "RATE_LIMITED"
+  | "SERVICE_UNAVAILABLE"
+  | "NETWORK_ERROR"
+  | "UNEXPECTED_RESPONSE";
+
+export class LandlordRenterInvitationError extends Error {
+  readonly code: LandlordRenterInvitationErrorCode;
+  readonly status?: number;
+  readonly retryAfterSeconds?: number;
+
+  constructor(
+    code: LandlordRenterInvitationErrorCode,
+    message: string,
+    options?: { status?: number; retryAfterSeconds?: number },
+  ) {
+    super(message);
+    this.name = "LandlordRenterInvitationError";
+    this.code = code;
+    this.status = options?.status;
+    this.retryAfterSeconds = options?.retryAfterSeconds;
+  }
+}
+
+export interface LandlordRenterInvitationFormInput {
+  name: string;
+  email: string;
+  phoneNumber: string;
+  nationalId: string;
+}
+
+export type LandlordRenterInvitationFieldErrorCode =
+  | "name_required"
+  | "name_min"
+  | "email_required"
+  | "email_invalid"
+  | "phone_required"
+  | "phone_invalid"
+  | "national_id_required"
+  | "national_id_invalid";
+
+export interface LandlordRenterInvitationFieldErrors {
+  name?: LandlordRenterInvitationFieldErrorCode;
+  email?: LandlordRenterInvitationFieldErrorCode;
+  phoneNumber?: LandlordRenterInvitationFieldErrorCode;
+  nationalId?: LandlordRenterInvitationFieldErrorCode;
+}
+
+export const EMPTY_LANDLORD_RENTER_INVITATION_FORM: LandlordRenterInvitationFormInput = {
+  name: "",
+  email: "",
+  phoneNumber: "",
+  nationalId: "",
+};
+
+export const LANDLORD_RENTER_INVITATION_FIELD_ERROR_KEYS: Record<
+  LandlordRenterInvitationFieldErrorCode,
+  string
+> = {
+  name_required: "validation.nameRequired",
+  name_min: "validation.nameMin",
+  email_required: "validation.emailRequired",
+  email_invalid: "validation.emailInvalid",
+  phone_required: "validation.phoneRequired",
+  phone_invalid: "validation.phoneInvalid",
+  national_id_required: "validation.nationalIdRequired",
+  national_id_invalid: "validation.nationalIdInvalid",
+};
+
+export function normalizeLandlordRenterInvitationIdentity(
+  input: LandlordRenterInvitationFormInput,
+): LandlordRenterInvitationFormInput {
+  return {
+    name: input.name.trim(),
+    email: input.email.trim().toLowerCase(),
+    phoneNumber: input.phoneNumber.trim().replace(/[\s().-]/g, ""),
+    nationalId: input.nationalId.trim().replace(/\s+/g, ""),
+  };
+}
+
+export function validateLandlordRenterInvitationInput(
+  input: LandlordRenterInvitationFormInput,
+): LandlordRenterInvitationFieldErrors {
+  const normalized = normalizeLandlordRenterInvitationIdentity(input);
+  const errors: LandlordRenterInvitationFieldErrors = {};
+
+  if (!normalized.name) {
+    errors.name = "name_required";
+  } else if (normalized.name.length < 2) {
+    errors.name = "name_min";
+  }
+
+  if (!normalized.email) {
+    errors.email = "email_required";
+  } else if (!EMAIL_PATTERN.test(normalized.email)) {
+    errors.email = "email_invalid";
+  }
+
+  if (!normalized.phoneNumber) {
+    errors.phoneNumber = "phone_required";
+  } else if (!PHONE_PATTERN.test(normalized.phoneNumber)) {
+    errors.phoneNumber = "phone_invalid";
+  }
+
+  if (!normalized.nationalId) {
+    errors.nationalId = "national_id_required";
+  } else if (!NATIONAL_ID_PATTERN.test(normalized.nationalId)) {
+    errors.nationalId = "national_id_invalid";
+  }
+
+  return errors;
+}
+
+export function buildInvitationIdentitySignature(
+  input: LandlordRenterInvitationFormInput,
+): string {
+  const normalized = normalizeLandlordRenterInvitationIdentity(input);
+  return JSON.stringify(normalized);
+}
 
 export class RegistrationCooldownError extends Error {
   readonly retryAfterSeconds: number;
@@ -34,6 +163,22 @@ export class RegistrationResendRejectedError extends Error {
   }
 }
 
+export const LANDLORD_RENTER_REGISTRATION_ERROR_KEYS: Record<
+  LandlordRenterInvitationErrorCode,
+  string
+> = {
+  DUPLICATE_REQUEST: "errors.duplicateRequest",
+  IDENTITY_CONFLICT: "errors.identityConflict",
+  IDEMPOTENCY_KEY_REUSED: "errors.idempotencyKeyReused",
+  VALIDATION_ERROR: "errors.validation",
+  UNAUTHORIZED: "errors.unauthorized",
+  FORBIDDEN: "errors.forbidden",
+  RATE_LIMITED: "errors.rateLimited",
+  SERVICE_UNAVAILABLE: "errors.serviceUnavailable",
+  NETWORK_ERROR: "errors.network",
+  UNEXPECTED_RESPONSE: "errors.unexpected",
+};
+
 export function isValidRenterInvitationReference(value: string): boolean {
   return REQUEST_ID_PATTERN.test(value.trim());
 }
@@ -48,4 +193,31 @@ export function isValidRenterInvitationCode(value: string): boolean {
 
 export function isValidRenterActivationPassword(value: string): boolean {
   return PASSWORD_PATTERN.test(value);
+}
+
+export type ParsedRenterInvitationHash =
+  | { status: "empty" }
+  | { status: "valid"; requestId: string; capability: string }
+  | { status: "invalid" };
+
+/**
+ * Parses renter activation details strictly from the URL fragment (#...).
+ * Never reads OTP codes from the URL; OTP must be entered manually by the renter.
+ */
+export function parseRenterInvitationHash(hash: string): ParsedRenterInvitationHash {
+  const raw = hash.startsWith("#") ? hash.slice(1).trim() : hash.trim();
+  if (!raw) return { status: "empty" };
+
+  const params = new URLSearchParams(raw);
+  const requestId = params.get("requestId")?.trim() ?? "";
+  const capability = params.get("capability")?.trim() ?? "";
+
+  if (
+    !isValidRenterInvitationReference(requestId) ||
+    !isValidRenterInvitationCapability(capability)
+  ) {
+    return { status: "invalid" };
+  }
+
+  return { status: "valid", requestId, capability };
 }
