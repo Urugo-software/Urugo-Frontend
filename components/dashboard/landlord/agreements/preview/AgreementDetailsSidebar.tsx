@@ -2,7 +2,11 @@
 
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
-import type { ActivityItem, Agreement } from "@/types/agreement.types";
+import type {
+  ActivityItem,
+  Agreement,
+  AgreementArticle,
+} from "@/types/agreement.types";
 import { AGREEMENT_STATUS_KEYS } from "../AgreementStatusBadge";
 import { SidebarStatusCard } from "./sidebar/SidebarStatusCard";
 import { SidebarSigningProgressCard } from "./sidebar/SidebarSigningProgressCard";
@@ -14,6 +18,10 @@ const NEVER_SENT_STATUSES = new Set(["Draft", "Ready for Review"]);
 
 interface Props {
   agreement: Agreement;
+  visibleArticles?: readonly AgreementArticle[];
+  isArticlePickerOpen?: boolean;
+  onArticlePickerOpenChange?: (open: boolean) => void;
+  onSelectArticleToEdit?: (articleId: string) => void;
   onOpenLandlordSign?: () => void;
   onSendDraft?: () => void;
   onCreateRenewalDraft?: () => void;
@@ -21,6 +29,10 @@ interface Props {
 
 export function AgreementDetailsSidebar({
   agreement,
+  visibleArticles,
+  isArticlePickerOpen,
+  onArticlePickerOpenChange,
+  onSelectArticleToEdit,
   onOpenLandlordSign,
   onSendDraft,
   onCreateRenewalDraft,
@@ -151,6 +163,10 @@ export function AgreementDetailsSidebar({
     <aside className="w-full space-y-6 text-ink">
       <SidebarStatusCard
         agreement={agreement}
+        visibleArticles={visibleArticles}
+        isArticlePickerOpen={isArticlePickerOpen}
+        onArticlePickerOpenChange={onArticlePickerOpenChange}
+        onSelectArticleToEdit={onSelectArticleToEdit}
         onOpenLandlordSign={onOpenLandlordSign}
         onSendDraft={onSendDraft}
         onCreateRenewalDraft={onCreateRenewalDraft}

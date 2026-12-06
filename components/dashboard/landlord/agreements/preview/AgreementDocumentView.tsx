@@ -4,8 +4,10 @@ import { useMemo } from "react";
 import { Agreement, AgreementLanguage } from "@/types/agreement.types";
 import {
   getAgreementVariables,
+  resolveAgreementArticles,
   translateArticlesForDisplay,
 } from "@/utils/agreement-utils";
+import type { InlineArticleEditorControl } from "./document/DocumentArticleItem";
 import { DocumentLanguageToolbar } from "./document/DocumentLanguageToolbar";
 import { DocumentHeader } from "./document/DocumentHeader";
 import { DocumentPartiesSection } from "./document/DocumentPartiesSection";
@@ -20,6 +22,7 @@ interface Props {
   displayLanguage: AgreementLanguage;
   onLanguageChange?: (lang: AgreementLanguage) => void;
   hideToolbar?: boolean;
+  inlineEditor?: InlineArticleEditorControl;
 }
 
 export function AgreementDocumentView({
@@ -27,21 +30,21 @@ export function AgreementDocumentView({
   displayLanguage,
   onLanguageChange,
   hideToolbar = false,
+  inlineEditor,
 }: Props) {
   const isKinyarwanda = displayLanguage === "rw";
   const variables = useMemo(
     () => getAgreementVariables(agreement, displayLanguage),
     [agreement, displayLanguage],
   );
-  const displayedArticles = useMemo(
-    () =>
-      translateArticlesForDisplay(
-        agreement.articles,
-        displayLanguage,
-        agreement.language,
-      ),
-    [agreement.articles, displayLanguage, agreement.language],
-  );
+  const displayedArticles = useMemo(() => {
+    const resolved = resolveAgreementArticles(agreement, agreement.articles);
+    return translateArticlesForDisplay(
+      resolved,
+      displayLanguage,
+      agreement.language,
+    );
+  }, [agreement, displayLanguage]);
 
   return (
     <div className="space-y-4">
@@ -77,6 +80,7 @@ export function AgreementDocumentView({
 
           <DocumentFinancialSchedule
             financials={agreement.financials}
+            utilities={agreement.utilities}
             tenancyStartDate={agreement.tenancyStartDate}
             tenancyEndDate={agreement.tenancyEndDate}
             tenancyDurationMonths={agreement.tenancyDurationMonths}
@@ -89,6 +93,7 @@ export function AgreementDocumentView({
             articles={displayedArticles}
             variables={variables}
             isKinyarwanda={isKinyarwanda}
+            inlineEditor={inlineEditor}
           />
 
           <DocumentSignaturesSection

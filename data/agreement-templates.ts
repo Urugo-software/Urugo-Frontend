@@ -1,11 +1,20 @@
-import {
+import type {
   AgreementArticle,
   AgreementLanguage,
   SavedAgreementTemplate,
 } from "@/types/agreement.types";
 
+export type StandardArticleCondition =
+  | "always"
+  | "security_deposit_positive"
+  | "utilities_configured"
+  | "fixed_term_tenancy"
+  | "open_ended_tenancy"
+  | "other_charges_positive";
+
 export interface StandardArticleDefinition {
   standardNumber: number;
+  condition?: StandardArticleCondition;
   titleEn: string;
   titleRw: string;
   contentEn: string;
@@ -26,12 +35,24 @@ export const CANONICAL_18_ARTICLES: StandardArticleDefinition[] = [
   },
   {
     standardNumber: 2,
+    condition: "fixed_term_tenancy",
     titleEn: "Duration and Term of Tenancy",
     titleRw: "Igihe Amasezerano Azamara",
     contentEn:
-      "This tenancy commences on {{COMMENCEMENT_DATE}} for an initial agreed period of {{DURATION_MONTHS}} months. Upon expiration of the initial term, the agreement may be renewed upon mutual written agreement between both parties at least thirty (30) days prior to expiration. Otherwise, it shall convert to a month-to-month tenancy terminable by standard notice.",
+      "This tenancy commences on {{COMMENCEMENT_DATE}} {{DURATION_TERM}}. {{DURATION_RENEWAL_CLAUSE}}",
     contentRw:
-      "Aya masezerano atangira ku itariki ya {{COMMENCEMENT_DATE}} akazamara igihe cy'amezi {{DURATION_MONTHS}}. Iyo icyo gihe kirangiye, amasezerano ashobora kongerwa binyuze mu bwumvikane bwanditse hagati y'impande zombi nibura iminsi mirongo itatu (30) mbere y'uko arangira. Bitabaye ibyo, ahinduka amasezerano y'ukwezi ku kundi asozwa binyuze mu kubimenyesha bisanzwe.",
+      "Aya masezerano atangira ku itariki ya {{COMMENCEMENT_DATE}} {{DURATION_TERM}}. {{DURATION_RENEWAL_CLAUSE}}",
+    isMandatory: true,
+  },
+  {
+    standardNumber: 19,
+    condition: "open_ended_tenancy",
+    titleEn: "Open-Ended Tenancy Term",
+    titleRw: "Amasezerano y'Igihe Kitazwi",
+    contentEn:
+      "This tenancy commences on {{COMMENCEMENT_DATE}} and continues on an open-ended basis with no fixed expiry date. It shall remain in force until terminated by either party in accordance with the written notice provisions of this agreement.",
+    contentRw:
+      "Aya masezerano atangira ku itariki ya {{COMMENCEMENT_DATE}} akazakomeza igihe kitazwi kandi nta tariki yarangirira ihariye. Azakomeza kugira agaciro kugeza igihe aseswe n'impande zombi cyangwa imwe muri zo hakurikijwe amabwiriza yo kubimenyesha y'iyi nyandiko.",
     isMandatory: true,
   },
   {
@@ -46,23 +67,34 @@ export const CANONICAL_18_ARTICLES: StandardArticleDefinition[] = [
   },
   {
     standardNumber: 4,
+    condition: "security_deposit_positive",
     titleEn: "Security Deposit",
     titleRw: "Ingwate y'Ubukode",
     contentEn:
-      "Prior to occupancy, the Renter deposits with the Landlord a refundable security deposit of {{SECURITY_DEPOSIT}} RWF, representing one month's rent. The security deposit shall be held as security for the faithful performance of the Renter's covenants and shall not be used by the Renter as rent. It shall be reimbursed within fourteen (14) days following vacant possession, less any lawful deductions for repairs or outstanding utility arrears.",
+      "Prior to occupancy, the Renter deposits with the Landlord a refundable security deposit of {{SECURITY_DEPOSIT}} RWF. The security deposit shall be held as security for the faithful performance of the Renter's covenants and shall not be used by the Renter as rent. It shall be reimbursed within fourteen (14) days following vacant possession, less any lawful deductions for repairs or outstanding utility arrears.",
     contentRw:
-      "Mbere yo gutangira gutura, Umukode ashyikiriza Nyir'inzu ingwate y'ubukode ingana na {{SECURITY_DEPOSIT}} RWF, ingana n'ubukode bw'ukwezi kumwe. Iyi ngwate izabikwa nk'ikimenyetso cyo kubahiriza amasezerano kandi ntiyemerewe gukoreshwa nk'ubukode n'Umukode. Izishyurwa Umukode mu minsi cumi n'ine (14) nyuma yo kuva mu nzu, havuyemo amafaranga y'isana cyangwa ibirarane by'amazi n'umuriro.",
-    isMandatory: true,
+      "Mbere yo gutangira gutura, Umukode ashyikiriza Nyir'inzu ingwate y'ubukode ingana na {{SECURITY_DEPOSIT}} RWF. Iyi ngwate izabikwa nk'ikimenyetso cyo kubahiriza amasezerano kandi ntiyemerewe gukoreshwa nk'ubukode n'Umukode. Izishyurwa Umukode mu minsi cumi n'ine (14) nyuma yo kuva mu nzu, havuyemo amafaranga y'isana cyangwa ibirarane by'amazi n'umuriro.",
+    isMandatory: false,
   },
   {
     standardNumber: 5,
+    condition: "utilities_configured",
     titleEn: "Utilities and Public Services",
     titleRw: "Amazi, Amashanyarazi n'Izindi Serivisi",
+    contentEn: "{{UTILITY_ARRANGEMENT_CLAUSE}}",
+    contentRw: "{{UTILITY_ARRANGEMENT_CLAUSE}}",
+    isMandatory: false,
+  },
+  {
+    standardNumber: 20,
+    condition: "other_charges_positive",
+    titleEn: "Additional Initial Charges",
+    titleRw: "Andi Mafarangay'Intangiriro",
     contentEn:
-      "The Renter is solely responsible for payment of all utilities consumed during the tenancy, including metered water (WASAC), prepaid electricity (EUCL / Cashpower), garbage collection, sanitation fees, and private telecommunications or internet services. The Renter shall furnish receipt copies of cleared utility dues upon vacating the premises.",
+      "Prior to occupancy, the Renter shall pay the configured additional initial charges totaling {{OTHER_CHARGES}} RWF as itemized in the financial schedule of this agreement.",
     contentRw:
-      "Umukode ni we ufite inshingano zo kwishyura amazi yakoresheje (WASAC), amashanyarazi (EUCL / Cashpower), amafaranga y'isuku no gutwara imyanda, ndetse n'itumanaho cyangwa interineti. Umukode asabwa kwerekana inyemezabwishyu zerekana ko nta mazi cyangwa umuriro arimo igihe avuye mu nzu.",
-    isMandatory: true,
+      "Mbere yo gutangira gutura, Umukode azishyura andi mafaranga y'intangiriro yashyizweho angana na {{OTHER_CHARGES}} RWF nk'uko bigaragara ku mbonerahamwe y'ubwishyu y'aya masezerano.",
+    isMandatory: false,
   },
   {
     standardNumber: 6,
@@ -158,10 +190,8 @@ export const CANONICAL_18_ARTICLES: StandardArticleDefinition[] = [
     standardNumber: 15,
     titleEn: "Termination and Notice Period",
     titleRw: "Gusesa Amasezerano n'Igihe cyo Kubimenyesha",
-    contentEn:
-      "Either party may terminate this agreement at the conclusion of the initial lease period by serving a written notice of at least thirty (30) calendar days to the other party. Early termination without cause requires thirty (30) days notice and payment of one month's rent as contractual compensation.",
-    contentRw:
-      "Buri ruhande rushobora gusesa aya masezerano ku mpera z'igihe cyumvikanyweho binyuze mu kumenyesha urundi ruhande mu nyandiko nibura iminsi mirongo itatu (30) mbere. Gusesa amasezerano mbere y'igihe nta mpamvu ifatika bisaba kumenyesha mbere y'iminsi 30 no kwishyura indishyi ingana n'ubukode bw'ukwezi kumwe.",
+    contentEn: "{{TERMINATION_CLAUSE}}",
+    contentRw: "{{TERMINATION_CLAUSE}}",
     isMandatory: true,
   },
   {
@@ -196,9 +226,15 @@ export const CANONICAL_18_ARTICLES: StandardArticleDefinition[] = [
   },
 ];
 
-export function generateStandardArticles(language: AgreementLanguage): AgreementArticle[] {
-  return CANONICAL_18_ARTICLES.map((item, index) => ({
-    id: `art-${index + 1}`,
+const DEFAULT_TEMPLATE_EXCLUDED_NUMBERS = new Set([19, 20]);
+
+export function generateStandardArticles(
+  language: AgreementLanguage,
+): AgreementArticle[] {
+  return CANONICAL_18_ARTICLES.filter(
+    (item) => !DEFAULT_TEMPLATE_EXCLUDED_NUMBERS.has(item.standardNumber),
+  ).map((item, index) => ({
+    id: `art-std-${item.standardNumber}`,
     number: index + 1,
     standardNumber: item.standardNumber,
     title: language === "rw" ? item.titleRw : item.titleEn,
@@ -208,20 +244,35 @@ export function generateStandardArticles(language: AgreementLanguage): Agreement
   }));
 }
 
+export interface InterpolateArticleOptions {
+  stripUnresolved?: boolean;
+  unresolvedFallback?: string;
+}
+
 export function interpolateArticleText(
   text: string,
-  variables: Record<string, string | number | undefined>
+  variables: Record<string, string | number | undefined>,
+  options: InterpolateArticleOptions = {},
 ): string {
+  const { stripUnresolved = true, unresolvedFallback = "" } = options;
   let result = text;
   if (variables.PAYMENT_DUE_DAY_ORDINAL) {
     result = result.replace(
       /{{PAYMENT_DUE_DAY}}th/g,
-      String(variables.PAYMENT_DUE_DAY_ORDINAL)
+      String(variables.PAYMENT_DUE_DAY_ORDINAL),
     );
   }
   for (const [key, val] of Object.entries(variables)) {
+    if (val === undefined || val === null) continue;
     const placeholder = new RegExp(`{{${key}}}`, "g");
-    result = result.replace(placeholder, String(val ?? ""));
+    result = result.replace(placeholder, String(val));
+  }
+  if (stripUnresolved) {
+    result = result
+      .replace(/\{\{[A-Z0-9_]+\}\}/g, unresolvedFallback)
+      .replace(/\s{2,}/g, " ")
+      .replace(/\s+([.,;:])/g, "$1")
+      .trim();
   }
   return result;
 }

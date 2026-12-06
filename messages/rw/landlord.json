@@ -1678,6 +1678,8 @@
       "draftCreatedToast": "Inyandiko y'ibanze y'amasezerano {ref} yakozwe.",
       "contractLanguage": "Ururimi rw'amasezerano",
       "durationMonths": "Igihe (Amezi)",
+      "durationOptionalHint": "Siga ubusa niba amasezerano adafite igihe ntarengwa cyo kurangira.",
+      "durationRangeError": "Andika umubare wuzuye uri hagati ya 1 na 60, cyangwa usige umwanya ubusa.",
       "advanceMonths": "Amezi y'integuza",
       "monthlyDueDay": "Itariki ntarengwa y'ukwezi (1–31)",
       "needNewRenter": "Ukeneye umupangayi mushya? Banza umwandikishe",
@@ -1719,6 +1721,7 @@
         "restoreOmitted": "Garura izasibwe ({count})",
         "resetStandard": "Subiza ku ngingo 18 z'ibanze"
       },
+      "keyboardReorderHint": "Koresha utubuto two kuzamura cyangwa kumanura kugira ngo uhindure gahunda y'ingingo ukoresheje imbuga y'incamake.",
       "validation": {
         "errorsTitle": "Nyamuneka uzuza ibisabwa mbere yo gukomeza:",
         "warningsTitle": "Ingingo z'ibanze zisabwa zakuwemo ({count}):",
@@ -1726,12 +1729,15 @@
         "atLeastOneArticle": "Amasezerano agomba kuba afite nibura ingingo imwe.",
         "missingTitle": "Ingingo ya {number} ibura umutwe.",
         "emptyContent": "Ingingo ya {number} nta birimo ifite.",
+        "missingRequiredInfo": "Hari amakuru y'ingenzi abura mu masezerano: {field}.",
+        "unresolvedPlaceholders": "Ingingo ya {number} ikoresha amakuru atarashyirwaho ({placeholders}).",
         "recommendedClause": "Ingingo y'ibanze ya {number} ({title}) ni ingingo isabwa mu micungire y'ubukode mu Rwanda."
       },
       "articleCard": {
         "articleFallback": "Ingingo ya {number}",
         "customBadge": "(yihariye)",
         "editedBadge": "(yahinduwe)",
+        "dragTitle": "Kurura uhindure gahunda. Koresha utubuto tw'imyambi ku ikoreshwa ry'imbuga y'incamake.",
         "moveUpAria": "Zamura ingingo ya {number}",
         "moveUpTitle": "Zamura hejuru",
         "moveDownAria": "Manura ingingo ya {number}",
@@ -1745,7 +1751,21 @@
         "contentLabel": "Ibirimo",
         "contentPlaceholder": "Andika amabwiriza y'amasezerano y'iyi ngingo...",
         "resetWordingTitle": "Subiza ku nyandiko y'ibanze yemewe mu Rwanda",
-        "resetWording": "Subiza ku nyandiko y'ibanze"
+        "resetWording": "Subiza ku nyandiko y'ibanze",
+        "dynamicFieldsHint": "Amakuru yuzuzwa mu buryo bwikora: {fields}"
+      },
+      "placeholderWarning": {
+        "updateTitle": "Amakuru yikora yahinduwe cyangwa yakuwemo",
+        "deleteTitle": "Gusiba ingingo irimo amakuru yikora?",
+        "updateDescription": "Ingingo ya {number} ({title}) irimo ibimenyetso bihuzwa n'amakuru y'ubukode.",
+        "deleteDescription": "Ingingo ya {number} ({title}) irimo ibimenyetso bihuzwa n'amakuru y'ubukode.",
+        "updateBody": "Impinduka zawe zikuramo cyangwa zihindura ibimenyetso byikora ({{...}}) bihuzwa n'amakuru y'ubukode. Emeza kugira ngo ukomeze n'amagambo wanditse, cyangwa uhakane ukomeze uhindure.",
+        "deleteBody": "Gusiba iyi ngingo bikura mu masezerano ibimenyetso byikora ({{...}}) bihuzwa n'amakuru y'ubukode. Emeza gusiba, cyangwa uhakane uyigumisheho.",
+        "affectedFieldsLabel": "Amakuru yikora arebwa",
+        "untitledArticle": "Ingingo ya {number}",
+        "decline": "Hakana",
+        "approveUpdate": "Emeza impinduka",
+        "approveDelete": "Emeza gusiba"
       },
       "metadata": {
         "title": "Ibisobanuro by'ubukode",
@@ -1760,6 +1780,7 @@
         "commencement": "Itariki yo gutangira",
         "duration": "Igihe",
         "monthsValue": "Amezi {count}",
+        "openEnded": "Nta gihe cyo kurangira",
         "modalTitle": "Imiterere y'ubukode",
         "modalDescription": "Amasezerano {ref}",
         "parties": "Impande zirebwa",
@@ -1775,6 +1796,23 @@
         "advanceMonthsValue": "Ukwezi/Amezi {count} ({amount})",
         "totalInitialDue": "Igiteranyo cy'ubwishyu bwa mbere",
         "financialsNote": "Icyitonderwa: Ibijyanye n'amafaranga bishyirwaho mugihe cyo gufungura ubukode kandi ntibishobora guhindurwa mu muhinduzi w'ingingo."
+      },
+      "reviewModal": {
+        "title": "Suzuma impinduka",
+        "description": "Suzuma impinduka zizabikwa muri {ref} mbere yo kubika iyi nyandiko y'ibanze.",
+        "descriptionSend": "Suzuma impinduka zizajyanwa kuri {ref} mbere yo kuyohereza ku mupangayi.",
+        "immutabilityNote": "Hinduka zibikwa gusa muri iyi nyandiko y'ibanze. Amasezerano yasinywe ntiyahindurwa; impinduka nyuma y'umukono zikora verisiyo nshya.",
+        "noChanges": "Nta mpinduka z'ingingo cyangwa ururimi zibaye kuva inyandiko ya nyuma yabikwa.",
+        "addedTitle": "Ingingo zongeweho ({count})",
+        "removedTitle": "Ingingo zakuweho ({count})",
+        "editedTitle": "Ingingo zahinduwe ({count})",
+        "reordered": "Uko ingingo zikurikirana kwahinduwe.",
+        "languageChanged": "Ururimi rw'amasezerano rwahinduwe ruvuye ku {from} rujya ku {to}.",
+        "articleItem": "Ingingo ya {number}: {title}",
+        "untitledArticle": "Ingingo itagira umutwe",
+        "saveConfirm": "Bika inyandiko",
+        "sendConfirm": "Ohereza ku mupangayi",
+        "cancel": "Komeza uhindure"
       },
       "addArticleModal": {
         "title": "Ongeraho ingingo wihariye",
@@ -1885,9 +1923,25 @@
         "signSubmit": "Sinye & Emeza amasezerano",
         "renterSignedSuccess": "Amasezerano yasinywe neza nk'umupangayi!"
       },
+      "inlineEditor": {
+        "editingBadge": "Irimo guhindurwa",
+        "clickToEditHint": "Kanda uhindure",
+        "deleteArticle": "Siba",
+        "unsavedSwitchError": "Bika cyangwa uhagarike impinduka z'iyi ngingo mbere yo guhindura indi.",
+        "saveChanges": "Bika impinduka",
+        "cancelEdit": "Hagarika"
+      },
       "sidebar": {
         "agreementStatus": "Uko amasezerano ameze",
         "nextAction": "Igikorwa gikurikira",
+        "editArticleButton": "Hindura ingingo",
+        "editArticlePrompt": "Ni iyihe nimero y'ingingo ushaka guhindura?",
+        "editArticleRange": "Andika umubare uri hagati ya 1 na {max}.",
+        "editArticlePlaceholder": "urugero: 5",
+        "editArticleGo": "Hindura",
+        "editArticleErrorEmpty": "Andika nimero y'ingingo ushaka guhindura.",
+        "editArticleErrorInvalid": "Andika umubare wuzuye w'ingingo.",
+        "editArticleErrorRange": "Ingingo ntibonetse. Andika umubare kuva kuri {min} kugeza kuri {max}.",
         "awaitingLandlordDesc": "Umupangayi yamaze gushyiraho umukono. Umukono wawe mu ikoranabuhanga urakenewe kugira ngo aya masezerano arangire kandi ashyirwe mu bikorwa.",
         "signAgreementNow": "Sinya ubu",
         "changesRequestedDesc": "Umupangayi yasabye impinduka ku <strong>ngingo {count}</strong>. Suzuma ibisobanuro bye uvugurure izo ngingo.",
@@ -1951,6 +2005,7 @@
       "languageSwitched": "Ururimi rw'amasezerano rwahinduwe ruba {language}.",
       "validationErrorSave": "Nyamuneka kosora amakosa mbere yo kubika.",
       "draftSaved": "Inyandiko y'ibanze y'amasezerano yabitswe.",
+      "signedVersionLocked": "Amasezerano yasinywe ntashobora guhindurwa. Kora verisiyo nshya kugira ngo uhindure.",
       "validationErrorSend": "Kosora amakosa mbere yo kohereza amasezerano.",
       "sentToRenter": "Amasezerano yoherejwe kuri {name} ngo ayasuzume.",
       "validationErrorPreview": "Nyamuneka kosora amakosa mbere yo kureba inyandiko.",

@@ -5,6 +5,9 @@ import { Agreement, AgreementStatus } from "@/types/agreement.types";
 import { useAgreementPreview } from "@/hooks/useAgreementPreview";
 import { Button } from "@/components/ui/button";
 import { ModalDialog } from "@/components/shared/ModalDialog";
+import { EditorValidationAlert } from "../editor/EditorValidationAlert";
+import { AgreementChangeReviewModal } from "../editor/AgreementChangeReviewModal";
+import { PlaceholderWarningModal } from "../editor/PlaceholderWarningModal";
 import { AgreementPreviewHeader } from "./AgreementPreviewHeader";
 import { RenterChangeRequestBanner } from "./RenterChangeRequestBanner";
 import { AgreementDocumentView } from "./AgreementDocumentView";
@@ -30,14 +33,30 @@ export function AgreementPreviewContainer({ initialAgreement }: Props) {
   const tStatuses = useTranslations("landlord.agreements.statuses");
   const {
     agreement,
+    visibleArticles,
     activeLanguage,
+    validation,
+    showValidationBanner,
     isSimulatorOpen,
     isLandlordSignOpen,
     isCancelConfirmOpen,
+    isArticlePickerOpen,
+    inlineEditor,
+    placeholderWarning,
+    pendingReview,
+    reviewChanges,
     setActiveLanguage,
     setIsSimulatorOpen,
     setIsLandlordSignOpen,
     setIsCancelConfirmOpen,
+    setIsArticlePickerOpen,
+    handleApprovePlaceholderWarning,
+    handleDeclinePlaceholderWarning,
+    handleOpenLandlordSign,
+    handleSelectArticleToEdit,
+    handleSelectArticleByNumber,
+    handleConfirmReview,
+    handleCancelReview,
     handleSubmitChangeRequest,
     handleLandlordSign,
     handleSendDraft,
@@ -55,7 +74,8 @@ export function AgreementPreviewContainer({ initialAgreement }: Props) {
         agreement={agreement}
         activeLanguage={activeLanguage}
         onLanguageChange={setActiveLanguage}
-        onOpenLandlordSign={() => setIsLandlordSignOpen(true)}
+        onOpenArticlePicker={() => setIsArticlePickerOpen(true)}
+        onOpenLandlordSign={handleOpenLandlordSign}
         onSendDraft={handleSendDraft}
         onCancelAgreement={() => setIsCancelConfirmOpen(true)}
         onCreateRenewalDraft={handleCreateRenewalDraft}
@@ -64,12 +84,17 @@ export function AgreementPreviewContainer({ initialAgreement }: Props) {
         }
       />
 
+      {showValidationBanner && !validation.isValid && (
+        <EditorValidationAlert errors={validation.errors} warnings={[]} />
+      )}
+
       {agreement.status === "Changes Requested" &&
         agreement.changeRequests &&
         agreement.changeRequests.length > 0 && (
           <RenterChangeRequestBanner
             agreementId={agreement.id}
             changeRequests={agreement.changeRequests}
+            onEditArticleNumber={handleSelectArticleByNumber}
           />
         )}
 
@@ -79,6 +104,7 @@ export function AgreementPreviewContainer({ initialAgreement }: Props) {
             agreement={agreement}
             displayLanguage={activeLanguage}
             onLanguageChange={setActiveLanguage}
+            inlineEditor={inlineEditor}
           />
         </div>
 
@@ -86,13 +112,35 @@ export function AgreementPreviewContainer({ initialAgreement }: Props) {
           <div className="lg:sticky lg:top-4">
             <AgreementDetailsSidebar
               agreement={agreement}
-              onOpenLandlordSign={() => setIsLandlordSignOpen(true)}
+              visibleArticles={visibleArticles}
+              isArticlePickerOpen={isArticlePickerOpen}
+              onArticlePickerOpenChange={setIsArticlePickerOpen}
+              onSelectArticleToEdit={handleSelectArticleToEdit}
+              onOpenLandlordSign={handleOpenLandlordSign}
               onSendDraft={handleSendDraft}
               onCreateRenewalDraft={handleCreateRenewalDraft}
             />
           </div>
         </div>
       </div>
+
+      <PlaceholderWarningModal
+        warning={placeholderWarning}
+        onApprove={handleApprovePlaceholderWarning}
+        onDecline={handleDeclinePlaceholderWarning}
+      />
+
+      <AgreementChangeReviewModal
+        isOpen={pendingReview !== null}
+        referenceNumber={agreement.referenceNumber}
+        action={pendingReview?.action ?? "save"}
+        changes={reviewChanges}
+        languageChanged={false}
+        previousLanguage={agreement.language}
+        currentLanguage={agreement.language}
+        onClose={handleCancelReview}
+        onConfirm={handleConfirmReview}
+      />
 
       <LandlordSignModal
         agreement={agreement}

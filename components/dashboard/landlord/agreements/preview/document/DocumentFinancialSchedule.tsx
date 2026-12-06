@@ -1,5 +1,11 @@
 import { AgreementFinancials } from "@/types/agreement.types";
-import { formatCurrencyRwf, formatDate } from "@/utils/agreement-utils";
+import {
+  formatCurrencyRwf,
+  formatDate,
+  getConfiguredUtilityContributionRwf,
+  hasConfiguredSecurityDeposit,
+} from "@/utils/agreement-utils";
+import type { AgreementUtilityConfiguration } from "@/types/agreement.types";
 import {
   formatAgreedDueDayDisplay,
   formatCommencementDisplay,
@@ -7,6 +13,7 @@ import {
 
 interface Props {
   financials: AgreementFinancials;
+  utilities?: AgreementUtilityConfiguration;
   tenancyStartDate: string;
   tenancyEndDate?: string;
   tenancyDurationMonths?: number;
@@ -26,9 +33,10 @@ interface ScheduleRow {
 
 export function DocumentFinancialSchedule({
   financials,
+  utilities,
   tenancyStartDate,
   tenancyEndDate,
-  tenancyDurationMonths = 12,
+  tenancyDurationMonths,
   commencementStatus,
   firstPaymentConfirmedAt,
   isKinyarwanda,
@@ -41,11 +49,34 @@ export function DocumentFinancialSchedule({
     language: lang,
   });
 
+  const hasDeposit = hasConfiguredSecurityDeposit({ financials });
+  const utilityContributionRwf = getConfiguredUtilityContributionRwf({
+    financials,
+    utilities,
+  });
   const hasOtherCharges = (financials.otherChargesRwf ?? 0) > 0;
   const computedInitialTotal =
     financials.totalAdvanceRwf +
-    financials.securityDepositRwf +
+    (hasDeposit ? financials.securityDepositRwf : 0) +
     (financials.otherChargesRwf ?? 0);
+
+  const initialDuePartsEn = ["Advance rent"];
+  const initialDuePartsRw = ["Ubukode bw'integuza"];
+  if (hasDeposit) {
+    initialDuePartsEn.push("Security deposit");
+    initialDuePartsRw.push("Ingwate y'inzu");
+  }
+  if (hasOtherCharges) {
+    initialDuePartsEn.push("Other initial charges");
+    initialDuePartsRw.push("Andi mafarangay'intangiriro");
+  }
+
+  const durationDisplay =
+    tenancyDurationMonths == null
+      ? isKinyarwanda
+        ? "Nta gihe cyo kurangira"
+        : "Open-ended (no fixed end date)"
+      : `${tenancyDurationMonths} ${isKinyarwanda ? "Amezi" : "Months"}`;
 
   const scheduleRows: ScheduleRow[] = [
     {
@@ -66,7 +97,7 @@ export function DocumentFinancialSchedule({
     {
       labelEn: "Lease Duration / Term",
       labelRw: "Igihe Amasezerano Azamara",
-      value: `${tenancyDurationMonths} ${isKinyarwanda ? "Amezi" : "Months"}`,
+      value: durationDisplay,
     },
     {
       labelEn: "Agreed Monthly Rent",
@@ -74,16 +105,29 @@ export function DocumentFinancialSchedule({
       value: formatCurrencyRwf(financials.monthlyRentRwf),
       isBold: true,
     },
+    ...(utilityContributionRwf !== undefined
+      ? [
+          {
+            labelEn: "Monthly Utility Contribution",
+            labelRw: "Umusanzu w'Amazi n'Amashanyarazi",
+            value: formatCurrencyRwf(utilityContributionRwf),
+          },
+        ]
+      : []),
     {
       labelEn: "Rent Payment Due Date",
       labelRw: "Itariki y'Ubwishyu ya Buri Kwezi",
       value: formatAgreedDueDayDisplay(financials.paymentDueDay, lang),
     },
-    {
-      labelEn: "Refundable Security Deposit",
-      labelRw: "Ingwate y'Ubukode Isubizwa",
-      value: formatCurrencyRwf(financials.securityDepositRwf),
-    },
+    ...(hasDeposit
+      ? [
+          {
+            labelEn: "Refundable Security Deposit",
+            labelRw: "Ingwate y'Ubukode Isubizwa",
+            value: formatCurrencyRwf(financials.securityDepositRwf),
+          },
+        ]
+      : []),
     {
       labelEn: "Advance Rent Payment",
       labelRw: "Ubukode bw'Integuza",
@@ -105,13 +149,7 @@ export function DocumentFinancialSchedule({
         financials.totalInitialAmountRwf || computedInitialTotal,
       ),
       isBold: true,
-      note: hasOtherCharges
-        ? isKinyarwanda
-          ? "(Ubukode bw'integuza + Ingwate y'inzu + Andi mafarangay'intangiriro)"
-          : "(Advance rent + Security deposit + Other initial charges)"
-        : isKinyarwanda
-          ? "(Ubukode bw'integuza + Ingwate y'inzu)"
-          : "(Advance rent + Security deposit)",
+      note: `(${(isKinyarwanda ? initialDuePartsRw : initialDuePartsEn).join(" + ")})`,
     },
   ];
 

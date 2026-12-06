@@ -1678,6 +1678,8 @@
       "draftCreatedToast": "Draft agreement {ref} created.",
       "contractLanguage": "Contract Language",
       "durationMonths": "Duration (Months)",
+      "durationOptionalHint": "Leave blank for an open-ended agreement with no fixed end date.",
+      "durationRangeError": "Enter a whole number between 1 and 60, or leave the field blank.",
       "advanceMonths": "Advance Months",
       "monthlyDueDay": "Monthly Due Day (1–31)",
       "needNewRenter": "Need a new renter? Register first",
@@ -1719,6 +1721,7 @@
         "restoreOmitted": "Restore Omitted ({count})",
         "resetStandard": "Reset to Standard 18"
       },
+      "keyboardReorderHint": "Use the move up or move down buttons to reorder articles with the keyboard.",
       "validation": {
         "errorsTitle": "Please complete required fields before continuing:",
         "warningsTitle": "Recommended statutory clauses omitted ({count}):",
@@ -1726,12 +1729,15 @@
         "atLeastOneArticle": "The agreement must contain at least one article.",
         "missingTitle": "Article {number} is missing a title.",
         "emptyContent": "Article {number} has empty content.",
+        "missingRequiredInfo": "Missing required agreement information: {field}.",
+        "unresolvedPlaceholders": "Article {number} references unconfigured information ({placeholders}).",
         "recommendedClause": "Standard Article {number} ({title}) is a recommended statutory clause under Rwandan tenancy practice."
       },
       "articleCard": {
         "articleFallback": "Article {number}",
         "customBadge": "(custom)",
         "editedBadge": "(edited)",
+        "dragTitle": "Drag to reorder. Use the arrow buttons for keyboard reordering.",
         "moveUpAria": "Move article {number} up",
         "moveUpTitle": "Move up",
         "moveDownAria": "Move article {number} down",
@@ -1745,7 +1751,21 @@
         "contentLabel": "Content",
         "contentPlaceholder": "Enter agreement terms for this clause...",
         "resetWordingTitle": "Reset to canonical Rwandan standard text",
-        "resetWording": "Reset to standard wording"
+        "resetWording": "Reset to standard wording",
+        "dynamicFieldsHint": "Auto-filled tenancy fields: {fields}"
+      },
+      "placeholderWarning": {
+        "updateTitle": "Dynamic Fields Modified or Removed",
+        "deleteTitle": "Delete Article with Dynamic Fields?",
+        "updateDescription": "Article {number} ({title}) contains linked tenancy placeholders.",
+        "deleteDescription": "Article {number} ({title}) contains linked tenancy placeholders.",
+        "updateBody": "Your update removes or changes dynamic placeholders ({{...}}) that stay synchronized with your tenancy details. Approve to keep your manual wording, or decline to continue editing.",
+        "deleteBody": "Deleting this article removes dynamic placeholders ({{...}}) linked to your tenancy details from this contract. Approve to delete, or decline to keep the article.",
+        "affectedFieldsLabel": "Affected dynamic fields",
+        "untitledArticle": "Article {number}",
+        "decline": "Decline",
+        "approveUpdate": "Approve Update",
+        "approveDelete": "Approve Delete"
       },
       "metadata": {
         "title": "Tenancy Details",
@@ -1760,6 +1780,7 @@
         "commencement": "Commencement",
         "duration": "Duration",
         "monthsValue": "{count} Months",
+        "openEnded": "Open-ended",
         "modalTitle": "Tenancy Configuration",
         "modalDescription": "Agreement {ref}",
         "parties": "Parties",
@@ -1775,6 +1796,23 @@
         "advanceMonthsValue": "{count} Month(s) ({amount})",
         "totalInitialDue": "Total Initial Due",
         "financialsNote": "Note: Financial specifications are set during tenancy creation and cannot be modified inside the clause editor."
+      },
+      "reviewModal": {
+        "title": "Review Changes",
+        "description": "Review the pending changes to {ref} before saving this draft.",
+        "descriptionSend": "Review the pending changes to {ref} before sending it to the renter.",
+        "immutabilityNote": "Only this draft is updated. Signed versions remain immutable; later changes create a new version.",
+        "noChanges": "No clause or language changes since the last saved draft.",
+        "addedTitle": "Added articles ({count})",
+        "removedTitle": "Removed articles ({count})",
+        "editedTitle": "Edited articles ({count})",
+        "reordered": "Article order was changed.",
+        "languageChanged": "Contract language changed from {from} to {to}.",
+        "articleItem": "Article {number}: {title}",
+        "untitledArticle": "Untitled article",
+        "saveConfirm": "Save Draft",
+        "sendConfirm": "Send to Renter",
+        "cancel": "Keep Editing"
       },
       "addArticleModal": {
         "title": "Add Custom Article",
@@ -1885,9 +1923,25 @@
         "signSubmit": "Sign & Endorse Agreement",
         "renterSignedSuccess": "Agreement signed successfully as Renter!"
       },
+      "inlineEditor": {
+        "editingBadge": "Editing",
+        "clickToEditHint": "Click to edit",
+        "deleteArticle": "Delete",
+        "unsavedSwitchError": "Save or cancel your changes to this article before switching to another.",
+        "saveChanges": "Save Changes",
+        "cancelEdit": "Cancel"
+      },
       "sidebar": {
         "agreementStatus": "Agreement Status",
         "nextAction": "Next Action",
+        "editArticleButton": "Edit an Article",
+        "editArticlePrompt": "Which article number do you want to edit?",
+        "editArticleRange": "Enter a number between 1 and {max}.",
+        "editArticlePlaceholder": "e.g. 5",
+        "editArticleGo": "Edit",
+        "editArticleErrorEmpty": "Enter an article number to edit.",
+        "editArticleErrorInvalid": "Enter a valid whole article number.",
+        "editArticleErrorRange": "Article not found. Enter a number from {min} to {max}.",
         "awaitingLandlordDesc": "The renter has signed. Your digital endorsement is required to finalize and execute this contract.",
         "signAgreementNow": "Sign Agreement Now",
         "changesRequestedDesc": "The renter proposed changes to <strong>{count} clause(s)</strong>. Review their notes and update the clauses.",
@@ -1951,6 +2005,7 @@
       "languageSwitched": "Agreement language switched to {language}.",
       "validationErrorSave": "Please address validation errors before saving.",
       "draftSaved": "Agreement draft saved.",
+      "signedVersionLocked": "Signed agreements cannot be edited. Create a new version to make changes.",
       "validationErrorSend": "Resolve validation issues before sending the agreement.",
       "sentToRenter": "Agreement sent to {name} for digital review.",
       "validationErrorPreview": "Please resolve validation errors before previewing.",

@@ -1,5 +1,5 @@
 import { Agreement } from "@/types/agreement.types";
-import { generateStandardArticles } from "./agreement-templates";
+import { generateConditionalStandardArticles } from "@/utils/agreement-utils";
 
 export const mockAgreements: Agreement[] = [
   {
@@ -37,6 +37,9 @@ export const mockAgreements: Agreement[] = [
       totalInitialAmountRwf: 615000,
       currency: "RWF",
     },
+    utilities: {
+      arrangement: "renter_pays_direct",
+    },
     tenancyStartDate: "2026-10-10",
     tenancyEndDate: "2027-10-09",
     tenancyDurationMonths: 12,
@@ -45,7 +48,21 @@ export const mockAgreements: Agreement[] = [
     version: 1,
     createdAt: "2026-10-01T08:30:00Z",
     updatedAt: "2026-10-08T14:22:00Z",
-    articles: generateStandardArticles("en"),
+    articles: generateConditionalStandardArticles("en", {
+      financials: {
+        monthlyRentRwf: 200000,
+        paymentDueDay: 5,
+        advanceMonths: 2,
+        totalAdvanceRwf: 400000,
+        securityDepositRwf: 200000,
+        otherChargesRwf: 15000,
+        totalInitialAmountRwf: 615000,
+        currency: "RWF",
+      },
+      utilities: { arrangement: "renter_pays_direct" },
+      tenancyEndDate: "2027-10-09",
+      tenancyDurationMonths: 12,
+    }),
     renterSignature: {
       signedBy: "Divine Uwase",
       nationalId: "1199670054321098",
@@ -94,6 +111,9 @@ export const mockAgreements: Agreement[] = [
       totalInitialAmountRwf: 300000,
       currency: "RWF",
     },
+    utilities: {
+      arrangement: "renter_pays_direct",
+    },
     tenancyStartDate: "2026-11-01",
     tenancyDurationMonths: 12,
     language: "rw",
@@ -101,7 +121,19 @@ export const mockAgreements: Agreement[] = [
     version: 1,
     createdAt: "2026-10-24T09:00:00Z",
     updatedAt: "2026-10-28T16:45:00Z",
-    articles: generateStandardArticles("rw"),
+    articles: generateConditionalStandardArticles("rw", {
+      financials: {
+        monthlyRentRwf: 150000,
+        paymentDueDay: 1,
+        advanceMonths: 1,
+        totalAdvanceRwf: 150000,
+        securityDepositRwf: 150000,
+        totalInitialAmountRwf: 300000,
+        currency: "RWF",
+      },
+      utilities: { arrangement: "renter_pays_direct" },
+      tenancyDurationMonths: 12,
+    }),
     renterSignature: {
       signedBy: "Jean Claude",
       nationalId: "1199280019876543",
@@ -143,6 +175,9 @@ export const mockAgreements: Agreement[] = [
       totalInitialAmountRwf: 240000,
       currency: "RWF",
     },
+    utilities: {
+      arrangement: "renter_pays_direct",
+    },
     tenancyStartDate: "2026-11-15",
     tenancyDurationMonths: 6,
     language: "en",
@@ -150,7 +185,19 @@ export const mockAgreements: Agreement[] = [
     version: 1,
     createdAt: "2026-10-29T10:00:00Z",
     updatedAt: "2026-11-02T13:10:00Z",
-    articles: generateStandardArticles("en"),
+    articles: generateConditionalStandardArticles("en", {
+      financials: {
+        monthlyRentRwf: 120000,
+        paymentDueDay: 5,
+        advanceMonths: 1,
+        totalAdvanceRwf: 120000,
+        securityDepositRwf: 120000,
+        totalInitialAmountRwf: 240000,
+        currency: "RWF",
+      },
+      utilities: { arrangement: "renter_pays_direct" },
+      tenancyDurationMonths: 6,
+    }),
     changeRequests: [
       {
         id: "cr-1",
@@ -211,6 +258,11 @@ export const mockAgreements: Agreement[] = [
       totalInitialAmountRwf: 1400000,
       currency: "RWF",
     },
+    utilities: {
+      arrangement: "shared_contribution",
+      monthlyContributionRwf: 25000,
+      includesWater: true,
+    },
     tenancyStartDate: "2026-12-01",
     tenancyDurationMonths: 12,
     language: "en",
@@ -218,7 +270,23 @@ export const mockAgreements: Agreement[] = [
     version: 1,
     createdAt: "2026-11-05T15:00:00Z",
     updatedAt: "2026-11-06T09:30:00Z",
-    articles: generateStandardArticles("en"),
+    articles: generateConditionalStandardArticles("en", {
+      financials: {
+        monthlyRentRwf: 350000,
+        paymentDueDay: 1,
+        advanceMonths: 3,
+        totalAdvanceRwf: 1050000,
+        securityDepositRwf: 350000,
+        totalInitialAmountRwf: 1400000,
+        currency: "RWF",
+      },
+      utilities: {
+        arrangement: "shared_contribution",
+        monthlyContributionRwf: 25000,
+        includesWater: true,
+      },
+      tenancyDurationMonths: 12,
+    }),
   },
   {
     id: "agr-005",
@@ -253,6 +321,9 @@ export const mockAgreements: Agreement[] = [
       totalInitialAmountRwf: 260000,
       currency: "RWF",
     },
+    utilities: {
+      arrangement: "renter_pays_direct",
+    },
     tenancyStartDate: "2026-12-01",
     tenancyDurationMonths: 12,
     language: "en",
@@ -260,6 +331,18 @@ export const mockAgreements: Agreement[] = [
     version: 1,
     createdAt: "2026-11-09T14:00:00Z",
     updatedAt: "2026-11-09T14:20:00Z",
-    articles: generateStandardArticles("en"),
+    articles: generateConditionalStandardArticles("en", {
+      financials: {
+        monthlyRentRwf: 130000,
+        paymentDueDay: 5,
+        advanceMonths: 1,
+        totalAdvanceRwf: 130000,
+        securityDepositRwf: 130000,
+        totalInitialAmountRwf: 260000,
+        currency: "RWF",
+      },
+      utilities: { arrangement: "renter_pays_direct" },
+      tenancyDurationMonths: 12,
+    }),
   },
 ];

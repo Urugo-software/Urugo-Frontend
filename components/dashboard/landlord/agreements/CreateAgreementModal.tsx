@@ -7,16 +7,19 @@ import toast from "react-hot-toast";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { ModalDialog } from "@/components/shared/ModalDialog";
-import { generateStandardArticles } from "@/data/agreement-templates";
 import { useLandlordProperties } from "@/store/landlord-properties.store";
 import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
 import type { Agreement, AgreementLanguage } from "@/types/agreement.types";
+import {
+  generateConditionalStandardArticles,
+  parseOptionalDurationMonths,
+} from "@/utils/agreement-utils";
 import { createSafeId } from "@/utils/format";
 
 interface CreateAgreementFormValues {
   renterId: string;
   language: AgreementLanguage;
-  durationMonths: number;
+  durationMonths?: number;
   advanceMonths: number;
   paymentDueDay: number;
 }
@@ -68,14 +71,29 @@ export function CreateAgreementModal({
     const id = createSafeId("agr");
     const refSuffix = id.slice(-4).toUpperCase();
     const monthlyRent = renter.monthlyRentRwf;
-    const deposit = renter.securityDepositRwf ?? monthlyRent;
+    const deposit =
+      typeof renter.securityDepositRwf === "number" &&
+      renter.securityDepositRwf > 0
+        ? renter.securityDepositRwf
+        : 0;
     const totalAdvance = monthlyRent * Number(values.advanceMonths);
+    const durationMonths = parseOptionalDurationMonths(values.durationMonths);
     const propertyTypeLabel =
       property?.type === "HOUSE"
         ? "Residential House"
         : property?.type === "COMMERCIAL"
           ? "Commercial Property"
           : "Residential Apartment";
+
+    const agreementFinancials = {
+      monthlyRentRwf: monthlyRent,
+      paymentDueDay: Number(values.paymentDueDay),
+      advanceMonths: Number(values.advanceMonths),
+      totalAdvanceRwf: totalAdvance,
+      securityDepositRwf: deposit,
+      totalInitialAmountRwf: totalAdvance + deposit,
+      currency: "RWF" as const,
+    };
 
     const newAgreement: Agreement = {
       id,
@@ -101,17 +119,11 @@ export function CreateAgreementModal({
         district: property?.location?.split(",")[0]?.trim() || "Gasabo",
         propertyType: propertyTypeLabel,
       },
-      financials: {
-        monthlyRentRwf: monthlyRent,
-        paymentDueDay: Number(values.paymentDueDay),
-        advanceMonths: Number(values.advanceMonths),
-        totalAdvanceRwf: totalAdvance,
-        securityDepositRwf: deposit,
-        totalInitialAmountRwf: totalAdvance + deposit,
-        currency: "RWF",
-      },
+      financials: agreementFinancials,
       tenancyStartDate: now.toISOString().slice(0, 10),
-      tenancyDurationMonths: Number(values.durationMonths),
+      ...(durationMonths !== undefined
+        ? { tenancyDurationMonths: durationMonths }
+        : {}),
       commencementType: "fixed_date",
       commencementStatus: "confirmed",
       language: values.language,
@@ -119,7 +131,12 @@ export function CreateAgreementModal({
       version: 1,
       createdAt: now.toISOString(),
       updatedAt: now.toISOString(),
-      articles: generateStandardArticles(values.language),
+      articles: generateConditionalStandardArticles(values.language, {
+        financials: agreementFinancials,
+        ...(durationMonths !== undefined
+          ? { tenancyDurationMonths: durationMonths }
+          : {}),
+      }),
     };
 
     upsertAgreement(newAgreement);
@@ -215,13 +232,37 @@ export function CreateAgreementModal({
                 type="number"
                 min={1}
                 max={60}
+                aria-invalid={Boolean(errors.durationMonths)}
+                aria-describedby={
+                  errors.durationMonths
+                    ? "agreement-duration-hint agreement-duration-error"
+                    : "agreement-duration-hint"
+                }
                 {...register("durationMonths", {
-                  required: true,
-                  valueAsNumber: true,
-                  min: 1,
+                  setValueAs: parseOptionalDurationMonths,
+                  validate: (value) =>
+                    value === undefined ||
+                    (Number.isInteger(value) &&
+                      value >= 1 &&
+                      value <= 60) ||
+                    t("durationRangeError"),
                 })}
                 className="h-10 w-full border border-line bg-white px-3 text-sm text-ink focus:border-ink focus:outline-none"
               />
+              <p
+                id="agreement-duration-hint"
+                className="mt-1 text-[12px] text-faint"
+              >
+                {t("durationOptionalHint")}
+              </p>
+              {errors.durationMonths && (
+                <p
+                  id="agreement-duration-error"
+                  className="mt-1 text-xs text-red-600"
+                >
+                  {errors.durationMonths.message}
+                </p>
+              )}
             </div>
 
             <div>

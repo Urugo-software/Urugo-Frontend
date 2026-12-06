@@ -1,18 +1,23 @@
 "use client";
 
 import { AgreementArticle } from "@/types/agreement.types";
-import { DocumentArticleItem } from "./DocumentArticleItem";
+import {
+  DocumentArticleItem,
+  type InlineArticleEditorControl,
+} from "./DocumentArticleItem";
 
 interface Props {
   articles: AgreementArticle[];
   variables: Record<string, string | number | undefined>;
   isKinyarwanda: boolean;
+  inlineEditor?: InlineArticleEditorControl;
 }
 
 export function DocumentArticlesSection({
   articles,
   variables,
   isKinyarwanda,
+  inlineEditor,
 }: Props) {
   return (
     <section className="mb-8 space-y-4 text-[12.5px]">
@@ -36,6 +41,7 @@ export function DocumentArticlesSection({
             article={art}
             variables={variables}
             isKinyarwanda={isKinyarwanda}
+            inlineEditor={inlineEditor}
           />
         ))}
       </div>

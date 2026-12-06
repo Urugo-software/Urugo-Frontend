@@ -17,6 +17,7 @@ import { AgreementStatus } from "@/types/agreement.types";
 interface Props {
   agreementId: string;
   status: AgreementStatus;
+  onOpenArticlePicker?: () => void;
   onOpenLandlordSign?: () => void;
   onSendDraft?: () => void;
   onCancelAgreement?: () => void;
@@ -27,6 +28,7 @@ interface Props {
 export function PreviewActionButtons({
   agreementId,
   status,
+  onOpenArticlePicker,
   onOpenLandlordSign,
   onSendDraft,
   onCancelAgreement,
@@ -34,6 +36,7 @@ export function PreviewActionButtons({
   onOpenRenterSimulator,
 }: Props) {
   const t = useTranslations("landlord.agreements.preview.actions");
+  const tSidebar = useTranslations("landlord.agreements.preview.sidebar");
   const tEditor = useTranslations("landlord.agreements.editor");
   const tCommon = useTranslations("common");
   const isDraft = status === "Draft" || status === "Ready for Review";
@@ -77,19 +80,29 @@ export function PreviewActionButtons({
         </Button>
       )}
 
-      {isEditable && (
-        <Link
-          href={`/landlord/agreements/${agreementId}/edit`}
-          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-none bg-ink px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-black"
-        >
-          <FileEdit className="size-3.5" />
-          <span>
-            {status === "Changes Requested"
-              ? t("reviseClauses")
-              : t("editClauses")}
-          </span>
-        </Link>
-      )}
+      {isEditable &&
+        (onOpenArticlePicker ? (
+          <Button
+            type="button"
+            onClick={onOpenArticlePicker}
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-none bg-ink px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-black"
+          >
+            <FileEdit className="size-3.5" />
+            <span>{tSidebar("editArticleButton")}</span>
+          </Button>
+        ) : (
+          <Link
+            href={`/landlord/agreements/${agreementId}/edit`}
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-none bg-ink px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-black"
+          >
+            <FileEdit className="size-3.5" />
+            <span>
+              {status === "Changes Requested"
+                ? t("reviseClauses")
+                : t("editClauses")}
+            </span>
+          </Link>
+        ))}
 
       {status === "Signed" && onCreateRenewalDraft && (
         <Button

@@ -1,12 +1,19 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { AlertTriangle, ArrowLeft, FileText, Printer, Send } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { CANONICAL_18_ARTICLES } from "@/data/agreement-templates";
+import {
+  findUnresolvedPlaceholders,
+  getAgreementVariables,
+  getApplicableStandardDefinitions,
+  getMissingRequiredAgreementFields,
+  resolveAgreementArticles,
+} from "@/utils/agreement-utils";
 import type { AppLocale } from "@/i18n/config";
 import { Agreement } from "@/types/agreement.types";
 import { useAgreementEditor } from "@/hooks/useAgreementEditor";
+import { useInlineArticleEditor } from "@/hooks/useInlineArticleEditor";
 import { Button } from "@/components/ui/button";
 import { EmptyStateBox } from "@/components/shared/EmptyStateBox";
 import { ModalDialog } from "@/components/shared/ModalDialog";
@@ -22,6 +29,8 @@ import { AddArticleModal } from "./AddArticleModal";
 import { RestoreArticlesModal } from "./RestoreArticlesModal";
 import { EditorResetConfirmModal } from "./EditorResetConfirmModal";
 import { SelectTemplateModal } from "./SelectTemplateModal";
+import { AgreementChangeReviewModal } from "./AgreementChangeReviewModal";
+import { PlaceholderWarningModal } from "./PlaceholderWarningModal";
 
 interface Props {
   initialAgreement: Agreement;
@@ -49,6 +58,11 @@ export function AgreementEditor({
     hasUnsavedChanges,
     expandedArticleId,
     deletedStandardDefs,
+    articleChanges,
+    savedLanguage,
+    hasReviewLanguageChange,
+    isReviewOpen,
+    reviewAction,
     showValidation,
     isAddModalOpen,
     isRestoreModalOpen,
@@ -67,11 +81,23 @@ export function AgreementEditor({
     confirmLanguageSwitch,
     cancelNavigateAway,
     confirmNavigateAway,
+    draggedArticleId,
+    draggedArticleIndex,
+    dragOverArticleId,
+    handleArticleDragStart,
+    handleArticleDragOver,
+    handleArticleDragLeave,
+    handleArticleDrop,
+    handleArticleDragEnd,
     handleToggleExpand,
     handleUpdateArticle,
     handleMoveUp,
     handleMoveDown,
     handleDeleteArticle,
+    commitDeleteArticle,
+    placeholderWarning,
+    handleApprovePlaceholderWarning,
+    handleDeclinePlaceholderWarning,
     handleAddCustomArticle,
     handleRestoreStandardArticle,
     handleRestoreAll,
@@ -81,6 +107,8 @@ export function AgreementEditor({
     handleLanguageToggle,
     handleSaveDraft,
     handleSendToRenter,
+    handleConfirmReview,
+    handleCancelReview,
     handleNavigateAway,
   } = useAgreementEditor(initialAgreement, {
     onSend: onConfirmAgreement,
@@ -91,6 +119,11 @@ export function AgreementEditor({
   const localizedValidation = useMemo(() => {
     const errors: string[] = [];
     const warnings: string[] = [];
+    const variables = getAgreementVariables(agreement, language);
+
+    getMissingRequiredAgreementFields(agreement).forEach((field) => {
+      errors.push(t("validation.missingRequiredInfo", { field }));
+    });
 
     if (articles.length === 0) {
       errors.push(t("validation.atLeastOneArticle"));
@@ -103,33 +136,107 @@ export function AgreementEditor({
       if (!art.content.trim()) {
         errors.push(t("validation.emptyContent", { number: art.number }));
       }
-    });
-
-    const presentStandardNums = new Set(
-      articles.map((a) => a.standardNumber).filter(Boolean),
-    );
-    CANONICAL_18_ARTICLES.filter((d) => d.isMandatory).forEach((def) => {
-      if (!presentStandardNums.has(def.standardNumber)) {
-        const title = locale === "rw" ? def.titleRw : def.titleEn;
-        warnings.push(
-          t("validation.recommendedClause", {
-            number: def.standardNumber,
-            title,
+      const unresolved = Array.from(
+        new Set([
+          ...findUnresolvedPlaceholders(art.title, variables),
+          ...findUnresolvedPlaceholders(art.content, variables),
+        ]),
+      );
+      if (unresolved.length > 0) {
+        errors.push(
+          t("validation.unresolvedPlaceholders", {
+            number: art.number,
+            placeholders: unresolved.join(", "),
           }),
         );
       }
     });
 
-    return { errors, warnings };
-  }, [articles, locale, t]);
+    const presentStandardNums = new Set(
+      articles.map((a) => a.standardNumber).filter(Boolean),
+    );
+    getApplicableStandardDefinitions(agreement)
+      .filter((d) => d.isMandatory)
+      .forEach((def) => {
+        if (!presentStandardNums.has(def.standardNumber)) {
+          const title = locale === "rw" ? def.titleRw : def.titleEn;
+          warnings.push(
+            t("validation.recommendedClause", {
+              number: def.standardNumber,
+              title,
+            }),
+          );
+        }
+      });
 
-  const previewWorkingAgreement: Agreement = {
-    ...agreement,
-    articles,
-    language,
-  };
+    return { errors, warnings };
+  }, [agreement, articles, language, locale, t]);
+
+  const previewWorkingAgreement = useMemo<Agreement>(
+    () => ({
+      ...agreement,
+      articles,
+      language,
+    }),
+    [agreement, articles, language],
+  );
+  const previewVisibleArticles = useMemo(
+    () => resolveAgreementArticles(previewWorkingAgreement, articles),
+    [previewWorkingAgreement, articles],
+  );
+
+  const handleSaveInlineFromPreview = useCallback(
+    ({
+      articleId,
+      updates,
+    }: {
+      articleId: string;
+      updates: { title: string; content: string };
+    }) => {
+      handleUpdateArticle(articleId, updates);
+    },
+    [handleUpdateArticle],
+  );
+
+  const handleDeleteInlineFromPreview = useCallback(
+    ({ articleId }: { articleId: string }) => {
+      commitDeleteArticle(articleId);
+    },
+    [commitDeleteArticle],
+  );
+
+  const {
+    isArticlePickerOpen: isPreviewPickerOpen,
+    setIsArticlePickerOpen: setIsPreviewPickerOpen,
+    inlineEditor: previewInlineEditor,
+    placeholderWarning: previewPlaceholderWarning,
+    handleApprovePlaceholderWarning: handleApprovePreviewPlaceholderWarning,
+    handleDeclinePlaceholderWarning: handleDeclinePreviewPlaceholderWarning,
+    handleSelectArticleToEdit: handleSelectPreviewArticleToEdit,
+  } = useInlineArticleEditor({
+    agreement: previewWorkingAgreement,
+    visibleArticles: previewVisibleArticles,
+    activeLanguage: language,
+    autoCloseOnSave: true,
+    onRequestSave: handleSaveInlineFromPreview,
+    onRequestDelete: handleDeleteInlineFromPreview,
+  });
 
   const pendingLangLabel = tLangs(pendingLanguage === "rw" ? "rw" : "en");
+
+  const reviewModal = (
+    <AgreementChangeReviewModal
+      isOpen={isReviewOpen}
+      referenceNumber={agreement.referenceNumber}
+      action={reviewAction ?? "save"}
+      changes={articleChanges}
+      languageChanged={hasReviewLanguageChange}
+      previousLanguage={savedLanguage}
+      currentLanguage={language}
+      onClose={handleCancelReview}
+      onConfirm={handleConfirmReview}
+    />
+  );
 
   if (isPreviewMode) {
     return (
@@ -210,17 +317,41 @@ export function AgreementEditor({
                   displayLanguage={language}
                   onLanguageChange={handleLanguageToggle}
                   hideToolbar
+                  inlineEditor={previewInlineEditor}
                 />
               </div>
 
               <div className="w-full shrink-0 lg:w-80 xl:w-96 print:hidden">
                 <div className="lg:sticky lg:top-4">
-                  <AgreementDetailsSidebar agreement={previewWorkingAgreement} />
+                  <AgreementDetailsSidebar
+                    agreement={previewWorkingAgreement}
+                    visibleArticles={previewVisibleArticles}
+                    isArticlePickerOpen={isPreviewPickerOpen}
+                    onArticlePickerOpenChange={setIsPreviewPickerOpen}
+                    onSelectArticleToEdit={handleSelectPreviewArticleToEdit}
+                    onSendDraft={handleSendToRenter}
+                  />
                 </div>
               </div>
             </div>
           </div>
         </div>
+
+        <PlaceholderWarningModal
+          warning={previewPlaceholderWarning ?? placeholderWarning}
+          onApprove={
+            previewPlaceholderWarning
+              ? handleApprovePreviewPlaceholderWarning
+              : handleApprovePlaceholderWarning
+          }
+          onDecline={
+            previewPlaceholderWarning
+              ? handleDeclinePreviewPlaceholderWarning
+              : handleDeclinePlaceholderWarning
+          }
+        />
+
+        {reviewModal}
       </div>
     );
   }
@@ -296,6 +427,10 @@ export function AgreementEditor({
             onOpenTemplateModal={() => setIsTemplateModalOpen(true)}
           />
 
+          {articles.length > 0 && (
+            <p className="sr-only">{t("keyboardReorderHint")}</p>
+          )}
+
           {articles.length === 0 ? (
             <EmptyStateBox
               icon={FileText}
@@ -336,6 +471,14 @@ export function AgreementEditor({
                   onMoveDown={handleMoveDown}
                   onDelete={handleDeleteArticle}
                   language={language}
+                  draggedArticleId={draggedArticleId}
+                  draggedArticleIndex={draggedArticleIndex}
+                  dragOverArticleId={dragOverArticleId}
+                  onArticleDragStart={handleArticleDragStart}
+                  onArticleDragOver={handleArticleDragOver}
+                  onArticleDragLeave={handleArticleDragLeave}
+                  onArticleDrop={handleArticleDrop}
+                  onArticleDragEnd={handleArticleDragEnd}
                 />
               ))}
             </div>
@@ -371,6 +514,14 @@ export function AgreementEditor({
             onSelectTemplate={handleSelectTemplate}
             onSelectStandard={handleSelectStandard}
           />
+
+          <PlaceholderWarningModal
+            warning={placeholderWarning}
+            onApprove={handleApprovePlaceholderWarning}
+            onDecline={handleDeclinePlaceholderWarning}
+          />
+
+          {reviewModal}
 
           <ModalDialog
             open={pendingLanguage !== null}

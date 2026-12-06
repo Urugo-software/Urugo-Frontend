@@ -1,97 +1,153 @@
-import {
+import type {
   Agreement,
   AgreementArticle,
   AgreementLanguage,
-} from "@/types/agreement.types";
+} from "../types/agreement.types";
 import {
   CANONICAL_18_ARTICLES,
-  StandardArticleDefinition,
   interpolateArticleText,
-} from "@/data/agreement-templates";
-import { getOrdinalSuffix } from "@/utils/rent-schedule-utils";
+} from "../data/agreement-templates";
+import type { StandardArticleDefinition } from "../data/agreement-templates";
+import {
+  getAgreementDurationVariables,
+  insertArticleAt,
+  renumberArticles,
+} from "./agreement-workflow";
+import {
+  buildAgreementVariablesFromContext,
+  detectRemovedPlaceholders,
+  extractPlaceholders,
+  findUnresolvedPlaceholders,
+  generateConditionalStandardArticlesFromCatalog,
+  getAgreementTerminationVariables,
+  getAgreementUtilityVariables,
+  getApplicableStandardDefinitionsFromCatalog,
+  getArticlePlaceholders,
+  getConfiguredUtilityContributionRwf,
+  getDeletedStandardArticlesFromCatalog,
+  getMissingRequiredAgreementFields,
+  getPlaceholderDisplayLabel,
+  hasConfiguredOtherCharges,
+  hasConfiguredSecurityDeposit,
+  hasConfiguredUtilities,
+  hasDefinedEndDate,
+  isFixedTermAgreement,
+  isStandardArticleApplicable,
+  resolveAgreementArticlesFromCatalog,
+  translateArticlesForDisplayFromCatalog,
+  validateAgreementForFinalizationFromCatalog,
+} from "./agreement-conditional-articles";
+import type {
+  AgreementConditionContext,
+  AgreementFinalizationValidation,
+} from "./agreement-conditional-articles";
 
-export function renumberArticles(articles: AgreementArticle[]): AgreementArticle[] {
-  return articles.map((art, idx) => ({
-    ...art,
-    number: idx + 1,
-  }));
+export {
+  createAgreementVersionDraft,
+  deleteArticle,
+  insertArticleAt,
+  isAgreementEditable,
+  isOpenEndedAgreement,
+  moveArticleDown,
+  moveArticleToIndex,
+  moveArticleUp,
+  parseOptionalDurationMonths,
+  selectVisibleArticleByNumber,
+  summarizeArticleChanges,
+  updateArticle,
+} from "./agreement-workflow";
+export type {
+  AgreementArticleChanges,
+  ArticleSelectionError,
+  ArticleSelectionResult,
+} from "./agreement-workflow";
+export {
+  detectRemovedPlaceholders,
+  extractPlaceholders,
+  findUnresolvedPlaceholders,
+  getAgreementTerminationVariables,
+  getAgreementUtilityVariables,
+  getArticlePlaceholders,
+  getConfiguredUtilityContributionRwf,
+  getMissingRequiredAgreementFields,
+  getPlaceholderDisplayLabel,
+  hasConfiguredOtherCharges,
+  hasConfiguredSecurityDeposit,
+  hasConfiguredUtilities,
+  hasDefinedEndDate,
+  isFixedTermAgreement,
+  isStandardArticleApplicable,
+  renumberArticles,
+};
+export type { AgreementConditionContext, AgreementFinalizationValidation };
+
+export function getApplicableStandardDefinitions(
+  context: AgreementConditionContext,
+): StandardArticleDefinition[] {
+  return getApplicableStandardDefinitionsFromCatalog(
+    context,
+    CANONICAL_18_ARTICLES,
+  );
 }
 
-export function moveArticleUp(
-  articles: AgreementArticle[],
-  index: number
+export function generateConditionalStandardArticles(
+  language: AgreementLanguage,
+  context: AgreementConditionContext,
 ): AgreementArticle[] {
-  if (index <= 0 || index >= articles.length) return articles;
-  const copy = [...articles];
-  const item = copy[index];
-  copy[index] = copy[index - 1];
-  copy[index - 1] = item;
-  return renumberArticles(copy);
+  return generateConditionalStandardArticlesFromCatalog(
+    language,
+    context,
+    CANONICAL_18_ARTICLES,
+  );
 }
 
-export function moveArticleDown(
-  articles: AgreementArticle[],
-  index: number
+export function resolveAgreementArticles(
+  context: AgreementConditionContext & {
+    articles?: AgreementArticle[];
+    language?: AgreementLanguage;
+  },
+  sourceArticles?: AgreementArticle[],
+  language?: AgreementLanguage,
 ): AgreementArticle[] {
-  if (index < 0 || index >= articles.length - 1) return articles;
-  const copy = [...articles];
-  const item = copy[index];
-  copy[index] = copy[index + 1];
-  copy[index + 1] = item;
-  return renumberArticles(copy);
+  return resolveAgreementArticlesFromCatalog(
+    context,
+    CANONICAL_18_ARTICLES,
+    sourceArticles,
+    language,
+  );
 }
 
-export function updateArticle(
-  articles: AgreementArticle[],
-  id: string,
-  updates: Partial<AgreementArticle>
-): AgreementArticle[] {
-  return articles.map((art) => (art.id === id ? { ...art, ...updates } : art));
-}
-
-export function deleteArticle(
-  articles: AgreementArticle[],
-  id: string
-): AgreementArticle[] {
-  const filtered = articles.filter((art) => art.id !== id);
-  return renumberArticles(filtered);
+export function validateAgreementForFinalization(
+  agreement: Agreement,
+  variables: Record<string, string | number | undefined>,
+  sourceArticles?: AgreementArticle[],
+): AgreementFinalizationValidation {
+  return validateAgreementForFinalizationFromCatalog(
+    agreement,
+    variables,
+    CANONICAL_18_ARTICLES,
+    sourceArticles,
+  );
 }
 
 export function getDeletedStandardArticles(
-  articles: AgreementArticle[]
-): StandardArticleDefinition[] {
-  const existingStandardNums = new Set(
-    articles
-      .map((a) => a.standardNumber)
-      .filter((n): n is number => typeof n === "number")
-  );
-
-  return CANONICAL_18_ARTICLES.filter(
-    (def) => !existingStandardNums.has(def.standardNumber)
-  );
-}
-
-export function insertArticleAt(
   articles: AgreementArticle[],
-  newArticle: AgreementArticle,
-  insertIndex?: number
-): AgreementArticle[] {
-  const index =
-    typeof insertIndex === "number"
-      ? Math.max(0, Math.min(articles.length, insertIndex))
-      : articles.length;
-  const copy = [...articles];
-  copy.splice(index, 0, newArticle);
-  return renumberArticles(copy);
+  context?: AgreementConditionContext,
+): StandardArticleDefinition[] {
+  return getDeletedStandardArticlesFromCatalog(
+    articles,
+    CANONICAL_18_ARTICLES,
+    context,
+  );
 }
 
 export function restoreStandardArticle(
   articles: AgreementArticle[],
   standardNumber: number,
-  language: AgreementLanguage
+  language: AgreementLanguage,
 ): AgreementArticle[] {
   const def = CANONICAL_18_ARTICLES.find(
-    (item) => item.standardNumber === standardNumber
+    (item) => item.standardNumber === standardNumber,
   );
   if (!def) return articles;
 
@@ -111,45 +167,41 @@ export function restoreStandardArticle(
 
   // Preserve custom article order: insert before the first standard clause with a higher standardNumber
   const insertAt = articles.findIndex(
-    (a) => typeof a.standardNumber === "number" && a.standardNumber > standardNumber
+    (a) =>
+      typeof a.standardNumber === "number" && a.standardNumber > standardNumber,
   );
 
   return insertArticleAt(
     articles,
     restored,
-    insertAt === -1 ? articles.length : insertAt
+    insertAt === -1 ? articles.length : insertAt,
   );
 }
 
 export function translateArticlesForDisplay(
   articles: AgreementArticle[],
   displayLanguage: AgreementLanguage,
-  sourceLanguage: AgreementLanguage
+  sourceLanguage: AgreementLanguage,
 ): AgreementArticle[] {
-  if (displayLanguage === sourceLanguage) return articles;
-
-  return articles.map((art) => {
-    if (art.isStandard && art.standardNumber) {
-      const def = CANONICAL_18_ARTICLES.find(
-        (d) => d.standardNumber === art.standardNumber
-      );
-      if (def) {
-        return {
-          ...art,
-          title: displayLanguage === "rw" ? def.titleRw : def.titleEn,
-          content: displayLanguage === "rw" ? def.contentRw : def.contentEn,
-        };
-      }
-    }
-    return art;
-  });
+  return translateArticlesForDisplayFromCatalog(
+    articles,
+    displayLanguage,
+    sourceLanguage,
+    CANONICAL_18_ARTICLES,
+  );
 }
 
 export function resetAllToStandardArticles(
-  language: AgreementLanguage
+  language: AgreementLanguage,
+  context?: AgreementConditionContext,
 ): AgreementArticle[] {
-  return CANONICAL_18_ARTICLES.map((item, index) => ({
-    id: `art-${index + 1}`,
+  if (context) {
+    return generateConditionalStandardArticles(language, context);
+  }
+  return CANONICAL_18_ARTICLES.filter(
+    (item) => item.standardNumber !== 19 && item.standardNumber !== 20,
+  ).map((item, index) => ({
+    id: `art-std-${item.standardNumber}`,
     number: index + 1,
     standardNumber: item.standardNumber,
     title: language === "rw" ? item.titleRw : item.titleEn,
@@ -159,11 +211,28 @@ export function resetAllToStandardArticles(
   }));
 }
 
-export function validateArticles(articles: AgreementArticle[]): {
+export function validateArticles(
+  articles: AgreementArticle[],
+  agreement?: Agreement,
+): {
   isValid: boolean;
   errors: string[];
   warnings: string[];
 } {
+  if (agreement) {
+    const variables = getAgreementVariables(agreement);
+    const result = validateAgreementForFinalization(
+      agreement,
+      variables,
+      articles,
+    );
+    return {
+      isValid: result.isValid,
+      errors: result.errors,
+      warnings: result.warnings,
+    };
+  }
+
   const errors: string[] = [];
   const warnings: string[] = [];
 
@@ -180,16 +249,17 @@ export function validateArticles(articles: AgreementArticle[]): {
     }
   });
 
-  // Check mandatory clauses
-  const mandatoryDefs = CANONICAL_18_ARTICLES.filter((d) => d.isMandatory);
+  const mandatoryDefs = CANONICAL_18_ARTICLES.filter(
+    (d) => d.isMandatory && d.standardNumber !== 19,
+  );
   const presentStandardNums = new Set(
-    articles.map((a) => a.standardNumber).filter(Boolean)
+    articles.map((a) => a.standardNumber).filter(Boolean),
   );
 
   mandatoryDefs.forEach((def) => {
     if (!presentStandardNums.has(def.standardNumber)) {
       warnings.push(
-        `Standard Article ${def.standardNumber} (${def.titleEn}) is a recommended statutory clause under Rwandan tenancy practice.`
+        `Standard Article ${def.standardNumber} (${def.titleEn}) is a recommended statutory clause under Rwandan tenancy practice.`,
       );
     }
   });
@@ -210,7 +280,10 @@ export function formatCurrencyRwf(amount: number): string {
   );
 }
 
-export function formatDate(dateStr: string, language: AgreementLanguage = "en"): string {
+export function formatDate(
+  dateStr: string,
+  language: AgreementLanguage = "en",
+): string {
   if (!dateStr || dateStr === "PENDING_FIRST_PAYMENT") {
     return language === "rw"
       ? "Gitegereje kwemezwa kw'ubwishyu bwa mbere bwa lwayi"
@@ -231,62 +304,27 @@ export function formatDate(dateStr: string, language: AgreementLanguage = "en"):
 
 export function getAgreementVariables(
   agreement: Agreement,
-  displayLanguage?: AgreementLanguage
+  displayLanguage?: AgreementLanguage,
 ): Record<string, string | number | undefined> {
   const lang = displayLanguage ?? agreement.language;
-  const dueDay = agreement.financials.paymentDueDay || 1;
-  const ordinal = `${dueDay}${getOrdinalSuffix(dueDay)}`;
-  const shorterMonthNote =
-    dueDay >= 29
-      ? lang === "rw"
-        ? " (cyangwa umunsi wa nyuma w'ukwezi kugufi)"
-        : " (or the final calendar day of shorter months)"
-      : "";
-
-  let commencementDisplay = "";
-  if (
-    agreement.commencementType === "first_payment_confirmation" &&
-    !agreement.firstPaymentConfirmedAt
-  ) {
-    commencementDisplay =
-      lang === "rw"
-        ? "itariki ubwishyu bwa mbere bwa lwayi buzaba bwemejweho"
-        : "the date the first rent payment is successfully confirmed";
-  } else {
-    commencementDisplay = formatDate(
-      agreement.firstPaymentConfirmedAt || agreement.tenancyStartDate,
-      lang,
-    );
-  }
-
-  return {
-    LANDLORD_NAME: agreement.landlord.name,
-    LANDLORD_PHONE: agreement.landlord.phone,
-    LANDLORD_ID: agreement.landlord.nationalId,
-    LANDLORD_EMAIL: agreement.landlord.email,
-    RENTER_NAME: agreement.renter.name,
-    RENTER_PHONE: agreement.renter.phone,
-    RENTER_ID: agreement.renter.nationalId,
-    RENTER_EMAIL: agreement.renter.email,
-    PROPERTY_NAME: agreement.property.name,
-    PROPERTY_ADDRESS: agreement.property.address,
-    UNIT_NUMBER: agreement.property.unitNumber,
-    MONTHLY_RENT: formatCurrencyRwf(agreement.financials.monthlyRentRwf).replace(" RWF", ""),
-    PAYMENT_DUE_DAY: dueDay,
-    PAYMENT_DUE_DAY_ORDINAL: ordinal,
-    SHORTER_MONTH_NOTE: shorterMonthNote,
-    SECURITY_DEPOSIT: formatCurrencyRwf(agreement.financials.securityDepositRwf).replace(" RWF", ""),
-    COMMENCEMENT_DATE: commencementDisplay,
-    DURATION_MONTHS: agreement.tenancyDurationMonths ?? 12,
-  };
+  const durationVariables = getAgreementDurationVariables(agreement, lang);
+  return buildAgreementVariablesFromContext(
+    agreement,
+    { ...durationVariables },
+    lang,
+  );
 }
 
 export function renderInterpolatedArticle(
   article: AgreementArticle,
-  variables: Record<string, string | number | undefined>
+  variables: Record<string, string | number | undefined>,
 ): { title: string; content: string } {
   return {
-    title: interpolateArticleText(article.title, variables),
-    content: interpolateArticleText(article.content, variables),
+    title: interpolateArticleText(article.title, variables, {
+      stripUnresolved: true,
+    }),
+    content: interpolateArticleText(article.content, variables, {
+      stripUnresolved: true,
+    }),
   };
 }
