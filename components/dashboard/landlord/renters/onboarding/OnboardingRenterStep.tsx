@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Info, MailCheck, Search, UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { RegistrationRequestStatusDto } from "@/api/registration.api";
+import type { RegistrationRequestStatusResponse } from "@/api/registration.api";
 import { Button } from "@/components/ui/button";
 import { useRenterRegistrationStep, type OnboardingRenterMethod } from "@/hooks/useRenterRegistrationStep";
 import { RenterInvitationFeedback } from "../invitation/RenterInvitationFeedback";
@@ -11,7 +11,7 @@ import { InvitationResumeBanner } from "./InvitationResumeBanner";
 
 interface OnboardingRenterStepProps {
   pendingRequestId: string | null;
-  invitationStatus?: RegistrationRequestStatusDto;
+  invitationStatus?: RegistrationRequestStatusResponse["data"];
   isCheckingInvitation: boolean;
   onRefreshInvitation: () => void;
   onDismissInvitation: () => void;

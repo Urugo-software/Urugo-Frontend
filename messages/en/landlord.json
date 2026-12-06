@@ -999,7 +999,9 @@
         "retry": "Retry",
         "renterName": "Full Name",
         "renterPhone": "Phone",
-        "renterEmail": "Email",
+        "renterEmail": "Email Status",
+        "verifiedYes": "Verified",
+        "verifiedNo": "Pending Verification",
         "clearTitle": "No Active Reported Obligations",
         "clearDesc": "This renter has no active visible rental-obligation reports. You can proceed to property and unit selection.",
         "backendEnforcementNote": "You may decline this tenancy setup now (your action only closes this workflow and does not deactivate the renter's account), or continue reviewing terms. Please note that Urugo enforces active restrictions when the lease is submitted.",
@@ -1552,7 +1554,7 @@
       "states": {
         "ACTIVE": "Active Report",
         "DISPUTED_SUSPENDED": "Disputed (7-Day Suspension)",
-        "DISPUTE_EXPIRED_ACTIVE": "Dispute Window Expired (Unresolved)",
+        "ACTIVE_DISPUTE_EXPIRED": "Dispute Window Expired (Unresolved)",
         "SETTLED": "Settled",
         "WITHDRAWN": "Withdrawn",
         "CLOSED": "Closed"

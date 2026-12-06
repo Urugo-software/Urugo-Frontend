@@ -209,7 +209,7 @@ export function getIssueStatusMeta(status: IssueStatus): IssueStatusMeta {
         label: "Active obligation",
         description: "Reported unpaid rental obligation active on Urugo.",
         tone: "danger",
-        isConfirmedObligation: true,
+        isConfirmedObligation: false,
       };
     case "Disputed":
       return {

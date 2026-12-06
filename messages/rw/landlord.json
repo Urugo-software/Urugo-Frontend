@@ -999,7 +999,9 @@
         "retry": "Ongera ugerageze",
         "renterName": "Amazina Yombi",
         "renterPhone": "Telefoni",
-        "renterEmail": "Imeri",
+        "renterEmail": "Imiterere ya Imeri",
+        "verifiedYes": "Yemejwe",
+        "verifiedNo": "Itegereje Kwemezwa",
         "clearTitle": "Nta Raporo z'Imyenda Zikora Zihari",
         "clearDesc": "Uyu mupangayi nta raporo ikora y'ubukode butishyuwe afite. Ushobora gukomeza guhitamo inzu.",
         "backendEnforcementNote": "Ushobora guhagarika iyi gahunda ubu (ntibihagarika konti y'umupangayi), cyangwa ugakomeza gusuzuma amabwiriza. Menya ko Urugo rushyira mu bikorwa inzitizi zikora igihe amasezerano yoherejwe.",
@@ -1552,7 +1554,7 @@
       "states": {
         "ACTIVE": "Raporo Ikora",
         "DISPUTED_SUSPENDED": "Yajuriwe (Yahagaritswe Iminsi 7)",
-        "DISPUTE_EXPIRED_ACTIVE": "Iminsi 7 Yarangiye (Bitarakemuka)",
+        "ACTIVE_DISPUTE_EXPIRED": "Iminsi 7 Yarangiye (Bitarakemuka)",
         "SETTLED": "Yishyuwe / Yakemutse",
         "WITHDRAWN": "Yakuweho",
         "CLOSED": "Yafunzwe"

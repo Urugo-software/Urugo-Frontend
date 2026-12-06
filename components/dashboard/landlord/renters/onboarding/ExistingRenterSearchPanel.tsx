@@ -48,9 +48,7 @@ export function ExistingRenterSearchPanel({ onSelectRenter }: ExistingRenterSear
             <li key={renter.id} className="flex flex-wrap items-center justify-between gap-3 bg-white p-4">
               <div className="min-w-0 space-y-0.5 text-xs">
                 <p className="font-bold text-ink">{renter.name}</p>
-                <p className="text-body">
-                  {renter.phone}{renter.email ? ` · ${renter.email}` : ""}
-                </p>
+                <p className="text-body">{renter.phone}</p>
               </div>
               <Button
                 type="button"

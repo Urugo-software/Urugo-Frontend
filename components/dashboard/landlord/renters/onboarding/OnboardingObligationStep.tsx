@@ -2,11 +2,11 @@ import { ArrowLeft, ArrowRight, CheckCircle2, ShieldAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import SectionLoading from "@/components/shared/SectionLoading";
 import { Button } from "@/components/ui/button";
-import type { LandlordRenterDetail } from "@/types/landlord-renter";
+import type { LandlordRenterView } from "@/types/landlord-renter";
 import { RenterObligationBanner } from "../RenterObligationBanner";
 
 interface OnboardingObligationStepProps {
-  renter?: LandlordRenterDetail;
+  renter?: LandlordRenterView;
   isLoading: boolean;
   isError: boolean;
   onRetry: () => void;
@@ -62,7 +62,7 @@ export function OnboardingObligationStep({
         </div>
         <div>
           <span className="block font-semibold uppercase text-faint">{t("renterEmail")}</span>
-          <p className="mt-1 font-semibold text-ink">{renter.email || "—"}</p>
+          <p className="mt-1 font-semibold text-ink">{renter.emailVerified ? t("verifiedYes") : t("verifiedNo")}</p>
         </div>
       </div>
 

@@ -20,6 +20,8 @@ import { RegistrationCooldownError } from "../utils/renter-invitation.ts";
 const apiSource = await readFile(new URL("../api/registration.api.ts", import.meta.url), "utf8");
 const activationSource = await readFile(new URL("../components/platform/auth/invitation/RenterInvitationActivation.tsx", import.meta.url), "utf8");
 const landlordSource = await readFile(new URL("../components/dashboard/landlord/renters/RenterRegistrationWizard.tsx", import.meta.url), "utf8");
+const renterStepSource = await readFile(new URL("../components/dashboard/landlord/renters/onboarding/OnboardingRenterStep.tsx", import.meta.url), "utf8");
+const renterStepHookSource = await readFile(new URL("../hooks/useRenterRegistrationStep.ts", import.meta.url), "utf8");
 const addRenterViewSource = await readFile(new URL("../components/dashboard/landlord/renters/AddRenterPageView.tsx", import.meta.url), "utf8");
 const invitationFieldsSource = await readFile(new URL("../components/dashboard/landlord/renters/invitation/RenterInvitationFormFields.tsx", import.meta.url), "utf8");
 const invitationFeedbackSource = await readFile(new URL("../components/dashboard/landlord/renters/invitation/RenterInvitationFeedback.tsx", import.meta.url), "utf8");
@@ -141,12 +143,14 @@ test("renter invitation activation translations have full English and Kinyarwand
 });
 
 test("landlord registration retries use method-scoped idempotency keys for unchanged identity and do not display capability", () => {
-  assert.match(landlordSource, /idempotencyKeyRef/);
-  assert.match(landlordSource, /`\$\{method\}:\$\{buildInvitationIdentitySignature\(identity\)\}`/);
-  assert.match(landlordSource, /crypto\.randomUUID\(\)/);
-  assert.match(landlordSource, /inFlightRef/);
-  assert.match(landlordSource, /disabled=\{isSubmitting\}/);
+  assert.match(renterStepHookSource, /idempotencyKeyRef/);
+  assert.match(renterStepHookSource, /`\$\{method\}:\$\{buildInvitationIdentitySignature\(identity\)\}`/);
+  assert.match(renterStepHookSource, /crypto\.randomUUID\(\)/);
+  assert.match(renterStepHookSource, /inFlightRef/);
+  assert.match(renterStepSource, /disabled=\{state\.isSubmitting\}/);
   assert.doesNotMatch(landlordSource, /capabilityToken|capability/);
+  assert.doesNotMatch(renterStepSource, /capabilityToken|capability/);
+  assert.doesNotMatch(renterStepHookSource, /capabilityToken|capability/);
   assert.doesNotMatch(invitationFeedbackSource, /capabilityToken|capability/);
 });
 
@@ -201,30 +205,32 @@ test("landlord renter invitation form validation and normalization match backend
   );
 });
 
-test("landlord Add Renter flow supports both invitation and manual backend methods without mock tenancy/unit/agreement/existing-renter logic", () => {
-  // No mock stores, fake units, agreements, or existing-renter linking remain
+test("landlord Add Renter flow supports invitation, manual, and real existing-renter onboarding without mock workspace logic", () => {
+  // No mock stores or fake units remain
   assert.doesNotMatch(addRenterViewSource, /useLandlordProperties|"use client"/);
   assert.doesNotMatch(
     landlordSource,
-    /useLandlordWorkspace|useLandlordProperties|useRenterWizard|useManualRenterRegistration|Step1TenancyConfig|Step3AgreementLanguage|AgreementEditor|Unit A-01|existingRenters|selectExistingRenter/,
+    /useLandlordWorkspace|useLandlordProperties|useRenterWizard|useManualRenterRegistration|Step1TenancyConfig|Step3AgreementLanguage|AgreementEditor|Unit A-01/,
   );
 
-  // Two-method switcher preserves invitation and manual registration options
+  // Method selector preserves invitation, manual, and existing renter options
   assert.match(methodSelectorSource, /"invitation"/);
   assert.match(methodSelectorSource, /"manual"/);
   assert.match(methodSelectorSource, /aria-pressed=\{method === "invitation"\}/);
   assert.match(methodSelectorSource, /aria-pressed=\{method === "manual"\}/);
-  assert.match(landlordSource, /RenterMethodSelector/);
-  assert.match(landlordSource, /useStartLandlordRenterInvitation/);
-  assert.match(landlordSource, /useRegisterLandlordRenterManually/);
+  assert.match(renterStepSource, /"invitation"/);
+  assert.match(renterStepSource, /"manual"/);
+  assert.match(renterStepSource, /"existing"/);
+  assert.match(renterStepHookSource, /useStartLandlordRenterInvitation/);
+  assert.match(renterStepHookSource, /useRegisterLandlordRenterManually/);
 
   // Manual registration invalidates landlord renter queries so Phase 1 list refreshes with real data
   assert.match(invitationHookSource, /invalidateQueries\(\{\s*queryKey:\s*landlordRenterKeys\.all\s*\}\)/);
 
   // Loading & disabled states are wired across form fields and submit button
   assert.match(invitationFieldsSource, /disabled=\{disabled\}/);
-  assert.match(landlordSource, /startInvitation\.isPending \|\| registerManually\.isPending/);
-  assert.match(landlordSource, /if \(inFlightRef\.current \|\| isSubmitting\) return/);
+  assert.match(renterStepHookSource, /startInvitation\.isPending \|\| registerManually\.isPending/);
+  assert.match(renterStepHookSource, /if \(inFlightRef\.current \|\| isSubmitting \|\| method === "existing"\) return/);
 
   // Service and feedback distinguish CREATED, IDEMPOTENT_REPLAY, DUPLICATE_REQUEST, IDENTITY_CONFLICT, and transport errors
   const typedError = new LandlordRenterInvitationError("DUPLICATE_REQUEST", "Duplicate", { status: 409 });

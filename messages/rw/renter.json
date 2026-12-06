@@ -412,7 +412,7 @@
       "states": {
         "ACTIVE": "Raporo Ikora",
         "DISPUTED_SUSPENDED": "Yajuriwe (Yahagaritswe Iminsi 7)",
-        "DISPUTE_EXPIRED_ACTIVE": "Iminsi 7 Yarangiye (Bitarakemuka)",
+        "ACTIVE_DISPUTE_EXPIRED": "Iminsi 7 Yarangiye (Bitarakemuka)",
         "SETTLED": "Yishyuwe / Yakemutse",
         "WITHDRAWN": "Yakuweho",
         "CLOSED": "Yafunzwe"
@@ -420,7 +420,7 @@
       "stateHints": {
         "ACTIVE": "Iyi raporo irakora kandi ibujije amasezerano mashya kuri Urugo kugeza ikemutse cyangwa ihagaritswe by'agateganyo binyuze mu bujurire bwawe bwa rimwe.",
         "DISPUTED_SUSPENDED": "Ubujurire bwawe bwa rimwe buhisha iyi raporo kandi bugahagarika inzitizi mu minsi 7 kugira ngo wowe na nyir'inzu mukemure ikibazo mu bwumvikane.",
-        "DISPUTE_EXPIRED_ACTIVE": "Iminsi 7 yo kujurira yarangiye nyir'inzu ataremeza ko byakemutse cyangwa ngo ayikureho, bityo raporo yasubiye kugaragara. Ibi ntibivuze icyemezo cy'amategeko.",
+        "ACTIVE_DISPUTE_EXPIRED": "Iminsi 7 yo kujurira yarangiye nyir'inzu ataremeza ko byakemutse cyangwa ngo ayikureho, bityo raporo yasubiye kugaragara. Ibi ntibivuze icyemezo cy'amategeko.",
         "SETTLED": "Nyir'inzu yemeje ko uyu mwenda wakemutse. Nta nzitizi igihari.",
         "WITHDRAWN": "Nyir'inzu yakuyeho iyi raporo. Nta nzitizi igihari.",
         "CLOSED": "Iyi raporo yafunzwe kandi ntigiteza inzitizi kuri konti yawe."

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import type { AppLocale } from "@/i18n/config";
 import { formatDateLocalized, formatRwfLocalized } from "@/i18n/formatting";
 import type { AgreementLanguage } from "@/types/agreement.types";
-import type { LandlordRenterDetail } from "@/types/landlord-renter";
+import type { LandlordRenterView } from "@/types/landlord-renter";
 import {
   computeEndDateFromDuration,
   type OnboardingPropertyItem,
@@ -13,7 +13,7 @@ import {
 } from "@/utils/tenancy-onboarding";
 
 interface OnboardingConfirmStepProps {
-  renter: LandlordRenterDetail;
+  renter: LandlordRenterView;
   property: OnboardingPropertyItem;
   unit: PropertyUnitDto | null;
   terms: OnboardingTermsDraft;

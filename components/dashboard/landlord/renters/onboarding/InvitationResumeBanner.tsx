@@ -1,11 +1,13 @@
 import { ArrowRight, CheckCircle2, Clock, RefreshCw, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { RegistrationRequestStatusDto } from "@/api/registration.api";
+import type { RegistrationRequestStatusResponse } from "@/api/registration.api";
 import { Button } from "@/components/ui/button";
+
+type RegistrationRequestStatusData = RegistrationRequestStatusResponse["data"];
 
 interface InvitationResumeBannerProps {
   requestId: string;
-  statusData?: RegistrationRequestStatusDto;
+  statusData?: RegistrationRequestStatusData;
   isFetching: boolean;
   onRefresh: () => void;
   onResume: (renterId: string) => void;

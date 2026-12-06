@@ -46,8 +46,8 @@ export function DisputeIssueModal({ report, onClose }: DisputeIssueModalProps) {
       await disputeMutation.mutateAsync({
         reportId: report.id,
         payload: {
-          reason: reason.trim(),
-          ...(evidence.urls.length > 0 ? { evidenceUrls: evidence.urls } : {}),
+          disputeReason: reason.trim(),
+          ...(evidence.urls.length > 0 ? { disputeEvidenceUrls: evidence.urls } : {}),
         },
       });
       toast.success(t("toastSuccess"));

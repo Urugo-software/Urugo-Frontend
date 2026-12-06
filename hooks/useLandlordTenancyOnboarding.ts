@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -47,7 +47,9 @@ export function useLandlordTenancyOnboarding() {
   const initialRenterId = searchParams.get("renterId")?.trim() || null;
   const [step, setStep] = useState<OnboardingStepId>(initialRenterId ? "obligation" : "renter");
   const [selectedRenterId, setSelectedRenterId] = useState<string | null>(initialRenterId);
-  const [invitationSession, setInvitationSession] = useState<PersistedInvitationSession | null>(null);
+  const [invitationSession, setInvitationSession] = useState<PersistedInvitationSession | null>(
+    () => loadPersistedInvitationSession(),
+  );
   const [selectedProperty, setSelectedProperty] = useState<OnboardingPropertyItem | null>(null);
   const [selectedUnit, setSelectedUnit] = useState<PropertyUnitDto | null>(null);
   const [terms, setTerms] = useState<OnboardingTermsDraft>(INITIAL_TERMS);
@@ -58,19 +60,17 @@ export function useLandlordTenancyOnboarding() {
 
   const idempotencyRef = useRef<{ signature: string; key: string } | null>(null);
 
-  useEffect(() => {
-    setInvitationSession(loadPersistedInvitationSession());
-  }, []);
-
-  const renterQuery = useLandlordRenter(selectedRenterId ?? "", Boolean(selectedRenterId));
+  const renterQuery = useLandlordRenter(selectedRenterId ?? "");
 
   const invitationStatusQuery = useQuery({
     queryKey: ["landlord-onboarding-invitation", invitationSession?.requestId],
-    queryFn: () => getRegistrationRequestStatusRequest(invitationSession!.requestId),
+    queryFn: async () => (await getRegistrationRequestStatusRequest(invitationSession!.requestId)).data.data,
     enabled: Boolean(invitationSession?.requestId) && step === "renter",
     refetchInterval: (query) => {
       const status = query.state.data?.status;
-      return status === "PENDING" ? 15_000 : false;
+      return status === "PENDING_EMAIL_VERIFICATION" || status === "PENDING_PASSWORD_SETUP" || status === "PENDING_CONSENT"
+        ? 15_000
+        : false;
     },
   });
 

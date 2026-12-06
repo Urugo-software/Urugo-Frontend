@@ -20,9 +20,9 @@ export function RenterRentalHistoryView() {
   const [page, setPage] = useState(1);
   const [disputeTarget, setDisputeTarget] = useState<RenterDebtReportDto | null>(null);
 
-  const query = useRenterDebtReports({ page, limit: 20 });
-  const reports = query.data?.reports ?? [];
-  const totalPages = query.data?.pagination.totalPages ?? 1;
+  const query = useRenterDebtReports({ page, pageSize: 20 });
+  const reports = query.data?.items ?? [];
+  const totalPages = query.data?.totalPages ?? 1;
 
   const activeRestrictingCount = reports.filter((r) => r.policy.isRestricting).length;
   const suspendedCount = reports.filter((r) => r.policy.disputeSuspended).length;
