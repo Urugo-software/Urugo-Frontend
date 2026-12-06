@@ -2,139 +2,91 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
-import { Upload } from "lucide-react";
+import type { RenterDebtReportDto } from "@/api/renter-history.api";
 import { ModalDialog } from "@/components/shared/ModalDialog";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import type { AppLocale } from "@/i18n/config";
 import { formatRwfLocalized } from "@/i18n/formatting";
-import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
-import { useRenterWorkspace } from "@/store/renter-workspace.store";
-import type { RentalIssue } from "@/types/landlord";
+import { useDisputeRenterDebtReport } from "@/hooks/query/renter-history.hooks";
+import { extractApiErrorMessage, parseEvidenceUrlLines } from "@/utils/rental-debt";
 
 interface DisputeIssueModalProps {
-  issue: RentalIssue | null;
+  report: RenterDebtReportDto | null;
   onClose: () => void;
 }
 
-interface DisputeValues {
-  explanation: string;
-}
-
-export function DisputeIssueModal({ issue, onClose }: DisputeIssueModalProps) {
-  const t = useTranslations("renter.rentalHistory.disputeModal");
-  const tWorkspace = useTranslations("renter.workspace");
+export function DisputeIssueModal({ report, onClose }: DisputeIssueModalProps) {
+  const t = useTranslations("renter.rentalHistory.live.disputeModal");
   const tActions = useTranslations("common.actions");
   const locale = useLocale() as AppLocale;
-  const submitIssueDispute = useLandlordWorkspace((s) => s.submitIssueDispute);
-  const addNotification = useRenterWorkspace((s) => s.addNotification);
-  const [evidenceName, setEvidenceName] = useState("");
+  const disputeMutation = useDisputeRenterDebtReport();
+  const [reason, setReason] = useState("");
+  const [evidenceText, setEvidenceText] = useState("");
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<DisputeValues>({
-    defaultValues: { explanation: issue?.renterResponse ?? "" },
-  });
+  if (!report) return null;
+  const formattedAmount = formatRwfLocalized(report.claimedAmount, locale);
 
-  if (!issue) return null;
-
-  const formattedAmount = formatRwfLocalized(issue.amountRwf, locale);
-
-  const onSubmit = (vals: DisputeValues) => {
-    submitIssueDispute(issue.id, vals.explanation, evidenceName || undefined);
-    addNotification({
-      title: t("notifTitle"),
-      message: t("notifMessage", {
-        title: issue.issueTitle,
-        amount: formattedAmount,
-      }),
-      date: tWorkspace("justNow"),
-      read: false,
-      category: "history",
-      href: "/renter/rental-history",
-      actionLabel: t("notifAction"),
-    });
-    toast.success(t("toastSuccess"));
-    reset();
-    setEvidenceName("");
-    onClose();
-  };
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!report) return;
+    setErrorMsg(null);
+    if (reason.trim().length < 5) {
+      setErrorMsg(t("reasonError"));
+      return;
+    }
+    const evidence = parseEvidenceUrlLines(evidenceText);
+    if (!evidence.valid) {
+      setErrorMsg(t("evidenceError"));
+      return;
+    }
+    try {
+      await disputeMutation.mutateAsync({
+        reportId: report.id,
+        payload: {
+          reason: reason.trim(),
+          ...(evidence.urls.length > 0 ? { evidenceUrls: evidence.urls } : {}),
+        },
+      });
+      toast.success(t("toastSuccess"));
+      setReason("");
+      setEvidenceText("");
+      onClose();
+    } catch (error) {
+      toast.error(extractApiErrorMessage(error, t("submitError")));
+    }
+  }
 
   return (
     <ModalDialog
       open
       onClose={onClose}
       title={t("title")}
-      description={`${issue.issueTitle} · ${formattedAmount}`}
+      description={`${report.lease.property.title} · ${formattedAmount}`}
       footer={
         <>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onClose}
-            className="cursor-pointer rounded-none"
-          >
-            {tActions("cancel")}
-          </Button>
-          <Button
-            type="submit"
-            form="renter-dispute-form"
-            className="cursor-pointer rounded-none"
-          >
-            {t("submitButton")}
+          <Button type="button" variant="outline" onClick={onClose} className="cursor-pointer rounded-none">{tActions("cancel")}</Button>
+          <Button type="submit" form="renter-dispute-form" disabled={disputeMutation.isPending} className="cursor-pointer rounded-none bg-ink text-white hover:bg-black">
+            {disputeMutation.isPending ? t("submitting") : t("submitButton")}
           </Button>
         </>
       }
     >
-      <form
-        id="renter-dispute-form"
-        noValidate
-        onSubmit={handleSubmit(onSubmit)}
-        className="space-y-4"
-      >
-        <p className="border-l-2 border-amber-500 bg-amber-50/60 px-3 py-2 text-xs text-body">
+      <form id="renter-dispute-form" noValidate onSubmit={(e) => void handleSubmit(e)} className="space-y-4 text-xs">
+        <p className="border-l-2 border-amber-500 bg-amber-50/60 px-3 py-2 text-xs leading-relaxed text-body">
           {t("infoNotice")}
         </p>
-
         <Field>
-          <FieldLabel htmlFor="dispute-explanation">
-            {t("explanationLabel")}
-          </FieldLabel>
-          <textarea
-            id="dispute-explanation"
-            rows={4}
-            placeholder={t("explanationPlaceholder")}
-            className="w-full rounded-none border border-input bg-white p-3 text-sm"
-            {...register("explanation", {
-              validate: (v) =>
-                v.trim().length >= 12 || t("explanationError"),
-            })}
-          />
-          <FieldError>{errors.explanation?.message}</FieldError>
+          <FieldLabel htmlFor="dispute-reason">{t("reasonLabel")}</FieldLabel>
+          <textarea id="dispute-reason" rows={4} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("reasonPlaceholder")} className="w-full rounded-none border border-input bg-white p-3 text-sm" />
         </Field>
-
-        <div className="space-y-2">
-          <span className="block text-xs font-semibold text-ink">
-            {t("proofLabel")}
-          </span>
-          <label className="flex cursor-pointer items-center justify-between border border-dashed border-line bg-surface/50 px-3.5 py-3 text-xs text-body hover:bg-surface">
-            <span className="inline-flex items-center gap-2 truncate">
-              <Upload aria-hidden="true" className="size-4 text-brand-blue" />
-              {evidenceName || t("attachPrompt")}
-            </span>
-            <input
-              type="file"
-              accept="image/*,.pdf"
-              className="sr-only"
-              onChange={(e) => setEvidenceName(e.target.files?.[0]?.name ?? "")}
-            />
-          </label>
-        </div>
+        <Field>
+          <FieldLabel htmlFor="dispute-evidence">{t("evidenceLabel")}</FieldLabel>
+          <textarea id="dispute-evidence" rows={2} value={evidenceText} onChange={(e) => setEvidenceText(e.target.value)} placeholder="https://..." className="w-full rounded-none border border-input bg-white p-2.5 font-mono text-xs" />
+        </Field>
+        {errorMsg && <FieldError>{errorMsg}</FieldError>}
       </form>
     </ModalDialog>
   );

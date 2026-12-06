@@ -377,6 +377,75 @@
       "notifMessage": "Settlement of {amount} recorded via {method} (Ref: {reference}).",
       "notifAction": "View History",
       "toastSuccess": "Settlement recorded (preview). Case marked Resolved."
+    },
+    "live": {
+      "title": "Rental-Obligation History",
+      "subtitle": "Review any rental-obligation reports filed on your tenancies, their restriction status, and your one-time 7-day dispute window.",
+      "loading": "Loading your rental-obligation history...",
+      "loadError": "Could not load your rental-obligation reports.",
+      "retry": "Retry",
+      "emptyTitle": "No rental-obligation reports",
+      "emptyDescription": "You currently have no reported unpaid rental obligations in this category.",
+      "pageLabel": "Page {page} of {total}",
+      "prevPage": "Previous",
+      "nextPage": "Next",
+      "stats": {
+        "activeRestrictions": "Active Restrictions",
+        "activeRestrictionsHint": "Reports currently restricting new Urugo tenancies.",
+        "suspended": "In 7-Day Dispute Window",
+        "suspendedHint": "Temporarily hidden while you resolve privately with the landlord.",
+        "resolved": "Settled or Withdrawn",
+        "resolvedHint": "Closed reports that no longer restrict your account."
+      },
+      "tabs": {
+        "ariaLabel": "Filter rental-obligation reports",
+        "all": "All Reports",
+        "active": "Active Restrictions",
+        "disputed": "Disputed (7-Day Hold)",
+        "resolved": "Settled / Withdrawn"
+      },
+      "restriction": {
+        "active": "Restricting new tenancies",
+        "suspended": "Temporarily hidden (7-day window)",
+        "cleared": "Restriction cleared"
+      },
+      "states": {
+        "ACTIVE": "Active Report",
+        "DISPUTED_SUSPENDED": "Disputed (7-Day Suspension)",
+        "DISPUTE_EXPIRED_ACTIVE": "Dispute Window Expired (Unresolved)",
+        "SETTLED": "Settled",
+        "WITHDRAWN": "Withdrawn",
+        "CLOSED": "Closed"
+      },
+      "stateHints": {
+        "ACTIVE": "This report is currently active and restricts new tenancies on Urugo until resolved or temporarily suspended via your one-time dispute.",
+        "DISPUTED_SUSPENDED": "Your one-time dispute temporarily hides this report and pauses restrictions for 7 days so you and the landlord can resolve the matter privately.",
+        "DISPUTE_EXPIRED_ACTIVE": "The 7-day dispute window has elapsed without a settlement or withdrawal from the landlord, so the report has returned to active visibility. This does not imply legal adjudication.",
+        "SETTLED": "The landlord marked this obligation as settled. No restriction applies.",
+        "WITHDRAWN": "The landlord withdrew this report. No restriction applies.",
+        "CLOSED": "This report is closed and no longer restricts your account."
+      },
+      "card": {
+        "periodRange": "Unpaid period: {start} to {end}",
+        "landlordLabel": "Landlord:",
+        "reportedOn": "Reported on {date}",
+        "disputeWindow": "Disputed on {start} · 7-day suspension ends {end}",
+        "evidenceLink": "Supporting Evidence #{index}",
+        "disputeBtn": "Dispute Report (7-Day Hold)"
+      },
+      "disputeModal": {
+        "title": "Dispute Rental-Obligation Report",
+        "infoNotice": "You may dispute a report once. Submitting a dispute hides the report and pauses restrictions for 7 calendar days so you and your landlord can resolve the matter privately. Urugo does not legally adjudicate disputes.",
+        "reasonLabel": "Your Dispute Reason",
+        "reasonPlaceholder": "Explain clearly why you dispute this reported amount or period...",
+        "evidenceLabel": "Optional Supporting Evidence URLs (one HTTPS link per line)",
+        "reasonError": "Please provide a clear reason (at least 5 characters).",
+        "evidenceError": "Every optional evidence link must be a valid HTTPS URL.",
+        "submitButton": "Submit One-Time Dispute",
+        "submitting": "Submitting...",
+        "toastSuccess": "Dispute recorded. The 7-day suspension window is now active.",
+        "submitError": "Could not submit your dispute."
+      }
     }
   },
   "messages": {

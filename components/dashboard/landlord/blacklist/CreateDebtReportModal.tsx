@@ -1,0 +1,78 @@
+import { useTranslations } from "next-intl";
+import { ModalDialog } from "@/components/shared/ModalDialog";
+import { Button } from "@/components/ui/button";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { useCreateDebtReportForm } from "@/hooks/useCreateDebtReportForm";
+
+interface CreateDebtReportModalProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+export function CreateDebtReportModal({ open, onClose }: CreateDebtReportModalProps) {
+  const t = useTranslations("landlord.renterHistory.live.createModal");
+  const { form, genuineLeases, isLoadingLeases, isSubmitting, onSubmit } =
+    useCreateDebtReportForm(open, onClose);
+  const calcType = form.watch("calculationType");
+
+  return (
+    <ModalDialog open={open} onClose={onClose} title={t("title")} description={t("description")}>
+      <form onSubmit={(e) => void form.handleSubmit(onSubmit)(e)} className="space-y-4 text-xs">
+        <Field>
+          <FieldLabel>{t("leaseLabel")}</FieldLabel>
+          <select {...form.register("leaseId", { required: t("errors.leaseRequired") })} className="h-10 w-full border border-line bg-white px-3 text-xs text-ink">
+            <option value="">{isLoadingLeases ? t("loadingLeases") : t("selectLease")}</option>
+            {genuineLeases.map((lease) => (
+              <option key={lease.id} value={lease.id}>
+                {lease.renter.name} — {lease.property.title} ({lease.status})
+              </option>
+            ))}
+          </select>
+          {form.formState.errors.leaseId && <FieldError>{form.formState.errors.leaseId.message}</FieldError>}
+        </Field>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Field>
+            <FieldLabel>{t("calcTypeLabel")}</FieldLabel>
+            <select {...form.register("calculationType")} className="h-10 w-full border border-line bg-white px-3 text-xs text-ink">
+              <option value="PARTIAL_AMOUNT">{t("calcPartial")}</option>
+              <option value="FULL_MONTHS">{t("calcFullMonths")}</option>
+            </select>
+          </Field>
+          {calcType === "FULL_MONTHS" ? (
+            <Field>
+              <FieldLabel>{t("unpaidMonthsLabel")}</FieldLabel>
+              <Input type="number" min={1} {...form.register("unpaidMonths", { required: true })} className="h-10 rounded-none border-line" />
+            </Field>
+          ) : (
+            <Field>
+              <FieldLabel>{t("claimedAmountLabel")}</FieldLabel>
+              <Input type="number" min={1} {...form.register("claimedAmount", { required: t("errors.amountRequired") })} className="h-10 rounded-none border-line" />
+              {form.formState.errors.claimedAmount && <FieldError>{form.formState.errors.claimedAmount.message}</FieldError>}
+            </Field>
+          )}
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Field><FieldLabel>{t("periodStartLabel")}</FieldLabel><Input type="date" {...form.register("periodStart", { required: true })} className="h-10 rounded-none border-line" /></Field>
+          <Field><FieldLabel>{t("periodEndLabel")}</FieldLabel><Input type="date" {...form.register("periodEnd", { required: true })} className="h-10 rounded-none border-line" /></Field>
+        </div>
+        <Field>
+          <FieldLabel>{t("explanationLabel")}</FieldLabel>
+          <textarea rows={3} {...form.register("explanation", { required: t("errors.explanationRequired"), minLength: 5 })} className="w-full border border-line p-2.5 text-xs text-ink" />
+          {form.formState.errors.explanation && <FieldError>{form.formState.errors.explanation.message}</FieldError>}
+        </Field>
+        <Field>
+          <FieldLabel>{t("evidenceLabel")}</FieldLabel>
+          <textarea rows={2} placeholder="https://..." {...form.register("evidenceText", { required: t("errors.evidenceRequired") })} className="w-full border border-line p-2.5 font-mono text-xs text-ink" />
+          {form.formState.errors.evidenceText && <FieldError>{form.formState.errors.evidenceText.message}</FieldError>}
+        </Field>
+        <div className="flex justify-end gap-2 border-t border-line pt-4">
+          <Button type="button" variant="outline" onClick={onClose} className="rounded-none">{t("cancel")}</Button>
+          <Button type="submit" disabled={isSubmitting} className="rounded-none bg-ink text-white hover:bg-black">
+            {isSubmitting ? t("submitting") : t("submit")}
+          </Button>
+        </div>
+      </form>
+    </ModalDialog>
+  );
+}

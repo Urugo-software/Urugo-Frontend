@@ -1,6 +1,7 @@
 import type {
   LandlordRenterAssociationStatus,
   LandlordRenterLeaseStatus,
+  LandlordRenterObligationStatusDto,
 } from "@/api/landlord-renters.api";
 
 export interface LandlordRenterLease {
@@ -17,6 +18,8 @@ export interface LandlordRenterLease {
   contractUrl: string | null;
 }
 
+export type LandlordRenterObligationStatus = LandlordRenterObligationStatusDto;
+
 export interface LandlordRenterView {
   id: string;
   name: string;
@@ -25,4 +28,5 @@ export interface LandlordRenterView {
   emailVerified: boolean;
   associationStatus: LandlordRenterAssociationStatus | null;
   leases: LandlordRenterLease[];
+  obligationStatus: LandlordRenterObligationStatus;
 }

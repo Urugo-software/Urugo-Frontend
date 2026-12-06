@@ -19,12 +19,14 @@ interface RenterInvitationFeedbackProps {
   result: RenterRegistrationOutcome | null;
   error: LandlordRenterInvitationError | null;
   onReset: () => void;
+  onContinueToTenancy?: (renterId: string) => void;
 }
 
 export function RenterInvitationFeedback({
   result,
   error,
   onReset,
+  onContinueToTenancy,
 }: RenterInvitationFeedbackProps) {
   const t = useTranslations("landlord.renters.invitation");
 
@@ -64,8 +66,17 @@ export function RenterInvitationFeedback({
             <RotateCcw className="size-3.5" />
             <span>{t(`${prefix}.registerAnother`)}</span>
           </Button>
+          {isManual && onContinueToTenancy && (
+            <Button
+              type="button"
+              onClick={() => onContinueToTenancy(result.data.renterId)}
+              className="h-9 cursor-pointer rounded-none bg-ink px-4 text-xs font-semibold text-white hover:bg-black"
+            >
+              {t("manual.result.continueToTenancy")}
+            </Button>
+          )}
           {isManual && (
-            <Link href={`/landlord/renters/${encodeURIComponent(result.data.renterId)}`} className="inline-flex h-9 items-center bg-ink px-4 text-xs font-semibold text-white transition-colors hover:bg-black">
+            <Link href={`/landlord/renters/${encodeURIComponent(result.data.renterId)}`} className="inline-flex h-9 items-center border border-line bg-white px-4 text-xs font-semibold text-ink transition-colors hover:bg-surface">
               {t("manual.result.viewProfile")}
             </Link>
           )}

@@ -1,125 +1,104 @@
 "use client";
 
-import { useRef, useState } from "react";
-import Link from "next/link";
-import { useForm } from "react-hook-form";
-import { Info, MailCheck, UserPlus } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
-import { useRegisterLandlordRenterManually, useStartLandlordRenterInvitation } from "@/hooks/mutate/useRenterInvitation";
-import {
-  buildInvitationIdentitySignature,
-  EMPTY_LANDLORD_RENTER_INVITATION_FORM,
-  LANDLORD_RENTER_INVITATION_FIELD_ERROR_KEYS,
-  LandlordRenterInvitationError,
-  normalizeLandlordRenterInvitationIdentity,
-  validateLandlordRenterInvitationInput,
-  type LandlordRenterInvitationFieldErrorCode,
-  type LandlordRenterInvitationFormInput,
-} from "@/utils/renter-invitation";
-import { RenterInvitationFeedback, type RenterRegistrationOutcome } from "./invitation/RenterInvitationFeedback";
-import { RenterInvitationFormFields } from "./invitation/RenterInvitationFormFields";
-import { RenterMethodSelector, type RenterRegistrationMethod } from "./invitation/RenterMethodSelector";
+import { Suspense } from "react";
+import SectionLoading from "@/components/shared/SectionLoading";
+import { useLandlordTenancyOnboarding } from "@/hooks/useLandlordTenancyOnboarding";
+import { OnboardingAgreementStep } from "./onboarding/OnboardingAgreementStep";
+import { OnboardingConfirmStep } from "./onboarding/OnboardingConfirmStep";
+import { OnboardingObligationStep } from "./onboarding/OnboardingObligationStep";
+import { OnboardingPropertyStep } from "./onboarding/OnboardingPropertyStep";
+import { OnboardingRenterStep } from "./onboarding/OnboardingRenterStep";
+import { OnboardingStepNav } from "./onboarding/OnboardingStepNav";
+import { OnboardingTermsStep } from "./onboarding/OnboardingTermsStep";
 
-export function RenterRegistrationWizard() {
-  const t = useTranslations("landlord.renters.invitation");
-  const startInvitation = useStartLandlordRenterInvitation();
-  const registerManually = useRegisterLandlordRenterManually();
-  const idempotencyKeyRef = useRef<{ signature: string; key: string } | null>(null);
-  const inFlightRef = useRef(false);
-  const [method, setMethod] = useState<RenterRegistrationMethod>("invitation");
-  const [result, setResult] = useState<RenterRegistrationOutcome | null>(null);
-  const [submissionError, setSubmissionError] = useState<LandlordRenterInvitationError | null>(null);
-
-  const { register, handleSubmit, setError, clearErrors, reset, formState: { errors } } =
-    useForm<LandlordRenterInvitationFormInput>({ defaultValues: EMPTY_LANDLORD_RENTER_INVITATION_FORM });
-
-  const isSubmitting = startInvitation.isPending || registerManually.isPending;
-
-  function handleMethodChange(nextMethod: RenterRegistrationMethod) {
-    if (isSubmitting || nextMethod === method) return;
-    setMethod(nextMethod);
-    setResult(null);
-    setSubmissionError(null);
-    clearErrors();
-  }
-
-  async function onSubmit(values: LandlordRenterInvitationFormInput) {
-    if (inFlightRef.current || isSubmitting) return;
-    clearErrors();
-    setSubmissionError(null);
-
-    const fieldErrors = validateLandlordRenterInvitationInput(values);
-    const entries = Object.entries(fieldErrors) as Array<[keyof LandlordRenterInvitationFormInput, LandlordRenterInvitationFieldErrorCode]>;
-    if (entries.length > 0) {
-      for (const [field, code] of entries) {
-        setError(field, { type: "validate", message: t(LANDLORD_RENTER_INVITATION_FIELD_ERROR_KEYS[code]) });
-      }
-      return;
-    }
-
-    const identity = normalizeLandlordRenterInvitationIdentity(values);
-    const signature = `${method}:${buildInvitationIdentitySignature(identity)}`;
-    const key = idempotencyKeyRef.current?.signature === signature ? idempotencyKeyRef.current.key : crypto.randomUUID();
-    idempotencyKeyRef.current = { signature, key };
-    inFlightRef.current = true;
-
-    try {
-      if (method === "manual") {
-        const data = await registerManually.mutateAsync({ identity, idempotencyKey: key });
-        setResult({ method: "manual", data });
-      } else {
-        const data = await startInvitation.mutateAsync({ identity, idempotencyKey: key });
-        setResult({ method: "invitation", data });
-      }
-    } catch (error) {
-      const typed =
-        error instanceof LandlordRenterInvitationError
-          ? error
-          : new LandlordRenterInvitationError("UNEXPECTED_RESPONSE", t("errors.unexpected"));
-      if (typed.code === "IDEMPOTENCY_KEY_REUSED") idempotencyKeyRef.current = null;
-      setSubmissionError(typed);
-    } finally {
-      inFlightRef.current = false;
-    }
-  }
-
-  function handleReset() {
-    idempotencyKeyRef.current = null;
-    setResult(null);
-    setSubmissionError(null);
-    reset(EMPTY_LANDLORD_RENTER_INVITATION_FORM);
-  }
-
-  const isManual = method === "manual";
-  const SubmitIcon = isManual ? UserPlus : MailCheck;
+function TenancyOnboardingWizardInner() {
+  const ob = useLandlordTenancyOnboarding();
 
   return (
     <div className="border border-line bg-white p-5 shadow-2xs sm:p-8 md:p-10">
-      <div className="max-w-2xl space-y-6">
-        <div className="space-y-1">
-          <h1 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">{t("title")}</h1>
-          <p className="text-sm text-body">{t("subtitle")}</p>
-        </div>
-        <RenterMethodSelector method={method} onChange={handleMethodChange} disabled={isSubmitting} />
-        <div className="flex items-start gap-2.5 border border-line bg-surface/40 p-3.5 text-xs leading-relaxed text-body">
-          <Info className="mt-0.5 size-4 shrink-0 text-faint" />
-          <p>{isManual ? t("manual.scopeNote") : t("scopeNote")}</p>
-        </div>
-        <RenterInvitationFeedback result={result} error={submissionError} onReset={handleReset} />
-        {!result && (
-          <form onSubmit={(event) => void handleSubmit(onSubmit)(event)} noValidate className="space-y-6">
-            <RenterInvitationFormFields register={register} errors={errors} disabled={isSubmitting} />
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
-              <Link href="/landlord/renters" className="text-xs font-semibold text-faint hover:text-ink">{t("cancel")}</Link>
-              <Button type="submit" disabled={isSubmitting} className="h-10 cursor-pointer gap-2 rounded-none bg-ink px-5 text-xs font-semibold text-white hover:bg-black disabled:cursor-not-allowed disabled:opacity-60">
-                <SubmitIcon aria-hidden="true" className="size-4" />
-                <span>{isSubmitting ? t(isManual ? "manual.submitting" : "submitting") : t(isManual ? "manual.submit" : "submit")}</span>
-              </Button>
-            </div>
-          </form>
+      <div className="max-w-3xl space-y-6">
+        <OnboardingStepNav currentStep={ob.step} />
+
+        {ob.step === "renter" && (
+          <OnboardingRenterStep
+            pendingRequestId={ob.invitationSession?.requestId ?? null}
+            invitationStatus={ob.invitationStatusQuery.data}
+            isCheckingInvitation={ob.invitationStatusQuery.isFetching}
+            onRefreshInvitation={() => void ob.invitationStatusQuery.refetch()}
+            onDismissInvitation={ob.handleDismissInvitation}
+            onInvitationStarted={ob.handleInvitationStarted}
+            onSelectRenter={ob.handleSelectRenter}
+          />
+        )}
+
+        {ob.step === "obligation" && (
+          <OnboardingObligationStep
+            renter={ob.renterQuery.data}
+            isLoading={ob.renterQuery.isLoading}
+            isError={ob.renterQuery.isError}
+            onRetry={() => void ob.renterQuery.refetch()}
+            onBack={() => ob.setStep("renter")}
+            onDecline={ob.handleDeclineOnboarding}
+            onProceed={() => ob.setStep("property")}
+          />
+        )}
+
+        {ob.step === "property" && (
+          <OnboardingPropertyStep
+            selectedProperty={ob.selectedProperty}
+            selectedUnit={ob.selectedUnit}
+            onSelectProperty={ob.handleSelectProperty}
+            onSelectUnit={ob.handleSelectUnit}
+            onBack={() => ob.setStep("obligation")}
+            onContinue={() => ob.setStep("terms")}
+          />
+        )}
+
+        {ob.step === "terms" && (
+          <OnboardingTermsStep
+            terms={ob.terms}
+            error={ob.termsError}
+            onChange={ob.handleUpdateTerms}
+            onBack={() => ob.setStep("property")}
+            onContinue={ob.handleContinueFromTerms}
+          />
+        )}
+
+        {ob.step === "agreement" && ob.agreementPreview && (
+          <OnboardingAgreementStep
+            language={ob.agreementLanguage}
+            articles={ob.agreementPreview.articles}
+            hasSecurityDepositClause={ob.agreementPreview.hasSecurityDepositClause}
+            isOpenEnded={ob.agreementPreview.isOpenEnded}
+            onChangeLanguage={ob.handleChangeLanguage}
+            onEditArticle={ob.handleEditArticle}
+            onBack={() => ob.setStep("terms")}
+            onContinue={() => ob.setStep("confirm")}
+          />
+        )}
+
+        {ob.step === "confirm" && ob.renterQuery.data && ob.selectedProperty && (
+          <OnboardingConfirmStep
+            renter={ob.renterQuery.data}
+            property={ob.selectedProperty}
+            unit={ob.selectedUnit}
+            terms={ob.terms}
+            agreementLanguage={ob.agreementLanguage}
+            submitError={ob.submitError}
+            isSubmitting={ob.isSubmitting}
+            onBack={() => ob.setStep("agreement")}
+            onSubmit={() => void ob.handleSubmitTenancy()}
+          />
         )}
       </div>
     </div>
+  );
+}
+
+export function RenterRegistrationWizard() {
+  return (
+    <Suspense fallback={<SectionLoading message="..." />}>
+      <TenancyOnboardingWizardInner />
+    </Suspense>
   );
 }

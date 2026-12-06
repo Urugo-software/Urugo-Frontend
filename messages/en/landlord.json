@@ -705,6 +705,14 @@
           "TERMINATED": "Terminated",
           "GRACE_PERIOD": "Grace period"
         }
+      },
+      "startTenancy": "Create Tenancy",
+      "obligation": {
+        "bannerTitle": "{count, plural, one {# Active Reported Rental Obligation} other {# Active Reported Rental Obligations}}",
+        "bannerDesc": "This renter currently has an active reported unpaid rental obligation on Urugo. Private dispute details and raw evidence from other landlords are never shown here.",
+        "periodRange": "Period: {start} to {end}",
+        "reportedOn": "Reported {date}",
+        "neutralNote": "This is a platform rental-history record submitted by a prior landlord and is not a legal adjudication. Urugo enforces eligibility rules when creating a new tenancy."
       }
     },
     "invitation": {
@@ -734,7 +742,8 @@
           "replayBody": "This exact manual registration request was already completed earlier. No duplicate renter account was created.",
           "noTenancyNote": "No property, unit assignment, tenancy, or lease agreement was created. You can review this renter in your renters directory now.",
           "registerAnother": "Register Another Renter",
-          "viewProfile": "View Renter Profile"
+          "viewProfile": "View Renter Profile",
+          "continueToTenancy": "Continue to Tenancy Setup"
         }
       },
       "fields": {
@@ -935,6 +944,155 @@
         "initialMoveInDue": "Initial Move-in Due",
         "leaseAgreement": "Lease Agreement",
         "noUnitAssigned": "No active property unit assigned. The renter profile is stored and can be attached to a lease agreement anytime."
+      }
+    },
+    "onboarding": {
+      "steps": {
+        "ariaLabel": "Tenancy onboarding steps",
+        "renter": "Renter",
+        "obligation": "History Check",
+        "property": "Property & Unit",
+        "terms": "Terms",
+        "agreement": "Agreement",
+        "confirm": "Confirm"
+      },
+      "renterStep": {
+        "title": "Add Renter & Start Tenancy Setup",
+        "subtitle": "Invite a renter, register them manually, or select an existing Urugo renter to set up a tenancy.",
+        "methodsGroup": "Renter onboarding method",
+        "methods": {
+          "invitationTitle": "Invite Renter",
+          "invitationDesc": "Send an email invitation so the renter activates their account before tenancy setup.",
+          "manualTitle": "Register Manually",
+          "manualDesc": "Register the renter directly and continue straight to tenancy setup.",
+          "existingTitle": "Existing Urugo Renter",
+          "existingDesc": "Search and select a renter already associated with your account."
+        }
+      },
+      "invitationResume": {
+        "pendingTitle": "Pending Renter Invitation",
+        "pendingDesc": "Waiting for the invited renter to complete account activation. Check status to resume tenancy setup.",
+        "completedTitle": "Renter Account Activated",
+        "completedDesc": "The invited renter has completed registration. You can now resume tenancy setup.",
+        "expiredTitle": "Invitation Expired or Cancelled",
+        "expiredDesc": "This invitation is no longer active. Dismiss it or send a new invitation.",
+        "referenceLabel": "Reference: {requestId}",
+        "checkStatus": "Check Activation Status",
+        "checking": "Checking...",
+        "continueBtn": "Continue to Tenancy Setup",
+        "dismiss": "Dismiss pending invitation"
+      },
+      "existingRenter": {
+        "searchPlaceholder": "Search your renters by name, phone, or email...",
+        "loading": "Loading renters...",
+        "loadError": "Could not load your renters list.",
+        "retry": "Retry",
+        "emptyTitle": "No matching renters found",
+        "emptyDesc": "Try a different search term, or invite or manually register a new renter.",
+        "selectBtn": "Select Renter"
+      },
+      "obligationStep": {
+        "title": "Renter Identity & Rental-History Review",
+        "subtitle": "Verify the selected renter and review any active reported rental obligations before assigning a property.",
+        "loading": "Loading renter details...",
+        "loadError": "Could not load renter details.",
+        "retry": "Retry",
+        "renterName": "Full Name",
+        "renterPhone": "Phone",
+        "renterEmail": "Email",
+        "clearTitle": "No Active Reported Obligations",
+        "clearDesc": "This renter has no active visible rental-obligation reports. You can proceed to property and unit selection.",
+        "backendEnforcementNote": "You may decline this tenancy setup now (your action only closes this workflow and does not deactivate the renter's account), or continue reviewing terms. Please note that Urugo enforces active restrictions when the lease is submitted.",
+        "back": "Back",
+        "declineBtn": "Decline & Exit Setup",
+        "proceedAnywayBtn": "Proceed to Property Selection",
+        "continueBtn": "Continue to Property Selection"
+      },
+      "propertyStep": {
+        "title": "Select Property & Unit",
+        "subtitle": "Choose an eligible standalone property or an eligible unit inside a multi-unit building.",
+        "loadingProperties": "Loading your properties...",
+        "loadingUnits": "Loading units...",
+        "emptyTitle": "No eligible properties available",
+        "emptyDesc": "Ensure you have an active standalone property set to Available, or an active multi-unit building with open units.",
+        "standaloneTag": "Standalone · Available",
+        "multiUnitTag": "Multi-Unit ({mode})",
+        "unitsHeading": "Select an available unit in {property}",
+        "noEligibleUnits": "No open active units are currently eligible for assignment in this building.",
+        "unnamedUnit": "Unnamed Unit",
+        "unitPublic": "Publicly listed",
+        "unitPrivate": "Privately managed",
+        "back": "Back",
+        "continueBtn": "Continue to Tenancy Terms"
+      },
+      "terms": {
+        "title": "Configure Tenancy Terms",
+        "subtitle": "Set the agreed rent, optional security deposit, payment schedule, and duration for this specific tenancy.",
+        "monthlyRentLabel": "Agreed Monthly Rent (RWF)",
+        "depositLabel": "Security Deposit (RWF, optional)",
+        "depositPlaceholder": "Leave blank or 0 for no deposit",
+        "frequencyLabel": "Payment Frequency",
+        "dueDayLabel": "Payment Due Day (1–31, optional)",
+        "startDateLabel": "Tenancy Start Date",
+        "durationLabel": "Duration in Months (optional)",
+        "durationPlaceholder": "Leave blank for open-ended tenancy",
+        "includesWater": "Water included in rent",
+        "includesElectricity": "Electricity included in rent",
+        "notesLabel": "Tenancy Notes (optional)",
+        "notesPlaceholder": "Additional agreed arrangements...",
+        "back": "Back",
+        "continueBtn": "Generate Agreement Preview",
+        "frequencies": {
+          "MONTHLY": "Monthly",
+          "QUARTERLY": "Quarterly",
+          "SEMI_ANNUALLY": "Semi-Annually",
+          "ANNUALLY": "Annually"
+        },
+        "errors": {
+          "invalidRent": "Enter a valid positive whole-number rent amount in RWF.",
+          "invalidDeposit": "Security deposit must be 0 or a positive whole number.",
+          "invalidDueDay": "Payment due day must be between 1 and 31.",
+          "invalidStartDate": "Select a valid tenancy start date.",
+          "invalidDuration": "Duration must be between 1 and 120 months, or left blank for open-ended."
+        }
+      },
+      "agreementStep": {
+        "title": "Review Tenancy Agreement",
+        "subtitle": "Review the generated agreement articles in English or Kinyarwanda before finalizing the tenancy.",
+        "languageLabel": "Agreement language",
+        "badgeOpenEnded": "Open-Ended Tenancy Clause",
+        "badgeFixedTerm": "Fixed-Term Tenancy Clause",
+        "badgeDepositIncluded": "Security Deposit Clause Included",
+        "badgeDepositOmitted": "No Security Deposit Clause",
+        "risaNotice": "RISA digital signing is not yet active. This agreement is prepared as a draft record for your tenancy and is not digitally signed.",
+        "editArticle": "Edit",
+        "doneEditing": "Done",
+        "back": "Back",
+        "continueBtn": "Continue to Final Confirmation"
+      },
+      "confirm": {
+        "title": "Confirm & Create Tenancy",
+        "subtitle": "Review the tenancy summary below. Submitting creates the tenancy record safely with duplicate protection.",
+        "renterLabel": "Renter",
+        "propertyLabel": "Property / Unit",
+        "rentLabel": "Agreed Monthly Rent",
+        "depositLabel": "Security Deposit",
+        "noDeposit": "None (0 RWF)",
+        "scheduleLabel": "Payment Schedule",
+        "dueDayValue": "Due day {day}",
+        "termLabel": "Tenancy Period",
+        "openEnded": "Open-ended (no fixed end date)",
+        "agreementLangLabel": "Agreement Language",
+        "back": "Back",
+        "confirmBtn": "Create Tenancy",
+        "submitting": "Creating tenancy...",
+        "toastCreated": "Tenancy created successfully.",
+        "toastReplayed": "Existing tenancy request confirmed.",
+        "errors": {
+          "restricted": "This renter currently has an active rental-obligation restriction or is not authorized for this tenancy.",
+          "conflict": "This property or unit is no longer available or conflicts with an existing lease.",
+          "generic": "Could not create the tenancy. Please review the details and try again."
+        }
       }
     }
   },
@@ -1355,6 +1513,105 @@
       "confirmObligationSubmit": "Confirm Obligation",
       "confirmBodyNote": "Only confirm after reviewing any renter proof and verifying the 3-day notice window.",
       "dismissBodyNote": "Dismissed reports remain closed in the audit log with zero debt impact."
+    },
+    "live": {
+      "title": "Rental-Obligation Reports",
+      "subtitle": "Report and manage verified unpaid rental obligations from your tenancies.",
+      "reportBtn": "Report Unpaid Rent",
+      "searchPlaceholder": "Search by renter name, phone, or property...",
+      "loading": "Loading rental-obligation reports...",
+      "loadError": "Could not load rental-obligation reports.",
+      "retry": "Retry",
+      "emptyTitle": "No rental-obligation reports found",
+      "emptyDesc": "Reports you submit for unpaid rent on active or past tenancies will appear here.",
+      "unpaidPeriodLabel": "Unpaid Period",
+      "periodRange": "{start} to {end}",
+      "restrictionLabel": "Restriction Status",
+      "restrictionActive": "Active restriction on new tenancies",
+      "restrictionSuspended": "Temporarily hidden during 7-day dispute window",
+      "restrictionCleared": "No active restriction",
+      "filedAtLabel": "Reported On",
+      "disputeWindowHeading": "7-Day Renter Dispute Window",
+      "disputeWindowDates": "Disputed on {start} · 7-day window ends {end}",
+      "disputeWindowBadge": "Dispute window ends {date}",
+      "privateResolutionNote": "Urugo does not legally adjudicate disputes. Both parties should resolve the matter privately, after which the landlord may settle, correct, or withdraw the report.",
+      "evidenceHeading": "Supporting Evidence",
+      "auditHeading": "Report Audit History",
+      "backToList": "Back to Rental-Obligation Reports",
+      "notFoundTitle": "Report not found",
+      "notFoundDesc": "This rental-obligation report could not be found or you do not have access to it.",
+      "pageLabel": "Page {page} of {total}",
+      "prevPage": "Previous",
+      "nextPage": "Next",
+      "tabs": {
+        "all": "All Reports",
+        "active": "Active",
+        "disputed": "Disputed (7-Day Hold)",
+        "resolved": "Settled / Withdrawn"
+      },
+      "states": {
+        "ACTIVE": "Active Report",
+        "DISPUTED_SUSPENDED": "Disputed (7-Day Suspension)",
+        "DISPUTE_EXPIRED_ACTIVE": "Dispute Window Expired (Unresolved)",
+        "SETTLED": "Settled",
+        "WITHDRAWN": "Withdrawn",
+        "CLOSED": "Closed"
+      },
+      "createModal": {
+        "title": "Report Unpaid Rental Obligation",
+        "description": "Submit a factual report backed by supporting evidence from a genuine tenancy.",
+        "leaseLabel": "Select Tenancy",
+        "loadingLeases": "Loading your tenancies...",
+        "selectLease": "Choose an active or past tenancy",
+        "calcTypeLabel": "Calculation Method",
+        "calcPartial": "Specific Unpaid Amount (RWF)",
+        "calcFullMonths": "Full Unpaid Months",
+        "unpaidMonthsLabel": "Number of Unpaid Months",
+        "claimedAmountLabel": "Claimed Amount (RWF)",
+        "periodStartLabel": "Unpaid Period Start",
+        "periodEndLabel": "Unpaid Period End",
+        "explanationLabel": "Factual Explanation",
+        "evidenceLabel": "Supporting Evidence URLs (one HTTPS link per line)",
+        "cancel": "Cancel",
+        "submit": "Submit Report",
+        "submitting": "Submitting...",
+        "toastCreated": "Rental-obligation report submitted.",
+        "errors": {
+          "leaseRequired": "Please select a genuine tenancy.",
+          "amountRequired": "Enter a valid positive RWF amount.",
+          "explanationRequired": "Provide a clear factual explanation.",
+          "evidenceRequired": "Provide at least one valid HTTPS evidence URL.",
+          "submitFailed": "Could not submit rental-obligation report."
+        }
+      },
+      "actions": {
+        "settleBtn": "Mark as Settled",
+        "correctBtn": "Correct Report",
+        "withdrawBtn": "Withdraw Report",
+        "settleTitle": "Mark Report as Settled",
+        "settleDesc": "Confirm that this unpaid obligation has been resolved. The restriction will be cleared immediately.",
+        "settleReasonLabel": "Settlement Notes (Optional)",
+        "settleConfirm": "Confirm Settlement",
+        "withdrawTitle": "Withdraw Report",
+        "withdrawDesc": "Retract this report and immediately clear any active restriction on the renter.",
+        "withdrawReasonLabel": "Withdrawal Reason (Optional)",
+        "withdrawConfirm": "Withdraw Report",
+        "correctTitle": "Correct Report Details",
+        "correctDesc": "Update the reported amount, factual explanation, or supporting evidence.",
+        "correctReasonLabel": "Reason for Correction",
+        "correctConfirm": "Save Correction",
+        "amountLabel": "Claimed Amount (RWF)",
+        "explanationLabel": "Explanation",
+        "evidenceLabel": "Evidence URLs (one HTTPS URL per line)",
+        "cancel": "Cancel",
+        "saving": "Saving...",
+        "toastSettled": "Report marked as settled.",
+        "toastWithdrawn": "Report withdrawn.",
+        "toastCorrected": "Report updated.",
+        "invalidCorrection": "Enter a valid positive amount and a brief reason for the correction.",
+        "invalidEvidence": "Every evidence link must be a valid HTTPS URL.",
+        "actionFailed": "Could not update the report."
+      }
     }
   },
   "notifications": {

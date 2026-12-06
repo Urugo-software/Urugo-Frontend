@@ -143,6 +143,34 @@ export const resendRenterInvitationRequest = (
     { headers: { "x-capability-token": capabilityToken } },
   );
 
+export interface RegistrationRequestStatusResponse {
+  success: true;
+  message?: string;
+  data: {
+    requestId: string;
+    kind: "SELF_REGISTRATION" | "LANDLORD_INITIATED" | "ADMIN_INITIATED";
+    status:
+      | "PENDING_EMAIL_VERIFICATION"
+      | "PENDING_PASSWORD_SETUP"
+      | "PENDING_CONSENT"
+      | "COMPLETED"
+      | "REJECTED"
+      | "CANCELLED"
+      | "EXPIRED"
+      | "IDENTITY_CONFLICT";
+    expiresAt: string;
+    applicantEmailVerified: boolean;
+    landlordConsented: boolean;
+    renterConsented: boolean;
+    renterId?: string;
+  };
+}
+
+export const getRegistrationRequestStatusRequest = (requestId: string) =>
+  api.get<RegistrationRequestStatusResponse>(
+    `/api/requests/${encodeURIComponent(requestId)}`,
+  );
+
 export const activateRenterInvitationRequest = (
   requestId: string,
   capabilityToken: string,

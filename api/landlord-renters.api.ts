@@ -24,6 +24,21 @@ export interface LandlordRenterLeaseDto {
   contractUrl: string | null;
 }
 
+export interface SanitizedActiveObligationDto {
+  id: string;
+  claimedAmount: number;
+  periodStart: string;
+  periodEnd: string;
+  reportedAt: string;
+  disputeExpiredUnresolved: boolean;
+}
+
+export interface LandlordRenterObligationStatusDto {
+  isRestricted: boolean;
+  activeReportCount: number;
+  activeReports: SanitizedActiveObligationDto[];
+}
+
 export interface LandlordRenterDto {
   id: string;
   name: string;
@@ -32,6 +47,7 @@ export interface LandlordRenterDto {
   emailVerified: boolean;
   associationStatus: LandlordRenterAssociationStatus | null;
   leases: LandlordRenterLeaseDto[];
+  obligationStatus?: LandlordRenterObligationStatusDto;
 }
 
 export interface LandlordRenterPaginationDto {

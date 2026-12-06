@@ -1,16 +1,140 @@
 import type {
+  EffectiveObligationState,
+} from "@/api/renter-history.api";
+import type {
   IssueStatus,
   PaymentRejectionCategory,
   TenancyPayment,
 } from "@/types/landlord";
+import type { StatusTone } from "@/components/shared/StatusBadge";
 
-export interface IssueStatusMeta {
-  label: string;
-  description: string;
-  tone: "info" | "warning" | "danger" | "success" | "neutral";
-  isConfirmedObligation: boolean;
+export interface ObligationPolicyBadgeMeta {
+  state: EffectiveObligationState;
+  tone: StatusTone;
+  isRestricting: boolean;
+  isHiddenFromOtherLandlords: boolean;
 }
 
+export const GENUINE_TENANCY_STATUSES = new Set([
+  "ACTIVE",
+  "GRACE_PERIOD",
+  "TERMINATED",
+  "EXPIRED",
+]);
+
+export function getObligationPolicyTone(
+  state: EffectiveObligationState,
+): ObligationPolicyBadgeMeta {
+  switch (state) {
+    case "ACTIVE":
+      return {
+        state,
+        tone: "danger",
+        isRestricting: true,
+        isHiddenFromOtherLandlords: false,
+      };
+    case "DISPUTED_SUSPENDED":
+      return {
+        state,
+        tone: "warning",
+        isRestricting: false,
+        isHiddenFromOtherLandlords: true,
+      };
+    case "ACTIVE_DISPUTE_EXPIRED":
+      return {
+        state,
+        tone: "danger",
+        isRestricting: true,
+        isHiddenFromOtherLandlords: false,
+      };
+    case "SETTLED":
+      return {
+        state,
+        tone: "success",
+        isRestricting: false,
+        isHiddenFromOtherLandlords: true,
+      };
+    case "WITHDRAWN":
+    case "CLOSED":
+      return {
+        state,
+        tone: "neutral",
+        isRestricting: false,
+        isHiddenFromOtherLandlords: true,
+      };
+  }
+}
+
+export function parseEvidenceUrlLines(raw: string): {
+  valid: boolean;
+  urls: string[];
+  invalidUrl?: string;
+} {
+  const lines = raw
+    .split(/\r?\n|,/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const urls: string[] = [];
+  const seen = new Set<string>();
+
+  for (const line of lines) {
+    try {
+      const parsed = new URL(line);
+      const host = parsed.hostname.toLowerCase();
+      if (
+        parsed.protocol !== "https:" ||
+        parsed.username ||
+        parsed.password ||
+        host === "localhost" ||
+        host.endsWith(".local") ||
+        host.endsWith(".internal") ||
+        /^127\.|^10\.|^192\.168\.|^0\.0\.0\.0$/.test(host)
+      ) {
+        return { valid: false, urls: [], invalidUrl: line };
+      }
+      const canonical = parsed.toString();
+      if (!seen.has(canonical)) {
+        seen.add(canonical);
+        urls.push(canonical);
+      }
+    } catch {
+      return { valid: false, urls: [], invalidUrl: line };
+    }
+  }
+
+  if (urls.length > 10) {
+    return { valid: false, urls: [], invalidUrl: urls[10] };
+  }
+
+  return { valid: true, urls };
+}
+
+export function extractApiErrorMessage(error: unknown, fallback: string): string {
+  if (typeof error === "object" && error !== null) {
+    const resp = (error as { response?: { data?: { message?: unknown } } }).response;
+    if (typeof resp?.data?.message === "string" && resp.data.message.trim()) {
+      return resp.data.message;
+    }
+    if ("message" in error && typeof (error as { message?: unknown }).message === "string") {
+      const msg = (error as { message: string }).message.trim();
+      if (msg && !msg.startsWith("Request failed with status code")) return msg;
+    }
+  }
+  return fallback;
+}
+
+export function extractApiErrorStatus(error: unknown): number | undefined {
+  if (typeof error === "object" && error !== null) {
+    const respStatus = (error as { response?: { status?: unknown } }).response?.status;
+    if (typeof respStatus === "number") return respStatus;
+    const direct = (error as { status?: unknown }).status;
+    if (typeof direct === "number") return direct;
+  }
+  return undefined;
+}
+
+// Preserved payment-rejection helpers used by landlord payment screens.
 export const PAYMENT_REJECTION_OPTIONS: Array<{
   value: PaymentRejectionCategory;
   label: string;
@@ -69,49 +193,49 @@ export function calculateUnpaidRentFromPayments(
     .reduce((sum, payment) => sum + payment.amountRwf, 0);
 }
 
+// Preserved legacy helper signature for unrelated admin/overview views.
+export interface IssueStatusMeta {
+  label: string;
+  description: string;
+  tone: StatusTone;
+  isConfirmedObligation: boolean;
+}
+
 export function getIssueStatusMeta(status: IssueStatus): IssueStatusMeta {
   switch (status) {
     case "Reported":
-      return {
-        label: "Waiting for review",
-        description: "Submitted by landlord; awaiting renter notice response.",
-        tone: "info",
-        isConfirmedObligation: false,
-      };
     case "Unresolved":
       return {
-        label: "Unresolved (Notice period)",
-        description:
-          "Active 3-day notice window. Not yet confirmed as outstanding debt.",
-        tone: "warning",
-        isConfirmedObligation: false,
+        label: "Active obligation",
+        description: "Reported unpaid rental obligation active on Urugo.",
+        tone: "danger",
+        isConfirmedObligation: true,
       };
     case "Disputed":
       return {
-        label: "Disputed by renter",
-        description:
-          "Renter submitted a response or receipt. Under review — not confirmed debt.",
+        label: "Disputed (7-day window)",
+        description: "Hidden from other landlords during the 7-day private resolution period.",
         tone: "warning",
         isConfirmedObligation: false,
       };
     case "Confirmed":
       return {
-        label: "Confirmed obligation",
-        description: "Verified unpaid obligation recorded after review window.",
+        label: "Active (Dispute expired)",
+        description: "Unresolved after 7-day dispute window; does not establish legal validity.",
         tone: "danger",
         isConfirmedObligation: true,
       };
     case "Resolved":
       return {
-        label: "Resolved",
-        description: "Obligation settled or proof accepted; case closed.",
+        label: "Settled",
+        description: "Obligation marked settled; restriction cleared.",
         tone: "success",
         isConfirmedObligation: false,
       };
     case "Rejected":
       return {
-        label: "Dismissed / Closed",
-        description: "Report was not substantiated and is closed without debt.",
+        label: "Withdrawn",
+        description: "Report withdrawn by reporting landlord; restriction cleared.",
         tone: "neutral",
         isConfirmedObligation: false,
       };
@@ -119,7 +243,5 @@ export function getIssueStatusMeta(status: IssueStatus): IssueStatusMeta {
 }
 
 export function isIssueActionable(status: IssueStatus): boolean {
-  return (
-    status === "Reported" || status === "Unresolved" || status === "Disputed"
-  );
+  return status === "Reported" || status === "Unresolved" || status === "Disputed";
 }

@@ -35,6 +35,11 @@ export function mapLandlordRenter(dto: LandlordRenterDto): LandlordRenterView {
     emailVerified: dto.emailVerified,
     associationStatus: dto.associationStatus,
     leases: dto.leases.map(mapLandlordRenterLease),
+    obligationStatus: dto.obligationStatus ?? {
+      isRestricted: false,
+      activeReportCount: 0,
+      activeReports: [],
+    },
   };
 }
 
