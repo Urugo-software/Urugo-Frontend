@@ -213,6 +213,9 @@
     "newCount": "{count} mashya",
     "viewAllLink": "Reba byose →"
   },
+  "profileMenu": {
+    "openAria": "Fungura menu y'umwirondoro"
+  },
   "statuses": {
     "paid": "Yishyuwe",
     "pending": "Itegereje",
@@ -236,6 +239,7 @@
     "replied": "Yasubijwe",
     "archived": "Byabitswe",
     "confirmed": "Byemejwe",
+    "passed": "Igihe cyagenwe cyarangiye",
     "rescheduled": "Byimuriwe",
     "cancelled": "Byahagaritswe",
     "reported": "Byatanzwe",

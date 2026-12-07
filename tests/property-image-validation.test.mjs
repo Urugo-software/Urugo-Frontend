@@ -144,7 +144,7 @@ test("property write payload uses the backend field names and limits", () => {
   assert.equal(payload.hasWifi, true);
 });
 
-test("property write payload omits protected mode and multi-unit rental terms", () => {
+test("Similar-building write payload includes shared defaults without mode conversion", () => {
   const payload = toPropertyWritePayload(
     {
       name: "Building A",
@@ -160,14 +160,29 @@ test("property write payload omits protected mode and multi-unit rental terms", 
       province: "Kigali City",
       district: "Kicukiro",
       mode: "MULTI_UNIT",
+      unitListingMode: "SIMILAR",
+      declaredUnitCount: 8,
       photos: ["https://cdn.example.com/one.jpg"],
     },
   );
 
   assert.equal(payload.mode, undefined);
+  assert.equal(payload.bedrooms, 3);
+  assert.equal(payload.bathrooms, 2);
+  assert.equal(payload.monthlyRent, 900000);
+  assert.equal(payload.unitListingMode, "SIMILAR");
+  assert.equal(payload.declaredUnitCount, 8);
+  assert.equal(payload.property_media, undefined);
+  assert.equal(payload.district, "KICUKIRO");
+});
+
+test("Different-building profile payload omits unit rental defaults", () => {
+  const payload = toPropertyWritePayload(
+    { name: "Private Building", type: "APARTMENT", bedrooms: 3, bathrooms: 2, expectedMonthlyRentRwf: 900000, amenities: [] },
+    { address: "KG 11 St", city: "Kigali", province: "Kigali City", district: "Kicukiro", mode: "MULTI_UNIT", unitListingMode: "DIFFERENT", declaredUnitCount: 8, photos: [] },
+  );
   assert.equal(payload.bedrooms, undefined);
   assert.equal(payload.bathrooms, undefined);
   assert.equal(payload.monthlyRent, undefined);
-  assert.equal(payload.property_media, undefined);
-  assert.equal(payload.district, "KICUKIRO");
+  assert.deepEqual(payload.property_photos, []);
 });

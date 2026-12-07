@@ -3,7 +3,6 @@ import {
   createLandlordPropertyUnit,
   deleteLandlordPropertyUnit,
   getLandlordPropertyUnits,
-  submitLandlordPropertyUnitReview,
   updateLandlordPropertyUnit,
   updateLandlordPropertyUnitAvailability,
 } from "@/api/landlord-properties.api";
@@ -192,15 +191,6 @@ export function useRemoveLandlordPropertyUnit() {
   return useMutation({
     mutationFn: ({ propertyId, unitId }: { propertyId: string; unitId: string }) =>
       deleteLandlordPropertyUnit(propertyId, unitId),
-    onSuccess: invalidate,
-  });
-}
-
-export function useSubmitLandlordPropertyUnitReview() {
-  const invalidate = useInvalidateLandlordPropertyData();
-  return useMutation({
-    mutationFn: ({ propertyId, unitId }: { propertyId: string; unitId: string }) =>
-      submitLandlordPropertyUnitReview(propertyId, unitId),
     onSuccess: invalidate,
   });
 }

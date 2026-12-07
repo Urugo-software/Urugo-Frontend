@@ -213,6 +213,9 @@
     "newCount": "{count} new",
     "viewAllLink": "View all notifications →"
   },
+  "profileMenu": {
+    "openAria": "Open profile menu"
+  },
   "statuses": {
     "paid": "Paid",
     "pending": "Pending",
@@ -236,6 +239,7 @@
     "replied": "Replied",
     "archived": "Archived",
     "confirmed": "Confirmed",
+    "passed": "Passed",
     "rescheduled": "Rescheduled",
     "cancelled": "Cancelled",
     "reported": "Reported",

@@ -31,7 +31,7 @@ export type IssueStatus =
   | "Rejected";
 
 export type InquiryStatus = "New" | "Replied" | "Archived";
-export type ViewingStatus = "Pending" | "Confirmed" | "Rescheduled" | "Rejected";
+export type ViewingStatus = "Pending" | "Confirmed" | "Passed" | "Rescheduled" | "Rejected";
 
 export interface ContactVisibilitySettings {
   showPhone: boolean;
@@ -207,6 +207,7 @@ export interface LandlordInquiry {
 
 export interface ViewingRequest {
   id: string;
+  source?: "SCHEDULE" | "PUBLIC_REQUEST";
   propertyId: string;
   propertyName: string;
   requesterName: string;
@@ -218,6 +219,19 @@ export interface ViewingRequest {
   status: ViewingStatus;
   rejectionReason?: string;
   createdAt: string;
+  listingSummary?: {
+    propertyId: string;
+    propertyName: string;
+    propertyMode: "STANDALONE" | "MULTI_UNIT" | null;
+    unitListingMode: "SIMILAR" | "DIFFERENT" | null;
+    listingType: "STANDALONE_PROPERTY" | "SIMILAR_BUILDING" | "UNIT" | "UNKNOWN";
+    displayName: string | null;
+    coverImage: string | null;
+    images: string[];
+    unitId: string | null;
+    unitName: string | null;
+    parentLocation: string | null;
+  };
 }
 
 export interface LandlordNotificationItem {
@@ -282,6 +296,9 @@ export interface LandlordPropertyItem {
   securityDepositRwf?: number;
   initialPaymentMonths?: number;
   mode?: PropertyMode | null;
+  unitListingMode?: "SIMILAR" | "DIFFERENT" | null;
+  declaredUnitCount?: number | null;
+  highlights?: string[];
   type: "APARTMENT" | "HOUSE" | "COMMERCIAL" | "STUDIO" | "ROOM";
   availableFrom?: string;
   listingStatus?: ListingStatus;
@@ -293,6 +310,7 @@ export interface LandlordPropertyItem {
   collectedRentThisMonthRwf?: number;
   hasUnits: boolean;
   status?: LandlordPropertyStatus;
+  isActive?: boolean;
   occupancyStatus?: PropertyOccupancyStatus;
 }
 

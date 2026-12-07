@@ -1,11 +1,9 @@
 "use client";
 
 import { Globe } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
-import { useTransition } from "react";
+import { useTranslations } from "next-intl";
 
-import { setAppLocale } from "@/i18n/actions";
+import { useAppLocaleSwitch } from "@/hooks/useAppLocaleSwitch";
 import { LOCALES, type AppLocale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 
@@ -22,18 +20,12 @@ export function LanguageSwitcher({
   className,
   onSwitched,
 }: LanguageSwitcherProps) {
-  const activeLocale = useLocale() as AppLocale;
   const t = useTranslations("common.language");
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const { activeLocale, isPending, switchLocale } =
+    useAppLocaleSwitch(onSwitched);
 
   const handleSelect = (nextLocale: AppLocale) => {
-    if (nextLocale === activeLocale || isPending) return;
-    startTransition(async () => {
-      await setAppLocale(nextLocale);
-      router.refresh();
-      onSwitched?.();
-    });
+    switchLocale(nextLocale);
   };
 
   const radiusClass = shape === "pill" ? "rounded-full" : "rounded-none";

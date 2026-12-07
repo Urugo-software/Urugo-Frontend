@@ -36,6 +36,14 @@ export interface RecurringCost {
 
 export interface Property {
   id: string;
+  listingType?: "STANDALONE_PROPERTY" | "SIMILAR_BUILDING" | "UNIT";
+  unitId?: string | null;
+  minRent?: number;
+  maxRent?: number;
+  declaredUnits?: number | null;
+  configuredUnits?: number;
+  availableUnits?: number;
+  highlights?: string[];
 
   headline: string;
   ownerName: string;

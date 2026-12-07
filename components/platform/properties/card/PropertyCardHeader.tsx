@@ -9,6 +9,7 @@ import type { PropertyCardHeaderProps } from "@/types";
 function PropertyCardHeader({
   viewMode = "list",
   id,
+  detailHref,
   headline,
   ownerName,
   location,
@@ -26,11 +27,11 @@ function PropertyCardHeader({
         className={`flex ${viewMode === "grid" ? "flex-col" : ""} items-start justify-between gap-3`}
       >
         <div className="min-w-0 flex-1">
-          <Link href={`/properties/${id}`}>
+          {detailHref ? <Link href={detailHref}>
             <h3 className="truncate text-base font-bold capitalize tracking-tight text-ink transition-colors group-hover:text-brand sm:text-[17px]">
               {headline}
             </h3>
-          </Link>
+          </Link> : <h3 className="truncate text-base font-bold capitalize tracking-tight text-ink sm:text-[17px]">{headline}</h3>}
 
           <div className="mt-1 flex flex-col items-start gap-2 text-xs text-body">
             <span className="flex items-center gap-1 text-faint">

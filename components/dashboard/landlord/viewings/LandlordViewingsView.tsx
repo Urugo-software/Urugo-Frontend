@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
@@ -11,11 +12,13 @@ import { ModalDialog } from "@/components/shared/ModalDialog";
 import { Pagination } from "@/components/shared/Pagination";
 import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
+import { PropertyGalleryLightbox } from "@/components/platform/properties/propertyDescription/PropertyGalleryLightbox";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
+import { useDecideLandlordViewing, useLandlordViewings } from "@/hooks/query/landlord-viewings.hooks";
 import type { ViewingRequest, ViewingStatus } from "@/types/landlord";
-import { paginateItems } from "@/utils/pagination";
+import type { PropertyImage } from "@/types/properties";
+import { toKigaliDateTimeIso } from "@/utils/viewing-date";
 
 const SEED_VIEWING_IDS = new Set(["view-201", "view-202"]);
 
@@ -24,12 +27,14 @@ const TABS: Array<"All" | ViewingStatus> = [
   "All",
   "Pending",
   "Confirmed",
+  "Passed",
   "Rescheduled",
   "Rejected",
 ];
 const VIEWING_TONE: Record<ViewingStatus, StatusTone> = {
   Pending: "warning",
   Confirmed: "success",
+  Passed: "neutral",
   Rescheduled: "info",
   Rejected: "danger",
 };
@@ -47,13 +52,21 @@ export function LandlordViewingsView() {
   const t = useTranslations("landlord.viewings");
   const tSeed = useTranslations("landlord.seed.viewings");
   const tStatuses = useTranslations("common.statuses");
+  const tTypes = useTranslations("landlord.viewings.listingTypes");
   const containerRef = useRef<HTMLDivElement>(null);
-  const { viewings, confirmViewing, rescheduleViewing, rejectViewing } =
-    useLandlordWorkspace();
-
+  const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"All" | ViewingStatus>("All");
   const [currentPage, setCurrentPage] = useState(1);
+  const [gallery, setGallery] = useState<{ images: PropertyImage[]; index: number } | null>(null);
+  const viewingsQuery = useLandlordViewings({
+    page: currentPage,
+    limit: ITEMS_PER_PAGE,
+    status: statusFilter === "All" ? undefined : statusFilter,
+    search: search.trim() || undefined,
+  });
+  const decisionMutation = useDecideLandlordViewing();
+  const viewings = viewingsQuery.data?.items ?? [];
   const [rescheduleTarget, setRescheduleTarget] =
     useState<ViewingRequest | null>(null);
   const [rejectTarget, setRejectTarget] = useState<ViewingRequest | null>(null);
@@ -65,24 +78,17 @@ export function LandlordViewingsView() {
     defaultValues: { reason: "" },
   });
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return viewings.filter((v) => {
-      const matchesStatus = statusFilter === "All" || v.status === statusFilter;
-      const matchesQuery =
-        !q ||
-        [v.requesterName, v.propertyName, v.preferredDate, v.requesterPhone]
-          .some((val) => val.toLowerCase().includes(q));
-      return matchesStatus && matchesQuery;
-    });
-  }, [search, statusFilter, viewings]);
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      setSearch(searchInput.trim());
+      setCurrentPage(1);
+    }, 250);
+    return () => window.clearTimeout(timeout);
+  }, [searchInput]);
 
-  const {
-    items: paginated,
-    page,
-    totalPages,
-    totalItems,
-  } = paginateItems(filtered, currentPage, ITEMS_PER_PAGE);
+  const page = viewingsQuery.data?.pagination.page ?? currentPage;
+  const totalPages = viewingsQuery.data?.pagination.totalPages ?? 0;
+  const totalItems = viewingsQuery.data?.pagination.total ?? 0;
 
   const openReschedule = (req: ViewingRequest) => {
     rescheduleForm.reset({
@@ -92,10 +98,27 @@ export function LandlordViewingsView() {
     setRescheduleTarget(req);
   };
 
+  const saveDecision = async (req: ViewingRequest, action: "CONFIRM" | "ACCEPT" | "REJECT" | "DECLINE" | "RESCHEDULE" | "PROPOSE", values?: { reason?: string; date?: string; time?: string }) => {
+    const source = req.source ?? "SCHEDULE";
+    const decision = source === "SCHEDULE"
+      ? action === "CONFIRM"
+        ? { source, action: "CONFIRM" as const }
+        : action === "REJECT"
+          ? { source, action: "REJECT" as const, reason: values?.reason ?? "" }
+          : { source, action: "RESCHEDULE" as const, proposedDate: toKigaliDateTimeIso(values?.date ?? "", values?.time ?? "") }
+      : action === "ACCEPT"
+        ? { source, action: "ACCEPT" as const }
+        : action === "DECLINE"
+          ? { source, action: "DECLINE" as const, reason: values?.reason ?? "" }
+          : { source, action: "PROPOSE" as const, proposedDate: toKigaliDateTimeIso(values?.date ?? "", values?.time ?? "") };
+    await decisionMutation.mutateAsync({ id: req.id, decision });
+  };
+
   const tabLabel = (tab: "All" | ViewingStatus) => {
     if (tab === "All") return t("tabAll");
     if (tab === "Pending") return tStatuses("pending");
     if (tab === "Confirmed") return tStatuses("confirmed");
+    if (tab === "Passed") return tStatuses("passed");
     if (tab === "Rescheduled") return tStatuses("rescheduled");
     return tStatuses("rejected");
   };
@@ -114,10 +137,9 @@ export function LandlordViewingsView() {
 
       <div className="flex flex-col gap-3 border border-line bg-white p-3 shadow-2xs lg:flex-row lg:items-center lg:justify-between">
         <DashboardSearchInput
-          value={search}
+          value={searchInput}
           onChange={(val) => {
-            setSearch(val);
-            setCurrentPage(1);
+            setSearchInput(val);
           }}
           placeholder={t("searchPlaceholder")}
           label={t("searchAria")}
@@ -154,7 +176,14 @@ export function LandlordViewingsView() {
         </div>
       </div>
 
-      {paginated.length === 0 ? (
+      {viewingsQuery.isLoading ? (
+        <p role="status" className="border border-line bg-white p-6 text-sm text-body">{t("loading")}</p>
+      ) : viewingsQuery.isError ? (
+        <div role="alert" className="border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
+          <p>{t("loadError")}</p>
+          <Button type="button" variant="outline" className="mt-3 cursor-pointer rounded-none" onClick={() => void viewingsQuery.refetch()}>{t("retry")}</Button>
+        </div>
+      ) : viewings.length === 0 ? (
         <EmptyStateBox
           icon={Calendar}
           title={t("emptyTitle")}
@@ -166,6 +195,7 @@ export function LandlordViewingsView() {
                 variant="outline"
                 className="cursor-pointer rounded-none"
                 onClick={() => {
+                  setSearchInput("");
                   setSearch("");
                   setStatusFilter("All");
                   setCurrentPage(1);
@@ -179,26 +209,52 @@ export function LandlordViewingsView() {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {paginated.map((req) => (
-              <div
-                key={req.id}
+            {viewings.map((req) => {
+              const summary = req.listingSummary ?? {
+                propertyId: req.propertyId,
+                propertyName: req.propertyName,
+                propertyMode: null,
+                unitListingMode: null,
+                listingType: "UNKNOWN" as const,
+                displayName: null,
+                coverImage: null,
+                images: [],
+                unitId: null,
+                unitName: null,
+                parentLocation: null,
+              };
+              return <div
+                key={`${req.source ?? "SCHEDULE"}:${req.id}`}
                 className="flex flex-col justify-between space-y-4 border border-line bg-white p-5 shadow-2xs"
               >
                 <div className="space-y-3">
+                  <button
+                    type="button"
+                    disabled={!summary.images.length}
+                    onClick={() => setGallery({
+                      images: summary.images.map((image, index) => ({ id: `${req.id}-image-${index}`, image, alt: summary.unitName ?? summary.propertyName })),
+                      index: 0,
+                    })}
+                    className="relative block aspect-[16/7] w-full overflow-hidden bg-surface disabled:cursor-default"
+                    aria-label={t("openListingPhotos")}
+                  >
+                    {summary.coverImage ? (
+                      <Image src={summary.coverImage} alt={req.propertyName} fill sizes="(max-width: 768px) 100vw, 600px" className="object-cover" />
+                    ) : <span className="flex h-full items-center justify-center text-xs text-faint">{t("noListingPhoto")}</span>}
+                  </button>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h3 className="truncate text-base font-bold text-ink">
-                        {req.requesterName}
-                      </h3>
-                      <p className="truncate text-xs font-medium text-brand-blue">
-                        {req.propertyName}
-                      </p>
+                      <h3 className="truncate text-base font-bold text-ink">{req.propertyName}</h3>
+                      <p className="truncate text-xs font-medium text-brand-blue">{tTypes(summary.listingType)}</p>
+                      {summary.listingType === "UNIT" && <p className="truncate text-xs text-body">{summary.propertyName} · {summary.parentLocation}</p>}
+                      <p className="mt-1 truncate text-xs text-body">{t("requestedBy", { name: req.requesterName })}</p>
                     </div>
                     <StatusBadge
                       label={req.status}
                       tone={VIEWING_TONE[req.status]}
                     />
                   </div>
+                  {req.status === "Passed" && <p className="text-xs text-faint">{t("passedDescription")}</p>}
 
                   <div className="flex flex-wrap gap-4 border-y border-line py-2.5 text-xs text-body">
                     <span className="inline-flex items-center gap-1.5 font-ibm font-semibold text-ink">
@@ -238,29 +294,28 @@ export function LandlordViewingsView() {
                   )}
                 </div>
 
-                {req.status !== "Rejected" && (
+                {req.status !== "Rejected" && req.status !== "Confirmed" && (
                   <div className="flex flex-wrap gap-2 border-t border-line pt-3">
-                    {req.status !== "Confirmed" && (
-                      <Button
+                    <Button
                         type="button"
                         size="sm"
                         onClick={() => {
-                          confirmViewing(req.id);
-                          toast.success(
-                            t("toastConfirmed", { name: req.requesterName }),
-                          );
+                          void saveDecision(req, req.source === "PUBLIC_REQUEST" ? "ACCEPT" : "CONFIRM")
+                            .then(() => toast.success(t("toastConfirmed", { name: req.requesterName })))
+                            .catch(() => toast.error(t("toastFailed")));
                         }}
+                        disabled={decisionMutation.isPending}
                         className="cursor-pointer rounded-none bg-emerald-700 text-xs text-white hover:bg-emerald-800"
                       >
                         <Check aria-hidden="true" className="size-3.5" />
                         {t("confirm")}
-                      </Button>
-                    )}
+                    </Button>
                     <Button
                       type="button"
                       size="sm"
                       variant="outline"
                       onClick={() => openReschedule(req)}
+                      disabled={decisionMutation.isPending}
                       className="cursor-pointer rounded-none text-xs"
                     >
                       {t("reschedule")}
@@ -273,6 +328,7 @@ export function LandlordViewingsView() {
                         rejectForm.reset({ reason: "" });
                         setRejectTarget(req);
                       }}
+                      disabled={decisionMutation.isPending}
                       className="cursor-pointer rounded-none border-rose-200 text-xs text-rose-700 hover:bg-rose-50"
                     >
                       <X aria-hidden="true" className="size-3.5" />
@@ -281,7 +337,7 @@ export function LandlordViewingsView() {
                   </div>
                 )}
               </div>
-            ))}
+            })}
           </div>
 
           <Pagination
@@ -297,6 +353,8 @@ export function LandlordViewingsView() {
           />
         </>
       )}
+
+      {gallery && <PropertyGalleryLightbox images={gallery.images} activeIndex={gallery.index} onSelectIndex={(index) => setGallery((current) => current ? { ...current, index } : current)} onClose={() => setGallery(null)} />}
 
       {/* Reschedule Modal */}
       <ModalDialog
@@ -324,6 +382,7 @@ export function LandlordViewingsView() {
             <Button
               type="submit"
               form="reschedule-viewing-form"
+              disabled={decisionMutation.isPending}
               className="cursor-pointer rounded-none"
             >
               {t("saveNewTime")}
@@ -334,15 +393,15 @@ export function LandlordViewingsView() {
         <form
           id="reschedule-viewing-form"
           noValidate
-          onSubmit={rescheduleForm.handleSubmit((vals) => {
+          onSubmit={rescheduleForm.handleSubmit(async (vals) => {
             if (!rescheduleTarget) return;
-            rescheduleViewing(
-              rescheduleTarget.id,
-              vals.preferredDate,
-              vals.preferredTime,
-            );
-            toast.success(t("toastRescheduled"));
-            setRescheduleTarget(null);
+            try {
+              await saveDecision(rescheduleTarget, rescheduleTarget.source === "PUBLIC_REQUEST" ? "PROPOSE" : "RESCHEDULE", { date: vals.preferredDate, time: vals.preferredTime });
+              toast.success(t("toastRescheduled"));
+              setRescheduleTarget(null);
+            } catch {
+              toast.error(t("toastFailed"));
+            }
           })}
           className="grid grid-cols-1 gap-4 sm:grid-cols-2"
         >
@@ -405,6 +464,7 @@ export function LandlordViewingsView() {
             <Button
               type="submit"
               form="reject-viewing-form"
+              disabled={decisionMutation.isPending}
               variant="destructive"
               className="cursor-pointer rounded-none"
             >
@@ -416,11 +476,15 @@ export function LandlordViewingsView() {
         <form
           id="reject-viewing-form"
           noValidate
-          onSubmit={rejectForm.handleSubmit((vals) => {
+          onSubmit={rejectForm.handleSubmit(async (vals) => {
             if (!rejectTarget) return;
-            rejectViewing(rejectTarget.id, vals.reason.trim());
-            toast.success(t("toastDeclined"));
-            setRejectTarget(null);
+            try {
+              await saveDecision(rejectTarget, rejectTarget.source === "PUBLIC_REQUEST" ? "DECLINE" : "REJECT", { reason: vals.reason.trim() });
+              toast.success(t("toastDeclined"));
+              setRejectTarget(null);
+            } catch {
+              toast.error(t("toastFailed"));
+            }
           })}
           className="space-y-2"
         >

@@ -114,6 +114,8 @@
   "details": {
     "backToProperties": "Inzu zose",
     "aboutHeading": "Ibyerekeye iyi nzu",
+    "highlightsHeading": "Iby'ingenzi",
+    "unitInventorySummary": "Imiryango yateganyijwe: {declared} · Iboneka muri sisitemu: {configured} · Iraboneka ubu: {available}",
     "whatsIncluded": "Ibikubiyemo",
     "moreHomes": "Izindi nzu wareba",
     "viewAllProperties": "Reba inzu zose",
@@ -189,10 +191,16 @@
         "preferredTime": "Isaha wifuza *",
         "note": "Ubutumwa bw'inyongera (si itegeko)",
         "nameRequired": "Andika amazina yawe.",
+        "nameInvalid": "Andika amazina afite inyuguti kuva kuri 2 kugeza kuri 100.",
         "phoneRequired": "Andika nomero ya telefoni yawe.",
+        "phoneInvalid": "Andika nomero ya telefoni ifite inyuguti kuva kuri 7 kugeza kuri 30.",
         "emailRequired": "Andika imeyili yawe.",
+        "emailInvalid": "Andika imeyili nyayo.",
         "dateRequired": "Hitamo itariki.",
-        "timeRequired": "Hitamo isaha."
+        "dateMustBeFuture": "Hitamo itariki n'isaha biri imbere hakurikijwe igihe cy'i Kigali.",
+        "dateTooFar": "Hitamo itariki iri mu minsi 90 iri imbere.",
+        "timeRequired": "Hitamo isaha.",
+        "noteTooLong": "Ubutumwa ntibugomba kurenza inyuguti 1,000."
       },
       "inquiryModal": {
         "title": "Ohereza ikibazo ku nzu",

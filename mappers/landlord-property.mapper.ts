@@ -52,9 +52,13 @@ export function mapLandlordProperty(dto: PropertyDto): LandlordPropertyItem {
     expectedMonthlyRentRwf: dto.monthlyRent ?? undefined,
     initialPaymentMonths: dto.initialPaymentMonths ?? undefined,
     mode: dto.mode ?? null,
+    unitListingMode: dto.unitListingMode ?? null,
+    declaredUnitCount: dto.declaredUnitCount ?? null,
+    highlights: dto.highlights ?? [],
     totalUnits: dto._count?.units,
     hasUnits: dto.mode === "MULTI_UNIT",
     status: dto.status as PropertyStatus,
+    isActive: dto.isActive,
     type: dto.property_type,
   };
 }
@@ -110,6 +114,8 @@ export interface LandlordPropertyWriteFields {
   district: string;
   sector?: string;
   mode: "STANDALONE" | "MULTI_UNIT";
+  unitListingMode?: "SIMILAR" | "DIFFERENT";
+  declaredUnitCount?: number;
   initialPaymentMonths?: number;
   hasParking?: boolean;
   hasWifi?: boolean;
@@ -146,6 +152,7 @@ export function toPropertyWritePayload(
     property_photos: fields.photos,
     amenities: input.amenities ?? [],
     groupId: input.groupId ?? null,
+    highlights: input.highlights ?? [],
   };
 
   // Only send flags the form actually represents. Omitting them on update
@@ -164,6 +171,16 @@ export function toPropertyWritePayload(
 
   if (options.includeMode) {
     payload.mode = fields.mode;
+  }
+
+  if (isMultiUnit) {
+    payload.unitListingMode = fields.unitListingMode;
+    payload.declaredUnitCount = fields.declaredUnitCount;
+    if (fields.unitListingMode === "SIMILAR") {
+      payload.bedrooms = input.bedrooms;
+      payload.bathrooms = input.bathrooms;
+      payload.monthlyRent = input.expectedMonthlyRentRwf;
+    }
   }
 
   if (!isMultiUnit) {

@@ -20,7 +20,9 @@ export default function PropertySidebar({ property }: PropertySidebarProps) {
   const locale = useLocale() as AppLocale;
   const openAssistant = useUiStore((s) => s.openAssistant);
   const monthlyPrice = parseNumericPrice(property.price);
-  const formattedPrice = formatRwfLocalized(monthlyPrice, locale);
+  const formattedPrice = property.minRent !== undefined && property.maxRent !== undefined && property.minRent !== property.maxRent
+    ? `${formatRwfLocalized(property.minRent, locale)}–${formatRwfLocalized(property.maxRent, locale)}`
+    : formatRwfLocalized(monthlyPrice, locale);
 
   const perPeriodLabel =
     property.period.toLowerCase() === "month"
@@ -62,6 +64,7 @@ export default function PropertySidebar({ property }: PropertySidebarProps) {
 
         <PropertyLeadActions
           propertyId={property.id}
+          unitId={property.unitId}
           propertyTitle={property.headline}
           landlordPhone={property.landlord?.phone}
         />
