@@ -93,7 +93,6 @@
     "components/dashboard/renter/payments/PayRentView.tsx": 183,
     "components/dashboard/renter/payments/PaymentHistoryTable.tsx": 238,
     "components/dashboard/renter/payments/PaymentReceiptModal.tsx": 138,
-    "components/dashboard/renter/rental-history/SettleIssueModal.tsx": 136,
     "components/dashboard/renter/settings/ProfileInfoForm.tsx": 262,
     "components/platform/ai-assistant/AssistantPanel.tsx": 398,
     "components/platform/ai-assistant/FullChatInterface.tsx": 579,

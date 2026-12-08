@@ -89,6 +89,9 @@ export function DisputeIssueModal({ report, onClose }: DisputeIssueModalProps) {
           label={t("evidenceLabel")}
           uploadLabel={t("uploadFiles")}
           uploadingLabel={t("uploadingFiles")}
+          uploadErrorLabel={t("uploadFailed")}
+          batchLimitErrorLabel={t("uploadBatchLimit")}
+          fileSizeErrorLabel={t("uploadFileTooLarge")}
           value={evidenceText}
           onChange={setEvidenceText}
         />

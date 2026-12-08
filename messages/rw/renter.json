@@ -431,7 +431,10 @@
         "reportedOn": "Yatanzwe ku wa {date}",
         "disputeWindow": "Yajuriwe ku wa {start} · Iminsi 7 irangira ku wa {end}",
         "evidenceLink": "Ikimenyetso #{index}",
-        "disputeBtn": "Jurira Raporo (Iminsi 7)"
+        "disputeBtn": "Jurira Raporo (Iminsi 7)",
+        "disputeEvidenceLink": "Ikimenyetso cy'Ubujurire #{index}",
+        "settledOn": "Byakemutse ku wa {date}",
+        "withdrawnOn": "Yakuweho ku wa {date}"
       },
       "disputeModal": {
         "title": "Jurira Raporo y'Ubukode Butishyuwe",
@@ -446,7 +449,10 @@
         "toastSuccess": "Ubujurire bwakiriwe. Igihe cy'iminsi 7 cyo guhagarika inzitizi kiratangiye.",
         "submitError": "Ntibishobotse kohereza ubujurire bwawe.",
         "uploadFiles": "Ohereza Ifoto / PDF",
-        "uploadingFiles": "Turimo kohereza..."
+        "uploadingFiles": "Turimo kohereza...",
+        "uploadFailed": "Ntibishobotse kohereza dosiye z'ibimenyetso. Ongera ugerageze.",
+        "uploadBatchLimit": "Ushobora kohereza dosiye zitarenze 5 icyarimwe.",
+        "uploadFileTooLarge": "Buri dosiye y'ikimenyetso ntigomba kurenza MB 5."
       }
     }
   },

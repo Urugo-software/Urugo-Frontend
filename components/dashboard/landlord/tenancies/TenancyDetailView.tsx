@@ -79,6 +79,8 @@ export function TenancyDetailView({ leaseId, fromPropertyId }: { leaseId: string
         onOpenExtend={state.openExtend}
       />
       <TenancyPaymentsSection
+        leaseId={lease.id}
+        leaseStatus={lease.status}
         payments={state.payments}
         summary={state.paymentSummary}
         isLoading={state.isLoadingPayments}

@@ -15,6 +15,7 @@ export function DebtReportCard({ report }: DebtReportCardProps) {
   const t = useTranslations("landlord.renterHistory.live");
   const locale = useLocale() as AppLocale;
   const meta = getObligationPolicyTone(report.policy.effectiveState);
+  const unitName = report.lease.unit?.displayName?.trim();
 
   return (
     <article className="border border-line bg-white p-5 shadow-2xs transition-colors hover:border-ink/40">
@@ -28,7 +29,8 @@ export function DebtReportCard({ report }: DebtReportCardProps) {
             />
           </div>
           <p className="text-xs text-body">
-            {report.lease.property.title} ({report.lease.property.propety_number})
+            {report.lease.property.title}
+            {unitName ? ` · ${unitName}` : ""} ({report.lease.property.propety_number})
           </p>
         </div>
         <p className="font-ibm text-base font-bold text-ink">

@@ -1098,11 +1098,12 @@
         "verifiedNo": "Itegereje Kwemezwa",
         "clearTitle": "Nta raporo y'ubukode butishyuwe ikora ibonetse.",
         "clearDesc": "Uyu mupangayi nta raporo ikora y'ubukode butishyuwe afite. Ushobora gukomeza guhitamo inzu.",
-        "backendEnforcementNote": "Ushobora guhagarika iyi gahunda ubu (ntibihagarika konti y'umupangayi), cyangwa ugakomeza gusuzuma amabwiriza. Menya ko Urugo rushyira mu bikorwa inzitizi zikora igihe amasezerano yoherejwe.",
+        "backendEnforcementNote": "Uyu mupangayi afite raporo ikora y'ubukode butishyuwe kuri Urugo. Gushyiraho amasezerano mashya ntibishoboka kugeza uyu mwenda ukemutse, ukuweho, cyangwa uhagaritswe by'agateganyo mu gihe cyo kujurira. Guhagarika iyi gahunda ntibifunga konti y'umupangayi.",
         "back": "Subira inyuma",
         "declineBtn": "Hagarika kandi Usoke",
         "proceedAnywayBtn": "Komeza Guhitamo Inzu",
-        "continueBtn": "Komeza Guhitamo Inzu"
+        "continueBtn": "Komeza Guhitamo Inzu",
+        "restrictionBlockedTitle": "Gushyiraho amasezerano mashya birabujijwe kubera inzitizi ikora"
       },
       "propertyStep": {
         "title": "Hitamo Inzu n'Icyumba",
@@ -1820,7 +1821,7 @@
       "loadError": "Ntibishobotse gukura raporo z'imyenda y'ubukode.",
       "retry": "Ongera ugerageze",
       "emptyTitle": "Nta raporo z'imyenda y'ubukode zibonetse",
-      "emptyDesc": "Raporo utanga ku bukode butishyuwe ku masezerano akora cyangwa yararangiye zizagaragara hano.",
+      "emptyDesc": "Raporo utanga ku bukode butishyuwe ku masezerano yarangiye (yahagaritswe cyangwa igihe cyayo cyarangiye) zizagaragara hano.",
       "unpaidPeriodLabel": "Igihe Kitishyuwe",
       "periodRange": "{start} kugeza {end}",
       "restrictionLabel": "Imiterere y'Inzitizi",
@@ -1857,10 +1858,10 @@
       },
       "createModal": {
         "title": "Tanga Raporo y'Ubukode Butishyuwe",
-        "description": "Tanga raporo ishingiye ku kuri n'ibimenyetso bifatika by'amasezerano nyakuri y'ubukode.",
+        "description": "Tanga raporo ishingiye ku kuri n'ibimenyetso bifatika ku masezerano yarangiye (yahagaritswe cyangwa igihe cyayo cyarangiye).",
         "leaseLabel": "Hitamo Amasezerano y'Ubukode",
         "loadingLeases": "Turimo gutegura amasezerano yawe...",
-        "selectLease": "Hitamo amasezerano akora cyangwa yararangiye",
+        "selectLease": "Hitamo amasezerano yarangiye (yahagaritswe cyangwa yarangije igihe)",
         "calcTypeLabel": "Uburyo bwo Kubara",
         "calcPartial": "Umubare Wihariye Utishyuwe (RWF)",
         "calcFullMonths": "Amezi Yuzuye Atishyuwe",
@@ -1875,14 +1876,22 @@
         "submitting": "Turimo kohereza...",
         "toastCreated": "Raporo y'ubukode butishyuwe yoherejwe.",
         "errors": {
-          "leaseRequired": "Nyamuneka hitamo amasezerano nyakuri y'ubukode.",
+          "leaseRequired": "Nyamuneka hitamo amasezerano yarangiye (yahagaritswe cyangwa yarangije igihe).",
           "amountRequired": "Andika umubare w'amafaranga urenga zeru.",
           "explanationRequired": "Tanga ibisobanuro bisobanutse.",
           "evidenceRequired": "Shyiramo nibura umurongo umwe wa HTTPS w'ibimenyetso.",
-          "submitFailed": "Ntibishobotse kohereza raporo."
+          "submitFailed": "Ntibishobotse kohereza raporo.",
+          "periodRequired": "Hitamo itariki y'intangiriro n'iy'iherezo ry'igihe kitishyuwe.",
+          "periodOrder": "Itariki y'iherezo igomba kuba nyuma y'iy'intangiriro.",
+          "monthsInvalid": "Andika umubare w'amezi utishyuwe uri hagati ya 1 na 120.",
+          "uploadFailed": "Ntibishobotse kohereza dosiye z'ibimenyetso. Ongera ugerageze.",
+          "uploadBatchLimit": "Ushobora kohereza dosiye zitarenze 5 icyarimwe.",
+          "uploadFileTooLarge": "Buri dosiye y'ikimenyetso ntigomba kurenza MB 5."
         },
         "uploadFiles": "Ohereza Ifoto / PDF",
-        "uploadingFiles": "Turimo kohereza..."
+        "uploadingFiles": "Turimo kohereza...",
+        "noEndedLeasesHint": "Amasezerano yarangiye gusa (yahagaritswe cyangwa yarangije igihe) niyo yemererwa gutangirwa raporo nshya.",
+        "calculatedPreview": "Umubare wabazwe: {amount}"
       },
       "actions": {
         "settleBtn": "Emeza ko Byishyuwe",
@@ -1912,13 +1921,38 @@
         "invalidEvidence": "Buri murongo w'ibimenyetso ugomba kuba HTTPS yemewe.",
         "actionFailed": "Ntibishobotse kuvugurura raporo.",
         "uploadFiles": "Ohereza Ifoto / PDF",
-        "uploadingFiles": "Turimo kohereza..."
+        "uploadingFiles": "Turimo kohereza...",
+        "unpaidMonthsLabel": "Umubare w'Amezi Atishyuwe",
+        "adjustmentReasonLabel": "Impamvu y'Impinduka (irasabwa iyo umubare utandukanye n'uwabazwe ku mezi)",
+        "invalidMonths": "Andika umubare w'amezi utishyuwe uri hagati ya 1 na 120.",
+        "adjustmentRequired": "Tanga ibisobanuro igihe umubare usabwa utandukanye n'uwabazwe ku bukode bw'ukwezi.",
+        "uploadFailed": "Ntibishobotse kohereza dosiye z'ibimenyetso. Ongera ugerageze.",
+        "uploadBatchLimit": "Ushobora kohereza dosiye zitarenze 5 icyarimwe.",
+        "uploadFileTooLarge": "Buri dosiye y'ikimenyetso ntigomba kurenza MB 5."
       },
       "reportAction": "Tanga Raporo",
       "filterAria": "Shungura raporo z'imyenda y'ubukode",
       "hiddenUntil": "Ihishwe kugeza {date}",
       "disputeExpiredNote": "Iminsi 7 yo kujurira yarangiye bitarakemuka",
-      "viewDetails": "Reba birambuye"
+      "viewDetails": "Reba birambuye",
+      "searchAria": "Shakisha raporo z'imyenda y'ubukode",
+      "paginationLabel": "raporo",
+      "calculationBreakdown": "Amezi {months} × {monthlyRent}",
+      "adjustmentHeading": "Ibisobanuro by'Impinduka ku Mubare",
+      "disputeEvidenceHeading": "Ibimenyetso by'Ubujurire bw'Umupangayi",
+      "settledOnHeading": "Byakemutse ku wa {date}",
+      "withdrawnOnHeading": "Yakuweho ku wa {date}",
+      "loadDetailErrorTitle": "Ntibishobotse gukura amakuru ya raporo",
+      "loadDetailErrorDesc": "Habayeho ikibazo cy'agateganyo mu gukura iyi raporo. Nyamuneka ongera ugerageze.",
+      "auditActions": {
+        "REPORT_SUBMITTED": "Raporo yatanzwe",
+        "REPORT_CREATED": "Raporo yakozwe",
+        "RENTER_DISPUTED": "Umupangayi yajuriye (iminsi 7 yo guhagarika inzitizi)",
+        "REPORT_DISPUTED": "Umupangayi yajuriye (iminsi 7 yo guhagarika inzitizi)",
+        "REPORT_CORRECTED": "Raporo yakosowe na nyir'inzu",
+        "REPORT_SETTLED": "Raporo yemejwe ko yakemutse",
+        "REPORT_WITHDRAWN": "Raporo yakuweho na nyir'inzu"
+      }
     }
   },
   "notifications": {

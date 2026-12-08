@@ -1,4 +1,4 @@
-import { CheckCircle2, MailCheck, Phone, User } from "lucide-react";
+import { CheckCircle2, MailCheck, Phone, ShieldAlert, User } from "lucide-react";
 import { useTranslations } from "next-intl";
 import SectionLoading from "@/components/shared/SectionLoading";
 import { Button } from "@/components/ui/button";
@@ -75,7 +75,16 @@ export function OnboardingObligationStep({
       </div>
 
       {hasActiveReports ? (
-        <RenterObligationBanner obligationStatus={renter.obligationStatus} />
+        <div className="space-y-4">
+          <RenterObligationBanner obligationStatus={renter.obligationStatus} />
+          <div role="alert" className="flex items-start gap-3 border border-rose-200 bg-rose-50/80 px-5 py-4 text-xs text-rose-900">
+            <ShieldAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-rose-700" />
+            <div className="space-y-1">
+              <p className="font-semibold text-rose-950">{t("restrictionBlockedTitle")}</p>
+              <p className="leading-relaxed">{t("backendEnforcementNote")}</p>
+            </div>
+          </div>
+        </div>
       ) : (
         <div className="flex items-center gap-3 border border-emerald-200 bg-emerald-50/60 px-5 py-4 text-xs text-emerald-950">
           <CheckCircle2 aria-hidden="true" className="size-5 shrink-0 text-emerald-700" />
@@ -88,8 +97,8 @@ export function OnboardingObligationStep({
         onBack={onBack}
         secondaryLabel={hasActiveReports ? t("declineBtn") : undefined}
         onSecondary={hasActiveReports ? onDecline : undefined}
-        primaryLabel={hasActiveReports ? t("proceedAnywayBtn") : t("continueBtn")}
-        onPrimary={onProceed}
+        primaryLabel={hasActiveReports ? undefined : t("continueBtn")}
+        onPrimary={hasActiveReports ? undefined : onProceed}
       />
     </div>
   );

@@ -1098,11 +1098,12 @@
         "verifiedNo": "Pending Verification",
         "clearTitle": "No active rental-obligation reports found.",
         "clearDesc": "This renter has no active visible rental-obligation reports. You can proceed to property and unit selection.",
-        "backendEnforcementNote": "You may decline this tenancy setup now (your action only closes this workflow and does not deactivate the renter's account), or continue reviewing terms. Please note that Urugo enforces active restrictions when the lease is submitted.",
+        "backendEnforcementNote": "This renter currently has an active unresolved rental-obligation report on Urugo. New tenancy setup cannot proceed until the existing obligation is settled, withdrawn, or temporarily suspended under the renter's dispute window. Declining exits this workflow without deactivating the renter's account.",
         "back": "Back",
         "declineBtn": "Decline & Exit Setup",
         "proceedAnywayBtn": "Proceed to Property Selection",
-        "continueBtn": "Continue to Property Selection"
+        "continueBtn": "Continue to Property Selection",
+        "restrictionBlockedTitle": "Tenancy creation is blocked by an active restriction"
       },
       "propertyStep": {
         "title": "Select Property & Unit",
@@ -1820,7 +1821,7 @@
       "loadError": "Could not load rental-obligation reports.",
       "retry": "Retry",
       "emptyTitle": "No rental-obligation reports found",
-      "emptyDesc": "Reports you submit for unpaid rent on active or past tenancies will appear here.",
+      "emptyDesc": "Reports you submit for unpaid rent on ended tenancies (terminated or expired) will appear here.",
       "unpaidPeriodLabel": "Unpaid Period",
       "periodRange": "{start} to {end}",
       "restrictionLabel": "Restriction Status",
@@ -1857,10 +1858,10 @@
       },
       "createModal": {
         "title": "Report Unpaid Rental Obligation",
-        "description": "Submit a factual report backed by supporting evidence from a genuine tenancy.",
+        "description": "Submit a factual report backed by supporting evidence for an ended tenancy (terminated or expired).",
         "leaseLabel": "Select Tenancy",
         "loadingLeases": "Loading your tenancies...",
-        "selectLease": "Choose an active or past tenancy",
+        "selectLease": "Choose an ended tenancy (terminated or expired)",
         "calcTypeLabel": "Calculation Method",
         "calcPartial": "Specific Unpaid Amount (RWF)",
         "calcFullMonths": "Full Unpaid Months",
@@ -1875,14 +1876,22 @@
         "submitting": "Submitting...",
         "toastCreated": "Rental-obligation report submitted.",
         "errors": {
-          "leaseRequired": "Please select a genuine tenancy.",
+          "leaseRequired": "Please select an ended tenancy (terminated or expired).",
           "amountRequired": "Enter a valid positive RWF amount.",
           "explanationRequired": "Provide a clear factual explanation.",
           "evidenceRequired": "Provide at least one valid HTTPS evidence URL.",
-          "submitFailed": "Could not submit rental-obligation report."
+          "submitFailed": "Could not submit rental-obligation report.",
+          "periodRequired": "Select both start and end dates for the unpaid period.",
+          "periodOrder": "Period end date must be after the start date.",
+          "monthsInvalid": "Enter a whole number of unpaid months between 1 and 120.",
+          "uploadFailed": "Could not upload evidence files. Please try again.",
+          "uploadBatchLimit": "You can upload up to 5 files at a time.",
+          "uploadFileTooLarge": "Each evidence file must be 5 MB or smaller."
         },
         "uploadFiles": "Upload Image / PDF",
-        "uploadingFiles": "Uploading..."
+        "uploadingFiles": "Uploading...",
+        "noEndedLeasesHint": "Only ended tenancies (terminated or expired) are eligible for new rental-obligation reports.",
+        "calculatedPreview": "Calculated amount: {amount}"
       },
       "actions": {
         "settleBtn": "Mark as Settled",
@@ -1912,13 +1921,38 @@
         "invalidEvidence": "Every evidence link must be a valid HTTPS URL.",
         "actionFailed": "Could not update the report.",
         "uploadFiles": "Upload Image / PDF",
-        "uploadingFiles": "Uploading..."
+        "uploadingFiles": "Uploading...",
+        "unpaidMonthsLabel": "Number of Unpaid Months",
+        "adjustmentReasonLabel": "Adjustment Explanation (required when amount differs from monthly calculation)",
+        "invalidMonths": "Enter a whole number of unpaid months between 1 and 120.",
+        "adjustmentRequired": "Provide an explanation when the claimed amount differs from the monthly rent calculation.",
+        "uploadFailed": "Could not upload evidence files. Please try again.",
+        "uploadBatchLimit": "You can upload up to 5 files at a time.",
+        "uploadFileTooLarge": "Each evidence file must be 5 MB or smaller."
       },
       "reportAction": "Report Unpaid Rent",
       "filterAria": "Filter rental-obligation reports",
       "hiddenUntil": "Hidden until {date}",
       "disputeExpiredNote": "7-day dispute window ended unresolved",
-      "viewDetails": "View details"
+      "viewDetails": "View details",
+      "searchAria": "Search rental-obligation reports",
+      "paginationLabel": "reports",
+      "calculationBreakdown": "{months} mo × {monthlyRent}",
+      "adjustmentHeading": "Adjustment Explanation",
+      "disputeEvidenceHeading": "Renter Dispute Evidence",
+      "settledOnHeading": "Settled on {date}",
+      "withdrawnOnHeading": "Withdrawn on {date}",
+      "loadDetailErrorTitle": "Could not load report details",
+      "loadDetailErrorDesc": "A temporary error occurred while fetching this rental-obligation report. Please try again.",
+      "auditActions": {
+        "REPORT_SUBMITTED": "Report submitted",
+        "REPORT_CREATED": "Report created",
+        "RENTER_DISPUTED": "Renter submitted dispute (7-day hold)",
+        "REPORT_DISPUTED": "Renter submitted dispute (7-day hold)",
+        "REPORT_CORRECTED": "Report corrected by landlord",
+        "REPORT_SETTLED": "Report marked as settled",
+        "REPORT_WITHDRAWN": "Report withdrawn by landlord"
+      }
     }
   },
   "notifications": {

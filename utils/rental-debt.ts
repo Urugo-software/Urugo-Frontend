@@ -22,6 +22,11 @@ export const GENUINE_TENANCY_STATUSES = new Set([
   "EXPIRED",
 ]);
 
+export const ENDED_TENANCY_STATUSES = new Set([
+  "TERMINATED",
+  "EXPIRED",
+]);
+
 export function getObligationPolicyTone(
   state: EffectiveObligationState,
 ): ObligationPolicyBadgeMeta {

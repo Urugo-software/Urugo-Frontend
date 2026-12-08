@@ -7,24 +7,30 @@ import { buttonVariants } from "@/components/ui/button";
 import type { AppLocale } from "@/i18n/config";
 import { formatDateLocalized, formatRwfLocalized } from "@/i18n/formatting";
 import { cn } from "@/lib/utils";
+import { ENDED_TENANCY_STATUSES } from "@/utils/rental-debt";
 import {
   getPaymentStatusTone,
   type LeasePaymentSummary,
 } from "@/utils/landlord-tenancies";
 
 interface TenancyPaymentsSectionProps {
+  leaseId: string;
+  leaseStatus: string;
   payments: LandlordPaymentDto[];
   summary: LeasePaymentSummary;
   isLoading: boolean;
 }
 
 export function TenancyPaymentsSection({
+  leaseId,
+  leaseStatus,
   payments,
   summary,
   isLoading,
 }: TenancyPaymentsSectionProps) {
   const t = useTranslations("landlord.tenancies.payments");
   const locale = useLocale() as AppLocale;
+  const canReportUnpaid = summary.totalOutstandingRwf > 0 && ENDED_TENANCY_STATUSES.has(leaseStatus);
 
   return (
     <section className="space-y-4 border border-line bg-white p-5 shadow-2xs sm:p-6">
@@ -35,9 +41,9 @@ export function TenancyPaymentsSection({
           </h2>
           <p className="mt-1 text-sm text-body">{t("subtitle")}</p>
         </div>
-        {summary.totalOutstandingRwf > 0 && (
+        {canReportUnpaid && (
           <Link
-            href="/landlord/renter-history"
+            href={`/landlord/renter-history?leaseId=${encodeURIComponent(leaseId)}&action=report`}
             className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-8 rounded-none text-xs")}
           >
             {t("reportUnpaidObligation")}

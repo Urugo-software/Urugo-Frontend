@@ -14,6 +14,7 @@ import {
   type DebtReportListParams,
   type DisputeRenterDebtReportPayload,
 } from "@/api/renter-history.api";
+import { landlordLeaseKeys } from "@/hooks/query/landlord-leases.hooks";
 import { landlordRenterKeys } from "@/services/landlord-renters.service";
 
 export const renterHistoryKeys = {
@@ -36,6 +37,7 @@ function useInvalidateRenterHistory() {
     await Promise.all([
       client.invalidateQueries({ queryKey: renterHistoryKeys.all }),
       client.invalidateQueries({ queryKey: landlordRenterKeys.all }),
+      client.invalidateQueries({ queryKey: landlordLeaseKeys.all }),
     ]);
   };
 }

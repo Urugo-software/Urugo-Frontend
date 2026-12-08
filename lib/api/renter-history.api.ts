@@ -74,6 +74,11 @@ interface DebtReportBaseDto {
   updatedAt: string;
   lease: {
     id: string;
+    status?: string;
+    unit?: {
+      id: string;
+      displayName: string | null;
+    } | null;
     property: {
       id: string;
       title: string;
@@ -88,6 +93,8 @@ export interface LandlordDebtReportDto extends DebtReportBaseDto {
     id: string;
     name: string;
     email: string;
+    phoneNumber?: string | null;
+    image?: string | null;
   };
   auditLogs?: DebtReportAuditLogDto[];
 }
@@ -115,6 +122,7 @@ export interface DebtReportListParams {
   status?: DebtReportStatus;
   renterId?: string;
   leaseId?: string;
+  search?: string;
 }
 
 export interface CreateLandlordDebtReportPayload {

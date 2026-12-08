@@ -431,7 +431,10 @@
         "reportedOn": "Reported on {date}",
         "disputeWindow": "Disputed on {start} · 7-day suspension ends {end}",
         "evidenceLink": "Supporting Evidence #{index}",
-        "disputeBtn": "Dispute Report (7-Day Hold)"
+        "disputeBtn": "Dispute Report (7-Day Hold)",
+        "disputeEvidenceLink": "Dispute Evidence #{index}",
+        "settledOn": "Settled on {date}",
+        "withdrawnOn": "Withdrawn on {date}"
       },
       "disputeModal": {
         "title": "Dispute Rental-Obligation Report",
@@ -446,7 +449,10 @@
         "toastSuccess": "Dispute recorded. The 7-day suspension window is now active.",
         "submitError": "Could not submit your dispute.",
         "uploadFiles": "Upload Image / PDF",
-        "uploadingFiles": "Uploading..."
+        "uploadingFiles": "Uploading...",
+        "uploadFailed": "Could not upload evidence files. Please try again.",
+        "uploadBatchLimit": "You can upload up to 5 files at a time.",
+        "uploadFileTooLarge": "Each evidence file must be 5 MB or smaller."
       }
     }
   },

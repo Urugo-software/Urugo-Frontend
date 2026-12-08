@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 interface OnboardingNavActionsProps {
   backLabel: string;
   onBack: () => void;
-  primaryLabel: string;
-  onPrimary: () => void;
+  primaryLabel?: string;
+  onPrimary?: () => void;
   primaryDisabled?: boolean;
   isSubmitting?: boolean;
   isFinalConfirm?: boolean;
@@ -54,24 +54,26 @@ export function OnboardingNavActions({
             </Button>
           </motion.div>
         )}
-        <motion.div whileHover={primaryDisabled || isSubmitting ? undefined : { scale: 1.01 }} whileTap={primaryDisabled || isSubmitting ? undefined : { scale: 0.98 }}>
-          <Button
-            type="button"
-            disabled={primaryDisabled || isSubmitting}
-            onClick={onPrimary}
-            className="group h-10 cursor-pointer gap-2 rounded-none bg-ink px-5 text-xs font-semibold text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {isSubmitting ? (
-              <Loader2 aria-hidden="true" className="size-4 animate-spin" />
-            ) : isFinalConfirm ? (
-              <CheckCircle2 aria-hidden="true" className="size-4 transition-transform duration-200 group-hover:scale-110" />
-            ) : null}
-            <span>{primaryLabel}</span>
-            {!isSubmitting && !isFinalConfirm && (
-              <ArrowRight aria-hidden="true" className="size-3.5 transition-transform duration-200 group-hover:translate-x-1" />
-            )}
-          </Button>
-        </motion.div>
+        {primaryLabel && onPrimary && (
+          <motion.div whileHover={primaryDisabled || isSubmitting ? undefined : { scale: 1.01 }} whileTap={primaryDisabled || isSubmitting ? undefined : { scale: 0.98 }}>
+            <Button
+              type="button"
+              disabled={primaryDisabled || isSubmitting}
+              onClick={onPrimary}
+              className="group h-10 cursor-pointer gap-2 rounded-none bg-ink px-5 text-xs font-semibold text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isSubmitting ? (
+                <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+              ) : isFinalConfirm ? (
+                <CheckCircle2 aria-hidden="true" className="size-4 transition-transform duration-200 group-hover:scale-110" />
+              ) : null}
+              <span>{primaryLabel}</span>
+              {!isSubmitting && !isFinalConfirm && (
+                <ArrowRight aria-hidden="true" className="size-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+              )}
+            </Button>
+          </motion.div>
+        )}
       </div>
     </div>
   );
