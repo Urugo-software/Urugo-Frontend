@@ -47,9 +47,23 @@ export interface AgreementFinancials {
   advanceMonths: number;
   totalAdvanceRwf: number;
   securityDepositRwf: number;
+  utilityContributionRwf?: number;
   otherChargesRwf?: number;
   totalInitialAmountRwf: number;
   currency: "RWF";
+}
+
+export type AgreementUtilityArrangement =
+  | "renter_pays_direct"
+  | "landlord_included"
+  | "shared_contribution";
+
+export interface AgreementUtilityConfiguration {
+  arrangement?: AgreementUtilityArrangement;
+  monthlyContributionRwf?: number;
+  includesWater?: boolean;
+  includesElectricity?: boolean;
+  description?: string;
 }
 
 export interface RenterChangeRequest {
@@ -78,6 +92,7 @@ export interface Agreement {
   renter: AgreementParty;
   property: AgreementProperty;
   financials: AgreementFinancials;
+  utilities?: AgreementUtilityConfiguration;
   tenancyStartDate: string;
   tenancyEndDate?: string;
   tenancyDurationMonths?: number;

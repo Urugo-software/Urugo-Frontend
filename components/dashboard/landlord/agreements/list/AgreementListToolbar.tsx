@@ -1,8 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { buttonVariants } from "@/components/ui/button";
 import { DashboardSearchInput } from "@/components/shared/DashboardSearchInput";
 import { cn } from "@/lib/utils";
 import type { AgreementFilterTab } from "@/types/agreement.types";
@@ -13,7 +11,7 @@ interface AgreementListToolbarProps {
   onSearchChange: (value: string) => void;
   activeTab: AgreementFilterTab;
   onTabChange: (tab: AgreementFilterTab) => void;
-  onNewAgreement: () => void;
+  totalCount: number;
 }
 
 export function AgreementListToolbar({
@@ -21,39 +19,33 @@ export function AgreementListToolbar({
   onSearchChange,
   activeTab,
   onTabChange,
-  onNewAgreement,
+  totalCount,
 }: AgreementListToolbarProps) {
   const t = useTranslations("landlord.agreements");
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-3 sm:justify-between">
+    <div className="space-y-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-baseline gap-2">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-faint">
+            {t("header.title")}
+          </h2>
+          <span className="font-mono text-[11px] text-faint">({totalCount})</span>
+        </div>
+
         <DashboardSearchInput
           value={searchQuery}
           onChange={onSearchChange}
           label={t("list.searchLabel")}
           placeholder={t("list.searchPlaceholder")}
-          className="flex-1 sm:max-w-md"
+          className="w-full sm:max-w-xs"
         />
-
-        <button
-          type="button"
-          onClick={onNewAgreement}
-          aria-label={t("header.newAgreement")}
-          className={cn(
-            buttonVariants({ variant: "outline" }),
-            "h-10 shrink-0 cursor-pointer rounded-none border-line bg-white px-3.5 text-ink md:hidden",
-          )}
-        >
-          <Plus className="size-4" />
-          <span className="text-sm font-semibold">{t("list.newShort")}</span>
-        </button>
       </div>
 
       <div
         role="tablist"
         aria-label={t("list.tabsAriaLabel")}
-        className="flex items-center gap-2 overflow-x-auto border-b border-line sm:gap-6"
+        className="flex items-center gap-4 overflow-x-auto border-b border-line"
       >
         {AGREEMENT_TABS.map((tab) => {
           const isActive = activeTab === tab.id;
@@ -65,7 +57,7 @@ export function AgreementListToolbar({
               aria-selected={isActive}
               onClick={() => onTabChange(tab.id)}
               className={cn(
-                "-mb-px cursor-pointer whitespace-nowrap border-b-2 px-2 pb-3 pt-1 text-sm transition-colors sm:px-0 sm:text-[15px]",
+                "-mb-px cursor-pointer whitespace-nowrap border-b-2 pb-2.5 pt-1 text-xs transition-colors sm:text-[13px]",
                 isActive
                   ? "border-ink font-semibold text-ink"
                   : "border-transparent font-medium text-body hover:border-line hover:text-ink",

@@ -10,16 +10,22 @@ import { RenterChangeRequest } from "@/types/agreement.types";
 interface Props {
   agreementId: string;
   changeRequests: RenterChangeRequest[];
+  onEditArticleNumber?: (articleNumber: number) => void;
 }
 
 export function RenterChangeRequestBanner({
   agreementId,
   changeRequests,
+  onEditArticleNumber,
 }: Props) {
   const t = useTranslations("landlord.agreements.preview.changeRequestBanner");
+  const tSidebar = useTranslations("landlord.agreements.preview.sidebar");
   const locale = useLocale() as AppLocale;
 
   if (!changeRequests || changeRequests.length === 0) return null;
+
+  const firstPending =
+    changeRequests.find((cr) => cr.status === "Pending") ?? changeRequests[0];
 
   return (
     <div className="space-y-4 border border-amber-300 bg-amber-50/50 p-5 print:hidden">
@@ -38,14 +44,26 @@ export function RenterChangeRequestBanner({
           </div>
         </div>
 
-        <Link
-          href={`/landlord/agreements/${agreementId}/edit`}
-          className="inline-flex h-8.5 shrink-0 items-center justify-center gap-1.5 bg-amber-900 px-3.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-black"
-        >
-          <FileEdit className="size-3.5" />
-          <span>{t("openEditor")}</span>
-          <ArrowRight className="size-3" />
-        </Link>
+        {onEditArticleNumber && firstPending ? (
+          <button
+            type="button"
+            onClick={() => onEditArticleNumber(firstPending.articleNumber)}
+            className="inline-flex h-8.5 shrink-0 cursor-pointer items-center justify-center gap-1.5 bg-amber-900 px-3.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-black"
+          >
+            <FileEdit className="size-3.5" />
+            <span>{tSidebar("editArticleButton")}</span>
+            <ArrowRight className="size-3" />
+          </button>
+        ) : (
+          <Link
+            href={`/landlord/agreements/${agreementId}/edit`}
+            className="inline-flex h-8.5 shrink-0 items-center justify-center gap-1.5 bg-amber-900 px-3.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-black"
+          >
+            <FileEdit className="size-3.5" />
+            <span>{t("openEditor")}</span>
+            <ArrowRight className="size-3" />
+          </Link>
+        )}
       </div>
 
       <div className="space-y-2.5 border-t border-amber-200/80 pt-3">

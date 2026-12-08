@@ -97,7 +97,9 @@ export function SidebarKeyTermsCard({
             {tMeta("duration")}
           </span>
           <span className="font-medium text-ink">
-            {tMeta("monthsValue", { count: tenancyDurationMonths ?? 12 })}
+            {tenancyDurationMonths == null
+              ? tMeta("openEnded")
+              : tMeta("monthsValue", { count: tenancyDurationMonths })}
           </span>
         </div>
       </div>

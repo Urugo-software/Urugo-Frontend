@@ -1,263 +1,111 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
-import toast from "react-hot-toast";
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  type Variants,
-} from "framer-motion";
-import {
-  useRenterWizard,
-  validateRenterIdentity,
-} from "@/hooks/mutate/useManualRenterRegistration";
-import { useStartLandlordRenterInvitation } from "@/hooks/mutate/useRenterInvitation";
-import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
-import {
-  RenterRegistrationWizardProps,
-  WizardStep,
-} from "@/types/renter-wizard.types";
-import { AgreementEditor } from "../agreements/editor/AgreementEditor";
-import { Step1TenancyConfig } from "./wizard/Step1TenancyConfig";
-import { Step2RenterDetails } from "./wizard/Step2RenterDetails";
-import { Step3AgreementLanguage } from "./wizard/Step3AgreementLanguage";
-import { WizardCompletionView } from "./wizard/WizardCompletionView";
-import { WizardProgressIndicator } from "./wizard/WizardProgressIndicator";
+import { Suspense } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import SectionLoading from "@/components/shared/SectionLoading";
+import { useLandlordTenancyOnboarding } from "@/hooks/useLandlordTenancyOnboarding";
+import { OnboardingAgreementStep } from "./onboarding/OnboardingAgreementStep";
+import { OnboardingConfirmStep } from "./onboarding/OnboardingConfirmStep";
+import { OnboardingObligationStep } from "./onboarding/OnboardingObligationStep";
+import { OnboardingPropertyStep } from "./onboarding/OnboardingPropertyStep";
+import { OnboardingRenterStep } from "./onboarding/OnboardingRenterStep";
+import { OnboardingStepNav } from "./onboarding/OnboardingStepNav";
+import { OnboardingTermsStep } from "./onboarding/OnboardingTermsStep";
 
-const stepVariants: Variants = {
-  enter: (direction: number) => ({
-    x: direction > 0 ? 16 : -16,
-    opacity: 0,
-  }),
-  center: {
-    x: 0,
-    opacity: 1,
-    transition: { duration: 0.22, ease: "easeOut" },
-  },
-  exit: (direction: number) => ({
-    x: direction > 0 ? -16 : 16,
-    opacity: 0,
-    transition: { duration: 0.18, ease: "easeOut" },
-  }),
-};
-
-const reducedMotionVariants: Variants = {
-  enter: { opacity: 0 },
-  center: { opacity: 1, transition: { duration: 0.1 } },
-  exit: { opacity: 0, transition: { duration: 0.1 } },
-};
-
-export function RenterRegistrationWizard({
-  properties,
-  initialMode = "manual",
-}: RenterRegistrationWizardProps) {
-  const router = useRouter();
-  const tInvitation = useTranslations("landlord.renters.wizard.step2");
-  const startInvitation = useStartLandlordRenterInvitation();
-  const invitationKeyRef = useRef<{ signature: string; key: string } | null>(null);
-  const [queuedInvitation, setQueuedInvitation] = useState<{
-    signature: string;
-    requestId: string;
-    emailStatus: "QUEUED";
-  } | null>(null);
-  const existingRenters = useLandlordWorkspace((s) => s.renters);
-  const shouldReduceMotion = useReducedMotion();
-
-  const {
-    step,
-    stepDirection,
-    isSubmitted,
-    mode,
-    setMode,
-    selectedLanguage,
-    setSelectedLanguage,
-    agreementDraft,
-    identityDraft,
-    identityErrors,
-    updateIdentityField,
-    selectExistingRenter,
-    tenancyDraft,
-    tenancyErrors,
-    updateTenancyField,
-    selectProperty,
-    paymentSummary,
-    submission,
-    goToStep1,
-    goToStep2,
-    goToStep3,
-    goToStep4,
-    handleAgreementSaved,
-    handleAgreementConfirmed,
-    resetWizard,
-  } = useRenterWizard(properties, initialMode);
-
-  const handleCancel = () => router.push("/landlord/renters");
-
-  const handleStepIndicatorClick = (targetStep: WizardStep) => {
-    if (isSubmitted || targetStep === step) return;
-    if (targetStep === 1) goToStep1();
-    else if (targetStep === 2) goToStep2();
-    else if (targetStep === 3) goToStep3();
-    else if (targetStep === 4) goToStep4();
-  };
-
-  const activeVariants = shouldReduceMotion
-    ? reducedMotionVariants
-    : stepVariants;
-
-  const identitySignature = JSON.stringify({
-    name: identityDraft.fullName.trim(),
-    email: identityDraft.email.trim().toLowerCase(),
-    phoneNumber: identityDraft.phoneNumber.replace(/[\s-]/g, ""),
-    nationalId: identityDraft.nationalId.replace(/\s+/g, ""),
-  });
-
-  const handleStartInvitation = async () => {
-    const validation = validateRenterIdentity(identityDraft);
-    if (Object.keys(validation).length > 0) {
-      toast.error(tInvitation("invitationIdentityRequired"));
-      return;
-    }
-
-    const key = invitationKeyRef.current?.signature === identitySignature
-      ? invitationKeyRef.current.key
-      : crypto.randomUUID();
-    invitationKeyRef.current = { signature: identitySignature, key };
-
-    try {
-      const result = await startInvitation.mutateAsync({
-        identity: {
-          name: identityDraft.fullName.trim(),
-          email: identityDraft.email.trim().toLowerCase(),
-          phoneNumber: identityDraft.phoneNumber.trim(),
-          nationalId: identityDraft.nationalId.replace(/\s+/g, ""),
-        },
-        idempotencyKey: key,
-      });
-      setQueuedInvitation({ signature: identitySignature, ...result });
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : tInvitation("invitationStartFailed"));
-    }
-  };
-
-  const currentQueuedInvitation = queuedInvitation?.signature === identitySignature
-    ? queuedInvitation
-    : null;
+function TenancyOnboardingWizardInner() {
+  const ob = useLandlordTenancyOnboarding();
 
   return (
-    <div className="border border-line bg-white shadow-2xs">
-      {!isSubmitted && (
-        <WizardProgressIndicator
-          currentStep={step}
-          isReviewing={false}
-          onStepClick={handleStepIndicatorClick}
-        />
-      )}
+    <div className="mx-auto w-full max-w-7xl border border-line bg-white p-5 shadow-2xs sm:p-8 lg:p-10">
+      <div className="space-y-8">
+        <OnboardingStepNav currentStep={ob.step} onSelectStep={ob.setStep} />
 
-      <div className={step === 4 ? "p-0" : "p-5 sm:p-8 md:p-10"}>
-        <AnimatePresence mode="wait" custom={stepDirection}>
-          {isSubmitted && submission ? (
-            <motion.div
-              key="completion"
-              custom={stepDirection}
-              variants={activeVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-            >
-              <WizardCompletionView
-                submission={submission}
-                onRegisterAnother={resetWizard}
-                onDone={handleCancel}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={ob.step}
+            initial={{ opacity: 0, x: ob.direction * 22 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: ob.direction * -22 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {ob.step === "renter" && (
+              <OnboardingRenterStep
+                pendingRequestId={ob.invitationSession?.requestId ?? null}
+                invitationStatus={ob.invitationStatusQuery.data}
+                pendingInvitations={ob.pendingInvitations}
+                cancellingInvitationId={ob.cancellingInvitationId}
+                isCheckingInvitation={ob.invitationStatusQuery.isFetching}
+                onRefreshInvitation={() => void ob.invitationStatusQuery.refetch()}
+                onDismissInvitation={ob.handleDismissInvitation}
+                onCancelInvitation={ob.handleCancelInvitation}
+                onInvitationStarted={ob.handleInvitationStarted}
+                onSelectRenter={ob.handleSelectRenter}
               />
-            </motion.div>
-          ) : step === 1 ? (
-            <motion.div
-              key="step-1"
-              custom={stepDirection}
-              variants={activeVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-            >
-              <Step1TenancyConfig
-                properties={properties}
-                draft={tenancyDraft}
-                errors={tenancyErrors}
-                paymentSummary={paymentSummary}
-                onUpdateDraft={updateTenancyField}
-                onSelectProperty={selectProperty}
-                onCancel={handleCancel}
-                onContinue={goToStep2}
+            )}
+            {ob.step === "obligation" && (
+              <OnboardingObligationStep
+                renter={ob.renterQuery.data}
+                isLoading={ob.renterQuery.isLoading}
+                isError={ob.renterQuery.isError}
+                onRetry={() => void ob.renterQuery.refetch()}
+                onBack={() => ob.setStep("renter")}
+                onDecline={ob.handleDeclineOnboarding}
+                onProceed={() => ob.setStep("property")}
               />
-            </motion.div>
-          ) : step === 2 ? (
-            <motion.div
-              key="step-2"
-              custom={stepDirection}
-              variants={activeVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-            >
-              <Step2RenterDetails
-                mode={mode}
-                onModeChange={setMode}
-                draft={identityDraft}
-                errors={identityErrors}
-                onFieldChange={updateIdentityField}
-                onSelectExistingRenter={selectExistingRenter}
-                existingRenters={existingRenters}
-                onBack={goToStep1}
-                onContinue={goToStep3}
-                onStartInvitation={handleStartInvitation}
-                isStartingInvitation={startInvitation.isPending}
-                queuedInvitation={currentQueuedInvitation}
+            )}
+            {ob.step === "property" && (
+              <OnboardingPropertyStep
+                selectedProperty={ob.selectedProperty}
+                selectedUnit={ob.selectedUnit}
+                onSelectProperty={ob.handleSelectProperty}
+                onSelectUnit={ob.handleSelectUnit}
+                onBack={() => ob.setStep("obligation")}
+                onContinue={() => ob.setStep("terms")}
               />
-            </motion.div>
-          ) : step === 3 ? (
-            <motion.div
-              key="step-3"
-              custom={stepDirection}
-              variants={activeVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-            >
-              <Step3AgreementLanguage
-                selectedLanguage={selectedLanguage}
-                onSelectLanguage={setSelectedLanguage}
-                onBack={goToStep2}
-                onContinue={goToStep4}
+            )}
+            {ob.step === "terms" && (
+              <OnboardingTermsStep
+                terms={ob.terms}
+                error={ob.termsError}
+                onChange={ob.handleUpdateTerms}
+                onBack={() => ob.setStep("property")}
+                onContinue={ob.handleContinueFromTerms}
               />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="step-4"
-              custom={stepDirection}
-              variants={activeVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              className="flex min-h-[600px] flex-col"
-            >
-              {agreementDraft && (
-                <AgreementEditor
-                  key={`${agreementDraft.id}-${selectedLanguage}-${agreementDraft.financials.monthlyRentRwf}-${agreementDraft.tenancyStartDate ?? ""}-${agreementDraft.renter.name}`}
-                  initialAgreement={agreementDraft}
-                  onEditTenancy={goToStep1}
-                  onBackToTenancy={goToStep3}
-                  onSaveAgreement={handleAgreementSaved}
-                  onConfirmAgreement={handleAgreementConfirmed}
-                />
-              )}
-            </motion.div>
-          )}
+            )}
+            {ob.step === "agreement" && ob.onboardingAgreementDraft && (
+              <OnboardingAgreementStep
+                agreementDraft={ob.onboardingAgreementDraft}
+                selectedTemplate={ob.selectedTemplate}
+                onSelectTemplate={ob.handleSelectTemplate}
+                onBack={() => ob.setStep("terms")}
+                onNextStep={ob.handleAgreementNextStep}
+                onSendForReview={ob.handleSendAgreementForReview}
+              />
+            )}
+            {ob.step === "confirm" && ob.renterQuery.data && ob.selectedProperty && (
+              <OnboardingConfirmStep
+                renter={ob.renterQuery.data}
+                property={ob.selectedProperty}
+                unit={ob.selectedUnit}
+                terms={ob.terms}
+                agreementLanguage={ob.agreementLanguage}
+                submitError={ob.submitError}
+                isSubmitting={ob.isSubmitting}
+                onBack={() => ob.setStep("agreement")}
+                onSubmit={() => void ob.handleSubmitTenancy()}
+              />
+            )}
+          </motion.div>
         </AnimatePresence>
       </div>
     </div>
+  );
+}
+
+export function RenterRegistrationWizard() {
+  return (
+    <Suspense fallback={<SectionLoading />}>
+      <TenancyOnboardingWizardInner />
+    </Suspense>
   );
 }

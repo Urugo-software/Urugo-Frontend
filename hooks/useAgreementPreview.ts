@@ -1,155 +1,203 @@
 "use client";
 
-import { useState, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
+import { useUpdateLandlordLeaseStatus } from "@/hooks/query/landlord-leases.hooks";
 import {
+  useSendLandlordLeaseAgreementForReview,
+  useUpdateLandlordLeaseAgreement,
+} from "@/hooks/query/lease-agreements.hooks";
+import { useInlineArticleEditor } from "@/hooks/useInlineArticleEditor";
+import type {
   Agreement,
+  AgreementArticle,
   AgreementLanguage,
-  RenterChangeRequest,
 } from "@/types/agreement.types";
-import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
-import { createSafeId } from "@/utils/format";
+import {
+  isAgreementEditable,
+  resolveAgreementArticles,
+  summarizeArticleChanges,
+  validateAgreementForFinalization,
+} from "@/utils/agreement-utils";
+import { extractApiErrorMessage } from "@/utils/rental-debt";
 
-export function useAgreementPreview(initialAgreement: Agreement) {
-  const router = useRouter();
+interface PendingPreviewReview {
+  nextArticles: AgreementArticle[];
+  action: "save" | "send";
+}
+
+interface PreviewLeaseMeta {
+  leaseId?: string;
+  leaseStatus?: string;
+}
+
+export function useAgreementPreview(
+  agreement: Agreement,
+  leaseMeta?: PreviewLeaseMeta,
+) {
   const tToast = useTranslations("landlord.hookFeedback.agreement");
-  const upsertAgreement = useLandlordWorkspace((s) => s.upsertAgreement);
-  const storeAgreement = useLandlordWorkspace((s) =>
-    s.agreements.find((a) => a.id === initialAgreement.id),
-  );
-  const agreement = storeAgreement ?? initialAgreement;
+  const updateAgreement = useUpdateLandlordLeaseAgreement();
+  const sendForReview = useSendLandlordLeaseAgreementForReview();
+  const updateLeaseStatus = useUpdateLandlordLeaseStatus();
 
   const [activeLanguage, setActiveLanguage] = useState<AgreementLanguage>(
-    initialAgreement.language,
+    agreement.language,
   );
-  const [isSimulatorOpen, setIsSimulatorOpen] = useState(false);
-  const [isLandlordSignOpen, setIsLandlordSignOpen] = useState(false);
   const [isCancelConfirmOpen, setIsCancelConfirmOpen] = useState(false);
+  const [isArticlePickerOpen, setIsArticlePickerOpen] = useState(false);
+  const [showValidationBanner, setShowValidationBanner] = useState(false);
+  const [pendingReview, setPendingReview] =
+    useState<PendingPreviewReview | null>(null);
 
-  const commitUpdate = useCallback(
-    (updater: (prev: Agreement) => Agreement) => {
-      upsertAgreement(updater(agreement));
-    },
-    [agreement, upsertAgreement],
+  const visibleArticles = useMemo(
+    () => resolveAgreementArticles(agreement, agreement.articles),
+    [agreement],
   );
 
-  const handleSubmitChangeRequest = useCallback(
-    (newRequest: RenterChangeRequest) => {
-      commitUpdate((prev) => ({
-        ...prev,
-        status: "Changes Requested",
-        updatedAt: new Date().toISOString(),
-        changeRequests: [...(prev.changeRequests || []), newRequest],
-      }));
+  const handleRequestInlineSave = useCallback(
+    ({ nextArticles }: { nextArticles: AgreementArticle[] }) => {
+      setPendingReview({ nextArticles, action: "save" });
     },
-    [commitUpdate],
+    [],
   );
 
-  const handleLandlordSign = useCallback(
-    (signerName: string) => {
-      const now = new Date().toISOString();
-      commitUpdate((prev) => ({
-        ...prev,
-        status: prev.renterSignature ? "Signed" : "Awaiting Renter Signature",
-        updatedAt: now,
-        landlordSignature: {
-          signedBy: signerName,
-          nationalId: prev.landlord.nationalId,
-          signedAt: now,
-          signatureType: "Electronic",
-        },
-      }));
+  const handleRequestInlineDelete = useCallback(
+    ({ nextArticles }: { nextArticles: AgreementArticle[] }) => {
+      setPendingReview({ nextArticles, action: "save" });
     },
-    [commitUpdate],
+    [],
   );
 
-  const handleRenterSign = useCallback(
-    (signerName: string) => {
-      const now = new Date().toISOString();
-      commitUpdate((prev) => ({
-        ...prev,
-        status: prev.landlordSignature
-          ? "Signed"
-          : "Awaiting Landlord Signature",
-        updatedAt: now,
-        renterSignature: {
-          signedBy: signerName,
-          nationalId: prev.renter.nationalId,
-          signedAt: now,
-          signatureType: "Electronic",
-        },
-      }));
-    },
-    [commitUpdate],
+  const {
+    sourceVariables,
+    inlineEditor,
+    placeholderWarning,
+    handleApprovePlaceholderWarning,
+    handleDeclinePlaceholderWarning,
+    handleSelectArticleToEdit,
+    handleSelectArticleByNumber,
+    clearInlineEditing,
+  } = useInlineArticleEditor({
+    agreement,
+    visibleArticles,
+    activeLanguage,
+    onSyncLanguage: setActiveLanguage,
+    onRequestSave: handleRequestInlineSave,
+    onRequestDelete: handleRequestInlineDelete,
+  });
+
+  const validation = useMemo(
+    () => validateAgreementForFinalization(agreement, sourceVariables, visibleArticles),
+    [agreement, sourceVariables, visibleArticles],
   );
+
+  const handleConfirmReview = useCallback(async () => {
+    if (!pendingReview) return;
+    const { nextArticles, action } = pendingReview;
+    setPendingReview(null);
+
+    if (!isAgreementEditable(agreement.status)) {
+      toast.error(tToast("signedVersionLocked"));
+      return;
+    }
+
+    try {
+      await updateAgreement.mutateAsync({
+        id: agreement.id,
+        payload: { language: activeLanguage, articles: nextArticles },
+      });
+      if (action === "send") {
+        await sendForReview.mutateAsync(agreement.id);
+        toast.success(tToast("sentForReview", { name: agreement.renter.name }));
+      } else {
+        toast.success(tToast("draftSaved"));
+      }
+      clearInlineEditing();
+      setShowValidationBanner(false);
+    } catch (error) {
+      toast.error(extractApiErrorMessage(error, tToast("validationErrorSend")));
+    }
+  }, [
+    pendingReview,
+    agreement.id,
+    agreement.status,
+    agreement.renter.name,
+    activeLanguage,
+    updateAgreement,
+    sendForReview,
+    clearInlineEditing,
+    tToast,
+  ]);
 
   const handleSendDraft = useCallback(() => {
-    commitUpdate((prev) => ({
-      ...prev,
-      status: "Sent",
-      version: prev.version + 1,
-      updatedAt: new Date().toISOString(),
-    }));
-    toast.success(tToast("sentForReview", { name: agreement.renter.name }));
-  }, [commitUpdate, agreement.renter.name, tToast]);
+    if (!isAgreementEditable(agreement.status)) {
+      toast.error(tToast("signedVersionLocked"));
+      return;
+    }
+    if (!validation.isValid) {
+      setShowValidationBanner(true);
+      toast.error(tToast("validationErrorSend"));
+      return;
+    }
+    setPendingReview({ nextArticles: visibleArticles, action: "send" });
+  }, [agreement.status, validation.isValid, visibleArticles, tToast]);
 
-  const handleCancelAgreement = useCallback(() => {
-    commitUpdate((prev) => ({
-      ...prev,
-      status: "Cancelled",
-      updatedAt: new Date().toISOString(),
-    }));
-    setIsCancelConfirmOpen(false);
-    toast.success(tToast("cancelled"));
-  }, [commitUpdate, tToast]);
+  const leaseId = leaseMeta?.leaseId;
+  const leaseStatus = leaseMeta?.leaseStatus;
+  const canCancelPendingLease = Boolean(leaseId && leaseStatus === "PENDING");
 
-  const handleCreateRenewalDraft = useCallback(() => {
-    const now = new Date().toISOString();
-    const newId = createSafeId("agr");
-    const renewalDraft: Agreement = {
-      ...agreement,
-      id: newId,
-      referenceNumber: `${agreement.referenceNumber.replace(/-R\d+$/, "")}-R${agreement.version + 1}`,
-      status: "Draft",
-      version: agreement.version + 1,
-      createdAt: now,
-      updatedAt: now,
-      renterSignature: undefined,
-      landlordSignature: undefined,
-      changeRequests: [],
-      supersedes: agreement.id,
-      tenancyStartDate: agreement.tenancyEndDate || now.slice(0, 10),
-    };
-    upsertAgreement(renewalDraft);
-    toast.success(tToast("renewalDraftCreated"));
-    router.push(`/landlord/agreements/${newId}/edit`);
-  }, [agreement, upsertAgreement, router, tToast]);
+  const handleCancelAgreement = useCallback(async () => {
+    if (!leaseId || leaseStatus !== "PENDING") {
+      setIsCancelConfirmOpen(false);
+      return;
+    }
+    try {
+      await updateLeaseStatus.mutateAsync({
+        leaseId,
+        status: "INACTIVE",
+        notes: "Pending lease cancelled from agreement preview",
+      });
+      setIsCancelConfirmOpen(false);
+      toast.success(tToast("cancelled"));
+    } catch (error) {
+      toast.error(extractApiErrorMessage(error, tToast("cancelled")));
+    }
+  }, [leaseId, leaseStatus, updateLeaseStatus, tToast]);
 
-  const handleSignFromSimulator = useCallback(
-    (signerName: string) => {
-      handleRenterSign(signerName);
-      setIsSimulatorOpen(false);
-    },
-    [handleRenterSign],
+  const reviewChanges = useMemo(
+    () =>
+      summarizeArticleChanges(
+        visibleArticles,
+        pendingReview?.nextArticles ?? visibleArticles,
+      ),
+    [visibleArticles, pendingReview],
   );
 
   return {
     agreement,
+    visibleArticles,
     activeLanguage,
-    isSimulatorOpen,
-    isLandlordSignOpen,
+    validation,
+    showValidationBanner,
+    canCancelPendingLease,
+    isCancelling: updateLeaseStatus.isPending,
     isCancelConfirmOpen,
+    isArticlePickerOpen,
+    inlineEditor,
+    placeholderWarning,
+    pendingReview,
+    reviewChanges,
     setActiveLanguage,
-    setIsSimulatorOpen,
-    setIsLandlordSignOpen,
     setIsCancelConfirmOpen,
-    handleSubmitChangeRequest,
-    handleLandlordSign,
+    setIsArticlePickerOpen,
+    handleApprovePlaceholderWarning,
+    handleDeclinePlaceholderWarning,
+    handleSelectArticleToEdit,
+    handleSelectArticleByNumber,
+    handleConfirmReview,
+    handleCancelReview: () => setPendingReview(null),
     handleSendDraft,
     handleCancelAgreement,
-    handleCreateRenewalDraft,
-    handleSignFromSimulator,
   };
 }

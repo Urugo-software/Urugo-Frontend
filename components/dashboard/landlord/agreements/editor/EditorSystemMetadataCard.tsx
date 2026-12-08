@@ -123,9 +123,11 @@ export function EditorSystemMetadataCard({ agreement, onEditTenancy }: Props) {
               {t("duration")}
             </span>
             <span className="text-[13px] font-medium text-ink">
-              {t("monthsValue", {
-                count: agreement.tenancyDurationMonths ?? 12,
-              })}
+              {agreement.tenancyDurationMonths == null
+                ? t("openEnded")
+                : t("monthsValue", {
+                    count: agreement.tenancyDurationMonths,
+                  })}
             </span>
           </div>
         </div>

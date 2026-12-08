@@ -1,46 +1,66 @@
 "use client";
 
-import { useMemo } from "react";
-import { AlertTriangle, ArrowLeft, FileText, Printer, Send } from "lucide-react";
+import { useCallback, useMemo } from "react";
+import { AlertTriangle, FileText } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import {
+  findUnresolvedPlaceholders,
+  getAgreementVariables,
+  getApplicableStandardDefinitions,
+  getMissingRequiredAgreementFields,
+  renumberArticles,
+  resolveAgreementArticles,
+} from "@/utils/agreement-utils";
 import { CANONICAL_18_ARTICLES } from "@/data/agreement-templates";
 import type { AppLocale } from "@/i18n/config";
-import { Agreement } from "@/types/agreement.types";
+import { Agreement, SavedAgreementTemplate } from "@/types/agreement.types";
 import { useAgreementEditor } from "@/hooks/useAgreementEditor";
+import { useInlineArticleEditor } from "@/hooks/useInlineArticleEditor";
 import { Button } from "@/components/ui/button";
 import { EmptyStateBox } from "@/components/shared/EmptyStateBox";
-import { ModalDialog } from "@/components/shared/ModalDialog";
-import { AgreementDocumentView } from "@/components/dashboard/landlord/agreements/preview/AgreementDocumentView";
-import { AgreementDetailsSidebar } from "@/components/dashboard/landlord/agreements/preview/AgreementDetailsSidebar";
 import { EditorHeader } from "./EditorHeader";
 import { EditorSystemMetadataCard } from "./EditorSystemMetadataCard";
 import { EditorValidationAlert } from "./EditorValidationAlert";
 import { EditorToolbar } from "./EditorToolbar";
 import { ArticleEditorCard } from "./ArticleEditorCard";
-import { EditorFooter } from "./EditorFooter";
+import { EditorFooter, type AgreementEditorMode } from "./EditorFooter";
+import { EditorPreviewPane } from "./EditorPreviewPane";
+import { EditorConfirmModals } from "./EditorConfirmModals";
 import { AddArticleModal } from "./AddArticleModal";
 import { RestoreArticlesModal } from "./RestoreArticlesModal";
 import { EditorResetConfirmModal } from "./EditorResetConfirmModal";
 import { SelectTemplateModal } from "./SelectTemplateModal";
+import { AgreementChangeReviewModal } from "./AgreementChangeReviewModal";
+import { PlaceholderWarningModal } from "./PlaceholderWarningModal";
 
 interface Props {
   initialAgreement: Agreement;
+  mode?: AgreementEditorMode;
+  editorTitle?: string;
+  savedTemplates?: SavedAgreementTemplate[];
+  isSaving?: boolean;
   onEditTenancy?: () => void;
   onConfirmAgreement?: (finalAgreement: Agreement) => void;
   onSaveAgreement?: (agreement: Agreement) => void;
   onBackToTenancy?: () => void;
+  onNextStep?: (finalAgreement: Agreement) => void;
+  onSendForReview?: (finalAgreement: Agreement) => void;
 }
 
 export function AgreementEditor({
   initialAgreement,
+  mode = "agreement",
+  editorTitle,
+  savedTemplates,
+  isSaving = false,
   onEditTenancy,
   onConfirmAgreement,
   onSaveAgreement,
   onBackToTenancy,
+  onNextStep,
+  onSendForReview,
 }: Props) {
   const t = useTranslations("landlord.agreements.editor");
-  const tLangs = useTranslations("landlord.agreements.languageNames");
-  const tCommon = useTranslations("common");
   const locale = useLocale() as AppLocale;
   const {
     agreement,
@@ -49,6 +69,12 @@ export function AgreementEditor({
     hasUnsavedChanges,
     expandedArticleId,
     deletedStandardDefs,
+    validation,
+    articleChanges,
+    savedLanguage,
+    hasReviewLanguageChange,
+    isReviewOpen,
+    reviewAction,
     showValidation,
     isAddModalOpen,
     isRestoreModalOpen,
@@ -67,11 +93,23 @@ export function AgreementEditor({
     confirmLanguageSwitch,
     cancelNavigateAway,
     confirmNavigateAway,
+    draggedArticleId,
+    draggedArticleIndex,
+    dragOverArticleId,
+    handleArticleDragStart,
+    handleArticleDragOver,
+    handleArticleDragLeave,
+    handleArticleDrop,
+    handleArticleDragEnd,
     handleToggleExpand,
     handleUpdateArticle,
     handleMoveUp,
     handleMoveDown,
     handleDeleteArticle,
+    commitDeleteArticle,
+    placeholderWarning,
+    handleApprovePlaceholderWarning,
+    handleDeclinePlaceholderWarning,
     handleAddCustomArticle,
     handleRestoreStandardArticle,
     handleRestoreAll,
@@ -81,16 +119,31 @@ export function AgreementEditor({
     handleLanguageToggle,
     handleSaveDraft,
     handleSendToRenter,
+    handleConfirmReview,
+    handleCancelReview,
     handleNavigateAway,
+    setShowValidation,
   } = useAgreementEditor(initialAgreement, {
+    mode,
     onSend: onConfirmAgreement,
     onSave: onSaveAgreement,
     onBack: onBackToTenancy,
   });
 
+  const isTemplateMode = mode === "template";
+
   const localizedValidation = useMemo(() => {
     const errors: string[] = [];
     const warnings: string[] = [];
+    const variables = isTemplateMode
+      ? {}
+      : getAgreementVariables(agreement, language);
+
+    if (!isTemplateMode) {
+      getMissingRequiredAgreementFields(agreement).forEach((field) => {
+        errors.push(t("validation.missingRequiredInfo", { field }));
+      });
+    }
 
     if (articles.length === 0) {
       errors.push(t("validation.atLeastOneArticle"));
@@ -103,12 +156,34 @@ export function AgreementEditor({
       if (!art.content.trim()) {
         errors.push(t("validation.emptyContent", { number: art.number }));
       }
+      if (!isTemplateMode) {
+        const unresolved = Array.from(
+          new Set([
+            ...findUnresolvedPlaceholders(art.title, variables),
+            ...findUnresolvedPlaceholders(art.content, variables),
+          ]),
+        );
+        if (unresolved.length > 0) {
+          errors.push(
+            t("validation.unresolvedPlaceholders", {
+              number: art.number,
+              placeholders: unresolved.join(", "),
+            }),
+          );
+        }
+      }
     });
 
     const presentStandardNums = new Set(
       articles.map((a) => a.standardNumber).filter(Boolean),
     );
-    CANONICAL_18_ARTICLES.filter((d) => d.isMandatory).forEach((def) => {
+    const recommendedDefs = isTemplateMode
+      ? CANONICAL_18_ARTICLES.filter(
+          (d) => (d.condition ?? "always") === "always" && d.isMandatory,
+        )
+      : getApplicableStandardDefinitions(agreement).filter((d) => d.isMandatory);
+
+    recommendedDefs.forEach((def) => {
       if (!presentStandardNums.has(def.standardNumber)) {
         const title = locale === "rw" ? def.titleRw : def.titleEn;
         warnings.push(
@@ -121,115 +196,137 @@ export function AgreementEditor({
     });
 
     return { errors, warnings };
-  }, [articles, locale, t]);
+  }, [isTemplateMode, agreement, articles, language, locale, t]);
 
-  const previewWorkingAgreement: Agreement = {
-    ...agreement,
-    articles,
-    language,
-  };
+  const previewWorkingAgreement = useMemo<Agreement>(
+    () => ({
+      ...agreement,
+      articles,
+      language,
+    }),
+    [agreement, articles, language],
+  );
+  const previewVisibleArticles = useMemo(
+    () =>
+      isTemplateMode
+        ? renumberArticles(articles)
+        : resolveAgreementArticles(previewWorkingAgreement, articles),
+    [isTemplateMode, previewWorkingAgreement, articles],
+  );
 
-  const pendingLangLabel = tLangs(pendingLanguage === "rw" ? "rw" : "en");
+  const handleSaveInlineFromPreview = useCallback(
+    ({
+      articleId,
+      updates,
+    }: {
+      articleId: string;
+      updates: { title: string; content: string };
+    }) => {
+      handleUpdateArticle(articleId, updates);
+    },
+    [handleUpdateArticle],
+  );
+
+  const handleDeleteInlineFromPreview = useCallback(
+    ({ articleId }: { articleId: string }) => {
+      commitDeleteArticle(articleId);
+    },
+    [commitDeleteArticle],
+  );
+
+  const {
+    isArticlePickerOpen: isPreviewPickerOpen,
+    setIsArticlePickerOpen: setIsPreviewPickerOpen,
+    inlineEditor: previewInlineEditor,
+    placeholderWarning: previewPlaceholderWarning,
+    handleApprovePlaceholderWarning: handleApprovePreviewPlaceholderWarning,
+    handleDeclinePlaceholderWarning: handleDeclinePreviewPlaceholderWarning,
+    handleSelectArticleToEdit: handleSelectPreviewArticleToEdit,
+  } = useInlineArticleEditor({
+    agreement: previewWorkingAgreement,
+    visibleArticles: previewVisibleArticles,
+    activeLanguage: language,
+    isTemplateMode,
+    autoCloseOnSave: true,
+    onRequestSave: handleSaveInlineFromPreview,
+    onRequestDelete: handleDeleteInlineFromPreview,
+  });
+
+  const reviewModal = (
+    <AgreementChangeReviewModal
+      isOpen={isReviewOpen}
+      referenceNumber={agreement.referenceNumber}
+      action={reviewAction ?? "save"}
+      changes={articleChanges}
+      languageChanged={hasReviewLanguageChange}
+      previousLanguage={savedLanguage}
+      currentLanguage={language}
+      onClose={handleCancelReview}
+      onConfirm={handleConfirmReview}
+    />
+  );
+
+  const handleProceedOnboarding = useCallback(
+    (callback?: (finalAgreement: Agreement) => void) => {
+      if (!callback) return;
+      if (!validation.isValid) {
+        setShowValidation(true);
+        return;
+      }
+      callback(previewWorkingAgreement);
+    },
+    [validation.isValid, setShowValidation, previewWorkingAgreement],
+  );
 
   if (isPreviewMode) {
     return (
       <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-white">
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 pb-24 sm:px-8 sm:py-8 md:px-12 md:py-10 lg:px-16 print:overflow-visible print:p-0">
-          <div className="mx-auto max-w-[2500px] space-y-6 text-[12.5px] print:space-y-0">
-            <div className="flex flex-col gap-4 border-b border-line pb-4 pt-1 sm:flex-row sm:items-center sm:justify-between print:hidden">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handleClosePreview}
-                  className="inline-flex h-8.5 cursor-pointer items-center gap-1.5 rounded-none border border-line bg-white px-3 text-[12.5px] font-semibold text-ink transition-colors hover:bg-surface"
-                >
-                  <ArrowLeft className="size-3.5" />
-                  <span>{t("backToEditor")}</span>
-                </Button>
-                <span className="text-faint">&middot;</span>
-                <span className="text-sm font-semibold text-ink sm:text-[15px]">
-                  {t("agreementPreview")}
-                </span>
-                <span className="font-mono text-xs text-faint">
-                  ({agreement.referenceNumber})
-                </span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="inline-flex items-center border border-line bg-surface p-0.5">
-                  <button
-                    type="button"
-                    onClick={() => handleLanguageToggle("en")}
-                    className={`cursor-pointer px-3 py-1 text-[12.5px] font-medium transition-colors ${
-                      language === "en"
-                        ? "bg-white font-semibold text-ink shadow-xs"
-                        : "text-faint hover:text-ink"
-                    }`}
-                  >
-                    English
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleLanguageToggle("rw")}
-                    className={`cursor-pointer px-3 py-1 text-[12.5px] font-medium transition-colors ${
-                      language === "rw"
-                        ? "bg-white font-semibold text-ink shadow-xs"
-                        : "text-faint hover:text-ink"
-                    }`}
-                  >
-                    Kinyarwanda
-                  </button>
-                </div>
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => window.print()}
-                  className="inline-flex h-8.5 cursor-pointer items-center gap-1.5 rounded-none border border-line bg-white px-3 text-[12.5px] font-medium text-ink hover:bg-surface"
-                >
-                  <Printer className="size-3.5 text-faint" />
-                  <span>{t("printPdf")}</span>
-                </Button>
-
-                <Button
-                  type="button"
-                  onClick={handleSendToRenter}
-                  className="inline-flex h-8.5 cursor-pointer items-center gap-1.5 rounded-none bg-ink px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-black"
-                >
-                  <Send className="size-3.5" />
-                  <span>{t("sendToRenter")}</span>
-                </Button>
-              </div>
-            </div>
-
-            <div className="flex flex-col items-start gap-8 lg:flex-row print:block">
-              <div className="w-full min-w-0 lg:flex-1 print:block print:w-full">
-                <AgreementDocumentView
-                  agreement={previewWorkingAgreement}
-                  displayLanguage={language}
-                  onLanguageChange={handleLanguageToggle}
-                  hideToolbar
-                />
-              </div>
-
-              <div className="w-full shrink-0 lg:w-80 xl:w-96 print:hidden">
-                <div className="lg:sticky lg:top-4">
-                  <AgreementDetailsSidebar agreement={previewWorkingAgreement} />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <EditorPreviewPane
+          mode={mode}
+          agreement={previewWorkingAgreement}
+          visibleArticles={previewVisibleArticles}
+          language={language}
+          isArticlePickerOpen={isPreviewPickerOpen}
+          inlineEditor={previewInlineEditor}
+          onClosePreview={handleClosePreview}
+          onLanguageToggle={handleLanguageToggle}
+          onArticlePickerOpenChange={setIsPreviewPickerOpen}
+          onSelectArticleToEdit={handleSelectPreviewArticleToEdit}
+          onPrimaryAction={
+            mode === "template"
+              ? handleSaveDraft
+              : mode === "onboarding" && onNextStep
+                ? () => handleProceedOnboarding(onNextStep)
+                : handleSendToRenter
+          }
+        />
+        <PlaceholderWarningModal
+          warning={previewPlaceholderWarning ?? placeholderWarning}
+          onApprove={
+            previewPlaceholderWarning
+              ? handleApprovePreviewPlaceholderWarning
+              : handleApprovePlaceholderWarning
+          }
+          onDecline={
+            previewPlaceholderWarning
+              ? handleDeclinePreviewPlaceholderWarning
+              : handleDeclinePlaceholderWarning
+          }
+        />
+        {reviewModal}
       </div>
     );
   }
 
+  const isEmbedded = mode === "onboarding";
+
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-white">
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 pb-24 sm:px-8 sm:py-8 md:px-12 md:py-10 lg:px-16">
-        <div className="mx-auto max-w-[2500px] space-y-5 text-[12.5px]">
+      <div className={isEmbedded ? "space-y-5 text-[12.5px]" : "min-h-0 flex-1 overflow-y-auto px-4 py-6 pb-24 sm:px-8 sm:py-8 md:px-12 md:py-10 lg:px-16"}>
+        <div className={isEmbedded ? "space-y-5" : "mx-auto max-w-7xl space-y-5 text-[12.5px]"}>
           <EditorHeader
+            mode={mode}
+            titleOverride={editorTitle}
             referenceNumber={agreement.referenceNumber}
             hasUnsavedChanges={hasUnsavedChanges}
             language={language}
@@ -237,22 +334,26 @@ export function AgreementEditor({
             onNavigateToPreview={handleOpenPreview}
             onNavigateBack={() =>
               handleNavigateAway(
-                `/landlord/agreements/${agreement.id}`,
+                mode === "template" ? "/landlord/agreements" : `/landlord/agreements/${agreement.id}`,
                 Boolean(onBackToTenancy),
               )
             }
             onSave={handleSaveDraft}
             backButtonLabel={
-              onBackToTenancy
-                ? t("backToLanguageSelection")
-                : t("backToAgreement")
+              mode === "template"
+                ? t("backToTemplates")
+                : onBackToTenancy
+                  ? t("backToLanguageSelection")
+                  : t("backToAgreement")
             }
           />
 
-          <EditorSystemMetadataCard
-            agreement={agreement}
-            onEditTenancy={onEditTenancy}
-          />
+          {mode === "agreement" && (
+            <EditorSystemMetadataCard
+              agreement={agreement}
+              onEditTenancy={onEditTenancy}
+            />
+          )}
 
           {agreement.status === "Changes Requested" &&
             agreement.changeRequests &&
@@ -296,6 +397,10 @@ export function AgreementEditor({
             onOpenTemplateModal={() => setIsTemplateModalOpen(true)}
           />
 
+          {articles.length > 0 && (
+            <p className="sr-only">{t("keyboardReorderHint")}</p>
+          )}
+
           {articles.length === 0 ? (
             <EmptyStateBox
               icon={FileText}
@@ -336,6 +441,14 @@ export function AgreementEditor({
                   onMoveDown={handleMoveDown}
                   onDelete={handleDeleteArticle}
                   language={language}
+                  draggedArticleId={draggedArticleId}
+                  draggedArticleIndex={draggedArticleIndex}
+                  dragOverArticleId={dragOverArticleId}
+                  onArticleDragStart={handleArticleDragStart}
+                  onArticleDragOver={handleArticleDragOver}
+                  onArticleDragLeave={handleArticleDragLeave}
+                  onArticleDrop={handleArticleDrop}
+                  onArticleDragEnd={handleArticleDragEnd}
                 />
               ))}
             </div>
@@ -367,85 +480,39 @@ export function AgreementEditor({
           <SelectTemplateModal
             isOpen={isTemplateModalOpen}
             language={language}
+            savedTemplates={savedTemplates}
             onClose={() => setIsTemplateModalOpen(false)}
             onSelectTemplate={handleSelectTemplate}
             onSelectStandard={handleSelectStandard}
           />
 
-          <ModalDialog
-            open={pendingLanguage !== null}
-            onClose={cancelLanguageSwitch}
-            variant="alert"
-            maxWidthClassName="max-w-md"
-            title={t("switchLanguageModal.title")}
-            description={t("switchLanguageModal.description")}
-            footer={
-              <>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={cancelLanguageSwitch}
-                  className="h-8.5 cursor-pointer rounded-none border-line px-4 text-xs"
-                >
-                  {tCommon("actions.cancel")}
-                </Button>
-                <Button
-                  type="button"
-                  onClick={confirmLanguageSwitch}
-                  className="h-8.5 cursor-pointer rounded-none bg-ink px-4 text-xs font-semibold text-white hover:bg-black"
-                >
-                  {t("switchLanguageModal.confirm", {
-                    language: pendingLangLabel,
-                  })}
-                </Button>
-              </>
-            }
-          >
-            <p className="text-xs leading-relaxed text-body">
-              {t.rich("switchLanguageModal.body", {
-                language: pendingLangLabel,
-                strong: (chunks) => <strong>{chunks}</strong>,
-              })}
-            </p>
-          </ModalDialog>
+          <PlaceholderWarningModal
+            warning={placeholderWarning}
+            onApprove={handleApprovePlaceholderWarning}
+            onDecline={handleDeclinePlaceholderWarning}
+          />
 
-          <ModalDialog
-            open={pendingNavigation !== null}
-            onClose={cancelNavigateAway}
-            variant="alert"
-            maxWidthClassName="max-w-md"
-            title={t("unsavedModal.title")}
-            description={t("unsavedModal.description")}
-            footer={
-              <>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={cancelNavigateAway}
-                  className="h-8.5 cursor-pointer rounded-none border-line px-4 text-xs"
-                >
-                  {t("unsavedModal.stay")}
-                </Button>
-                <Button
-                  type="button"
-                  onClick={confirmNavigateAway}
-                  className="h-8.5 cursor-pointer rounded-none bg-red-600 px-4 text-xs font-semibold text-white hover:bg-red-700"
-                >
-                  {t("unsavedModal.discard")}
-                </Button>
-              </>
-            }
-          >
-            <p className="text-xs leading-relaxed text-body">
-              {t("unsavedModal.body")}
-            </p>
-          </ModalDialog>
+          {reviewModal}
+
+          <EditorConfirmModals
+            pendingLanguage={pendingLanguage}
+            pendingNavigation={pendingNavigation}
+            onCancelLanguageSwitch={cancelLanguageSwitch}
+            onConfirmLanguageSwitch={confirmLanguageSwitch}
+            onCancelNavigateAway={cancelNavigateAway}
+            onConfirmNavigateAway={confirmNavigateAway}
+          />
         </div>
       </div>
 
       <EditorFooter
+        mode={mode}
+        isSaving={isSaving}
         onSave={handleSaveDraft}
         onSendToRenter={handleSendToRenter}
+        onBack={onBackToTenancy}
+        onNextStep={onNextStep ? () => handleProceedOnboarding(onNextStep) : undefined}
+        onSendForReview={onSendForReview ? () => handleProceedOnboarding(onSendForReview) : undefined}
       />
     </div>
   );

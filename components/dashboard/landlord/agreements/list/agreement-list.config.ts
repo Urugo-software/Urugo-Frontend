@@ -3,6 +3,9 @@ import type {
   AgreementFilterTab,
   AgreementStatus,
 } from "@/types/agreement.types";
+import { isAgreementEditable } from "@/utils/agreement-utils";
+
+export { isAgreementEditable };
 
 export const AGREEMENT_TABS: { id: AgreementFilterTab; label: string }[] = [
   { id: "all", label: "All" },
@@ -28,16 +31,6 @@ const TAB_STATUS_MAP: Record<
   signed: ["Signed"],
   archived: ["Declined", "Expired", "Superseded", "Cancelled"],
 };
-
-const EDITABLE_STATUSES: AgreementStatus[] = [
-  "Draft",
-  "Ready for Review",
-  "Changes Requested",
-];
-
-export function isAgreementEditable(status: AgreementStatus): boolean {
-  return EDITABLE_STATUSES.includes(status);
-}
 
 export function filterAgreements(
   agreements: readonly Agreement[],

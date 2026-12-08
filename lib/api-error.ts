@@ -2,7 +2,19 @@ import axios, { type AxiosError } from "axios";
 
 type ApiErrorContext = "login" | "google" | "default";
 
-type UserFacingError = Error & { status?: number; retryAfterSeconds?: number; name: "UserFacingApiError" };
+type UserFacingError = Error & {
+  status?: number;
+  code?: string;
+  retryAfterSeconds?: number;
+  name: "UserFacingApiError";
+};
+
+function safeResponseCode(error: AxiosError<{ code?: unknown }>): string | undefined {
+  const value = error.response?.data?.code;
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  return /^[A-Z0-9_]{2,64}$/.test(trimmed) ? trimmed : undefined;
+}
 
 function safeResponseMessage(error: AxiosError<{ message?: unknown }>): string | null {
   const value = error.response?.data?.message;
@@ -68,9 +80,10 @@ export function toUserFacingApiError(
     return unexpected;
   }
 
-  const apiError = error as AxiosError<{ message?: unknown }>;
+  const apiError = error as AxiosError<{ message?: unknown; code?: unknown }>;
   const status = apiError.response?.status;
   const backendMessage = safeResponseMessage(apiError);
+  const code = safeResponseCode(apiError);
   const message = status === undefined
     ? "We couldn't connect to Urugo. Check your internet connection and try again."
     : messageForStatus(status, context, backendMessage, fallback);
@@ -80,6 +93,9 @@ export function toUserFacingApiError(
     result.status = status;
     const retryAfter = Number(apiError.response?.headers?.["retry-after"]);
     if (Number.isFinite(retryAfter) && retryAfter > 0) result.retryAfterSeconds = retryAfter;
+  }
+  if (code) {
+    result.code = code;
   }
   return result;
 }
