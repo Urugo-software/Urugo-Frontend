@@ -252,3 +252,22 @@ export const disputeRenterDebtReport = (
       payload,
     ),
   );
+
+async function uploadEvidence(endpoint: string, files: File[]): Promise<string[]> {
+  const formData = new FormData();
+  for (const file of files) {
+    formData.append("files", file);
+  }
+  const result = await unwrapData<{ urls: string[] }>(
+    api.post(endpoint, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    }),
+  );
+  return result.urls;
+}
+
+export const uploadLandlordDebtEvidence = (files: File[]) =>
+  uploadEvidence("/api/landlord/renter-history/evidence", files);
+
+export const uploadRenterDebtEvidence = (files: File[]) =>
+  uploadEvidence("/api/renter/renter-history/evidence", files);

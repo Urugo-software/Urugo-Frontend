@@ -32,7 +32,7 @@ export function RentalHistoryOverview() {
   const items = query.data?.items ?? [];
 
   return (
-    <div className="max-w-6xl space-y-6">
+    <div className="max-w-7xl space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">{t("title")}</h1>
@@ -46,10 +46,6 @@ export function RentalHistoryOverview() {
           <Plus aria-hidden="true" className="size-4" />
           <span>{t("reportAction")}</span>
         </Button>
-      </div>
-
-      <div className="border border-line bg-surface/50 p-4 text-xs leading-relaxed text-body">
-        {t("policyBanner")}
       </div>
 
       <div role="tablist" aria-label={t("filterAria")} className="flex items-center gap-5 overflow-x-auto border-b border-line">

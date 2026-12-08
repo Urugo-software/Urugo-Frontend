@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { EvidenceUploadField } from "@/components/shared/EvidenceUploadField";
 import { ModalDialog } from "@/components/shared/ModalDialog";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -15,6 +16,7 @@ export function CreateDebtReportModal({ open, onClose }: CreateDebtReportModalPr
   const { form, genuineLeases, isLoadingLeases, isSubmitting, onSubmit } =
     useCreateDebtReportForm(open, onClose);
   const calcType = form.watch("calculationType");
+  const evidenceText = form.watch("evidenceText");
 
   return (
     <ModalDialog open={open} onClose={onClose} title={t("title")} description={t("description")}>
@@ -61,11 +63,16 @@ export function CreateDebtReportModal({ open, onClose }: CreateDebtReportModalPr
           <textarea rows={3} {...form.register("explanation", { required: t("errors.explanationRequired"), minLength: 5 })} className="w-full border border-line p-2.5 text-xs text-ink" />
           {form.formState.errors.explanation && <FieldError>{form.formState.errors.explanation.message}</FieldError>}
         </Field>
-        <Field>
-          <FieldLabel>{t("evidenceLabel")}</FieldLabel>
-          <textarea rows={2} placeholder="https://..." {...form.register("evidenceText", { required: t("errors.evidenceRequired") })} className="w-full border border-line p-2.5 font-mono text-xs text-ink" />
-          {form.formState.errors.evidenceText && <FieldError>{form.formState.errors.evidenceText.message}</FieldError>}
-        </Field>
+        <EvidenceUploadField
+          id="create-debt-evidence"
+          role="landlord"
+          label={t("evidenceLabel")}
+          uploadLabel={t("uploadFiles")}
+          uploadingLabel={t("uploadingFiles")}
+          value={evidenceText}
+          onChange={(next) => form.setValue("evidenceText", next, { shouldValidate: true })}
+          error={form.formState.errors.evidenceText?.message}
+        />
         <div className="flex justify-end gap-2 border-t border-line pt-4">
           <Button type="button" variant="outline" onClick={onClose} className="rounded-none">{t("cancel")}</Button>
           <Button type="submit" disabled={isSubmitting} className="rounded-none bg-ink text-white hover:bg-black">

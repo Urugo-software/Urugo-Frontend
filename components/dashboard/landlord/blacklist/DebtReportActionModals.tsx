@@ -2,6 +2,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslations } from "next-intl";
 import type { LandlordDebtReportDto } from "@/api/renter-history.api";
+import { EvidenceUploadField } from "@/components/shared/EvidenceUploadField";
 import { ModalDialog } from "@/components/shared/ModalDialog";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -83,10 +84,15 @@ export function DebtReportActionModals({ report, mode, onClose }: DebtReportActi
               <FieldLabel>{t("explanationLabel")}</FieldLabel>
               <textarea rows={3} value={explanation} onChange={(e) => setExplanation(e.target.value)} className="w-full border border-line p-2.5 text-xs text-ink" />
             </Field>
-            <Field>
-              <FieldLabel>{t("evidenceLabel")}</FieldLabel>
-              <textarea rows={2} value={evidenceText} onChange={(e) => setEvidenceText(e.target.value)} className="w-full border border-line p-2.5 font-mono text-xs text-ink" />
-            </Field>
+            <EvidenceUploadField
+              id="correct-debt-evidence"
+              role="landlord"
+              label={t("evidenceLabel")}
+              uploadLabel={t("uploadFiles")}
+              uploadingLabel={t("uploadingFiles")}
+              value={evidenceText}
+              onChange={setEvidenceText}
+            />
           </>
         )}
         <Field>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import toast from "react-hot-toast";
 import type { RenterDebtReportDto } from "@/api/renter-history.api";
+import { EvidenceUploadField } from "@/components/shared/EvidenceUploadField";
 import { ModalDialog } from "@/components/shared/ModalDialog";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -82,10 +83,15 @@ export function DisputeIssueModal({ report, onClose }: DisputeIssueModalProps) {
           <FieldLabel htmlFor="dispute-reason">{t("reasonLabel")}</FieldLabel>
           <textarea id="dispute-reason" rows={4} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("reasonPlaceholder")} className="w-full rounded-none border border-input bg-white p-3 text-sm" />
         </Field>
-        <Field>
-          <FieldLabel htmlFor="dispute-evidence">{t("evidenceLabel")}</FieldLabel>
-          <textarea id="dispute-evidence" rows={2} value={evidenceText} onChange={(e) => setEvidenceText(e.target.value)} placeholder="https://..." className="w-full rounded-none border border-input bg-white p-2.5 font-mono text-xs" />
-        </Field>
+        <EvidenceUploadField
+          id="dispute-evidence"
+          role="renter"
+          label={t("evidenceLabel")}
+          uploadLabel={t("uploadFiles")}
+          uploadingLabel={t("uploadingFiles")}
+          value={evidenceText}
+          onChange={setEvidenceText}
+        />
         {errorMsg && <FieldError>{errorMsg}</FieldError>}
       </form>
     </ModalDialog>
