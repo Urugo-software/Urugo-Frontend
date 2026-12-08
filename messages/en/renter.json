@@ -444,7 +444,9 @@
         "submitButton": "Submit One-Time Dispute",
         "submitting": "Submitting...",
         "toastSuccess": "Dispute recorded. The 7-day suspension window is now active.",
-        "submitError": "Could not submit your dispute."
+        "submitError": "Could not submit your dispute.",
+        "uploadFiles": "Upload Image / PDF",
+        "uploadingFiles": "Uploading..."
       }
     }
   },
@@ -486,7 +488,26 @@
     "downloadSuccess": "Downloaded {title} (preview copy).",
     "emptyTitle": "No documents found",
     "emptyDescription": "No matching lease agreements, receipts, or statements were found.",
-    "clearFilters": "Clear filters"
+    "clearFilters": "Clear filters",
+    "agreements": {
+      "heading": "Tenancy Agreements Shared for Review",
+      "subtitle": "Review draft agreements shared by your landlord and approve or request clause adjustments.",
+      "viewClauses": "View {count} clauses",
+      "hideClauses": "Hide clauses",
+      "notePlaceholder": "Optional feedback or requested clause edits...",
+      "noteRequired": "Please describe the changes you are requesting (at least 5 characters).",
+      "requestChangesBtn": "Request Changes",
+      "approveBtn": "Approve Draft",
+      "toastApproved": "Draft agreement approved.",
+      "toastChangesRequested": "Change request sent to your landlord.",
+      "reviewFailed": "Could not submit your review.",
+      "states": {
+        "DRAFT": "Draft",
+        "SENT_FOR_REVIEW": "Awaiting Review",
+        "CHANGES_REQUESTED": "Changes Requested",
+        "APPROVED": "Approved"
+      }
+    }
   },
   "discovery": {
     "explore": {

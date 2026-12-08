@@ -90,6 +90,10 @@ export function useRenterRegistrationStep(onInvitationStarted: (requestId: strin
     }
   }
 
+  function clearIdempotencyKey() {
+    idempotencyKeyRef.current = null;
+  }
+
   function handleReset() {
     idempotencyKeyRef.current = null;
     setResult(null);
@@ -97,5 +101,5 @@ export function useRenterRegistrationStep(onInvitationStarted: (requestId: strin
     form.reset(EMPTY_LANDLORD_RENTER_INVITATION_FORM);
   }
 
-  return { method, result, submissionError, form, isSubmitting, handleMethodChange, onSubmit, handleReset };
+  return { method, result, submissionError, form, isSubmitting, handleMethodChange, onSubmit, handleReset, clearIdempotencyKey };
 }

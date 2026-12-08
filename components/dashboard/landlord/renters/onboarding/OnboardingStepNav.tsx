@@ -1,3 +1,5 @@
+import { Check } from "lucide-react";
+import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { OnboardingStepId } from "@/utils/tenancy-onboarding";
@@ -13,36 +15,58 @@ const STEPS: OnboardingStepId[] = [
 
 interface OnboardingStepNavProps {
   currentStep: OnboardingStepId;
+  onSelectStep?: (step: OnboardingStepId) => void;
 }
 
-export function OnboardingStepNav({ currentStep }: OnboardingStepNavProps) {
+export function OnboardingStepNav({ currentStep, onSelectStep }: OnboardingStepNavProps) {
   const t = useTranslations("landlord.renters.onboarding.steps");
   const currentIndex = STEPS.indexOf(currentStep);
+  const progress = ((currentIndex + 1) / STEPS.length) * 100;
 
   return (
-    <nav aria-label={t("ariaLabel")} className="overflow-x-auto border-b border-line pb-4">
-      <ol className="flex min-w-max items-center gap-2 text-xs">
+    <nav aria-label={t("ariaLabel")} className="space-y-4 border-b border-line pb-5">
+      <div className="h-1 w-full overflow-hidden bg-surface">
+        <motion.div
+          className="h-full bg-ink"
+          initial={false}
+          animate={{ width: `${progress}%` }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        />
+      </div>
+      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
         {STEPS.map((stepId, index) => {
           const isActive = index === currentIndex;
           const isCompleted = index < currentIndex;
+          const canJump = isCompleted && Boolean(onSelectStep);
           return (
-            <li key={stepId} className="flex items-center gap-2">
-              <span
+            <li key={stepId}>
+              <button
+                type="button"
+                disabled={!canJump}
+                onClick={() => canJump && onSelectStep?.(stepId)}
                 className={cn(
-                  "inline-flex size-6 items-center justify-center font-mono text-[11px] font-bold",
+                  "relative flex w-full items-center gap-2.5 border px-3 py-2 text-left text-xs transition-colors",
                   isActive
-                    ? "bg-ink text-white"
+                    ? "border-ink bg-ink text-white"
                     : isCompleted
-                      ? "bg-emerald-100 text-emerald-900"
-                      : "border border-line bg-surface text-faint",
+                      ? "cursor-pointer border-emerald-200 bg-emerald-50/60 text-emerald-950 hover:border-emerald-400"
+                      : "cursor-default border-line bg-surface/40 text-faint",
                 )}
               >
-                {index + 1}
-              </span>
-              <span className={cn(isActive ? "font-bold text-ink" : isCompleted ? "font-medium text-body" : "text-faint")}>
-                {t(stepId)}
-              </span>
-              {index < STEPS.length - 1 && <span className="mx-1 text-line">/</span>}
+                <span
+                  className={cn(
+                    "inline-flex size-5 shrink-0 items-center justify-center font-mono text-[11px] font-bold",
+                    isActive
+                      ? "bg-white text-ink"
+                      : isCompleted
+                        ? "bg-emerald-600 text-white"
+                        : "border border-line bg-white text-faint",
+                  )}
+                >
+                  {isCompleted ? <Check aria-hidden="true" className="size-3" /> : index + 1}
+                </span>
+                <span className="truncate font-semibold">{t(stepId)}</span>
+              </button>
             </li>
           );
         })}

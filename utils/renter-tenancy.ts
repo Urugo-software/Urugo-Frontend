@@ -68,3 +68,69 @@ export function summarizeRenterTenancies(
     ),
   };
 }
+
+export function deriveFallbackRenterRemovalEligibility(input: {
+  emailVerified: boolean;
+  registrationStatus?:
+    | "PENDING_INVITATION"
+    | "PENDING_PASSWORD_SETUP"
+    | "PENDING_MANUAL_ACTIVATION"
+    | "ACTIVATED"
+    | "CANCELLED"
+    | "EXPIRED";
+  associationStatus: "ACTIVE" | "ENDED" | null;
+  leases: LandlordRenterLease[];
+}): {
+  canRemove: boolean;
+  canCancelRegistration: boolean;
+  blockReason:
+    | "NO_ACTIVE_ASSOCIATION"
+    | "INCOMPLETE_REGISTRATION"
+    | "UNACTIVATED_INVITATION"
+    | "HAS_ACTIVE_LEASE"
+    | "HAS_PENDING_LEASE"
+    | "HAS_HISTORICAL_LEASE"
+    | "HAS_PENDING_ONBOARDING"
+    | null;
+} {
+  const summary = summarizeRenterTenancies(input.leases);
+  if (summary.activeLeases.length > 0) {
+    return { canRemove: false, canCancelRegistration: false, blockReason: "HAS_ACTIVE_LEASE" };
+  }
+  if (summary.pendingLeases.length > 0) {
+    return { canRemove: false, canCancelRegistration: false, blockReason: "HAS_PENDING_LEASE" };
+  }
+  if (summary.historicalLeases.length > 0) {
+    return { canRemove: false, canCancelRegistration: false, blockReason: "HAS_HISTORICAL_LEASE" };
+  }
+
+  const regStatus =
+    input.registrationStatus ??
+    (input.emailVerified ? "ACTIVATED" : "PENDING_MANUAL_ACTIVATION");
+  const isIncomplete =
+    regStatus === "PENDING_INVITATION" ||
+    regStatus === "PENDING_PASSWORD_SETUP" ||
+    regStatus === "PENDING_MANUAL_ACTIVATION";
+
+  if (isIncomplete) {
+    const canCancel = input.associationStatus === "ACTIVE" || regStatus === "PENDING_INVITATION";
+    if (!canCancel) {
+      return { canRemove: false, canCancelRegistration: false, blockReason: "NO_ACTIVE_ASSOCIATION" };
+    }
+    return {
+      canRemove: false,
+      canCancelRegistration: true,
+      blockReason:
+        regStatus === "PENDING_MANUAL_ACTIVATION"
+          ? "UNACTIVATED_INVITATION"
+          : regStatus === "PENDING_INVITATION"
+            ? "HAS_PENDING_ONBOARDING"
+            : "INCOMPLETE_REGISTRATION",
+    };
+  }
+
+  if (input.associationStatus !== "ACTIVE") {
+    return { canRemove: false, canCancelRegistration: false, blockReason: "NO_ACTIVE_ASSOCIATION" };
+  }
+  return { canRemove: true, canCancelRegistration: false, blockReason: null };
+}

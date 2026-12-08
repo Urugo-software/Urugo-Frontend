@@ -1,7 +1,6 @@
-import { AlertTriangle, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { PropertyUnitDto } from "@/api/landlord-properties.api";
-import { Button } from "@/components/ui/button";
 import type { AppLocale } from "@/i18n/config";
 import { formatDateLocalized, formatRwfLocalized } from "@/i18n/formatting";
 import type { AgreementLanguage } from "@/types/agreement.types";
@@ -11,6 +10,7 @@ import {
   type OnboardingPropertyItem,
   type OnboardingTermsDraft,
 } from "@/utils/tenancy-onboarding";
+import { OnboardingNavActions } from "./OnboardingNavActions";
 
 interface OnboardingConfirmStepProps {
   renter: LandlordRenterView;
@@ -45,48 +45,49 @@ export function OnboardingConfirmStep({
   return (
     <div className="space-y-6 text-xs">
       <div className="space-y-1">
-        <h2 className="text-lg font-bold text-ink">{t("title")}</h2>
+        <h2 className="text-lg font-bold tracking-tight text-ink sm:text-xl">{t("title")}</h2>
         <p className="text-sm text-body">{t("subtitle")}</p>
       </div>
 
-      <dl className="grid grid-cols-1 gap-4 border border-line bg-surface/40 p-5 sm:grid-cols-2">
+      <dl className="grid grid-cols-1 gap-5 border border-line bg-surface/40 p-6 sm:grid-cols-2 lg:grid-cols-3">
         <div>
-          <dt className="font-semibold uppercase text-faint">{t("renterLabel")}</dt>
-          <dd className="mt-1 font-bold text-ink">{renter.name} ({renter.phone})</dd>
+          <dt className="font-semibold uppercase tracking-wider text-faint">{t("renterLabel")}</dt>
+          <dd className="mt-1 text-sm font-bold text-ink">{renter.name}</dd>
+          <dd className="font-mono text-body">{renter.phone}</dd>
         </div>
         <div>
-          <dt className="font-semibold uppercase text-faint">{t("propertyLabel")}</dt>
-          <dd className="mt-1 font-bold text-ink">
+          <dt className="font-semibold uppercase tracking-wider text-faint">{t("propertyLabel")}</dt>
+          <dd className="mt-1 text-sm font-bold text-ink">
             {property.name}{unit?.displayName ? ` — ${unit.displayName}` : ""}
           </dd>
         </div>
         <div>
-          <dt className="font-semibold uppercase text-faint">{t("rentLabel")}</dt>
-          <dd className="mt-1 font-ibm text-sm font-bold text-ink">{formatRwfLocalized(rent, locale)}</dd>
+          <dt className="font-semibold uppercase tracking-wider text-faint">{t("rentLabel")}</dt>
+          <dd className="mt-1 font-ibm text-base font-bold text-ink">{formatRwfLocalized(rent, locale)}</dd>
         </div>
         <div>
-          <dt className="font-semibold uppercase text-faint">{t("depositLabel")}</dt>
-          <dd className="mt-1 font-semibold text-ink">
+          <dt className="font-semibold uppercase tracking-wider text-faint">{t("depositLabel")}</dt>
+          <dd className="mt-1 text-sm font-semibold text-ink">
             {deposit > 0 ? formatRwfLocalized(deposit, locale) : t("noDeposit")}
           </dd>
         </div>
         <div>
-          <dt className="font-semibold uppercase text-faint">{t("scheduleLabel")}</dt>
-          <dd className="mt-1 font-semibold text-ink">
+          <dt className="font-semibold uppercase tracking-wider text-faint">{t("scheduleLabel")}</dt>
+          <dd className="mt-1 text-sm font-semibold text-ink">
             {tFreq(terms.paymentFrequency)}
             {terms.paymentDueDay.trim() ? ` · ${t("dueDayValue", { day: terms.paymentDueDay })}` : ""}
           </dd>
         </div>
         <div>
-          <dt className="font-semibold uppercase text-faint">{t("termLabel")}</dt>
-          <dd className="mt-1 font-semibold text-ink">
+          <dt className="font-semibold uppercase tracking-wider text-faint">{t("termLabel")}</dt>
+          <dd className="mt-1 text-sm font-semibold text-ink">
             {formatDateLocalized(terms.startDate, locale)} &rarr;{" "}
             {endDate ? formatDateLocalized(endDate, locale) : t("openEnded")}
           </dd>
         </div>
         <div>
-          <dt className="font-semibold uppercase text-faint">{t("agreementLangLabel")}</dt>
-          <dd className="mt-1 font-semibold text-ink">{agreementLanguage === "rw" ? "Kinyarwanda" : "English"}</dd>
+          <dt className="font-semibold uppercase tracking-wider text-faint">{t("agreementLangLabel")}</dt>
+          <dd className="mt-1 text-sm font-semibold text-ink">{agreementLanguage === "rw" ? "Kinyarwanda" : "English"}</dd>
         </div>
       </dl>
 
@@ -97,16 +98,14 @@ export function OnboardingConfirmStep({
         </div>
       )}
 
-      <div className="flex items-center justify-between border-t border-line pt-5">
-        <Button type="button" variant="outline" disabled={isSubmitting} onClick={onBack} className="h-9 gap-1.5 rounded-none text-xs">
-          <ArrowLeft aria-hidden="true" className="size-3.5" />
-          <span>{t("back")}</span>
-        </Button>
-        <Button type="button" disabled={isSubmitting} onClick={onSubmit} className="h-10 gap-2 rounded-none bg-ink px-5 text-xs font-semibold text-white hover:bg-black disabled:opacity-60">
-          <CheckCircle2 aria-hidden="true" className="size-4" />
-          <span>{isSubmitting ? t("submitting") : t("confirmBtn")}</span>
-        </Button>
-      </div>
+      <OnboardingNavActions
+        backLabel={t("back")}
+        onBack={onBack}
+        primaryLabel={isSubmitting ? t("submitting") : t("confirmBtn")}
+        onPrimary={onSubmit}
+        isSubmitting={isSubmitting}
+        isFinalConfirm
+      />
     </div>
   );
 }

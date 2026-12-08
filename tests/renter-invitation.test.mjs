@@ -13,6 +13,8 @@ import {
   RegistrationCodeRejectedError,
   RegistrationInvitationRejectedError,
   RegistrationResendRejectedError,
+  resolveInvitationBannerDisplayState,
+  resolveInvitationFeedbackDisplayState,
   validateLandlordRenterInvitationInput,
 } from "../utils/renter-invitation.ts";
 import { RegistrationCooldownError } from "../utils/renter-invitation.ts";
@@ -243,10 +245,10 @@ test("landlord Add Renter flow supports invitation, manual, and real existing-re
   assert.match(registrationServiceSource, /IDEMPOTENCY_KEY_REUSED/);
   assert.match(registrationServiceSource, /RATE_LIMITED/);
   assert.match(registrationServiceSource, /NETWORK_ERROR/);
-  assert.match(invitationFeedbackSource, /IDEMPOTENT_REPLAY/);
+  assert.match(invitationFeedbackSource, /resolveInvitationFeedbackDisplayState/);
   assert.match(invitationFeedbackSource, /DUPLICATE_REQUEST/);
   assert.match(invitationFeedbackSource, /IDENTITY_CONFLICT/);
-  assert.match(invitationFeedbackSource, /noTenancyNote/);
+  assert.doesNotMatch(invitationFeedbackSource, /referenceLabel|noTenancyNote/);
   assert.match(invitationFeedbackSource, /\/landlord\/renters\/\$\{encodeURIComponent\(result\.data\.renterId\)\}/);
 });
 
@@ -274,4 +276,88 @@ test("landlord renter invitation translations have full English and Kinyarwanda 
 test("plan selection uses the authenticated backend contract and existing login keeps role dashboard routing", () => {
   assert.match(authApiSource, /patch\(\"\/api\/auth\/landlord\/plan\"/);
   assert.match(loginHookSource, /getPostLoginRoute\(user\.role\)/);
+});
+
+test("invitation status states map accurately without confusing queued, sent, pending, or accepted and never display request UUIDs", async () => {
+  const resumeBannerSource = await readFile(
+    new URL("../components/dashboard/landlord/renters/onboarding/InvitationResumeBanner.tsx", import.meta.url),
+    "utf8",
+  );
+
+  assert.doesNotMatch(invitationFeedbackSource, /referenceLabel/);
+  assert.doesNotMatch(resumeBannerSource, /referenceLabel/);
+  assert.match(renterStepSource, /\{!state\.result && \(\s*<>[\s\S]*methodsGroup/);
+
+  assert.equal(resolveInvitationBannerDisplayState(undefined), "pending");
+  assert.equal(
+    resolveInvitationBannerDisplayState({ status: "PENDING_CONSENT" }),
+    "pending",
+  );
+  assert.equal(
+    resolveInvitationBannerDisplayState({ status: "PENDING_CONSENT", emailDeliveryStatus: "QUEUED" }),
+    "queued",
+  );
+  assert.equal(
+    resolveInvitationBannerDisplayState({ status: "PENDING_CONSENT", emailDeliveryStatus: "SENT" }),
+    "sent",
+  );
+  assert.equal(
+    resolveInvitationBannerDisplayState({ status: "COMPLETED", renterId: "renter-1" }),
+    "accepted",
+  );
+  assert.equal(
+    resolveInvitationBannerDisplayState({ status: "EXPIRED" }),
+    "closed",
+  );
+
+  assert.equal(
+    resolveInvitationFeedbackDisplayState({ method: "invitation", outcome: "CREATED", replayed: false }),
+    "invitationQueued",
+  );
+  assert.equal(
+    resolveInvitationFeedbackDisplayState({ method: "invitation", outcome: "IDEMPOTENT_REPLAY", replayed: true }),
+    "invitationReplayed",
+  );
+  assert.equal(
+    resolveInvitationFeedbackDisplayState(
+      { method: "invitation", outcome: "CREATED", replayed: false },
+      { status: "PENDING_CONSENT", emailDeliveryStatus: "QUEUED" },
+    ),
+    "invitationQueued",
+  );
+  assert.equal(
+    resolveInvitationFeedbackDisplayState(
+      { method: "invitation", outcome: "CREATED", replayed: false },
+      { status: "PENDING_CONSENT", emailDeliveryStatus: "SENT" },
+    ),
+    "invitationSent",
+  );
+  assert.equal(
+    resolveInvitationFeedbackDisplayState(
+      { method: "invitation", outcome: "CREATED", replayed: false },
+      { status: "COMPLETED", renterId: "renter-1" },
+    ),
+    "invitationAccepted",
+  );
+  assert.equal(
+    resolveInvitationFeedbackDisplayState({ method: "manual", outcome: "CREATED", replayed: false }),
+    "manualCreated",
+  );
+  assert.equal(
+    resolveInvitationFeedbackDisplayState({ method: "manual", outcome: "IDEMPOTENT_REPLAY", replayed: true }),
+    "manualReplayed",
+  );
+
+  assert.equal(enMessages.renters.invitation.states.invitationQueued.title, "Invitation Created");
+  assert.equal(enMessages.renters.invitation.states.invitationSent.title, "Invitation Sent");
+  assert.equal(enMessages.renters.invitation.states.invitationAccepted.title, "Invitation Accepted");
+  assert.equal(enMessages.renters.onboarding.invitationResume.states.pending.title, "Invitation Pending");
+  assert.deepEqual(
+    Object.keys(enMessages.renters.invitation.states).sort(),
+    Object.keys(rwMessages.renters.invitation.states).sort(),
+  );
+  assert.deepEqual(
+    Object.keys(enMessages.renters.onboarding.invitationResume.states).sort(),
+    Object.keys(rwMessages.renters.onboarding.invitationResume.states).sort(),
+  );
 });

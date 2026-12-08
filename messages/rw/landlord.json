@@ -658,7 +658,17 @@
       "openEnded": "Nta gihe cyo kurangira",
       "view": "Reba",
       "loadError": "Ntitwashoboye gutohoza abapangayi bawe.",
-      "retry": "Gerageza ukundi"
+      "retry": "Gerageza ukundi",
+      "removeRenter": "Kura Umukode",
+      "cancelRegistration": "Hagarika Kwiyandikisha",
+      "registrationStatus": {
+        "PENDING_INVITATION": "Ubutumire butegereje",
+        "PENDING_PASSWORD_SETUP": "Ategereje gushyiraho ijambobanga",
+        "PENDING_MANUAL_ACTIVATION": "Ategereje kwemeza konti",
+        "ACTIVATED": "Konti iremewe",
+        "CANCELLED": "Kwiyandikisha kwahagaritswe",
+        "EXPIRED": "Ubutumire bwarangiye"
+      }
     },
     "detail": {
       "notFoundTitle": "Umupangayi ntiyabonetse",
@@ -704,16 +714,44 @@
           "EXPIRED": "Byarangiye",
           "TERMINATED": "Byasheswe",
           "GRACE_PERIOD": "Igihe cy'imbabazi"
-        }
+        },
+        "cancelPendingLease": "Hagarika Amasezerano",
+        "cancellingLease": "Turimo guhagarika...",
+        "cancelLeaseSuccess": "Amasezerano ategereje yahagaritswe kandi inzu yongera kuboneka.",
+        "cancelLeaseFailed": "Ntibishobotse guhagarika amasezerano ategereje.",
+        "cancelLeaseModalTitle": "Uhagarike Amasezerano Atagitangira?",
+        "cancelLeaseModalDesc": "Hagarika amasezerano ategereje ya {property}.",
+        "cancelLeaseModalBody": "Ibi bihagarika amasezerano ategereje maze inzu cyangwa icyumba kikongera kuboneka ako kanya.",
+        "cancelLeaseKeep": "Gumisha Amasezerano",
+        "cancelLeaseConfirm": "Hagarika Amasezerano",
+        "activatePendingLease": "Emeza Amasezerano",
+        "activatingLease": "Biremezwa...",
+        "activateLeaseSuccess": "Amasezerano ategereje yemejwe kandi ubukode bwatangiye.",
+        "activateLeaseFailed": "Ntibyashobotse kwemeza amasezerano ategereje.",
+        "activateLeaseModalTitle": "Emeza amasezerano ategereje?",
+        "activateLeaseModalDesc": "Gira amasezerano ategereje kuri {property} amasezerano akora.",
+        "activateLeaseModalBody": "Ibi bihita bitangiza ubukode kandi bikagaragaza ko inzu cyangwa igice cyayo cyafashwe.",
+        "activateLeaseConfirm": "Emeza Amasezerano",
+        "viewAgreement": "Reba amasezerano"
       },
       "startTenancy": "Shyiraho Amasezerano",
       "obligation": {
         "bannerTitle": "{count, plural, one {Hari Raporo # y'Ubukode Butishyuwe Ikora} other {Hari Raporo # z'Ubukode Butishyuwe Zikora}}",
-        "bannerDesc": "Uyu mupangayi afite raporo ikora y'ubukode butishyuwe kuri Urugo. Amakuru yihariye y'impaka n'ibimenyetso by'abandi ba nyir'inzu ntibigaragazwa hano.",
+        "bannerDesc": "Raporo ikora y'ubukode butishyuwe kuri Urugo.",
         "periodRange": "Igihe: {start} kugeza {end}",
         "reportedOn": "Yatanzwe {date}",
         "neutralNote": "Iyi ni raporo yatanzwe na nyir'inzu wabanje kandi si icyemezo cy'urukiko. Urugo rugenzura amabwiriza yo kwemererwa mbere yo kwemeza amasezerano mashya."
-      }
+      },
+      "registrationPendingBadge": "Kwiyandikisha Gutegereje",
+      "cancelRegistrationBtn": "Hagarika Kwiyandikisha",
+      "cancellingRegistration": "Turimo guhagarika...",
+      "cancelSuccess": "Kwiyandikisha gutegereje kw'umupangayi kwahagaritswe.",
+      "cancelFailed": "Ntibishobotse guhagarika kwiyandikisha gutegereje.",
+      "cancelModalTitle": "Uhagarike Kwiyandikisha Gutegereje?",
+      "cancelModalDesc": "Kuraho kwiyandikisha gutegereje kwa {name}.",
+      "cancelModalBody": "Ibi bihagarika isano ryo kwiyandikisha gutegereje n'ubutumire buhari. Ushobora kongera kumwandika cyangwa kumutumira igihe cyose.",
+      "cancelModalKeep": "Gumisha Kwiyandikisha",
+      "cancelModalConfirm": "Hagarika Kwiyandikisha"
     },
     "invitation": {
       "title": "Ongeramo Umupangayi Mushya",
@@ -735,11 +773,11 @@
         "submitting": "Umupangayi arimo kwandikwa…",
         "result": {
           "createdBadge": "Yanditswe · Ategereje Gufungura Konti",
-          "createdTitle": "Umupangayi yanditswe ako kanya",
-          "createdBody": "Konti y'umupangayi n'isano ye na nyir'inzu byahanzwe. Nta jambo ry'ibanga rirashyirwaho; umupangayi azishyiriraho ijambo ry'ibanga igihe azafungura kwinjira muri konti ye nyuma.",
+          "createdTitle": "Umupangayi Yanditswe",
+          "createdBody": "Umupangayi yongewe ku rutonde rwawe. Ushobora gukomeza gushyiraho ubukode.",
           "replayBadge": "Yari Yanditswe · Byasubiwemo",
-          "replayTitle": "Kwandika uyu mupangayi byari byarakozwe",
-          "replayBody": "Ubu busabe bwo kwandika umupangayi ako kanya bwari bwararangije gukorwa mbere. Nta yindi konti y'umupangayi yongeweho.",
+          "replayTitle": "Umupangayi Yari Yanditswe",
+          "replayBody": "Uyu mupangayi asanzwe ku rutonde rwawe. Ushobora gukomeza gushyiraho ubukode.",
           "noTenancyNote": "Nta nzu, nta muryango, nta bukode, kandi nta masezerano byakozwe. Ushobora guhita ubona uyu mupangayi ku rutonde rw'abapangayi bawe ubu.",
           "registerAnother": "Andika Undi Mupangayi",
           "viewProfile": "Reba Umwirondoro w'Umupangayi",
@@ -768,28 +806,60 @@
       },
       "result": {
         "createdBadge": "Byakiriwe · Imeyili iri ku murongo",
-        "createdTitle": "Ubutumire bw'umupangayi bwakiriwe",
-        "createdBody": "Ubusabe bw'ubutumire bwanditswe kandi imeyili y'ubutumire yashyizwe ku murongo wo koherezwa. Gushyirwa ku murongo ntibivuze ko imeyili yamaze kugera ku mupangayi.",
+        "createdTitle": "Ubutumire Bwakozwe",
+        "createdBody": "Ubutumire bw'umupangayi burimo gutunganywa.",
         "replayBadge": "Byari byakiriwe · Byasubiwemo",
-        "replayTitle": "Ubu butumire bwari bwaranditswe mbere",
-        "replayBody": "Ubu busabe bw'ubutumire bwari bwarakiriwe mbere. Nta butumire bushya bwongereweho kandi nta yindi imeyili yashyizwe ku murongo.",
+        "replayTitle": "Ubutumire Bwari Bwakozwe",
+        "replayBody": "Ubu butumire busanzwe burimo gutunganywa.",
         "referenceLabel": "Inomero y'ubusabe: {requestId}",
         "noTenancyNote": "Nta bukode, nta muryango, kandi nta masezerano byakozwe. Umupangayi azagaragara nk'ukodesha igihe azaba yamaze gufungura konti no gushyirirwaho ubukode.",
         "registerAnother": "Tumira Undi Mupangayi",
         "inviteAnother": "Tumira Undi Mupangayi",
-        "backToRenters": "Subira ku Bapangayi"
+        "backToRenters": "Subira ku Bapangayi",
+        "cancelInvitation": "Hagarika Kwiyandikisha",
+        "cancelling": "Turimo guhagarika..."
       },
       "errors": {
-        "duplicateRequest": "Hari ubusabe bwo kwandika cyangwa ubutumire bukikora kuri uyu mupangayi. Nta bundi busabe bushya bwakozwe.",
+        "duplicateRequest": "Hari ubutumire bukikora kuri uyu mupangayi.",
         "identityConflict": "Hari konti ya Urugo isanzwe ihuye n'aya makuru y'umwirondoro. Guhuza abapangayi basanzwe kuri Urugo ntibirashyirwaho muri iki cyiciro.",
-        "idempotencyKeyReused": "Icyo kimenyetso cy'ubusabe cyakoreshejwe ku bundi busabe. Ongera wohereze kugira ngo ukore ubusabe bushya.",
+        "idempotencyKeyReused": "Ongera wohereze ifishi kugira ngo utangire kwiyandikisha gushya.",
         "validation": "Nyamuneka suzuma amakuru y'umwirondoro n'ay'itumanaho y'umupangayi wongere ugerageze.",
         "unauthorized": "Igihe cyo kwinjira cyarangiye. Ongera winjire nka nyir'inzu kugira ngo wandike abapangayi.",
         "forbidden": "Konti yawe nta burenganzira bwa nyir'inzu ifite bwo kwandika abapangayi.",
         "rateLimited": "Wagerageje kenshi kwandika abapangayi. Tegereza nibura amasegonda {seconds} wongere ugerageze.",
         "serviceUnavailable": "Urugo ntishoboye gutunganya ubu busabe ubu. Ongera ugerageze nyuma y'akanya gato.",
-        "network": "Ntibyashobotse guhura na Urugo. Suzuma interineti yawe wongere ugerageze — nta mupangayi cyangwa ubutumire byakozwe.",
+        "network": "Ntibyashobotse guhura na Urugo. Suzuma interineti yawe wongere ugerageze.",
         "unexpected": "Ntibyashobotse kwemeza imiterere y'ubusabe bivuye kuri seriveri. Ongera ugerageze."
+      },
+      "states": {
+        "invitationQueued": {
+          "title": "Ubutumire Bwakozwe",
+          "description": "Ubutumire bw'umupangayi burimo gutunganywa."
+        },
+        "invitationReplayed": {
+          "title": "Ubutumire Bwari Bwakozwe",
+          "description": "Ubu butumire busanzwe burimo gutunganywa."
+        },
+        "invitationSent": {
+          "title": "Ubutumire Bwoherejwe",
+          "description": "Ubutumire bwoherejwe kuri aderesi ya imeyili y'umupangayi."
+        },
+        "invitationAccepted": {
+          "title": "Ubutumire Bwemewe",
+          "description": "Umupangayi yemeye ubutumire. Ushobora gukomeza gushyiraho ubukode igihe konti ye yiteguye."
+        },
+        "invitationClosed": {
+          "title": "Ubutumire Ntigikora",
+          "description": "Ubu butumire ntibugikora. Ushobora kongera gutumira umupangayi."
+        },
+        "manualCreated": {
+          "title": "Umupangayi Yanditswe",
+          "description": "Umupangayi yongewe ku rutonde rwawe. Ushobora gukomeza gushyiraho ubukode."
+        },
+        "manualReplayed": {
+          "title": "Umupangayi Yari Yanditswe",
+          "description": "Uyu mupangayi asanzwe ku rutonde rwawe. Ushobora gukomeza gushyiraho ubukode."
+        }
       }
     },
     "wizard": {
@@ -958,29 +1028,53 @@
       },
       "renterStep": {
         "title": "Ongeramo Umupangayi utangire Amasezerano",
-        "subtitle": "Tumira umupangayi, mwandike wenyine, cyangwa uhitemo umupangayi usanzwe kuri Urugo.",
+        "subtitle": "Tumira, wandike, cyangwa uhitemo umupangayi usanzwe.",
         "methodsGroup": "Uburyo bwo guhitamo umupangayi",
         "methods": {
           "invitationTitle": "Tumira Umupangayi",
-          "invitationDesc": "Ohereza ubutumire kuri imeri kugira ngo umupangayi afungure konti mbere y'amasezerano.",
+          "invitationDesc": "Ohereza ubutumire kuri imeri bwo kwemeza konti.",
           "manualTitle": "Andika Umupangayi",
-          "manualDesc": "Andika umupangayi ako kanya maze ukomeze gushyiraho amasezerano.",
+          "manualDesc": "Mwandike ako kanya ukomeze ku masezerano.",
           "existingTitle": "Umupangayi Usanzwe",
-          "existingDesc": "Shakisha kandi uhitemo umupangayi usanzwe ufitanye isano na konti yawe."
+          "existingDesc": "Hitamo umupangayi usanzwe kuri konti yawe."
         }
       },
       "invitationResume": {
-        "pendingTitle": "Ubutumire bw'Umupangayi Butegereje",
-        "pendingDesc": "Dutegereje ko umupangayi arangiza kwemeza konti ye. Genzura uko bimeze ukomeze amasezerano.",
-        "completedTitle": "Konti y'Umupangayi Yemejwe",
-        "completedDesc": "Umupangayi watumiwe yarangije kwiyandikisha. Ushobora gukomeza gushyiraho amasezerano.",
-        "expiredTitle": "Ubutumire Bwarangiye cyangwa Bwahagaritswe",
-        "expiredDesc": "Ubu butumire ntibugikora. Bwikureho cyangwa wohereze ubundi bushya.",
+        "pendingTitle": "Ubutumire Butegereje",
+        "pendingDesc": "Gutegereza ko umupangayi afungura konti ye.",
+        "completedTitle": "Ubutumire Bwemewe",
+        "completedDesc": "Umupangayi yemeye ubutumire. Ushobora gukomeza gushyiraho ubukode igihe konti ye yiteguye.",
+        "expiredTitle": "Ubutumire Ntigikora",
+        "expiredDesc": "Ubu butumire ntibugikora. Busibe cyangwa wohereze ubushya.",
         "referenceLabel": "Nimero y'ubutumire: {requestId}",
-        "checkStatus": "Genzura Uko Bimeze",
+        "checkStatus": "Reba Imiterere",
         "checking": "Turimo kugenzura...",
         "continueBtn": "Komeza ku Masezerano",
-        "dismiss": "Kuraho ubutumire butegereje"
+        "dismiss": "Kuraho ubutumire butegereje",
+        "cancelBtn": "Hagarika Kwiyandikisha",
+        "cancelling": "Turimo guhagarika...",
+        "states": {
+          "pending": {
+            "title": "Ubutumire Butegereje",
+            "description": "Gutegereza ko umupangayi afungura konti ye."
+          },
+          "queued": {
+            "title": "Ubutumire Bwakozwe",
+            "description": "Ubutumire bw'umupangayi burimo gutunganywa."
+          },
+          "sent": {
+            "title": "Ubutumire Bwoherejwe",
+            "description": "Ubutumire bwoherejwe kuri aderesi ya imeyili y'umupangayi."
+          },
+          "accepted": {
+            "title": "Ubutumire Bwemewe",
+            "description": "Umupangayi yemeye ubutumire. Ushobora gukomeza gushyiraho ubukode igihe konti ye yiteguye."
+          },
+          "closed": {
+            "title": "Ubutumire Ntigikora",
+            "description": "Ubu butumire ntibugikora. Busibe cyangwa wohereze ubushya."
+          }
+        }
       },
       "existingRenter": {
         "searchPlaceholder": "Shakisha abapangayi bawe ukoresheje izina, telefoni cyangwa imeri...",
@@ -993,7 +1087,7 @@
       },
       "obligationStep": {
         "title": "Isuzuma ry'Umwirondoro n'Amateka y'Ubukode",
-        "subtitle": "Genzura umupangayi wahisemo niba afite raporo ikora y'ubukode butishyuwe mbere yo kumuha inzu.",
+        "subtitle": "Emeza amakuru y'umupangayi unarebe niba hari raporo zikora.",
         "loading": "Turimo gutegura amakuru y'umupangayi...",
         "loadError": "Ntibishobotse kubona amakuru y'umupangayi.",
         "retry": "Ongera ugerageze",
@@ -1002,7 +1096,7 @@
         "renterEmail": "Imiterere ya Imeri",
         "verifiedYes": "Yemejwe",
         "verifiedNo": "Itegereje Kwemezwa",
-        "clearTitle": "Nta Raporo z'Imyenda Zikora Zihari",
+        "clearTitle": "Nta raporo y'ubukode butishyuwe ikora ibonetse.",
         "clearDesc": "Uyu mupangayi nta raporo ikora y'ubukode butishyuwe afite. Ushobora gukomeza guhitamo inzu.",
         "backendEnforcementNote": "Ushobora guhagarika iyi gahunda ubu (ntibihagarika konti y'umupangayi), cyangwa ugakomeza gusuzuma amabwiriza. Menya ko Urugo rushyira mu bikorwa inzitizi zikora igihe amasezerano yoherejwe.",
         "back": "Subira inyuma",
@@ -1012,7 +1106,7 @@
       },
       "propertyStep": {
         "title": "Hitamo Inzu n'Icyumba",
-        "subtitle": "Hitamo inzu yigenga iboneka cyangwa icyumba kiboneka mu nyubako ifite ibyumba byinshi.",
+        "subtitle": "Hitamo inzu cyangwa icyumba kiboneka.",
         "loadingProperties": "Turimo gutegura inzu zawe...",
         "loadingUnits": "Turimo gutegura ibyumba...",
         "emptyTitle": "Nta nzu zujuje ibisabwa ziboneka",
@@ -1029,7 +1123,7 @@
       },
       "terms": {
         "title": "Shyiraho Amabwiriza y'Ubukode",
-        "subtitle": "Shyiramo ubukode mwumvikanyeho, ingwate (niba ihari), gahunda yo kwishyura n'igihe amasezerano azamara.",
+        "subtitle": "Shyiramo ubukode, ingwate (niba ihari), gahunda n'igihe.",
         "monthlyRentLabel": "Ubukode bw'Ukwezi Mwumvikanyeho (RWF)",
         "depositLabel": "Ingwate (RWF, si ngombwa)",
         "depositPlaceholder": "Siga harimo ubusa cyangwa 0 niba nta ngwate",
@@ -1060,21 +1154,25 @@
       },
       "agreementStep": {
         "title": "Suzuma Amasezerano y'Ubukode",
-        "subtitle": "Suzuma ingingo z'amasezerano mu Cyongereza cyangwa Ikinyarwanda mbere yo kwemeza amasezerano.",
+        "subtitle": "Suzuma cyangwa uhindure inyandiko y'ibanze mbere yo kwemeza.",
         "languageLabel": "Ururimi rw'amasezerano",
         "badgeOpenEnded": "Amasezerano Atagira Iherezo Ryihariye",
         "badgeFixedTerm": "Amasezerano afite Igihe Kizwi",
         "badgeDepositIncluded": "Ingingo y'Ingwate Irimo",
         "badgeDepositOmitted": "Nta Ngingo y'Ingwate Irimo",
-        "risaNotice": "Uburyo bwo gusinya mu ikoranabuhanga bwa RISA ntiburatangira gukora. Aya masezerano ni inyandiko y'ibanze kandi ntarasinywa mu buryo bw'ikoranabuhanga.",
+        "risaNotice": "Inyandiko y'ibanze gusa — gusinya kwa RISA ntigukora ubu.",
         "editArticle": "Hindura",
         "doneEditing": "Byarangiye",
         "back": "Subira inyuma",
-        "continueBtn": "Komeza ku Kwemeza kwa Nyuma"
+        "continueBtn": "Komeza ku Kwemeza kwa Nyuma",
+        "manageTemplates": "Cunga Inyandiko-shusho",
+        "templatePickerLabel": "Inkomoko y'Amasezerano",
+        "standardTemplate": "Ingingo Zisanzwe za Urugo",
+        "reviewPreparedToast": "Inyandiko y'ibanze yiteguye gusuzumwa n'umupangayi (ntirasinywa)."
       },
       "confirm": {
         "title": "Emeza kandi Ushyireho Amasezerano",
-        "subtitle": "Suzuma incamake y'amasezerano hasi. Kohereza bizashyiraho amasezerano mu mutekano hatabayeho kuyasubiramo.",
+        "subtitle": "Suzuma incamake wemeze amasezerano.",
         "renterLabel": "Umupangayi",
         "propertyLabel": "Inzu / Icyumba",
         "rentLabel": "Ubukode bw'Ukwezi Mwumvikanyeho",
@@ -1095,6 +1193,37 @@
           "conflict": "Iyi nzu cyangwa iki cyumba ntigishobora gukodeshwa ubu cyangwa gifite andi masezerano.",
           "generic": "Ntibishobotse gushyiraho amasezerano. Suzuma amakuru wongere ugerageze."
         }
+      },
+      "pendingList": {
+        "heading": "{count, plural, one {Hari Ubutumire # Butegereje} other {Hari Ubutumire # Butegereje}}",
+        "expiresOn": "Birangira {date}",
+        "cancelBtn": "Hagarika Kwiyandikisha",
+        "cancelling": "Turimo guhagarika...",
+        "toastCancelled": "Ubutumire bwahagaritswe.",
+        "cancelFailed": "Ntibyashobotse guhagarika ubutumire."
+      }
+    },
+    "removal": {
+      "actionBtn": "Kura Umukode",
+      "removing": "Birasibwa...",
+      "success": "{name} yakuwe ku rutonde rw'abakode bawe.",
+      "failed": "Ntibyashobotse gukura uyu mukode ku rutonde rwawe.",
+      "modalTitle": "Kura umukode ku rutonde rwawe?",
+      "modalDesc": "Ibi bizakura {name} ku rutonde rwawe rw'abakode.",
+      "modalBody": "Isano iri hagati yawe n'uyu mukode gusa ni yo izahagarikwa. Konti ye ya Urugo, amasano afitanye n'abandi ba nyir'amazu, ndetse n'inyandiko z'ubugenzuzi ntibizasibwa.",
+      "modalKeep": "Gumisha Umukode",
+      "modalConfirm": "Kura Umukode",
+      "blockedReasons": {
+        "NO_ACTIVE_ASSOCIATION": "Nta sano ikora ihari yo gukuraho.",
+        "UNACTIVATED_INVITATION": "Ubutumire ntiburahagarikwa cyangwa ngo bwemezwe; hagarika kwiyandikisha.",
+        "HAS_ACTIVE_LEASE": "Ntashobora gukurwaho mu gihe agifite amasezerano y'ubukode akora.",
+        "HAS_PENDING_LEASE": "Ntashobora gukurwaho mu gihe agifite amasezerano ategereje.",
+        "HAS_HISTORICAL_LEASE": "Birarinzwe: abakode bigeze kugira amasezerano y'ubukode ntibashobora gukurwaho.",
+        "HAS_AGREEMENTS": "Birarinzwe: abakode bafite inyandiko z'amasezerano ntibashobora gukurwaho.",
+        "HAS_OBLIGATION_REPORTS": "Birarinzwe: abakode bafite raporo z'imyenda cyangwa impaka ntibashobora gukurwaho.",
+        "HAS_PAYMENTS": "Birarinzwe: abakode bafite amateka y'ubwishyu ntibashobora gukurwaho.",
+        "HAS_PENDING_ONBOARDING": "Ntashobora gukurwaho mu gihe hari igikorwa cyo kwiyandikisha kitararangira.",
+        "INCOMPLETE_REGISTRATION": "Kwiyandikisha ntikurarangira; hagarika kwiyandikisha aho gukura umukode."
       }
     }
   },
@@ -1518,7 +1647,7 @@
     },
     "live": {
       "title": "Raporo z'Imyenda y'Ubukode",
-      "subtitle": "Tanga kandi ucunge raporo z'ubukode butishyuwe zifitiwe gihamya ku masezerano yawe.",
+      "subtitle": "Cunga raporo z'ubukode butishyuwe ku masezerano yawe.",
       "reportBtn": "Tanga Raporo y'Ubukode Butishyuwe",
       "searchPlaceholder": "Shakisha izina ry'umupangayi, telefoni, cyangwa inzu...",
       "loading": "Turimo gutegura raporo z'imyenda y'ubukode...",
@@ -1546,10 +1675,11 @@
       "prevPage": "Urubanza",
       "nextPage": "Urukurikira",
       "tabs": {
-        "all": "Raporo Zose",
-        "active": "Zikora",
-        "disputed": "Zajuriwe (Iminsi 7)",
-        "resolved": "Zakemutse / Zakuweho"
+        "ALL": "Zose",
+        "ACTIVE": "Zikora",
+        "DISPUTED": "Zajuriwe (Iminsi 7)",
+        "SETTLED": "Zakemutse",
+        "WITHDRAWN": "Zakuweho"
       },
       "states": {
         "ACTIVE": "Raporo Ikora",
@@ -1584,7 +1714,9 @@
           "explanationRequired": "Tanga ibisobanuro bisobanutse.",
           "evidenceRequired": "Shyiramo nibura umurongo umwe wa HTTPS w'ibimenyetso.",
           "submitFailed": "Ntibishobotse kohereza raporo."
-        }
+        },
+        "uploadFiles": "Ohereza Ifoto / PDF",
+        "uploadingFiles": "Turimo kohereza..."
       },
       "actions": {
         "settleBtn": "Emeza ko Byishyuwe",
@@ -1612,8 +1744,15 @@
         "toastCorrected": "Raporo yavuguruwe.",
         "invalidCorrection": "Andika umubare w'amafaranga ukwiye n'impamvu yo gukosora.",
         "invalidEvidence": "Buri murongo w'ibimenyetso ugomba kuba HTTPS yemewe.",
-        "actionFailed": "Ntibishobotse kuvugurura raporo."
-      }
+        "actionFailed": "Ntibishobotse kuvugurura raporo.",
+        "uploadFiles": "Ohereza Ifoto / PDF",
+        "uploadingFiles": "Turimo kohereza..."
+      },
+      "reportAction": "Tanga Raporo",
+      "filterAria": "Shungura raporo z'imyenda y'ubukode",
+      "hiddenUntil": "Ihishwe kugeza {date}",
+      "disputeExpiredNote": "Iminsi 7 yo kujurira yarangiye bitarakemuka",
+      "viewDetails": "Reba birambuye"
     }
   },
   "notifications": {
@@ -1866,8 +2005,8 @@
     },
     "header": {
       "title": "Amasezerano y'ubukode",
-      "subtitle": "Cunga amasezerano y'ubukode, imikono, n'amabwiriza y'ubukode.",
-      "newAgreement": "Amasezerano mashya"
+      "subtitle": "Tegura inyandiko-shusho z'amasezerano mbere kandi ucunge amasezerano y'ubukode.",
+      "newAgreement": "Kora Inyandiko-shusho"
     },
     "list": {
       "searchLabel": "Shakisha amasezerano y'ubukode",
@@ -1924,7 +2063,12 @@
       "backToList": "Subira ku masezerano y'ubukode",
       "lockedTitle": "Amasezerano arafunze ntashobora guhindurwa",
       "lockedDescription": "Amasezerano {ref} ubu ari \"{status}\". Ingingo zishobora guhindurwa gusa igihe amasezerano ari mu nyandiko y'ibanze, yiteguye gusuzumwa, cyangwa hasabwe impinduka.",
-      "viewDetails": "Reba ibisobanuro by'amasezerano"
+      "viewDetails": "Reba ibisobanuro by'amasezerano",
+      "loadingAgreement": "Turimo gutegura amasezerano...",
+      "toastSaved": "Impinduka ku masezerano zabitswe.",
+      "saveFailed": "Ntibishobotse kubika amasezerano.",
+      "toastSentForReview": "Amasezerano yoherejwe umupangayi ngo ayasuzume.",
+      "sendFailed": "Ntibishobotse kohereza amasezerano."
     },
     "createModal": {
       "title": "Amasezerano mashya y'ubukode",
@@ -2114,7 +2258,14 @@
         "noTemplates": "Nta zindi nyandiko ziteguye ziboneka mu {language}.",
         "templateMeta": "Ingingo {count} · Yavuguruwe: {date}",
         "loadTemplate": "Koresha inyandiko"
-      }
+      },
+      "saveTemplate": "Bika Inyandiko-shusho",
+      "savingTemplate": "Turimo kubika...",
+      "editTemplate": "Hindura Inyandiko-shusho",
+      "backToTemplates": "Subira ku Masezerano",
+      "backStep": "Subira inyuma",
+      "nextStep": "Intambwe Ikurikira",
+      "sendForReview": "Ohereza Umupangayi Asuzume"
     },
     "preview": {
       "backToAgreements": "Subira ku masezerano",
@@ -2249,6 +2400,38 @@
         "executedDetail": "Yanditswe mu gitabo cy'ubukode cya Urugo",
         "closedTitle": "Amasezerano: {status}",
         "closedDetail": "Imiterere yahinduwe iba {status}"
+      }
+    },
+    "templates": {
+      "sectionTitle": "Inyandiko-shusho z'Amasezerano Zabitswe",
+      "sectionSubtitle": "Tegura inyandiko-shusho mbere kugira ngo uzikoreshe mu kwandika abapangayi.",
+      "prepareAction": "+ Tegura Inyandiko-shusho",
+      "loading": "Turimo gutegura inyandiko-shusho...",
+      "emptyNotice": "Nta nyandiko-shusho zabitswe zihari. Kora imwe mbere kugira ngo uyikoreshe mu kwandika abapangayi.",
+      "articlesCount": "Ingingo {count}",
+      "editBtn": "Hindura",
+      "deleteBtn": "Siba inyandiko-shusho",
+      "toastDeleted": "Inyandiko-shusho yasibwe.",
+      "deleteFailed": "Ntibishobotse gusiba inyandiko-shusho.",
+      "toastSaved": "Inyandiko-shusho yabitswe.",
+      "saveFailed": "Ntibishobotse kubika inyandiko-shusho.",
+      "notFoundTitle": "Inyandiko-shusho ntibonetse",
+      "notFoundDesc": "Iyi nyandiko-shusho ntibonetse cyangwa yarasibwe.",
+      "backToAgreements": "Subira ku Masezerano",
+      "createModal": {
+        "title": "Kora Inyandiko-shusho y'Amasezerano",
+        "description": "Tegura ingingo z'amasezerano mbere zizakoreshwa ku bapangayi bashya.",
+        "nameLabel": "Izina ry'Inyandiko-shusho",
+        "namePlaceholder": "Urugero: Amasezerano y'Inzu ya Kigali",
+        "descLabel": "Ibisobanuro Bigufi (Si ngombwa)",
+        "descPlaceholder": "Urugero: Harimo amabwiriza y'igipangu n'isuku",
+        "languageLabel": "Ururimi rw'Inyandiko-shusho",
+        "nameError": "Izina rigomba kugira nibura inyuguti 3.",
+        "cancel": "Hagarika",
+        "submit": "Kora kandi Uhindure Ingingo",
+        "creating": "Turimo gukora...",
+        "toastCreated": "Inyandiko-shusho yakozwe.",
+        "createFailed": "Ntibishobotse gukora inyandiko-shusho."
       }
     }
   },

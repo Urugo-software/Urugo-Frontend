@@ -1,5 +1,9 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import type { LandlordRenterListParams } from "@/api/landlord-renters.api";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  cancelLandlordPendingRenterRegistration,
+  removeLandlordRenter,
+  type LandlordRenterListParams,
+} from "@/api/landlord-renters.api";
 import {
   getLandlordRenterDetails,
   landlordRenterKeys,
@@ -32,5 +36,30 @@ export function useLandlordRenter(renterId: string) {
     enabled: Boolean(renterId),
     staleTime: 30_000,
     retry: shouldRetry,
+  });
+}
+
+export function useCancelPendingRenterRegistration() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (renterId: string) => cancelLandlordPendingRenterRegistration(renterId),
+    onSuccess: async (_, renterId) => {
+      client.removeQueries({ queryKey: landlordRenterKeys.detail(renterId) });
+      await Promise.all([
+        client.invalidateQueries({ queryKey: landlordRenterKeys.all }),
+        client.invalidateQueries({ queryKey: ["landlord-pending-invitations"] }),
+      ]);
+    },
+  });
+}
+
+export function useRemoveLandlordRenter() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (renterId: string) => removeLandlordRenter(renterId),
+    onSuccess: async (_, renterId) => {
+      client.removeQueries({ queryKey: landlordRenterKeys.detail(renterId) });
+      await client.invalidateQueries({ queryKey: landlordRenterKeys.all });
+    },
   });
 }

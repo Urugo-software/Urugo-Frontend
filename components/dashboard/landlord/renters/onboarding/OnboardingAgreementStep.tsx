@@ -1,113 +1,109 @@
-import { useState } from "react";
-import { ArrowLeft, ArrowRight, FileText, Info, Pencil } from "lucide-react";
+import { useMemo } from "react";
+import Link from "next/link";
+import { Bookmark, Check, Info } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
-import type { AgreementLanguage } from "@/types/agreement.types";
-import type { RenderedAgreementArticle } from "@/utils/tenancy-onboarding";
+import { mapTemplateDtoToSavedTemplate } from "@/api/agreement-templates.api";
+import { AgreementEditor } from "@/components/dashboard/landlord/agreements/editor/AgreementEditor";
+import { useAgreementTemplates } from "@/hooks/query/agreement-templates.hooks";
+import type { Agreement, SavedAgreementTemplate } from "@/types/agreement.types";
 
 interface OnboardingAgreementStepProps {
-  language: AgreementLanguage;
-  articles: RenderedAgreementArticle[];
-  hasSecurityDepositClause: boolean;
-  isOpenEnded: boolean;
-  onChangeLanguage: (lang: AgreementLanguage) => void;
-  onEditArticle: (articleId: string, content: string) => void;
+  agreementDraft: Agreement;
+  selectedTemplate: SavedAgreementTemplate | null;
+  onSelectTemplate: (template: SavedAgreementTemplate | null) => void;
   onBack: () => void;
-  onContinue: () => void;
+  onNextStep: (finalAgreement: Agreement) => void;
+  onSendForReview: (finalAgreement: Agreement) => void;
 }
 
 export function OnboardingAgreementStep({
-  language,
-  articles,
-  hasSecurityDepositClause,
-  isOpenEnded,
-  onChangeLanguage,
-  onEditArticle,
+  agreementDraft,
+  selectedTemplate,
+  onSelectTemplate,
   onBack,
-  onContinue,
+  onNextStep,
+  onSendForReview,
 }: OnboardingAgreementStepProps) {
   const t = useTranslations("landlord.renters.onboarding.agreementStep");
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const templatesQuery = useAgreementTemplates();
+
+  const savedTemplates = useMemo(
+    () => (templatesQuery.data ?? []).map(mapTemplateDtoToSavedTemplate),
+    [templatesQuery.data],
+  );
+
+  const editorKey = `${selectedTemplate?.id ?? "standard"}-${agreementDraft.language}`;
 
   return (
-    <div className="space-y-6 text-xs">
+    <div className="space-y-5 text-xs">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <h2 className="text-lg font-bold text-ink">{t("title")}</h2>
+          <h2 className="text-lg font-bold tracking-tight text-ink sm:text-xl">{t("title")}</h2>
           <p className="text-sm text-body">{t("subtitle")}</p>
         </div>
-        <div role="group" aria-label={t("languageLabel")} className="flex border border-line">
-          {(["en", "rw"] as AgreementLanguage[]).map((lang) => (
-            <button
-              key={lang}
-              type="button"
-              aria-pressed={language === lang}
-              onClick={() => onChangeLanguage(lang)}
-              className={`px-3 py-1.5 text-xs font-semibold uppercase ${
-                language === lang ? "bg-ink text-white" : "bg-white text-body hover:bg-surface"
-              }`}
-            >
-              {lang === "en" ? "English" : "Kinyarwanda"}
-            </button>
-          ))}
+        <Link href="/landlord/agreements" className="text-xs font-semibold text-ink underline hover:text-black">
+          {t("manageTemplates")}
+        </Link>
+      </div>
+
+      <div className="space-y-2.5 border border-line bg-surface/40 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider text-faint">
+            <Bookmark aria-hidden="true" className="size-3.5" />
+            <span>{t("templatePickerLabel")}</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-amber-900">
+            <Info aria-hidden="true" className="size-3.5 shrink-0 text-amber-700" />
+            <span>{t("risaNotice")}</span>
+          </span>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            aria-pressed={selectedTemplate === null}
+            onClick={() => onSelectTemplate(null)}
+            className={`inline-flex cursor-pointer items-center gap-1.5 border px-3 py-1.5 text-xs font-semibold transition-colors ${
+              selectedTemplate === null
+                ? "border-ink bg-ink text-white"
+                : "border-line bg-white text-ink hover:border-ink/40"
+            }`}
+          >
+            {selectedTemplate === null && <Check aria-hidden="true" className="size-3" />}
+            <span>{t("standardTemplate")}</span>
+          </button>
+
+          {savedTemplates.map((tpl) => {
+            const active = selectedTemplate?.id === tpl.id;
+            return (
+              <button
+                key={tpl.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onSelectTemplate(tpl)}
+                className={`inline-flex cursor-pointer items-center gap-1.5 border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  active ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink/40"
+                }`}
+              >
+                {active && <Check aria-hidden="true" className="size-3" />}
+                <span>{tpl.name}</span>
+                <span className="font-mono text-[10.5px] uppercase opacity-75">({tpl.language})</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        <span className="border border-line bg-surface px-2.5 py-1 font-medium text-ink">
-          {isOpenEnded ? t("badgeOpenEnded") : t("badgeFixedTerm")}
-        </span>
-        <span className="border border-line bg-surface px-2.5 py-1 font-medium text-ink">
-          {hasSecurityDepositClause ? t("badgeDepositIncluded") : t("badgeDepositOmitted")}
-        </span>
-      </div>
-
-      <div className="flex items-start gap-2.5 border border-amber-200 bg-amber-50/60 p-3.5 text-xs text-amber-950">
-        <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-700" />
-        <p>{t("risaNotice")}</p>
-      </div>
-
-      <div className="max-h-96 space-y-4 overflow-y-auto border border-line bg-white p-5">
-        {articles.map((article) => (
-          <article key={article.id} className="space-y-2 border-b border-line pb-4 last:border-0 last:pb-0">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="inline-flex items-center gap-1.5 text-sm font-bold text-ink">
-                <FileText aria-hidden="true" className="size-3.5 text-faint" />
-                <span>{article.number}. {article.title}</span>
-              </h3>
-              <button
-                type="button"
-                onClick={() => setEditingId(editingId === article.id ? null : article.id)}
-                className="inline-flex items-center gap-1 font-semibold text-brand-blue hover:underline"
-              >
-                <Pencil aria-hidden="true" className="size-3" />
-                <span>{editingId === article.id ? t("doneEditing") : t("editArticle")}</span>
-              </button>
-            </div>
-            {editingId === article.id ? (
-              <textarea
-                rows={4}
-                value={article.content}
-                onChange={(e) => onEditArticle(article.id, e.target.value)}
-                className="w-full border border-line bg-surface/30 p-2.5 text-xs leading-relaxed text-ink"
-              />
-            ) : (
-              <p className="whitespace-pre-line text-xs leading-relaxed text-body">{article.content}</p>
-            )}
-          </article>
-        ))}
-      </div>
-
-      <div className="flex items-center justify-between border-t border-line pt-5">
-        <Button type="button" variant="outline" onClick={onBack} className="h-9 gap-1.5 rounded-none text-xs">
-          <ArrowLeft aria-hidden="true" className="size-3.5" />
-          <span>{t("back")}</span>
-        </Button>
-        <Button type="button" onClick={onContinue} className="h-9 gap-1.5 rounded-none bg-ink px-4 text-xs font-semibold text-white hover:bg-black">
-          <span>{t("continueBtn")}</span>
-          <ArrowRight aria-hidden="true" className="size-3.5" />
-        </Button>
-      </div>
+      <AgreementEditor
+        key={editorKey}
+        initialAgreement={agreementDraft}
+        mode="onboarding"
+        editorTitle={selectedTemplate ? selectedTemplate.name : t("standardTemplate")}
+        savedTemplates={savedTemplates}
+        onBackToTenancy={onBack}
+        onNextStep={onNextStep}
+        onSendForReview={onSendForReview}
+      />
     </div>
   );
 }

@@ -444,7 +444,9 @@
         "submitButton": "Ohereza Ubujurire bwa Rimwe",
         "submitting": "Turimo kohereza...",
         "toastSuccess": "Ubujurire bwakiriwe. Igihe cy'iminsi 7 cyo guhagarika inzitizi kiratangiye.",
-        "submitError": "Ntibishobotse kohereza ubujurire bwawe."
+        "submitError": "Ntibishobotse kohereza ubujurire bwawe.",
+        "uploadFiles": "Ohereza Ifoto / PDF",
+        "uploadingFiles": "Turimo kohereza..."
       }
     }
   },
@@ -486,7 +488,26 @@
     "downloadSuccess": "Wakuwemo {title} (kopi y'igerageza).",
     "emptyTitle": "Nta nyandiko zibonetse",
     "emptyDescription": "Nta masezerano y'ubukode, inyemezabwishyu, cyangwa inyandiko bihuye byabonetse.",
-    "clearFilters": "Siba ishungura"
+    "clearFilters": "Siba ishungura",
+    "agreements": {
+      "heading": "Amasezerano y'Ubukode yo Gusuzuma",
+      "subtitle": "Suzuma inyandiko y'ibanze y'amasezerano nyir'inzu yohereje wemeze cyangwa usabe ibihindurwa.",
+      "viewClauses": "Reba ingingo {count}",
+      "hideClauses": "Hisha ingingo",
+      "notePlaceholder": "Icyifuzo cyangwa ingingo wifuza ko zahindurwa...",
+      "noteRequired": "Nyamuneka sobanura impinduka usaba (nibura inyuguti 5).",
+      "requestChangesBtn": "Saba Impinduka",
+      "approveBtn": "Emeza Inyandiko",
+      "toastApproved": "Inyandiko y'amasezerano yemejwe.",
+      "toastChangesRequested": "Icyifuzo cy'impinduka cyoherejwe nyir'inzu.",
+      "reviewFailed": "Ntibishobotse kohereza igisubizo cyawe.",
+      "states": {
+        "DRAFT": "Inyandiko y'ibanze",
+        "SENT_FOR_REVIEW": "Itegereje Gusuzumwa",
+        "CHANGES_REQUESTED": "Hasabwe Impinduka",
+        "APPROVED": "Yemejwe"
+      }
+    }
   },
   "discovery": {
     "explore": {

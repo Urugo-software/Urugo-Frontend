@@ -2,7 +2,16 @@ import type {
   LandlordRenterAssociationStatus,
   LandlordRenterLeaseStatus,
   LandlordRenterObligationStatusDto,
+  LandlordRenterRegistrationStatus,
+  LandlordRenterRemovalEligibilityDto,
+  RenterRemovalBlockReason,
 } from "@/api/landlord-renters.api";
+
+export type {
+  LandlordRenterRegistrationStatus,
+  LandlordRenterRemovalEligibilityDto,
+  RenterRemovalBlockReason,
+};
 
 export interface LandlordRenterLease {
   id: string;
@@ -16,6 +25,7 @@ export interface LandlordRenterLease {
   securityDeposit: number;
   status: LandlordRenterLeaseStatus;
   contractUrl: string | null;
+  agreementId: string | null;
 }
 
 export type LandlordRenterObligationStatus = LandlordRenterObligationStatusDto;
@@ -26,7 +36,9 @@ export interface LandlordRenterView {
   phone: string;
   avatar: string | null;
   emailVerified: boolean;
+  registrationStatus: LandlordRenterRegistrationStatus;
   associationStatus: LandlordRenterAssociationStatus | null;
   leases: LandlordRenterLease[];
   obligationStatus: LandlordRenterObligationStatus;
+  removalEligibility: LandlordRenterRemovalEligibilityDto;
 }

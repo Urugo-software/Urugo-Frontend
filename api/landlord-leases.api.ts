@@ -1,4 +1,5 @@
 import api from "@/lib/axios";
+import type { AgreementArticle, AgreementLanguage } from "@/types/agreement.types";
 import type { LandlordRenterLeaseStatus } from "./landlord-renters.api";
 
 export type LeasePaymentFrequency =
@@ -76,6 +77,12 @@ export interface CreateLandlordLeasePayload {
   includesWater?: boolean;
   includesElectricity?: boolean;
   notes?: string | null;
+  agreement?: {
+    templateId?: string | null;
+    language: AgreementLanguage;
+    articles: AgreementArticle[];
+    sendForReview?: boolean;
+  };
 }
 
 export interface CreateLandlordLeaseResult {
@@ -113,4 +120,16 @@ export async function createLandlordLease(
     replayed: response.status === 200,
     message: response.data.message,
   };
+}
+
+export async function updateLandlordLeaseStatus(
+  leaseId: string,
+  payload: { status: LandlordRenterLeaseStatus; notes?: string },
+): Promise<LandlordLeaseDto> {
+  const response = await api.patch<{
+    success: boolean;
+    message: string;
+    data: LandlordLeaseDto;
+  }>(`/api/landlord/leases/${encodeURIComponent(leaseId)}/status`, payload);
+  return response.data.data;
 }

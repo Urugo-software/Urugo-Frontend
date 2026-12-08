@@ -163,8 +163,32 @@ export interface RegistrationRequestStatusResponse {
     landlordConsented: boolean;
     renterConsented: boolean;
     renterId?: string;
+    emailDeliveryStatus?: "QUEUED" | "SENT";
   };
 }
+
+export interface PendingLandlordInvitationDto {
+  requestId: string;
+  renterName: string;
+  renterEmail: string;
+  status:
+    | "PENDING_EMAIL_VERIFICATION"
+    | "PENDING_PASSWORD_SETUP"
+    | "PENDING_CONSENT";
+  expiresAt: string;
+  createdAt: string;
+}
+
+export const listPendingLandlordRenterInvitationsRequest = () =>
+  api.get<{ success: true; data: { invitations: PendingLandlordInvitationDto[] } }>(
+    "/api/landlord/renters/pending-invitations",
+  );
+
+export const cancelRegistrationRequest = (requestId: string, reason?: string) =>
+  api.post<{ success: true; message: string; data: { requestId: string; status: "CANCELLED" } }>(
+    `/api/requests/${encodeURIComponent(requestId)}/cancel`,
+    reason ? { reason } : {},
+  );
 
 export const getRegistrationRequestStatusRequest = (requestId: string) =>
   api.get<RegistrationRequestStatusResponse>(

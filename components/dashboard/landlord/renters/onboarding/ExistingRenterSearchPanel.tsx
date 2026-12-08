@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { ArrowRight, Search, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { EmptyStateBox } from "@/components/shared/EmptyStateBox";
@@ -19,7 +20,7 @@ export function ExistingRenterSearchPanel({ onSelectRenter }: ExistingRenterSear
 
   return (
     <div className="space-y-4">
-      <div className="relative">
+      <div className="relative max-w-xl">
         <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-3 size-4 text-faint" />
         <Input
           type="search"
@@ -43,22 +44,24 @@ export function ExistingRenterSearchPanel({ onSelectRenter }: ExistingRenterSear
       ) : renters.length === 0 ? (
         <EmptyStateBox icon={Users} title={t("emptyTitle")} description={t("emptyDesc")} />
       ) : (
-        <ul className="divide-y divide-line border border-line">
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {renters.map((renter) => (
-            <li key={renter.id} className="flex flex-wrap items-center justify-between gap-3 bg-white p-4">
+            <li key={renter.id} className="flex items-center justify-between gap-3 border border-line bg-white p-4 transition-colors hover:border-ink/40">
               <div className="min-w-0 space-y-0.5 text-xs">
-                <p className="font-bold text-ink">{renter.name}</p>
-                <p className="text-body">{renter.phone}</p>
+                <p className="truncate font-bold text-ink">{renter.name}</p>
+                <p className="font-mono text-body">{renter.phone}</p>
               </div>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => onSelectRenter(renter.id)}
-                className="h-8 gap-1.5 rounded-none text-xs font-semibold"
-              >
-                <span>{t("selectBtn")}</span>
-                <ArrowRight aria-hidden="true" className="size-3.5" />
-              </Button>
+              <motion.div whileHover={{ x: 2 }} whileTap={{ scale: 0.98 }}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => onSelectRenter(renter.id)}
+                  className="group h-8 cursor-pointer gap-1.5 rounded-none border-line text-xs font-semibold hover:border-ink"
+                >
+                  <span>{t("selectBtn")}</span>
+                  <ArrowRight aria-hidden="true" className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                </Button>
+              </motion.div>
             </li>
           ))}
         </ul>

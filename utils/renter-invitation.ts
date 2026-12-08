@@ -221,3 +221,68 @@ export function parseRenterInvitationHash(hash: string): ParsedRenterInvitationH
 
   return { status: "valid", requestId, capability };
 }
+
+export type InvitationBannerDisplayState =
+  | "pending"
+  | "queued"
+  | "sent"
+  | "accepted"
+  | "closed";
+
+export function resolveInvitationBannerDisplayState(statusData?: {
+  status: string;
+  renterId?: string;
+  emailDeliveryStatus?: "QUEUED" | "SENT";
+}): InvitationBannerDisplayState {
+  if (statusData?.status === "COMPLETED" && Boolean(statusData.renterId)) {
+    return "accepted";
+  }
+  if (
+    statusData?.status === "EXPIRED" ||
+    statusData?.status === "CANCELLED" ||
+    statusData?.status === "REJECTED"
+  ) {
+    return "closed";
+  }
+  if (statusData?.emailDeliveryStatus === "SENT") {
+    return "sent";
+  }
+  if (statusData?.emailDeliveryStatus === "QUEUED") {
+    return "queued";
+  }
+  return "pending";
+}
+
+export type InvitationFeedbackDisplayState =
+  | "invitationQueued"
+  | "invitationReplayed"
+  | "invitationSent"
+  | "invitationAccepted"
+  | "invitationClosed"
+  | "manualCreated"
+  | "manualReplayed";
+
+export function resolveInvitationFeedbackDisplayState(
+  outcome: {
+    method: "invitation" | "manual";
+    replayed?: boolean;
+    outcome?: string;
+  },
+  liveStatus?: {
+    status: string;
+    renterId?: string;
+    emailDeliveryStatus?: "QUEUED" | "SENT";
+  },
+): InvitationFeedbackDisplayState {
+  const isReplay = Boolean(outcome.replayed || outcome.outcome === "IDEMPOTENT_REPLAY");
+  if (outcome.method === "manual") {
+    return isReplay ? "manualReplayed" : "manualCreated";
+  }
+  if (liveStatus) {
+    const bannerState = resolveInvitationBannerDisplayState(liveStatus);
+    if (bannerState === "accepted") return "invitationAccepted";
+    if (bannerState === "sent") return "invitationSent";
+    if (bannerState === "closed") return "invitationClosed";
+  }
+  return isReplay ? "invitationReplayed" : "invitationQueued";
+}

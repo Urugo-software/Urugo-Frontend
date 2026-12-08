@@ -658,7 +658,17 @@
       "openEnded": "Open-ended",
       "view": "View",
       "loadError": "We couldn't load your renters.",
-      "retry": "Try again"
+      "retry": "Try again",
+      "removeRenter": "Remove Renter",
+      "cancelRegistration": "Cancel Registration",
+      "registrationStatus": {
+        "PENDING_INVITATION": "Pending invitation",
+        "PENDING_PASSWORD_SETUP": "Awaiting password setup",
+        "PENDING_MANUAL_ACTIVATION": "Pending activation",
+        "ACTIVATED": "Activated",
+        "CANCELLED": "Registration cancelled",
+        "EXPIRED": "Invitation expired"
+      }
     },
     "detail": {
       "notFoundTitle": "Renter not found",
@@ -704,16 +714,44 @@
           "EXPIRED": "Expired",
           "TERMINATED": "Terminated",
           "GRACE_PERIOD": "Grace period"
-        }
+        },
+        "cancelPendingLease": "Cancel Lease",
+        "cancellingLease": "Cancelling...",
+        "cancelLeaseSuccess": "Pending lease cancelled and property availability updated.",
+        "cancelLeaseFailed": "Could not cancel pending lease.",
+        "cancelLeaseModalTitle": "Cancel Pending Lease?",
+        "cancelLeaseModalDesc": "Cancel the pending tenancy for {property}.",
+        "cancelLeaseModalBody": "This marks the pending lease as inactive and immediately releases the property or unit reservation so it becomes available again.",
+        "cancelLeaseKeep": "Keep Lease",
+        "cancelLeaseConfirm": "Cancel Lease",
+        "activatePendingLease": "Activate Lease",
+        "activatingLease": "Activating...",
+        "activateLeaseSuccess": "Pending lease activated and tenancy started.",
+        "activateLeaseFailed": "Could not activate the pending lease.",
+        "activateLeaseModalTitle": "Activate pending lease?",
+        "activateLeaseModalDesc": "Mark the pending lease for {property} as active.",
+        "activateLeaseModalBody": "This marks the tenancy as active and updates property occupancy immediately.",
+        "activateLeaseConfirm": "Activate Lease",
+        "viewAgreement": "View agreement"
       },
       "startTenancy": "Create Tenancy",
       "obligation": {
         "bannerTitle": "{count, plural, one {# Active Reported Rental Obligation} other {# Active Reported Rental Obligations}}",
-        "bannerDesc": "This renter currently has an active reported unpaid rental obligation on Urugo. Private dispute details and raw evidence from other landlords are never shown here.",
+        "bannerDesc": "Active unpaid rental obligation on Urugo.",
         "periodRange": "Period: {start} to {end}",
         "reportedOn": "Reported {date}",
         "neutralNote": "This is a platform rental-history record submitted by a prior landlord and is not a legal adjudication. Urugo enforces eligibility rules when creating a new tenancy."
-      }
+      },
+      "registrationPendingBadge": "Pending Registration",
+      "cancelRegistrationBtn": "Cancel Registration",
+      "cancellingRegistration": "Cancelling...",
+      "cancelSuccess": "Pending renter registration cancelled.",
+      "cancelFailed": "Could not cancel pending registration.",
+      "cancelModalTitle": "Cancel Pending Registration?",
+      "cancelModalDesc": "Remove pending registration for {name}.",
+      "cancelModalBody": "This ends the pending landlord-renter registration and revokes any active invitation link. You can register or invite this renter again anytime.",
+      "cancelModalKeep": "Keep Registration",
+      "cancelModalConfirm": "Cancel Registration"
     },
     "invitation": {
       "title": "Add a New Renter",
@@ -735,11 +773,11 @@
         "submitting": "Registering renter…",
         "result": {
           "createdBadge": "Registered · Pending Activation",
-          "createdTitle": "Renter registered manually",
-          "createdBody": "The renter account and active landlord association have been created. No password has been set yet; the renter will set their own password when activating login later.",
+          "createdTitle": "Renter Registered",
+          "createdBody": "The renter has been added to your directory. You can continue to tenancy setup.",
           "replayBadge": "Already Registered · Replayed",
-          "replayTitle": "Manual registration already recorded",
-          "replayBody": "This exact manual registration request was already completed earlier. No duplicate renter account was created.",
+          "replayTitle": "Renter Already Registered",
+          "replayBody": "This renter is already in your directory. You can continue to tenancy setup.",
           "noTenancyNote": "No property, unit assignment, tenancy, or lease agreement was created. You can review this renter in your renters directory now.",
           "registerAnother": "Register Another Renter",
           "viewProfile": "View Renter Profile",
@@ -768,28 +806,60 @@
       },
       "result": {
         "createdBadge": "Accepted · Email Queued",
-        "createdTitle": "Renter invitation accepted",
-        "createdBody": "The invitation request has been recorded and an invitation email has been queued for delivery. Queueing does not guarantee that the email has been delivered yet.",
+        "createdTitle": "Invitation Created",
+        "createdBody": "The renter's invitation is being processed.",
         "replayBadge": "Already Received · Replayed",
-        "replayTitle": "Invitation request already recorded",
-        "replayBody": "This exact invitation request was already received earlier. No duplicate invitation was created and no new email was queued.",
+        "replayTitle": "Invitation Already Created",
+        "replayBody": "This invitation is already being processed.",
         "referenceLabel": "Request reference: {requestId}",
         "noTenancyNote": "No tenancy, unit assignment, or lease agreement was created. The renter will appear as an active tenant only after completing account activation and lease setup.",
         "registerAnother": "Invite Another Renter",
         "inviteAnother": "Invite Another Renter",
-        "backToRenters": "Back to Renters"
+        "backToRenters": "Back to Renters",
+        "cancelInvitation": "Cancel Registration",
+        "cancelling": "Cancelling..."
       },
       "errors": {
-        "duplicateRequest": "An active registration or invitation request already exists for this renter. No duplicate request was created.",
+        "duplicateRequest": "An active invitation already exists for this renter.",
         "identityConflict": "An Urugo account already exists with matching identity details. Linking existing renter accounts is not supported in this phase.",
-        "idempotencyKeyReused": "That request key was already used for a different registration request. Submit again to create a new request.",
+        "idempotencyKeyReused": "Please submit the form again to create a new registration.",
         "validation": "Please review the renter's identity and contact details and try again.",
         "unauthorized": "Your session has expired. Sign in again as a landlord to register renters.",
         "forbidden": "Your account does not have landlord permission to register renters.",
         "rateLimited": "Too many registration attempts. Please wait about {seconds} seconds before trying again.",
         "serviceUnavailable": "Urugo could not process the registration right now. Please try again shortly.",
-        "network": "Could not reach Urugo. Check your internet connection and try again — no renter or invitation was created locally.",
+        "network": "Could not reach Urugo. Check your internet connection and try again.",
         "unexpected": "We could not confirm the registration status from the server. Please try again."
+      },
+      "states": {
+        "invitationQueued": {
+          "title": "Invitation Created",
+          "description": "The renter's invitation is being processed."
+        },
+        "invitationReplayed": {
+          "title": "Invitation Already Created",
+          "description": "This invitation is already being processed."
+        },
+        "invitationSent": {
+          "title": "Invitation Sent",
+          "description": "An invitation has been sent to the renter's email address."
+        },
+        "invitationAccepted": {
+          "title": "Invitation Accepted",
+          "description": "The renter has accepted the invitation. You can continue with tenancy setup when their account is ready."
+        },
+        "invitationClosed": {
+          "title": "Invitation No Longer Active",
+          "description": "This invitation is no longer active. You can invite the renter again."
+        },
+        "manualCreated": {
+          "title": "Renter Registered",
+          "description": "The renter has been added to your directory. You can continue to tenancy setup."
+        },
+        "manualReplayed": {
+          "title": "Renter Already Registered",
+          "description": "This renter is already in your directory. You can continue to tenancy setup."
+        }
       }
     },
     "wizard": {
@@ -958,29 +1028,53 @@
       },
       "renterStep": {
         "title": "Add Renter & Start Tenancy Setup",
-        "subtitle": "Invite a renter, register them manually, or select an existing Urugo renter to set up a tenancy.",
+        "subtitle": "Invite, register, or choose an existing renter.",
         "methodsGroup": "Renter onboarding method",
         "methods": {
           "invitationTitle": "Invite Renter",
-          "invitationDesc": "Send an email invitation so the renter activates their account before tenancy setup.",
+          "invitationDesc": "Send an email link to activate their account.",
           "manualTitle": "Register Manually",
-          "manualDesc": "Register the renter directly and continue straight to tenancy setup.",
-          "existingTitle": "Existing Urugo Renter",
-          "existingDesc": "Search and select a renter already associated with your account."
+          "manualDesc": "Register the renter and continue to tenancy setup.",
+          "existingTitle": "Existing Renter",
+          "existingDesc": "Select a renter already linked to your account."
         }
       },
       "invitationResume": {
-        "pendingTitle": "Pending Renter Invitation",
-        "pendingDesc": "Waiting for the invited renter to complete account activation. Check status to resume tenancy setup.",
-        "completedTitle": "Renter Account Activated",
-        "completedDesc": "The invited renter has completed registration. You can now resume tenancy setup.",
-        "expiredTitle": "Invitation Expired or Cancelled",
+        "pendingTitle": "Invitation Pending",
+        "pendingDesc": "Waiting for the renter to activate their account.",
+        "completedTitle": "Invitation Accepted",
+        "completedDesc": "The renter has accepted the invitation. You can continue with tenancy setup when their account is ready.",
+        "expiredTitle": "Invitation No Longer Active",
         "expiredDesc": "This invitation is no longer active. Dismiss it or send a new invitation.",
         "referenceLabel": "Reference: {requestId}",
-        "checkStatus": "Check Activation Status",
+        "checkStatus": "Check Status",
         "checking": "Checking...",
         "continueBtn": "Continue to Tenancy Setup",
-        "dismiss": "Dismiss pending invitation"
+        "dismiss": "Dismiss pending invitation",
+        "cancelBtn": "Cancel Registration",
+        "cancelling": "Cancelling...",
+        "states": {
+          "pending": {
+            "title": "Invitation Pending",
+            "description": "Waiting for the renter to activate their account."
+          },
+          "queued": {
+            "title": "Invitation Created",
+            "description": "The renter's invitation is being processed."
+          },
+          "sent": {
+            "title": "Invitation Sent",
+            "description": "An invitation has been sent to the renter's email address."
+          },
+          "accepted": {
+            "title": "Invitation Accepted",
+            "description": "The renter has accepted the invitation. You can continue with tenancy setup when their account is ready."
+          },
+          "closed": {
+            "title": "Invitation No Longer Active",
+            "description": "This invitation is no longer active. Dismiss it or send a new invitation."
+          }
+        }
       },
       "existingRenter": {
         "searchPlaceholder": "Search your renters by name, phone, or email...",
@@ -993,7 +1087,7 @@
       },
       "obligationStep": {
         "title": "Renter Identity & Rental-History Review",
-        "subtitle": "Verify the selected renter and review any active reported rental obligations before assigning a property.",
+        "subtitle": "Confirm renter details and check for active rental obligations.",
         "loading": "Loading renter details...",
         "loadError": "Could not load renter details.",
         "retry": "Retry",
@@ -1002,7 +1096,7 @@
         "renterEmail": "Email Status",
         "verifiedYes": "Verified",
         "verifiedNo": "Pending Verification",
-        "clearTitle": "No Active Reported Obligations",
+        "clearTitle": "No active rental-obligation reports found.",
         "clearDesc": "This renter has no active visible rental-obligation reports. You can proceed to property and unit selection.",
         "backendEnforcementNote": "You may decline this tenancy setup now (your action only closes this workflow and does not deactivate the renter's account), or continue reviewing terms. Please note that Urugo enforces active restrictions when the lease is submitted.",
         "back": "Back",
@@ -1012,7 +1106,7 @@
       },
       "propertyStep": {
         "title": "Select Property & Unit",
-        "subtitle": "Choose an eligible standalone property or an eligible unit inside a multi-unit building.",
+        "subtitle": "Select an available property or unit.",
         "loadingProperties": "Loading your properties...",
         "loadingUnits": "Loading units...",
         "emptyTitle": "No eligible properties available",
@@ -1029,7 +1123,7 @@
       },
       "terms": {
         "title": "Configure Tenancy Terms",
-        "subtitle": "Set the agreed rent, optional security deposit, payment schedule, and duration for this specific tenancy.",
+        "subtitle": "Set rent, optional deposit, schedule, and duration.",
         "monthlyRentLabel": "Agreed Monthly Rent (RWF)",
         "depositLabel": "Security Deposit (RWF, optional)",
         "depositPlaceholder": "Leave blank or 0 for no deposit",
@@ -1060,21 +1154,25 @@
       },
       "agreementStep": {
         "title": "Review Tenancy Agreement",
-        "subtitle": "Review the generated agreement articles in English or Kinyarwanda before finalizing the tenancy.",
+        "subtitle": "Review or edit the draft agreement before confirming.",
         "languageLabel": "Agreement language",
         "badgeOpenEnded": "Open-Ended Tenancy Clause",
         "badgeFixedTerm": "Fixed-Term Tenancy Clause",
         "badgeDepositIncluded": "Security Deposit Clause Included",
         "badgeDepositOmitted": "No Security Deposit Clause",
-        "risaNotice": "RISA digital signing is not yet active. This agreement is prepared as a draft record for your tenancy and is not digitally signed.",
+        "risaNotice": "Draft only — RISA digital signing is not yet active.",
         "editArticle": "Edit",
         "doneEditing": "Done",
         "back": "Back",
-        "continueBtn": "Continue to Final Confirmation"
+        "continueBtn": "Continue to Final Confirmation",
+        "manageTemplates": "Manage Templates",
+        "templatePickerLabel": "Agreement Source",
+        "standardTemplate": "Urugo Standard Clauses",
+        "reviewPreparedToast": "Agreement draft marked ready for renter review (draft only, not signed)."
       },
       "confirm": {
         "title": "Confirm & Create Tenancy",
-        "subtitle": "Review the tenancy summary below. Submitting creates the tenancy record safely with duplicate protection.",
+        "subtitle": "Review the summary and create the tenancy.",
         "renterLabel": "Renter",
         "propertyLabel": "Property / Unit",
         "rentLabel": "Agreed Monthly Rent",
@@ -1095,6 +1193,37 @@
           "conflict": "This property or unit is no longer available or conflicts with an existing lease.",
           "generic": "Could not create the tenancy. Please review the details and try again."
         }
+      },
+      "pendingList": {
+        "heading": "{count, plural, one {# Pending Renter Registration} other {# Pending Renter Registrations}}",
+        "expiresOn": "Expires {date}",
+        "cancelBtn": "Cancel Registration",
+        "cancelling": "Cancelling...",
+        "toastCancelled": "Invitation cancelled.",
+        "cancelFailed": "Could not cancel the invitation."
+      }
+    },
+    "removal": {
+      "actionBtn": "Remove Renter",
+      "removing": "Removing...",
+      "success": "{name} was removed from your renter directory.",
+      "failed": "Could not remove this renter from your directory.",
+      "modalTitle": "Remove renter from your directory?",
+      "modalDesc": "This will remove {name} from your landlord renter directory.",
+      "modalBody": "Only your landlord-renter association will be ended. The renter's Urugo account, relationships with other landlords, and platform audit records will not be deleted.",
+      "modalKeep": "Keep Renter",
+      "modalConfirm": "Remove Renter",
+      "blockedReasons": {
+        "NO_ACTIVE_ASSOCIATION": "No active directory association to remove.",
+        "UNACTIVATED_INVITATION": "Invitation has not been activated yet; cancel registration instead.",
+        "HAS_ACTIVE_LEASE": "Cannot be removed while an active tenancy exists.",
+        "HAS_PENDING_LEASE": "Cannot be removed while a pending lease exists.",
+        "HAS_HISTORICAL_LEASE": "Protected: renters with past tenancy history cannot be removed.",
+        "HAS_AGREEMENTS": "Protected: renters with linked lease agreements cannot be removed.",
+        "HAS_OBLIGATION_REPORTS": "Protected: renters with rental obligation reports or disputes cannot be removed.",
+        "HAS_PAYMENTS": "Protected: renters with recorded rental payments cannot be removed.",
+        "HAS_PENDING_ONBOARDING": "Cannot be removed while a pending onboarding request exists.",
+        "INCOMPLETE_REGISTRATION": "Registration is not completed yet; cancel registration instead."
       }
     }
   },
@@ -1518,7 +1647,7 @@
     },
     "live": {
       "title": "Rental-Obligation Reports",
-      "subtitle": "Report and manage verified unpaid rental obligations from your tenancies.",
+      "subtitle": "Manage reported unpaid rental obligations across your tenancies.",
       "reportBtn": "Report Unpaid Rent",
       "searchPlaceholder": "Search by renter name, phone, or property...",
       "loading": "Loading rental-obligation reports...",
@@ -1546,10 +1675,11 @@
       "prevPage": "Previous",
       "nextPage": "Next",
       "tabs": {
-        "all": "All Reports",
-        "active": "Active",
-        "disputed": "Disputed (7-Day Hold)",
-        "resolved": "Settled / Withdrawn"
+        "ALL": "All",
+        "ACTIVE": "Active",
+        "DISPUTED": "Disputed (7-Day Hold)",
+        "SETTLED": "Settled",
+        "WITHDRAWN": "Withdrawn"
       },
       "states": {
         "ACTIVE": "Active Report",
@@ -1584,7 +1714,9 @@
           "explanationRequired": "Provide a clear factual explanation.",
           "evidenceRequired": "Provide at least one valid HTTPS evidence URL.",
           "submitFailed": "Could not submit rental-obligation report."
-        }
+        },
+        "uploadFiles": "Upload Image / PDF",
+        "uploadingFiles": "Uploading..."
       },
       "actions": {
         "settleBtn": "Mark as Settled",
@@ -1612,8 +1744,15 @@
         "toastCorrected": "Report updated.",
         "invalidCorrection": "Enter a valid positive amount and a brief reason for the correction.",
         "invalidEvidence": "Every evidence link must be a valid HTTPS URL.",
-        "actionFailed": "Could not update the report."
-      }
+        "actionFailed": "Could not update the report.",
+        "uploadFiles": "Upload Image / PDF",
+        "uploadingFiles": "Uploading..."
+      },
+      "reportAction": "Report Unpaid Rent",
+      "filterAria": "Filter rental-obligation reports",
+      "hiddenUntil": "Hidden until {date}",
+      "disputeExpiredNote": "7-day dispute window ended unresolved",
+      "viewDetails": "View details"
     }
   },
   "notifications": {
@@ -1866,8 +2005,8 @@
     },
     "header": {
       "title": "Lease Agreements",
-      "subtitle": "Manage tenancy contracts, signatures, and lease terms.",
-      "newAgreement": "New Agreement"
+      "subtitle": "Prepare reusable agreement templates in advance and manage tenancy contracts.",
+      "newAgreement": "Create Template"
     },
     "list": {
       "searchLabel": "Search lease agreements",
@@ -1924,7 +2063,12 @@
       "backToList": "Back to Lease Agreements",
       "lockedTitle": "Agreement is locked for editing",
       "lockedDescription": "Agreement {ref} is currently \"{status}\". Clauses can only be modified while an agreement is in Draft, Ready for Review, or Changes Requested status.",
-      "viewDetails": "View Agreement Details"
+      "viewDetails": "View Agreement Details",
+      "loadingAgreement": "Loading agreement...",
+      "toastSaved": "Agreement changes saved.",
+      "saveFailed": "Could not save agreement.",
+      "toastSentForReview": "Agreement shared with renter for review.",
+      "sendFailed": "Could not share agreement."
     },
     "createModal": {
       "title": "New Lease Agreement",
@@ -2114,7 +2258,14 @@
         "noTemplates": "No additional pre-built templates available for {language}.",
         "templateMeta": "{count} clauses · Updated: {date}",
         "loadTemplate": "Load Template"
-      }
+      },
+      "saveTemplate": "Save Template",
+      "savingTemplate": "Saving...",
+      "editTemplate": "Edit Template",
+      "backToTemplates": "Back to Agreements",
+      "backStep": "Back",
+      "nextStep": "Next Step",
+      "sendForReview": "Send for Renter Review"
     },
     "preview": {
       "backToAgreements": "Back to Agreements",
@@ -2249,6 +2400,38 @@
         "executedDetail": "Recorded in Urugo Tenancy Registry",
         "closedTitle": "Agreement {status}",
         "closedDetail": "Status updated to {status}"
+      }
+    },
+    "templates": {
+      "sectionTitle": "Saved Agreement Templates",
+      "sectionSubtitle": "Prepare templates in advance to reuse during renter onboarding.",
+      "prepareAction": "+ Prepare Template",
+      "loading": "Loading templates...",
+      "emptyNotice": "No saved templates yet. Create one in advance to reuse during renter onboarding.",
+      "articlesCount": "{count} clauses",
+      "editBtn": "Edit",
+      "deleteBtn": "Delete template",
+      "toastDeleted": "Template deleted.",
+      "deleteFailed": "Could not delete template.",
+      "toastSaved": "Template saved.",
+      "saveFailed": "Could not save template.",
+      "notFoundTitle": "Template not found",
+      "notFoundDesc": "This template could not be found or was deleted.",
+      "backToAgreements": "Back to Agreements",
+      "createModal": {
+        "title": "Create Agreement Template",
+        "description": "Prepare reusable clauses in advance for future tenancies.",
+        "nameLabel": "Template Name",
+        "namePlaceholder": "e.g., Kigali Apartment Standard",
+        "descLabel": "Short Note (Optional)",
+        "descPlaceholder": "e.g., Includes compound rules and garbage collection",
+        "languageLabel": "Template Language",
+        "nameError": "Template name must be at least 3 characters.",
+        "cancel": "Cancel",
+        "submit": "Create & Edit Clauses",
+        "creating": "Creating...",
+        "toastCreated": "Template created.",
+        "createFailed": "Could not create template."
       }
     }
   },

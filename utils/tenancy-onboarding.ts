@@ -23,20 +23,15 @@ export interface RenderedAgreementArticle {
   unresolvedTokens: string[];
 }
 
-export function generateOnboardingAgreementPreview(input: {
+export function buildOnboardingAgreementDraft(input: {
   landlordName: string;
   renter: LandlordRenterView;
   property: OnboardingPropertyItem;
   unit: PropertyUnitDto | null;
   terms: OnboardingTermsDraft;
   language: AgreementLanguage;
-  customArticles?: AgreementArticle[];
-}): {
-  articles: RenderedAgreementArticle[];
-  rawArticles: AgreementArticle[];
-  hasSecurityDepositClause: boolean;
-  isOpenEnded: boolean;
-} {
+  seedArticles?: AgreementArticle[];
+}): Agreement {
   const rent = Math.max(0, Number(input.terms.monthlyRent) || 0);
   const deposit = input.terms.securityDeposit.trim()
     ? Math.max(0, Number(input.terms.securityDeposit) || 0)
@@ -45,26 +40,14 @@ export function generateOnboardingAgreementPreview(input: {
   const durationMonths = input.terms.durationMonths.trim()
     ? Number(input.terms.durationMonths)
     : undefined;
-  const endDate = computeEndDateFromDuration(
-    input.terms.startDate,
-    input.terms.durationMonths,
-  );
+  const endDate = computeEndDateFromDuration(input.terms.startDate, input.terms.durationMonths);
+  const nowIso = new Date().toISOString();
 
-  const agreementDraft: Agreement = {
-    id: "preview",
-    referenceNumber: "PREVIEW",
-    landlord: {
-      name: input.landlordName || "Landlord",
-      phone: "",
-      nationalId: "",
-      email: "",
-    },
-    renter: {
-      name: input.renter.name,
-      phone: input.renter.phone,
-      nationalId: "",
-      email: "",
-    },
+  const draft: Agreement = {
+    id: `draft-${input.renter.id}-${input.property.id}`,
+    referenceNumber: "DRAFT",
+    landlord: { name: input.landlordName || "Landlord", phone: "", nationalId: "", email: "" },
+    renter: { name: input.renter.name, phone: input.renter.phone, nationalId: "", email: "" },
     property: {
       id: input.property.id,
       name: input.property.name,
@@ -97,20 +80,44 @@ export function generateOnboardingAgreementPreview(input: {
     language: input.language,
     status: "Draft",
     version: 1,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    createdAt: nowIso,
+    updatedAt: nowIso,
     articles: [],
   };
 
-  const rawArticles =
-    input.customArticles ??
-    generateConditionalStandardArticles(input.language, agreementDraft);
-  const variables = getAgreementVariables(agreementDraft, input.language);
+  return {
+    ...draft,
+    articles: input.seedArticles ?? generateConditionalStandardArticles(input.language, draft),
+  };
+}
 
-  const articles: RenderedAgreementArticle[] = rawArticles.map((article) => {
+export function generateOnboardingAgreementPreview(input: {
+  landlordName: string;
+  renter: LandlordRenterView;
+  property: OnboardingPropertyItem;
+  unit: PropertyUnitDto | null;
+  terms: OnboardingTermsDraft;
+  language: AgreementLanguage;
+  customArticles?: AgreementArticle[];
+}): {
+  articles: RenderedAgreementArticle[];
+  rawArticles: AgreementArticle[];
+  hasSecurityDepositClause: boolean;
+  isOpenEnded: boolean;
+} {
+  const deposit = input.terms.securityDeposit.trim()
+    ? Math.max(0, Number(input.terms.securityDeposit) || 0)
+    : 0;
+  const endDate = computeEndDateFromDuration(input.terms.startDate, input.terms.durationMonths);
+  const draft = buildOnboardingAgreementDraft({
+    ...input,
+    seedArticles: input.customArticles,
+  });
+  const variables = getAgreementVariables(draft, input.language);
+
+  const articles: RenderedAgreementArticle[] = draft.articles.map((article) => {
     const unresolvedTokens = findUnresolvedPlaceholders(article.content, variables);
     const rendered = renderInterpolatedArticle(article, variables);
-    // Never expose raw {{VARIABLE}} tokens to non-technical landlords
     const safeContent = rendered.content.replace(/\{\{[A-Z0-9_]+\}\}/g, "").replace(/\s{2,}/g, " ").trim();
     return {
       id: article.id,
@@ -123,7 +130,7 @@ export function generateOnboardingAgreementPreview(input: {
 
   return {
     articles,
-    rawArticles,
+    rawArticles: draft.articles,
     hasSecurityDepositClause: deposit > 0,
     isOpenEnded: !endDate,
   };
