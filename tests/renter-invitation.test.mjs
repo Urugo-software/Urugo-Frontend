@@ -19,7 +19,7 @@ import {
 } from "../utils/renter-invitation.ts";
 import { RegistrationCooldownError } from "../utils/renter-invitation.ts";
 
-const apiSource = await readFile(new URL("../api/registration.api.ts", import.meta.url), "utf8");
+const apiSource = await readFile(new URL("../lib/api/registration.api.ts", import.meta.url), "utf8");
 const activationSource = await readFile(new URL("../components/platform/auth/invitation/RenterInvitationActivation.tsx", import.meta.url), "utf8");
 const landlordSource = await readFile(new URL("../components/dashboard/landlord/renters/RenterRegistrationWizard.tsx", import.meta.url), "utf8");
 const renterStepSource = await readFile(new URL("../components/dashboard/landlord/renters/onboarding/OnboardingRenterStep.tsx", import.meta.url), "utf8");
@@ -35,7 +35,7 @@ const enAuthMessages = JSON.parse(await readFile(new URL("../messages/en/auth.js
 const rwAuthMessages = JSON.parse(await readFile(new URL("../messages/rw/auth.json", import.meta.url), "utf8"));
 const registrationServiceSource = await readFile(new URL("../services/registration.service.ts", import.meta.url), "utf8");
 const loginHookSource = await readFile(new URL("../hooks/mutate/useLogin.ts", import.meta.url), "utf8");
-const authApiSource = await readFile(new URL("../api/auth.api.ts", import.meta.url), "utf8");
+const authApiSource = await readFile(new URL("../lib/api/auth.api.ts", import.meta.url), "utf8");
 const otpInputSource = await readFile(new URL("../components/platform/auth/OtpCodeInput.tsx", import.meta.url), "utf8");
 
 test("renter invitation references and capability match backend formats", () => {

@@ -162,7 +162,7 @@ test("renters list and detail use the backend read hooks instead of the mock sto
     "utf8",
   );
   const apiSource = await readFile(
-    new URL("../api/landlord-renters.api.ts", import.meta.url),
+    new URL("../lib/api/landlord-renters.api.ts", import.meta.url),
     "utf8",
   );
   const hooksSource = await readFile(

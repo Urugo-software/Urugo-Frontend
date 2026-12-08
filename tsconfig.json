@@ -19,8 +19,9 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"],
-      "@/hooks/mutations/*": ["./hooks/mutate/*"]
+      "@/api/*": ["./lib/api/*"],
+      "@/hooks/mutations/*": ["./hooks/mutate/*"],
+      "@/*": ["./*"]
     }
   },
   "include": [
