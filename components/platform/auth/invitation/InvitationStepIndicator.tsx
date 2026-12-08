@@ -1,26 +1,26 @@
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-export type ActivationStage = "access" | "verify" | "password" | "complete";
+export type ActivationStage = "invalid" | "resent" | "verify" | "password" | "complete";
 
-const STAGE_ORDER: Record<ActivationStage, number> = {
-  access: 0,
-  verify: 1,
-  password: 2,
-  complete: 3,
+const STAGE_ORDER: Partial<Record<ActivationStage, number>> = {
+  verify: 0,
+  password: 1,
+  complete: 2,
 };
 
 export function InvitationStepIndicator({ stage }: { stage: ActivationStage }) {
   const t = useTranslations("auth.invitationActivation.steps");
   const current = STAGE_ORDER[stage];
+  if (current === undefined) return null;
+
   const steps = [
-    { key: "invitation", label: t("invitation") },
     { key: "verify", label: t("verify") },
     { key: "password", label: t("password") },
   ] as const;
 
   return (
-    <ol aria-label={t("ariaLabel")} className="mb-6 grid grid-cols-3 gap-2 border-y border-line py-3">
+    <ol aria-label={t("ariaLabel")} className="mb-6 grid grid-cols-2 gap-3 border-y border-line py-3">
       {steps.map((step, index) => {
         const done = current > index;
         const active = current === index;

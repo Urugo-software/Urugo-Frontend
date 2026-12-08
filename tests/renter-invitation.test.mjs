@@ -21,6 +21,9 @@ import { RegistrationCooldownError } from "../utils/renter-invitation.ts";
 
 const apiSource = await readFile(new URL("../lib/api/registration.api.ts", import.meta.url), "utf8");
 const activationSource = await readFile(new URL("../components/platform/auth/invitation/RenterInvitationActivation.tsx", import.meta.url), "utf8");
+const activationHookSource = await readFile(new URL("../hooks/useRenterInvitationActivation.ts", import.meta.url), "utf8");
+const verifyFormSource = await readFile(new URL("../components/platform/auth/invitation/InvitationVerifyForm.tsx", import.meta.url), "utf8");
+const linkNoticeSource = await readFile(new URL("../components/platform/auth/invitation/InvitationLinkNotice.tsx", import.meta.url), "utf8");
 const landlordSource = await readFile(new URL("../components/dashboard/landlord/renters/RenterRegistrationWizard.tsx", import.meta.url), "utf8");
 const renterStepSource = await readFile(new URL("../components/dashboard/landlord/renters/onboarding/OnboardingRenterStep.tsx", import.meta.url), "utf8");
 const renterStepHookSource = await readFile(new URL("../hooks/useRenterRegistrationStep.ts", import.meta.url), "utf8");
@@ -83,13 +86,14 @@ test("resend cooldown honors Retry-After and successful resend replaces the old 
   const cooldown = new RegistrationCooldownError(45);
   assert.equal(cooldown.retryAfterSeconds, 45);
   assert.match(registrationServiceSource, /response\?\.headers\?\.\[\"retry-after\"\]/);
-  assert.match(activationSource, /setCapability\(\"\"\)[\s\S]*setStage\(\"access\"\)/);
+  assert.match(activationHookSource, /setCapability\(\"\"\)[\s\S]*setStage\(nextStage\)/);
+  assert.match(activationHookSource, /clearInvitation\(\"resent\"\)/);
   assert.equal(new RegistrationInvitationRejectedError().name, "RegistrationInvitationRejectedError");
   assert.equal(new RegistrationCodeRejectedError().name, "RegistrationCodeRejectedError");
   assert.equal(new RegistrationResendRejectedError().name, "RegistrationResendRejectedError");
   assert.match(registrationServiceSource, /apiStatus\(error\) === 400\) throw new RegistrationCodeRejectedError\(\)/);
   assert.match(registrationServiceSource, /apiStatus\(error\) === 400\)\s*\{\s*throw new RegistrationResendRejectedError\(\)/);
-  assert.match(activationSource, /cause instanceof RegistrationCodeRejectedError/);
+  assert.match(activationHookSource, /cause instanceof RegistrationCodeRejectedError/);
 });
 
 test("public landlord resend keeps the verification error separate and starts the cooldown after delivery", async () => {
@@ -101,12 +105,15 @@ test("public landlord resend keeps the verification error separate and starts th
   assert.match(landlordCompletionSource, /emailStatus === "COOLDOWN" \? retryAfterSeconds \|\| 60 : 60/);
 });
 
-test("activation keeps the capability in component state and clears it on completion or failure", () => {
-  assert.match(activationSource, /useState\(\"\"\);[\s\S]*const \[capability, setCapability\] = useState\(\"\"\)/);
-  assert.match(activationSource, /setCapability\(\"\"\)/);
-  assert.match(activationSource, /parseRenterInvitationHash\(rawHash\)/);
-  assert.match(activationSource, /window\.history\.replaceState\(null, "", window\.location\.pathname\)/);
-  assert.doesNotMatch(activationSource, /localStorage|sessionStorage|searchParams|console\.(log|error)/);
+test("activation keeps the capability in memory, strips URL fragment, and never renders internal references or manual capability inputs", () => {
+  assert.match(activationHookSource, /const \[requestId, setRequestId\] = useState\(\"\"\);[\s\S]*const \[capability, setCapability\] = useState\(\"\"\)/);
+  assert.match(activationHookSource, /setCapability\(\"\"\)/);
+  assert.match(activationHookSource, /parseRenterInvitationHash\(rawHash\)/);
+  assert.match(activationHookSource, /window\.history\.replaceState\(null, "", window\.location\.pathname\)/);
+  assert.doesNotMatch(activationHookSource, /localStorage|sessionStorage|searchParams|console\.(log|error)|requestIdInput|capabilityInput/);
+  assert.doesNotMatch(activationSource, /requestId|capability|InvitationAccessForm|linkLoadedBadge|referenceSummary/);
+  assert.doesNotMatch(verifyFormSource, /requestId|capability|linkLoadedBadge|invitationReadyBadge|referenceSummary|useDifferentInvitation/);
+  assert.doesNotMatch(linkNoticeSource, /requestId|capability|<input|<Input/i);
   assert.doesNotMatch(apiSource, /capabilityToken[^\n]*URLSearchParams|\?[^\n]*capabilityToken/);
 });
 
@@ -139,8 +146,12 @@ test("renter invitation activation translations have full English and Kinyarwand
   assert.deepEqual(flattenKeys(enAct).sort(), flattenKeys(rwAct).sort());
   for (const key of flattenKeys(enAct)) {
     const getVal = (root) => key.split(".").reduce((acc, part) => acc[part], root);
-    assert.ok(String(getVal(enAct)).trim().length > 0, `Empty EN activation translation: ${key}`);
-    assert.ok(String(getVal(rwAct)).trim().length > 0, `Empty RW activation translation: ${key}`);
+    const enVal = String(getVal(enAct));
+    const rwVal = String(getVal(rwAct));
+    assert.ok(enVal.trim().length > 0, `Empty EN activation translation: ${key}`);
+    assert.ok(rwVal.trim().length > 0, `Empty RW activation translation: ${key}`);
+    assert.doesNotMatch(enVal, /capability|registration reference|loaded securely|enter the reference/i);
+    assert.doesNotMatch(rwVal, /kode y'uburenganzira|inomero y'ubusabe|inomero y'ubutumire/i);
   }
 });
 
