@@ -1250,7 +1250,7 @@
     },
     "portfolio": {
       "title": "Gucunga ubukode",
-      "subtitle": "Cunga amasezerano y'ubukode akora, vugurura amasezerano, emeza ubukode bw'ukwezi kandi usoze ubukode neza.",
+      "subtitle": "Cunga amasezerano y'ubukode akora n'ategereje, ukurikirane ubwishyu, kandi usoze ubukode neza.",
       "newTenancyBtn": "Ubukode bushya",
       "searchPlaceholder": "Shakisha umupangayi, inzu, cyangwa umuryango",
       "searchAria": "Shakisha ubukode",
@@ -1270,7 +1270,9 @@
       "unitHeading": "Umuryango {unit}",
       "startedLabel": "Byatangiye",
       "monthlyRentLabel": "Ubukode bw'ukwezi",
-      "manageTenancy": "Cunga ubukode"
+      "manageTenancy": "Cunga ubukode",
+      "loadError": "Ntitwashoboye kugaragaza ubukode bwawe ubu. Ongera ugerageze.",
+      "retry": "Ongera ugerageze"
     },
     "detail": {
       "notFoundTitle": "Ubukode ntibwabonetse",
@@ -1301,7 +1303,20 @@
       "newEndDateRequired": "Hitamo itariki nshya yo kurangira amasezerano.",
       "monthlyRentInputLabel": "Ubukode bw'ukwezi (RWF)",
       "monthlyRentPositive": "Andika umubare w'ubukode ukwiye.",
-      "toastRenewed": "Amasezerano yongerewe kugeza {date}."
+      "toastRenewed": "Amasezerano yongerewe kugeza {date}.",
+      "retry": "Ongera ugerageze",
+      "termsHeading": "Amategeko y'Ubukode n'Ibikubiyemo",
+      "initialPayment": "Ubwishyu bwa mbere",
+      "paymentFrequency": "Inshuro zo kwishyura",
+      "paymentDueDay": "Itariki ntarengwa yo kwishyura",
+      "dueDayValue": "Umunsi wa {day} w'igihembwe",
+      "utilitiesLabel": "Serivisi zikubiyemo",
+      "utilityWater": "Amazi",
+      "utilityElectricity": "Amashanyarazi",
+      "utilitiesNotIncluded": "Byishyurwa ukwabyo n'umupangayi",
+      "notesLabel": "Ibisobanuro by'ubukode",
+      "extendLeaseBtn": "Ongera Igihe cy'Ubukode",
+      "extendExpiredBtn": "Ongera Igihe & Subizaho"
     },
     "endWorkflow": {
       "stepReview": "1. Ubwishyu bw'ubukode",
@@ -1444,7 +1459,158 @@
         "deleteConfirmDesc": "Urakura Umuryango {unit} muri iyi nyubako?",
         "confirmDelete": "Emeza gusiba",
         "deleteConfirmNote": "Imiryango irimo ubusa gusa niyo ishobora gusibwa."
+      },
+      "manageProperty": "Cunga Inzu",
+      "filterInactive": "Ntizikora",
+      "showAllUnits": "Erekana Imiryango Yose",
+      "unitInactive": "Ntukora",
+      "unitInactiveNote": "Uyu muryango ntukora ubu.",
+      "pastLeasesCount": "Ubukode {count} bwashize",
+      "pastLeasesHeading": "Ubukode Bwashize ({count})"
+    },
+    "leaseStatus": {
+      "PENDING": "Bitegereje",
+      "ACTIVE": "Birakora",
+      "GRACE_PERIOD": "Igihe cy'inyongera",
+      "INACTIVE": "Ntibikora",
+      "EXPIRED": "Byarangiye",
+      "TERMINATED": "Byahagaritswe"
+    },
+    "paymentFrequency": {
+      "MONTHLY": "Buri kwezi",
+      "QUARTERLY": "Buri gihembwe",
+      "SEMI_ANNUALLY": "Buri mezi atandatu",
+      "ANNUALLY": "Buri mwaka"
+    },
+    "lifecycle": {
+      "heading": "Ibikorwa ku Miterere y'Ubukode",
+      "subtitle": "Hindura imiterere y'aya masezerano y'ubukode ukurikije amabwiriza ya Urugo.",
+      "terminalMessage": "Aya masezerano ari mu miterere ya nyuma ({status}) kandi ntashobora kongera guhindurwa.",
+      "expiredExtendMessage": "Aya masezerano yararangiye. Niba impande zombi zumvikanye gukomeza ubukode, ongera itariki yo kurangira kugira ngo wongere uyakoreshe.",
+      "extendExpiredAction": "Ongera Igihe & Subizaho Ubukode",
+      "reportDebtLink": "Menyesha Umwenda Utishyuwe",
+      "closingNotice": "Gusoza cyangwa guhagarika ubu bukode bifungura inzu cyangwa umuryango kandi bigasubiza amasezerano atarasinywa muri Draft.",
+      "notesLabel": "Ibisobanuro (si itegeko)",
+      "notesPlaceholder": "Andika impamvu ngufi y'iri hinduka...",
+      "cancel": "Hagarika",
+      "updating": "Birimo guhindurwa...",
+      "updateFailed": "Ntitwashoboye guhindura imiterere y'ubukode. Ongera ugerageze.",
+      "actions": {
+        "PENDING": "Subiza muri Bitegereje",
+        "ACTIVE": "Emeza Ubukode",
+        "GRACE_PERIOD": "Shyira mu gihe cy'inyongera",
+        "INACTIVE": "Shyira muri Ntibikora",
+        "EXPIRED": "Shyira muri Byarangiye",
+        "TERMINATED": "Hagarika Ubukode"
+      },
+      "confirm": {
+        "PENDING": {
+          "title": "Subiza ubukode muri bitegereje?",
+          "desc": "Subiza ubukode bwa {name} mu miterere ya Bitegereje?"
+        },
+        "ACTIVE": {
+          "title": "Emeza ubu bukode?",
+          "desc": "Shyira ubukode bwa {name} muri Birakora kandi ugaragaze ko inzu ikodeshwa?"
+        },
+        "GRACE_PERIOD": {
+          "title": "Shyira ubukode mu gihe cy'inyongera?",
+          "desc": "Shyira ubukode bwa {name} mu gihe cy'inyongera?"
+        },
+        "INACTIVE": {
+          "title": "Hagarika cyangwa shyira muri ntibikora?",
+          "desc": "Shyira ubukode bwa {name} muri Ntibikora kandi ufungure inzu?"
+        },
+        "EXPIRED": {
+          "title": "Shyira ubukode muri byarangiye?",
+          "desc": "Soza ubukode bwa {name} nk'ubwarangiye kandi ufungure inzu?"
+        },
+        "TERMINATED": {
+          "title": "Hagarika burundu ubu bukode?",
+          "desc": "Hagarika burundu ubukode bwa {name} kandi ufungure inzu?"
+        }
+      },
+      "toasts": {
+        "PENDING": "Ubukode bwasubijwe muri bitegereje.",
+        "ACTIVE": "Ubukode bwemejwe neza.",
+        "GRACE_PERIOD": "Ubukode bwashyizwe mu gihe cy'inyongera.",
+        "INACTIVE": "Ubukode bwashyizwe muri ntibikora.",
+        "EXPIRED": "Ubukode bwashyizwe muri byarangiye.",
+        "TERMINATED": "Ubukode bwahagaritswe neza."
       }
+    },
+    "payments": {
+      "heading": "Amateka y'Ubwishyu bw'Ubukode",
+      "subtitle": "Ubwishyu bw'ubukode n'ubwishyu bwa mbere bwanditswe kuri aya masezerano.",
+      "reportUnpaidObligation": "Menyesha Umwenda Utishyuwe",
+      "totalPaidLabel": "Ayishyuwe Yose",
+      "outstandingLabel": "Asigaye Kwishyurwa",
+      "recordsCountLabel": "Inyandiko z'Ubwishyu",
+      "recordsSummary": "{paid} yishyuwe muri {total}",
+      "loading": "Birimo gufungura inyandiko z'ubwishyu...",
+      "empty": "Nta nyandiko y'ubwishyu irandikwa kuri ubu bukode.",
+      "dueDate": "Itariki ntarengwa: {date}",
+      "paidDate": "Yishyuwe: {date}",
+      "types": {
+        "INITIAL_PAYMENT": "Ubwishyu bwa mbere",
+        "MONTHLY_RENT": "Ubukode bw'ukwezi",
+        "PENALTY": "Ibihano by'ubukererwe",
+        "CUSTOMIZATION": "Ikindi kiguzi"
+      },
+      "statuses": {
+        "PENDING": "Bitegereje",
+        "PAID": "Byishyuwe",
+        "OVERDUE": "Byarengeje igihe",
+        "PARTIAL": "Byishyuwe igice",
+        "FAILED": "Byanze",
+        "GRACE": "Igihe cy'inyongera"
+      }
+    },
+    "agreement": {
+      "heading": "Amasezerano y'Ubukode Yanditse",
+      "subtitle": "Amasezerano y'ubukode yateguwe hagati yawe na {renter}.",
+      "noneAttached": "Nta masezerano y'ubukode yanditse arashingwa kuri ubu bukode.",
+      "goToAgreements": "Reba Amasezerano",
+      "referenceLabel": "Inomero y'Amasezerano",
+      "versionAndLang": "Verisiyo n'Ururimi",
+      "versionValue": "v{version} · {language}",
+      "landlordSideLabel": "Uruhande rwa Nyir'inzu",
+      "renterSideLabel": "Uruhande rw'Umupangayi",
+      "sentOn": "Yoherejwe {date}",
+      "draftPrepared": "Ibanze ryateguwe",
+      "approvedOn": "Yemejwe {date}",
+      "changesRequestedState": "Hasabwe impinduka",
+      "awaitingRenterReview": "Bitegereje gusuzumwa n'umupangayi",
+      "renterNoteLabel": "Igitekerezo cy'umupangayi",
+      "updatedOn": "Yaherukaga kuvugururwa {date}",
+      "editAgreement": "Hindura Amasezerano",
+      "openAgreement": "Reba Amasezerano Yose",
+      "statuses": {
+        "DRAFT": "Ibanze",
+        "SENT_FOR_REVIEW": "Yoherejwe Gusuzumwa",
+        "CHANGES_REQUESTED": "Hasabwe Impinduka",
+        "APPROVED": "Yemejwe n'Impande Zombi"
+      }
+    },
+    "extend": {
+      "title": "Ongera Igihe cy'Ubukode",
+      "reactivateTitle": "Ongera Igihe & Subizaho Ubukode Bwarangiye",
+      "descWithEndDate": "Ongera igihe cy'ubukode bwa {name} kirenge itariki yo kurangira ihari ({date}).",
+      "descOpenEnded": "Shyiraho itariki yo kurangira ku bukode butagira iherezo bwa {name}.",
+      "expiredReactivateNotice": "Kongera igihe cy'ubu bukode bwarangiye kugeza ku itariki iri imbere bizahita bibisubiza muri Birakora kandi byerekane ko inzu ikodeshwa (keretse niba hari ubundi bukode bukora buyirimo). Wibuke kuvugurura amasezerano yanditse niba hari ibyahindutse.",
+      "graceReactivateNotice": "Kongera igihe cy'ubukode buri mu gihe cy'inyongera bizabusubiza mu miterere ya Birakora ku itariki nshya.",
+      "newEndDateLabel": "Itariki nshya yo kurangira",
+      "presetMonths": "+amezi {months}",
+      "graceDaysLabel": "Iminsi y'inyongera nyuma y'itariki yo kurangira",
+      "notesLabel": "Ibisobanuro byo kongera igihe (si itegeko)",
+      "notesPlaceholder": "Andika ubwumvikane cyangwa impamvu yo kongera igihe cy'ubu bukode...",
+      "cancel": "Hagarika",
+      "saving": "Birabikwa...",
+      "confirmExtend": "Bika Igihe Cyongerewe",
+      "confirmReactivate": "Ongera Igihe & Subizaho",
+      "invalidGraceDays": "Iminsi y'inyongera igomba kuba umubare wuzuye uri hagati ya 0 na 365.",
+      "toastExtended": "Igihe cy'ubukode cyongerewe neza.",
+      "toastReactivated": "Ubukode bwarangiye bwongerewe igihe kandi busubizwa muri Birakora.",
+      "extendFailed": "Ntitwashoboye kongera igihe cy'ubukode. Ongera ugerageze."
     }
   },
   "payments": {

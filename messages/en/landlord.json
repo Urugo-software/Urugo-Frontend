@@ -1250,7 +1250,7 @@
     },
     "portfolio": {
       "title": "Tenancy Management",
-      "subtitle": "Manage active lease contracts, renew tenancies, verify monthly rent, and close tenancies cleanly.",
+      "subtitle": "Manage active and pending leases, monitor payment history, and close tenancies cleanly.",
       "newTenancyBtn": "New Tenancy / Add Renter",
       "searchPlaceholder": "Search tenant, property, or unit",
       "searchAria": "Search tenancies",
@@ -1270,7 +1270,9 @@
       "unitHeading": "Unit {unit}",
       "startedLabel": "Started",
       "monthlyRentLabel": "Monthly Rent",
-      "manageTenancy": "Manage Tenancy"
+      "manageTenancy": "Manage Tenancy",
+      "loadError": "We could not load your tenancies right now. Please try again.",
+      "retry": "Try again"
     },
     "detail": {
       "notFoundTitle": "Tenancy not found",
@@ -1301,7 +1303,20 @@
       "newEndDateRequired": "Choose a new lease end date.",
       "monthlyRentInputLabel": "Monthly rent (RWF)",
       "monthlyRentPositive": "Enter a positive rent amount.",
-      "toastRenewed": "Lease extended through {date}."
+      "toastRenewed": "Lease extended through {date}.",
+      "retry": "Try again",
+      "termsHeading": "Lease Terms & Utilities",
+      "initialPayment": "Initial Payment",
+      "paymentFrequency": "Payment Frequency",
+      "paymentDueDay": "Rent Due Day",
+      "dueDayValue": "Day {day} of period",
+      "utilitiesLabel": "Utilities Included",
+      "utilityWater": "Water",
+      "utilityElectricity": "Electricity",
+      "utilitiesNotIncluded": "Paid separately by renter",
+      "notesLabel": "Lease Notes",
+      "extendLeaseBtn": "Extend Lease Period",
+      "extendExpiredBtn": "Extend & Reactivate"
     },
     "endWorkflow": {
       "stepReview": "1. Rent Payments",
@@ -1444,7 +1459,158 @@
         "deleteConfirmDesc": "Remove Unit {unit} from this building?",
         "confirmDelete": "Confirm Delete",
         "deleteConfirmNote": "Only vacant or unlinked units can be deleted."
+      },
+      "manageProperty": "Manage Property",
+      "filterInactive": "Inactive",
+      "showAllUnits": "Show All Units",
+      "unitInactive": "Inactive",
+      "unitInactiveNote": "This unit is currently inactive.",
+      "pastLeasesCount": "{count} past lease(s)",
+      "pastLeasesHeading": "Past Leases ({count})"
+    },
+    "leaseStatus": {
+      "PENDING": "Pending",
+      "ACTIVE": "Active",
+      "GRACE_PERIOD": "Grace Period",
+      "INACTIVE": "Inactive",
+      "EXPIRED": "Expired",
+      "TERMINATED": "Terminated"
+    },
+    "paymentFrequency": {
+      "MONTHLY": "Monthly",
+      "QUARTERLY": "Quarterly",
+      "SEMI_ANNUALLY": "Semi-annually",
+      "ANNUALLY": "Annually"
+    },
+    "lifecycle": {
+      "heading": "Tenancy Lifecycle Actions",
+      "subtitle": "Update this lease status in accordance with Urugo occupancy and agreement rules.",
+      "terminalMessage": "This lease is in a final status ({status}) and can no longer be modified.",
+      "expiredExtendMessage": "This lease has expired. If both parties agree to continue the stay, extend the allocated end date to reactivate the tenancy.",
+      "extendExpiredAction": "Extend & Reactivate Lease",
+      "reportDebtLink": "Report Unpaid Obligation",
+      "closingNotice": "Ending or cancelling this lease releases property or unit availability and reverts any unfinalized agreement review to Draft.",
+      "notesLabel": "Notes (optional)",
+      "notesPlaceholder": "Add a short note for this status change...",
+      "cancel": "Cancel",
+      "updating": "Updating...",
+      "updateFailed": "We could not update the lease status. Please try again.",
+      "actions": {
+        "PENDING": "Reopen as Pending",
+        "ACTIVE": "Activate Lease",
+        "GRACE_PERIOD": "Move to Grace Period",
+        "INACTIVE": "Mark Inactive",
+        "EXPIRED": "Mark Expired",
+        "TERMINATED": "Terminate Lease"
+      },
+      "confirm": {
+        "PENDING": {
+          "title": "Reopen lease as pending?",
+          "desc": "Move {name}'s lease back to Pending status?"
+        },
+        "ACTIVE": {
+          "title": "Activate this lease?",
+          "desc": "Mark {name}'s tenancy as Active and occupy the property or unit?"
+        },
+        "GRACE_PERIOD": {
+          "title": "Move lease to grace period?",
+          "desc": "Place {name}'s lease into Grace Period status?"
+        },
+        "INACTIVE": {
+          "title": "Cancel or mark lease inactive?",
+          "desc": "Mark {name}'s lease as Inactive and release occupancy?"
+        },
+        "EXPIRED": {
+          "title": "Mark lease as expired?",
+          "desc": "Close {name}'s lease as Expired and release occupancy?"
+        },
+        "TERMINATED": {
+          "title": "Terminate this lease?",
+          "desc": "Permanently terminate {name}'s tenancy and release occupancy?"
+        }
+      },
+      "toasts": {
+        "PENDING": "Lease reopened as pending.",
+        "ACTIVE": "Lease activated successfully.",
+        "GRACE_PERIOD": "Lease moved to grace period.",
+        "INACTIVE": "Lease marked inactive.",
+        "EXPIRED": "Lease marked as expired.",
+        "TERMINATED": "Lease terminated successfully."
       }
+    },
+    "payments": {
+      "heading": "Lease Payment History",
+      "subtitle": "Recorded rent and initial payment entries associated with this lease.",
+      "reportUnpaidObligation": "Report Unpaid Obligation",
+      "totalPaidLabel": "Total Paid",
+      "outstandingLabel": "Outstanding Balance",
+      "recordsCountLabel": "Payment Records",
+      "recordsSummary": "{paid} paid of {total}",
+      "loading": "Loading payment records...",
+      "empty": "No payment records have been recorded for this lease yet.",
+      "dueDate": "Due {date}",
+      "paidDate": "Paid {date}",
+      "types": {
+        "INITIAL_PAYMENT": "Initial Payment",
+        "MONTHLY_RENT": "Monthly Rent",
+        "PENALTY": "Late Penalty",
+        "CUSTOMIZATION": "Custom Charge"
+      },
+      "statuses": {
+        "PENDING": "Pending",
+        "PAID": "Paid",
+        "OVERDUE": "Overdue",
+        "PARTIAL": "Partial",
+        "FAILED": "Failed",
+        "GRACE": "Grace Period"
+      }
+    },
+    "agreement": {
+      "heading": "Written Lease Agreement",
+      "subtitle": "Binding lease agreement prepared between you and {renter}.",
+      "noneAttached": "No written lease agreement is currently linked to this tenancy.",
+      "goToAgreements": "View Agreements",
+      "referenceLabel": "Reference Number",
+      "versionAndLang": "Version & Language",
+      "versionValue": "v{version} · {language}",
+      "landlordSideLabel": "Landlord Side",
+      "renterSideLabel": "Renter Side",
+      "sentOn": "Sent {date}",
+      "draftPrepared": "Draft prepared",
+      "approvedOn": "Approved {date}",
+      "changesRequestedState": "Changes requested",
+      "awaitingRenterReview": "Awaiting renter review",
+      "renterNoteLabel": "Renter review note",
+      "updatedOn": "Last updated {date}",
+      "editAgreement": "Edit Agreement",
+      "openAgreement": "View Full Agreement",
+      "statuses": {
+        "DRAFT": "Draft",
+        "SENT_FOR_REVIEW": "Sent for Review",
+        "CHANGES_REQUESTED": "Changes Requested",
+        "APPROVED": "Approved by Both Sides"
+      }
+    },
+    "extend": {
+      "title": "Extend Lease Allocated Time",
+      "reactivateTitle": "Extend & Reactivate Expired Lease",
+      "descWithEndDate": "Extend {name}'s lease beyond its current end date ({date}).",
+      "descOpenEnded": "Set a fixed lease end date for {name}'s open-ended tenancy.",
+      "expiredReactivateNotice": "Extending this expired lease to a future date will automatically reactivate it to Active and re-occupy the property or unit (unless another active lease already holds it). Remember to review or update the written lease agreement if terms changed.",
+      "graceReactivateNotice": "Extending a lease in Grace Period will return its status to Active under the new end date.",
+      "newEndDateLabel": "New lease end date",
+      "presetMonths": "+{months} mo",
+      "graceDaysLabel": "Grace period days after end date",
+      "notesLabel": "Extension note (optional)",
+      "notesPlaceholder": "Record the mutual agreement or reason for extending this tenancy...",
+      "cancel": "Cancel",
+      "saving": "Saving...",
+      "confirmExtend": "Save Extended Period",
+      "confirmReactivate": "Extend & Reactivate",
+      "invalidGraceDays": "Grace period days must be a whole number between 0 and 365.",
+      "toastExtended": "Lease allocated period extended successfully.",
+      "toastReactivated": "Expired lease extended and reactivated to Active.",
+      "extendFailed": "We could not extend the lease period. Please try again."
     }
   },
   "payments": {
