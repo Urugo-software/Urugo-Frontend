@@ -26,7 +26,6 @@ export function useRenterInvitationActivation() {
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [resendSeconds, setResendSeconds] = useState(0);
 
   const verify = useVerifyRenterInvitation();
@@ -46,7 +45,6 @@ export function useRenterInvitationActivation() {
         setRequestId(parsed.requestId);
         setCapability(parsed.capability);
         setError(null);
-        setNotice(null);
         setStage("verify");
       });
     } else if (parsed.status === "invalid") {
@@ -70,14 +68,12 @@ export function useRenterInvitationActivation() {
     setPassword("");
     setConfirmation("");
     setError(null);
-    setNotice(null);
     setResendSeconds(0);
     setStage(nextStage);
   };
 
   const verifyCode = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setNotice(null);
     if (!isValidRenterInvitationCode(code)) {
       setError(t("invalidCodeFormat"));
       return;
@@ -103,11 +99,9 @@ export function useRenterInvitationActivation() {
 
   const resendCode = async () => {
     setError(null);
-    setNotice(null);
     try {
       await resend.mutateAsync({ requestId, capabilityToken: capability });
       clearInvitation("resent");
-      setNotice(t("resendQueued"));
       setResendSeconds(60);
     } catch (cause) {
       if (cause instanceof RegistrationCooldownError) {
@@ -165,7 +159,6 @@ export function useRenterInvitationActivation() {
     confirmation,
     setConfirmation,
     error,
-    notice,
     resendSeconds,
     isBusy,
     isVerifying: verify.isPending,

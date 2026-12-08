@@ -59,11 +59,6 @@ export function RenterInvitationActivation() {
       )}
       {state.stage === "complete" && <InvitationCompleteCard />}
 
-      {state.notice && (
-        <p role="status" className="mt-4 border border-emerald-200 bg-emerald-50/70 p-3 text-xs leading-relaxed text-emerald-900">
-          {state.notice}
-        </p>
-      )}
       {state.error && (
         <div role="alert" className="mt-4 flex items-start gap-2.5 border border-rose-200 bg-rose-50 p-3 text-xs leading-relaxed text-rose-900">
           <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
