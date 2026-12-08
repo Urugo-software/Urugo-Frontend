@@ -8,6 +8,24 @@ export type LeasePaymentFrequency =
   | "SEMI_ANNUALLY"
   | "ANNUALLY";
 
+export type BackendLeaseAgreementStatus =
+  | "DRAFT"
+  | "SENT_FOR_REVIEW"
+  | "CHANGES_REQUESTED"
+  | "APPROVED";
+
+export interface LandlordLeaseAgreementSummaryDto {
+  id: string;
+  status: BackendLeaseAgreementStatus;
+  referenceNumber: string;
+  version: number;
+  language: string;
+  sentForReviewAt: string | null;
+  renterReviewedAt: string | null;
+  renterReviewNote: string | null;
+  updatedAt: string;
+}
+
 export interface LandlordLeaseDto {
   id: string;
   propertyId: string;
@@ -42,6 +60,8 @@ export interface LandlordLeaseDto {
     address: string;
     city: string;
     district: string;
+    mode: "STANDALONE" | "MULTI_UNIT" | null;
+    property_photos: string[];
   };
   unit: { id: string; displayName: string | null } | null;
   renter: {
@@ -49,7 +69,9 @@ export interface LandlordLeaseDto {
     name: string;
     email: string;
     phoneNumber: string | null;
+    image: string | null;
   };
+  agreement: LandlordLeaseAgreementSummaryDto | null;
 }
 
 export interface LandlordLeaseListDto {
@@ -96,10 +118,19 @@ export async function listLandlordLeases(params: {
   limit?: number;
   status?: LandlordRenterLeaseStatus;
   propertyId?: string;
+  unitId?: string;
+  search?: string;
 } = {}): Promise<LandlordLeaseListDto> {
   const response = await api.get<{ data: LandlordLeaseListDto }>(
     "/api/landlord/leases",
     { params },
+  );
+  return response.data.data;
+}
+
+export async function getLandlordLease(leaseId: string): Promise<LandlordLeaseDto> {
+  const response = await api.get<{ data: LandlordLeaseDto }>(
+    `/api/landlord/leases/${encodeURIComponent(leaseId)}`,
   );
   return response.data.data;
 }
@@ -131,5 +162,24 @@ export async function updateLandlordLeaseStatus(
     message: string;
     data: LandlordLeaseDto;
   }>(`/api/landlord/leases/${encodeURIComponent(leaseId)}/status`, payload);
+  return response.data.data;
+}
+
+export interface ExtendLandlordLeasePayload {
+  endDate: string;
+  graceDays?: number;
+  notes?: string;
+  expectedStatus?: LandlordRenterLeaseStatus;
+}
+
+export async function extendLandlordLease(
+  leaseId: string,
+  payload: ExtendLandlordLeasePayload,
+): Promise<LandlordLeaseDto> {
+  const response = await api.patch<{
+    success: boolean;
+    message: string;
+    data: LandlordLeaseDto;
+  }>(`/api/landlord/leases/${encodeURIComponent(leaseId)}/extend`, payload);
   return response.data.data;
 }
