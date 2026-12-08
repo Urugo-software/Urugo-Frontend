@@ -84,6 +84,13 @@ const editorSource = await readFile(
   ),
   "utf8",
 );
+const editorPreviewPaneSource = await readFile(
+  new URL(
+    "../components/dashboard/landlord/agreements/editor/EditorPreviewPane.tsx",
+    import.meta.url,
+  ),
+  "utf8",
+);
 const editorHookSource = await readFile(
   new URL("../hooks/useAgreementEditor.ts", import.meta.url),
   "utf8",
@@ -460,7 +467,11 @@ test("editor preview uses live articles and save/send require review", () => {
   );
   assert.match(
     editorSource,
-    /<AgreementDocumentView[\s\S]{0,80}agreement=\{previewWorkingAgreement\}/,
+    /<EditorPreviewPane[\s\S]{0,80}agreement=\{previewWorkingAgreement\}/,
+  );
+  assert.match(
+    editorPreviewPaneSource,
+    /<AgreementDocumentView[\s\S]{0,80}agreement=\{agreement\}/,
   );
   assert.match(editorSource, /<AgreementChangeReviewModal/);
   assert.match(editorSource, /onConfirm=\{handleConfirmReview\}/);

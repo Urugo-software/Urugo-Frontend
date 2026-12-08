@@ -37,6 +37,9 @@ import {
   translateArticlesForDisplayFromCatalog,
   validateAgreementForFinalizationFromCatalog,
 } from "./agreement-conditional-articles";
+import {
+  validateAgreementTemplateFromCatalog,
+} from "./agreement-template-preview";
 import type {
   AgreementConditionContext,
   AgreementFinalizationValidation,
@@ -127,6 +130,17 @@ export function validateAgreementForFinalization(
     variables,
     CANONICAL_18_ARTICLES,
     sourceArticles,
+  );
+}
+
+export function validateAgreementTemplate(
+  articles: AgreementArticle[],
+  language: AgreementLanguage = "en",
+): AgreementFinalizationValidation {
+  return validateAgreementTemplateFromCatalog(
+    articles,
+    CANONICAL_18_ARTICLES,
+    language,
   );
 }
 

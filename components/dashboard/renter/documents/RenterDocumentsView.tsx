@@ -10,6 +10,7 @@ import { useRenterDocuments } from "@/hooks/query/renter.hooks";
 import { cn } from "@/lib/utils";
 import { useRenterWorkspace } from "@/store/renter-workspace.store";
 import { DocumentList } from "./DocumentList";
+import { RenterAgreementReviewSection } from "./RenterAgreementReviewSection";
 
 const CATEGORIES = [
   { value: "All", key: "all" },
@@ -62,6 +63,8 @@ export function RenterDocumentsView() {
           {t("openLeaseDetails")} &rarr;
         </Link>
       </div>
+
+      <RenterAgreementReviewSection />
 
       <div className="space-y-4">
         <DashboardSearchInput

@@ -18,6 +18,7 @@ import {
   isAgreementEditable,
   moveArticleUp,
   moveArticleDown,
+  renumberArticles,
   resolveAgreementArticles,
   summarizeArticleChanges,
   updateArticle,
@@ -27,7 +28,9 @@ import {
   resetAllToStandardArticles,
   getDeletedStandardArticles,
   validateAgreementForFinalization,
+  validateAgreementTemplate,
 } from "@/utils/agreement-utils";
+import type { AgreementEditorMode } from "@/components/dashboard/landlord/agreements/editor/EditorFooter";
 import type { PlaceholderWarningState } from "@/components/dashboard/landlord/agreements/editor/PlaceholderWarningModal";
 import { useArticleDragReorder } from "@/hooks/useArticleDragReorder";
 import { CANONICAL_18_ARTICLES } from "@/data/agreement-templates";
@@ -35,6 +38,7 @@ import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
 import { createSafeId } from "@/utils/format";
 
 export interface UseAgreementEditorOptions {
+  mode?: AgreementEditorMode;
   onSave?: (agreement: Agreement) => void;
   onSend?: (agreement: Agreement) => void;
   onBack?: () => void;
@@ -70,9 +74,14 @@ export function useAgreementEditor(
   const tToast = useTranslations("landlord.hookFeedback.agreement");
   const upsertAgreement = useLandlordWorkspace((s) => s.upsertAgreement);
 
+  const isTemplateMode = options?.mode === "template";
+
   const initialResolvedArticles = useMemo(
-    () => resolveAgreementArticles(initialAgreement, initialAgreement.articles),
-    [initialAgreement],
+    () =>
+      isTemplateMode
+        ? renumberArticles(initialAgreement.articles)
+        : resolveAgreementArticles(initialAgreement, initialAgreement.articles),
+    [initialAgreement, isTemplateMode],
   );
   const [agreement, setAgreement] = useState<Agreement>(initialAgreement);
   const [articles, setArticles] = useState<AgreementArticle[]>(
@@ -113,8 +122,8 @@ export function useAgreementEditor(
   } | null>(null);
 
   const deletedStandardDefs = useMemo(
-    () => getDeletedStandardArticles(articles, agreement),
-    [articles, agreement],
+    () => getDeletedStandardArticles(articles, isTemplateMode ? undefined : agreement),
+    [articles, agreement, isTemplateMode],
   );
   const agreementVariables = useMemo(
     () => getAgreementVariables(agreement, language),
@@ -122,8 +131,10 @@ export function useAgreementEditor(
   );
   const validation = useMemo(
     () =>
-      validateAgreementForFinalization(agreement, agreementVariables, articles),
-    [agreement, agreementVariables, articles],
+      isTemplateMode
+        ? validateAgreementTemplate(articles, language)
+        : validateAgreementForFinalization(agreement, agreementVariables, articles),
+    [isTemplateMode, agreement, agreementVariables, articles, language],
   );
   const articleChanges = useMemo(
     () => summarizeArticleChanges(savedArticles, articles),
@@ -365,10 +376,14 @@ export function useAgreementEditor(
     setSavedLanguage(updatedDraft.language);
     setHasUnsavedChanges(false);
     setShowValidation(false);
-    upsertAgreement(updatedDraft);
+    if (!isTemplateMode) {
+      upsertAgreement(updatedDraft);
+    }
     options?.onSave?.(updatedDraft);
-    toast.success(tToast("draftSaved"));
-  }, [articles, language, agreement, upsertAgreement, options, tToast]);
+    if (!isTemplateMode) {
+      toast.success(tToast("draftSaved"));
+    }
+  }, [articles, language, agreement, isTemplateMode, upsertAgreement, options, tToast]);
 
   const findRemovedPlaceholderWarning = useCallback((): PlaceholderWarningState | null => {
     const savedById = new Map(
@@ -515,10 +530,12 @@ export function useAgreementEditor(
       updatedAt: new Date().toISOString(),
     };
     setAgreement(workingAgreement);
-    options?.onSave?.(workingAgreement);
+    if (!isTemplateMode) {
+      options?.onSave?.(workingAgreement);
+    }
     options?.onPreview?.(workingAgreement);
     setIsPreviewMode(true);
-  }, [agreement, articles, language, validation, options, tToast]);
+  }, [agreement, articles, language, isTemplateMode, validation, options, tToast]);
 
   const handleClosePreview = useCallback(() => {
     setIsPreviewMode(false);
@@ -561,6 +578,7 @@ export function useAgreementEditor(
     isReviewOpen: reviewAction !== null,
     reviewAction,
     showValidation,
+    setShowValidation,
     isAddModalOpen,
     isRestoreModalOpen,
     isConfirmResetOpen,

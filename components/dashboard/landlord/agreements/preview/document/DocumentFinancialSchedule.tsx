@@ -20,6 +20,12 @@ interface Props {
   commencementStatus?: "pending_first_payment" | "confirmed";
   firstPaymentConfirmedAt?: string;
   isKinyarwanda: boolean;
+  isTemplatePreview?: boolean;
+  templateFeatures?: {
+    hasSecurityDepositClause: boolean;
+    hasUtilityClause: boolean;
+    hasOtherChargesClause: boolean;
+  };
 }
 
 interface ScheduleRow {
@@ -40,8 +46,11 @@ export function DocumentFinancialSchedule({
   commencementStatus,
   firstPaymentConfirmedAt,
   isKinyarwanda,
+  isTemplatePreview = false,
+  templateFeatures,
 }: Props) {
   const lang = isKinyarwanda ? "rw" : "en";
+  const label = (en: string, rw: string) => (isKinyarwanda ? `[${rw}]` : `[${en}]`);
   const commencement = formatCommencementDisplay({
     startDate: tenancyStartDate,
     commencementStatus,
@@ -49,12 +58,19 @@ export function DocumentFinancialSchedule({
     language: lang,
   });
 
-  const hasDeposit = hasConfiguredSecurityDeposit({ financials });
+  const hasDeposit = isTemplatePreview
+    ? Boolean(templateFeatures?.hasSecurityDepositClause)
+    : hasConfiguredSecurityDeposit({ financials });
   const utilityContributionRwf = getConfiguredUtilityContributionRwf({
     financials,
     utilities,
   });
-  const hasOtherCharges = (financials.otherChargesRwf ?? 0) > 0;
+  const showUtilitiesRow = isTemplatePreview
+    ? Boolean(templateFeatures?.hasUtilityClause)
+    : utilityContributionRwf !== undefined;
+  const hasOtherCharges = isTemplatePreview
+    ? Boolean(templateFeatures?.hasOtherChargesClause)
+    : (financials.otherChargesRwf ?? 0) > 0;
   const computedInitialTotal =
     financials.totalAdvanceRwf +
     (hasDeposit ? financials.securityDepositRwf : 0) +
@@ -71,8 +87,9 @@ export function DocumentFinancialSchedule({
     initialDuePartsRw.push("Andi mafarangay'intangiriro");
   }
 
-  const durationDisplay =
-    tenancyDurationMonths == null
+  const durationDisplay = isTemplatePreview
+    ? label("Configured Tenancy Duration", "Igihe cy'Ubukode Cyagenwe")
+    : tenancyDurationMonths == null
       ? isKinyarwanda
         ? "Nta gihe cyo kurangira"
         : "Open-ended (no fixed end date)"
@@ -82,8 +99,10 @@ export function DocumentFinancialSchedule({
     {
       labelEn: "Lease Commencement Date",
       labelRw: "Itariki yo Gutangira",
-      value: commencement.display,
-      isPending: commencement.isPending,
+      value: isTemplatePreview
+        ? label("Commencement Date", "Itariki yo Gutangira")
+        : commencement.display,
+      isPending: !isTemplatePreview && commencement.isPending,
     },
     ...(tenancyEndDate
       ? [
@@ -102,52 +121,67 @@ export function DocumentFinancialSchedule({
     {
       labelEn: "Agreed Monthly Rent",
       labelRw: "Ubukode bwa Buri Kwezi",
-      value: formatCurrencyRwf(financials.monthlyRentRwf),
+      value: isTemplatePreview
+        ? label("Monthly Rent (RWF)", "Ubukode bw'Ukwezi (RWF)")
+        : formatCurrencyRwf(financials.monthlyRentRwf),
       isBold: true,
     },
-    ...(utilityContributionRwf !== undefined
+    ...(showUtilitiesRow
       ? [
           {
             labelEn: "Monthly Utility Contribution",
             labelRw: "Umusanzu w'Amazi n'Amashanyarazi",
-            value: formatCurrencyRwf(utilityContributionRwf),
+            value:
+              isTemplatePreview || utilityContributionRwf === undefined
+                ? label("Configured Utility Terms", "Amabwiriza y'Amazi n'Amashanyarazi")
+                : formatCurrencyRwf(utilityContributionRwf),
           },
         ]
       : []),
     {
       labelEn: "Rent Payment Due Date",
       labelRw: "Itariki y'Ubwishyu ya Buri Kwezi",
-      value: formatAgreedDueDayDisplay(financials.paymentDueDay, lang),
+      value: isTemplatePreview
+        ? label("Monthly Payment Due Day", "Itariki yo Kwishyura Buri Kwezi")
+        : formatAgreedDueDayDisplay(financials.paymentDueDay, lang),
     },
     ...(hasDeposit
       ? [
           {
             labelEn: "Refundable Security Deposit",
             labelRw: "Ingwate y'Ubukode Isubizwa",
-            value: formatCurrencyRwf(financials.securityDepositRwf),
+            value: isTemplatePreview
+              ? label("Security Deposit (RWF)", "Ingwate y'Ubukode (RWF)")
+              : formatCurrencyRwf(financials.securityDepositRwf),
           },
         ]
       : []),
     {
       labelEn: "Advance Rent Payment",
       labelRw: "Ubukode bw'Integuza",
-      value: `${financials.advanceMonths} ${isKinyarwanda ? "Ukwezi / Amezi" : "Month(s)"} (${formatCurrencyRwf(financials.totalAdvanceRwf)})`,
+      value: isTemplatePreview
+        ? label("Configured Advance Rent", "Ubukode bw'Integuza Bwagenwe")
+        : `${financials.advanceMonths} ${isKinyarwanda ? "Ukwezi / Amezi" : "Month(s)"} (${formatCurrencyRwf(financials.totalAdvanceRwf)})`,
     },
     ...(hasOtherCharges
       ? [
           {
             labelEn: "Other Initial Charges",
             labelRw: "Andi Mafarangay'Intangiriro",
-            value: formatCurrencyRwf(financials.otherChargesRwf ?? 0),
+            value: isTemplatePreview
+              ? label("Other Initial Charges (RWF)", "Andi Mafaranga y'Intangiriro (RWF)")
+              : formatCurrencyRwf(financials.otherChargesRwf ?? 0),
           },
         ]
       : []),
     {
       labelEn: "Total Initial Amount Due",
       labelRw: "Amafaranga Yose yo Gutangira",
-      value: formatCurrencyRwf(
-        financials.totalInitialAmountRwf || computedInitialTotal,
-      ),
+      value: isTemplatePreview
+        ? label("Calculated Total Initial Payment", "Igiteranyo cy'Amafaranga y'Intangiriro")
+        : formatCurrencyRwf(
+            financials.totalInitialAmountRwf || computedInitialTotal,
+          ),
       isBold: true,
       note: `(${(isKinyarwanda ? initialDuePartsRw : initialDuePartsEn).join(" + ")})`,
     },

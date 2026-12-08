@@ -31,6 +31,7 @@ interface UseInlineArticleEditorOptions {
   agreement: Agreement;
   visibleArticles: AgreementArticle[];
   activeLanguage: AgreementLanguage;
+  isTemplateMode?: boolean;
   autoCloseOnSave?: boolean;
   onSyncLanguage?: (language: AgreementLanguage) => void;
   onRequestSave: (payload: {
@@ -56,6 +57,7 @@ export function useInlineArticleEditor({
   agreement,
   visibleArticles,
   activeLanguage,
+  isTemplateMode = false,
   autoCloseOnSave = false,
   onSyncLanguage,
   onRequestSave,
@@ -218,20 +220,22 @@ export function useInlineArticleEditor({
       return;
     }
 
-    const unresolved = Array.from(
-      new Set([
-        ...findUnresolvedPlaceholders(trimmedTitle, sourceVariables),
-        ...findUnresolvedPlaceholders(trimmedContent, sourceVariables),
-      ]),
-    );
-    if (unresolved.length > 0) {
-      setInlineError(
-        tValidation("unresolvedPlaceholders", {
-          number: current.number,
-          placeholders: unresolved.join(", "),
-        }),
+    if (!isTemplateMode) {
+      const unresolved = Array.from(
+        new Set([
+          ...findUnresolvedPlaceholders(trimmedTitle, sourceVariables),
+          ...findUnresolvedPlaceholders(trimmedContent, sourceVariables),
+        ]),
       );
-      return;
+      if (unresolved.length > 0) {
+        setInlineError(
+          tValidation("unresolvedPlaceholders", {
+            number: current.number,
+            placeholders: unresolved.join(", "),
+          }),
+        );
+        return;
+      }
     }
 
     const updates = { title: trimmedTitle, content: trimmedContent };
@@ -274,6 +278,7 @@ export function useInlineArticleEditor({
     visibleArticles,
     draftTitle,
     draftContent,
+    isTemplateMode,
     sourceVariables,
     autoCloseOnSave,
     onRequestSave,
