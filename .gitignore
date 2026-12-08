@@ -40,6 +40,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Keep local dashboard guides ignored while allowing the CI policy document.
+# Keep local dashboard guides ignored while allowing tracked policy and implementation docs.
 /docs/*
 !/docs/ci-and-branch-protection.md
+!/docs/landlord-tenancies-implementation.md
