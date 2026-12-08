@@ -212,6 +212,17 @@ test("tenancies pages and components enforce strict Server-first boundaries", as
     ["TenanciesPortfolioView.tsx", "TenancyDetailView.tsx", "property-view/PropertyTenanciesView.tsx"],
     "Only the 3 browser-authenticated interactive entry islands may declare 'use client'",
   );
+
+  const portfolioToolbar = await readFile(
+    path.join(root, "components/dashboard/landlord/tenancies/TenanciesPortfolioToolbar.tsx"),
+    "utf8",
+  );
+  const portfolioView = await readFile(
+    path.join(root, "components/dashboard/landlord/tenancies/TenanciesPortfolioView.tsx"),
+    "utf8",
+  );
+  assert.doesNotMatch(portfolioToolbar, /ViewModeToggle|viewMode/);
+  assert.match(portfolioView, /from\s+["']@\/components\/shared\/Pagination["']/);
 });
 
 test("EN and RW landlord.tenancies translation keys are in full parity", async () => {

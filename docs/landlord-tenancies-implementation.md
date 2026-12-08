@@ -11,7 +11,7 @@ This document explains how the **Landlord Tenancies** feature works in the Urugo
 - Landlords can:
   - **Search** by renter name, email, phone number, property name/number, or unit name.
   - **Filter** by lease status (`All`, `Pending`, `Active`, `Grace Period`, `Inactive`, `Expired`, `Terminated`).
-  - **Switch** between Grid and List layouts and paginate through results.
+  - **Paginate** through results in the default listing layout using the shared `Pagination` component (reused from the public `/properties` page).
   - See each tenancy's cover photo, property/unit title, renter details, start date, monthly rent, lease status badge, and linked **written lease agreement reference & status** (clicking the reference opens `/landlord/agreements/[agreementId]`).
   - Click **New Tenancy / Add Renter** (`/landlord/renters/add`) or **Manage Tenancy** (`/landlord/tenancies/[id]`).
 

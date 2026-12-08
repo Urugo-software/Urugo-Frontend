@@ -1,16 +1,12 @@
 import { useTranslations } from "next-intl";
 import { DashboardSearchInput } from "@/components/shared/DashboardSearchInput";
-import { ViewModeToggle } from "@/components/shared/ViewModeToggle";
 import type { PortfolioStatusFilter } from "@/hooks/useLandlordTenanciesPortfolio";
-import type { ViewMode } from "@/utils/portfolio-layout";
 
 interface TenanciesPortfolioToolbarProps {
   search: string;
   statusFilter: PortfolioStatusFilter;
-  viewMode: ViewMode;
   onSearchChange: (value: string) => void;
   onStatusChange: (value: PortfolioStatusFilter) => void;
-  onViewModeChange: (value: ViewMode) => void;
 }
 
 const STATUS_OPTIONS: readonly PortfolioStatusFilter[] = [
@@ -26,10 +22,8 @@ const STATUS_OPTIONS: readonly PortfolioStatusFilter[] = [
 export function TenanciesPortfolioToolbar({
   search,
   statusFilter,
-  viewMode,
   onSearchChange,
   onStatusChange,
-  onViewModeChange,
 }: TenanciesPortfolioToolbarProps) {
   const t = useTranslations("landlord.tenancies.portfolio");
   const tStatus = useTranslations("landlord.tenancies.leaseStatus");
@@ -57,12 +51,6 @@ export function TenanciesPortfolioToolbar({
             </option>
           ))}
         </select>
-
-        <ViewModeToggle
-          value={viewMode}
-          onChange={onViewModeChange}
-          label={t("layoutLabel")}
-        />
       </div>
     </div>
   );

@@ -4,14 +4,12 @@ import { useState } from "react";
 import type { LandlordRenterLeaseStatus } from "@/api/landlord-renters.api";
 import { useLandlordLeases } from "@/hooks/query/landlord-leases.hooks";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
-import type { ViewMode } from "@/utils/portfolio-layout";
 
 export const TENANCIES_PER_PAGE = 6;
 
 export type PortfolioStatusFilter = "ALL" | LandlordRenterLeaseStatus;
 
 export function useLandlordTenanciesPortfolio() {
-  const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<PortfolioStatusFilter>("ALL");
   const [currentPage, setCurrentPage] = useState(1);
@@ -52,8 +50,6 @@ export function useLandlordTenanciesPortfolio() {
   };
 
   return {
-    viewMode,
-    setViewMode,
     search,
     statusFilter,
     currentPage,

@@ -32,10 +32,8 @@ export function TenanciesPortfolioView() {
       <TenanciesPortfolioToolbar
         search={state.search}
         statusFilter={state.statusFilter}
-        viewMode={state.viewMode}
         onSearchChange={state.handleSearchChange}
         onStatusChange={state.handleStatusChange}
-        onViewModeChange={state.setViewMode}
       />
 
       {state.isLoading ? (
@@ -68,19 +66,15 @@ export function TenanciesPortfolioView() {
         <>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
-              key={`${state.pagination.page}-${state.viewMode}`}
+              key={state.pagination.page}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.2 }}
-              className={
-                state.viewMode === "grid"
-                  ? "grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
-                  : "grid grid-cols-1 gap-4"
-              }
+              className="grid grid-cols-1 gap-4"
             >
               {state.leases.map((lease) => (
-                <TenancyListCard key={lease.id} lease={lease} viewMode={state.viewMode} />
+                <TenancyListCard key={lease.id} lease={lease} />
               ))}
             </motion.div>
           </AnimatePresence>
