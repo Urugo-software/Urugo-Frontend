@@ -11,6 +11,7 @@ interface Props {
   agreement: Agreement;
   activeLanguage: AgreementLanguage;
   onLanguageChange: (lang: AgreementLanguage) => void;
+  onOpenArticlePicker?: () => void;
   onOpenLandlordSign?: () => void;
   onSendDraft?: () => void;
   onCancelAgreement?: () => void;
@@ -22,6 +23,7 @@ export function AgreementPreviewHeader({
   agreement,
   activeLanguage,
   onLanguageChange,
+  onOpenArticlePicker,
   onOpenLandlordSign,
   onSendDraft,
   onCancelAgreement,
@@ -87,6 +89,7 @@ export function AgreementPreviewHeader({
         <PreviewActionButtons
           agreementId={agreement.id}
           status={agreement.status}
+          onOpenArticlePicker={onOpenArticlePicker}
           onOpenLandlordSign={onOpenLandlordSign}
           onSendDraft={onSendDraft}
           onCancelAgreement={onCancelAgreement}

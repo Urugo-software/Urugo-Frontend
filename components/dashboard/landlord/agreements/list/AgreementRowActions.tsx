@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
 import type { Agreement } from "@/types/agreement.types";
+import { createAgreementVersionDraft } from "@/utils/agreement-utils";
 import { createSafeId } from "@/utils/format";
 import { isAgreementEditable } from "./agreement-list.config";
 
@@ -69,22 +70,8 @@ export function AgreementRowActions({ agreement }: AgreementRowActionsProps) {
   }
 
   function handleRenewAgreement() {
-    const now = new Date().toISOString();
     const newId = createSafeId("agr");
-    upsertAgreement({
-      ...agreement,
-      id: newId,
-      referenceNumber: `${agreement.referenceNumber.replace(/-R\d+$/, "")}-R${agreement.version + 1}`,
-      status: "Draft",
-      version: agreement.version + 1,
-      createdAt: now,
-      updatedAt: now,
-      renterSignature: undefined,
-      landlordSignature: undefined,
-      changeRequests: [],
-      supersedes: agreement.id,
-      tenancyStartDate: agreement.tenancyEndDate || now.slice(0, 10),
-    });
+    upsertAgreement(createAgreementVersionDraft(agreement, newId));
     toast.success(t("toasts.renewalCreated"));
     router.push(`/landlord/agreements/${newId}/edit`);
   }

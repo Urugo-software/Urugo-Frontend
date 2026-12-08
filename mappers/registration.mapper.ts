@@ -1,5 +1,24 @@
 export type RegistrationStartEmailStatus = "QUEUED" | "RESENT" | "COOLDOWN";
 
+export type LandlordRenterInvitationOutcome = "CREATED" | "IDEMPOTENT_REPLAY";
+export type LandlordRenterInvitationEmailStatus = "QUEUED" | "ALREADY_QUEUED";
+
+export interface LandlordRenterInvitationResult {
+  requestId: string;
+  outcome: LandlordRenterInvitationOutcome;
+  replayed: boolean;
+  emailStatus: LandlordRenterInvitationEmailStatus;
+}
+
+export interface LandlordManualRenterResult {
+  requestId: string;
+  renterId: string;
+  outcome: LandlordRenterInvitationOutcome;
+  replayed: boolean;
+  associationStatus: "ACTIVE";
+  accountStatus: "PENDING_ACTIVATION";
+}
+
 export interface RegistrationStartResult {
   requestId: string;
   emailStatus: RegistrationStartEmailStatus;
@@ -39,4 +58,108 @@ export function mapRegistrationStartResponse(
     result.retryAfterSeconds = Math.ceil(payload.retryAfterSeconds);
   }
   return result;
+}
+
+/** Maps POST /api/landlord/renters envelopes into a strict typed invitation result. */
+export function mapLandlordRenterInvitationResponse(
+  response: unknown,
+): LandlordRenterInvitationResult | null {
+  if (!isRecord(response) || !isRecord(response.data)) return null;
+  const envelope = response.data;
+  if (envelope.success !== true || !isRecord(envelope.data)) return null;
+
+  const payload = envelope.data;
+  if (typeof payload.requestId !== "string" || !payload.requestId.trim()) {
+    return null;
+  }
+
+  const isReplay =
+    payload.replayed === true ||
+    payload.outcome === "IDEMPOTENT_REPLAY" ||
+    payload.emailStatus === "ALREADY_QUEUED";
+
+  if (isReplay) {
+    if (
+      payload.emailStatus !== undefined &&
+      payload.emailStatus !== "ALREADY_QUEUED"
+    ) {
+      return null;
+    }
+    return {
+      requestId: payload.requestId,
+      outcome: "IDEMPOTENT_REPLAY",
+      replayed: true,
+      emailStatus: "ALREADY_QUEUED",
+    };
+  }
+
+  if (payload.emailStatus !== "QUEUED") {
+    return null;
+  }
+  if (payload.outcome !== undefined && payload.outcome !== "CREATED") {
+    return null;
+  }
+
+  return {
+    requestId: payload.requestId,
+    outcome: "CREATED",
+    replayed: false,
+    emailStatus: "QUEUED",
+  };
+}
+
+/** Maps POST /api/landlord/renters/manual envelopes into a strict typed manual registration result. */
+export function mapLandlordManualRenterResponse(
+  response: unknown,
+): LandlordManualRenterResult | null {
+  if (!isRecord(response) || !isRecord(response.data)) return null;
+  const envelope = response.data;
+  if (envelope.success !== true || !isRecord(envelope.data)) return null;
+
+  const payload = envelope.data;
+  if (
+    typeof payload.requestId !== "string" ||
+    !payload.requestId.trim() ||
+    typeof payload.renterId !== "string" ||
+    !payload.renterId.trim()
+  ) {
+    return null;
+  }
+
+  if (payload.associationStatus !== undefined && payload.associationStatus !== "ACTIVE") {
+    return null;
+  }
+  if (payload.accountStatus !== undefined && payload.accountStatus !== "PENDING_ACTIVATION") {
+    return null;
+  }
+
+  const isReplay =
+    payload.replayed === true || payload.outcome === "IDEMPOTENT_REPLAY";
+
+  if (isReplay) {
+    if (payload.outcome !== undefined && payload.outcome !== "IDEMPOTENT_REPLAY") {
+      return null;
+    }
+    return {
+      requestId: payload.requestId,
+      renterId: payload.renterId,
+      outcome: "IDEMPOTENT_REPLAY",
+      replayed: true,
+      associationStatus: "ACTIVE",
+      accountStatus: "PENDING_ACTIVATION",
+    };
+  }
+
+  if (payload.outcome !== undefined && payload.outcome !== "CREATED") {
+    return null;
+  }
+
+  return {
+    requestId: payload.requestId,
+    renterId: payload.renterId,
+    outcome: "CREATED",
+    replayed: false,
+    associationStatus: "ACTIVE",
+    accountStatus: "PENDING_ACTIVATION",
+  };
 }

@@ -1,68 +1,52 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Agreement, AgreementStatus } from "@/types/agreement.types";
-import { useAgreementPreview } from "@/hooks/useAgreementPreview";
-import { Button } from "@/components/ui/button";
 import { ModalDialog } from "@/components/shared/ModalDialog";
+import { Button } from "@/components/ui/button";
+import { useAgreementPreview } from "@/hooks/useAgreementPreview";
+import type { Agreement } from "@/types/agreement.types";
+import { AgreementChangeReviewModal } from "../editor/AgreementChangeReviewModal";
+import { EditorValidationAlert } from "../editor/EditorValidationAlert";
+import { PlaceholderWarningModal } from "../editor/PlaceholderWarningModal";
+import { AgreementDetailsSidebar } from "./AgreementDetailsSidebar";
+import { AgreementDocumentView } from "./AgreementDocumentView";
 import { AgreementPreviewHeader } from "./AgreementPreviewHeader";
 import { RenterChangeRequestBanner } from "./RenterChangeRequestBanner";
-import { AgreementDocumentView } from "./AgreementDocumentView";
-import { AgreementDetailsSidebar } from "./AgreementDetailsSidebar";
-import { LandlordSignModal } from "./LandlordSignModal";
-import { RenterReviewSimulatorModal } from "./RenterReviewSimulatorModal";
 
 interface Props {
   initialAgreement: Agreement;
+  leaseId?: string;
+  leaseStatus?: string;
 }
 
-const SIMULATABLE_STATUSES: AgreementStatus[] = [
-  "Sent",
-  "Viewed",
-  "Awaiting Renter Signature",
-  "Changes Requested",
-];
-
-const IS_DEV = process.env.NODE_ENV === "development";
-
-export function AgreementPreviewContainer({ initialAgreement }: Props) {
+export function AgreementPreviewContainer({
+  initialAgreement,
+  leaseId,
+  leaseStatus,
+}: Props) {
   const t = useTranslations("landlord.agreements.preview.cancelModal");
   const tStatuses = useTranslations("landlord.agreements.statuses");
-  const {
-    agreement,
-    activeLanguage,
-    isSimulatorOpen,
-    isLandlordSignOpen,
-    isCancelConfirmOpen,
-    setActiveLanguage,
-    setIsSimulatorOpen,
-    setIsLandlordSignOpen,
-    setIsCancelConfirmOpen,
-    handleSubmitChangeRequest,
-    handleLandlordSign,
-    handleSendDraft,
-    handleCancelAgreement,
-    handleCreateRenewalDraft,
-    handleSignFromSimulator,
-  } = useAgreementPreview(initialAgreement);
-
-  const canSimulateRenter =
-    IS_DEV && SIMULATABLE_STATUSES.includes(agreement.status);
+  const preview = useAgreementPreview(initialAgreement, { leaseId, leaseStatus });
+  const { agreement, inlineEditor } = preview;
 
   return (
     <div className="space-y-6">
       <AgreementPreviewHeader
         agreement={agreement}
-        activeLanguage={activeLanguage}
-        onLanguageChange={setActiveLanguage}
-        onOpenLandlordSign={() => setIsLandlordSignOpen(true)}
-        onSendDraft={handleSendDraft}
-        onCancelAgreement={() => setIsCancelConfirmOpen(true)}
-        onCreateRenewalDraft={handleCreateRenewalDraft}
-        onOpenRenterSimulator={
-          canSimulateRenter ? () => setIsSimulatorOpen(true) : undefined
+        activeLanguage={preview.activeLanguage}
+        onLanguageChange={preview.setActiveLanguage}
+        onOpenArticlePicker={() => preview.setIsArticlePickerOpen(true)}
+        onSendDraft={preview.handleSendDraft}
+        onCancelAgreement={
+          preview.canCancelPendingLease
+            ? () => preview.setIsCancelConfirmOpen(true)
+            : undefined
         }
       />
+
+      {preview.showValidationBanner && !preview.validation.isValid && (
+        <EditorValidationAlert errors={preview.validation.errors} warnings={[]} />
+      )}
 
       {agreement.status === "Changes Requested" &&
         agreement.changeRequests &&
@@ -70,6 +54,7 @@ export function AgreementPreviewContainer({ initialAgreement }: Props) {
           <RenterChangeRequestBanner
             agreementId={agreement.id}
             changeRequests={agreement.changeRequests}
+            onEditArticleNumber={preview.handleSelectArticleByNumber}
           />
         )}
 
@@ -77,62 +62,54 @@ export function AgreementPreviewContainer({ initialAgreement }: Props) {
         <div className="w-full min-w-0 lg:flex-1 print:block print:w-full">
           <AgreementDocumentView
             agreement={agreement}
-            displayLanguage={activeLanguage}
-            onLanguageChange={setActiveLanguage}
+            displayLanguage={preview.activeLanguage}
+            onLanguageChange={preview.setActiveLanguage}
+            inlineEditor={inlineEditor}
           />
         </div>
-
         <div className="w-full shrink-0 lg:w-80 xl:w-96 print:hidden">
           <div className="lg:sticky lg:top-4">
             <AgreementDetailsSidebar
               agreement={agreement}
-              onOpenLandlordSign={() => setIsLandlordSignOpen(true)}
-              onSendDraft={handleSendDraft}
-              onCreateRenewalDraft={handleCreateRenewalDraft}
+              visibleArticles={preview.visibleArticles}
+              isArticlePickerOpen={preview.isArticlePickerOpen}
+              onArticlePickerOpenChange={preview.setIsArticlePickerOpen}
+              onSelectArticleToEdit={preview.handleSelectArticleToEdit}
+              onSendDraft={preview.handleSendDraft}
             />
           </div>
         </div>
       </div>
 
-      <LandlordSignModal
-        agreement={agreement}
-        isOpen={isLandlordSignOpen}
-        onClose={() => setIsLandlordSignOpen(false)}
-        onSign={handleLandlordSign}
+      <PlaceholderWarningModal
+        warning={preview.placeholderWarning}
+        onApprove={preview.handleApprovePlaceholderWarning}
+        onDecline={preview.handleDeclinePlaceholderWarning}
       />
-
-      {canSimulateRenter && (
-        <RenterReviewSimulatorModal
-          agreement={agreement}
-          isOpen={isSimulatorOpen}
-          onClose={() => setIsSimulatorOpen(false)}
-          onSubmitChangeRequest={handleSubmitChangeRequest}
-          onSignAgreement={handleSignFromSimulator}
-        />
-      )}
-
+      <AgreementChangeReviewModal
+        isOpen={preview.pendingReview !== null}
+        referenceNumber={agreement.referenceNumber}
+        action={preview.pendingReview?.action ?? "save"}
+        changes={preview.reviewChanges}
+        languageChanged={preview.activeLanguage !== agreement.language}
+        previousLanguage={agreement.language}
+        currentLanguage={preview.activeLanguage}
+        onClose={preview.handleCancelReview}
+        onConfirm={() => void preview.handleConfirmReview()}
+      />
       <ModalDialog
-        open={isCancelConfirmOpen}
-        onClose={() => setIsCancelConfirmOpen(false)}
+        open={preview.isCancelConfirmOpen}
+        onClose={() => preview.setIsCancelConfirmOpen(false)}
         variant="alert"
         maxWidthClassName="max-w-md"
         title={t("title")}
         description={t("description", { ref: agreement.referenceNumber })}
         footer={
           <>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setIsCancelConfirmOpen(false)}
-              className="h-9 cursor-pointer rounded-none border-line px-4 text-xs"
-            >
+            <Button type="button" variant="outline" disabled={preview.isCancelling} onClick={() => preview.setIsCancelConfirmOpen(false)} className="h-9 cursor-pointer rounded-none border-line px-4 text-xs">
               {t("keep")}
             </Button>
-            <Button
-              type="button"
-              onClick={handleCancelAgreement}
-              className="h-9 cursor-pointer rounded-none bg-red-600 px-4 text-xs font-semibold text-white hover:bg-red-700"
-            >
+            <Button type="button" disabled={preview.isCancelling} onClick={() => void preview.handleCancelAgreement()} className="h-9 cursor-pointer rounded-none bg-red-600 px-4 text-xs font-semibold text-white hover:bg-red-700">
               {t("confirm")}
             </Button>
           </>

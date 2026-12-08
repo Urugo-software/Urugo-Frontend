@@ -377,6 +377,77 @@
       "notifMessage": "Ubwishyu bwa {amount} bwanditswe hakoreshejwe {method} (Nimero: {reference}).",
       "notifAction": "Reba amateka",
       "toastSuccess": "Ubwishyu bwabitswe (igerageza). Ikirego cyashyizwe ku Byakemutse."
+    },
+    "live": {
+      "title": "Amateka y'Imyenda y'Ubukode",
+      "subtitle": "Reba raporo z'ubukode butishyuwe zatanzwe ku masezerano yawe, imiterere y'inzitizi, n'igihe cy'iminsi 7 cyo kujurira inshuro imwe.",
+      "loading": "Turimo gutegura amateka yawe y'ubukode...",
+      "loadError": "Ntibishobotse gukura raporo z'amateka yawe y'ubukode.",
+      "retry": "Ongera ugerageze",
+      "emptyTitle": "Nta raporo z'imyenda y'ubukode zihari",
+      "emptyDescription": "Nta raporo z'ubukode butishyuwe ufite muri iki cyiciro ubu.",
+      "pageLabel": "Urupapuro {page} kuri {total}",
+      "prevPage": "Urubanza",
+      "nextPage": "Urukurikira",
+      "stats": {
+        "activeRestrictions": "Inzitizi Zikora",
+        "activeRestrictionsHint": "Raporo zituma utemerewe gufata amasezerano mashya kuri Urugo ubu.",
+        "suspended": "Mu Minsi 7 yo Kujurira",
+        "suspendedHint": "Zihishwe by'agateganyo mu gihe mukemura ikibazo mu bwumvikane.",
+        "resolved": "Zakemutse cyangwa Zakuweho",
+        "resolvedHint": "Raporo zafunzwe zitagiteza inzitizi kuri konti yawe."
+      },
+      "tabs": {
+        "ariaLabel": "Shungura raporo z'amateka y'ubukode",
+        "all": "Raporo Zose",
+        "active": "Inzitizi Zikora",
+        "disputed": "Zajuriwe (Iminsi 7)",
+        "resolved": "Zakemutse / Zakuweho"
+      },
+      "restriction": {
+        "active": "Hari inzitizi ku masezerano mashya",
+        "suspended": "Yihishwe by'agateganyo (iminsi 7)",
+        "cleared": "Inzitizi yavuyeho"
+      },
+      "states": {
+        "ACTIVE": "Raporo Ikora",
+        "DISPUTED_SUSPENDED": "Yajuriwe (Yahagaritswe Iminsi 7)",
+        "ACTIVE_DISPUTE_EXPIRED": "Iminsi 7 Yarangiye (Bitarakemuka)",
+        "SETTLED": "Yishyuwe / Yakemutse",
+        "WITHDRAWN": "Yakuweho",
+        "CLOSED": "Yafunzwe"
+      },
+      "stateHints": {
+        "ACTIVE": "Iyi raporo irakora kandi ibujije amasezerano mashya kuri Urugo kugeza ikemutse cyangwa ihagaritswe by'agateganyo binyuze mu bujurire bwawe bwa rimwe.",
+        "DISPUTED_SUSPENDED": "Ubujurire bwawe bwa rimwe buhisha iyi raporo kandi bugahagarika inzitizi mu minsi 7 kugira ngo wowe na nyir'inzu mukemure ikibazo mu bwumvikane.",
+        "ACTIVE_DISPUTE_EXPIRED": "Iminsi 7 yo kujurira yarangiye nyir'inzu ataremeza ko byakemutse cyangwa ngo ayikureho, bityo raporo yasubiye kugaragara. Ibi ntibivuze icyemezo cy'amategeko.",
+        "SETTLED": "Nyir'inzu yemeje ko uyu mwenda wakemutse. Nta nzitizi igihari.",
+        "WITHDRAWN": "Nyir'inzu yakuyeho iyi raporo. Nta nzitizi igihari.",
+        "CLOSED": "Iyi raporo yafunzwe kandi ntigiteza inzitizi kuri konti yawe."
+      },
+      "card": {
+        "periodRange": "Igihe kitishyuwe: {start} kugeza {end}",
+        "landlordLabel": "Nyir'inzu:",
+        "reportedOn": "Yatanzwe ku wa {date}",
+        "disputeWindow": "Yajuriwe ku wa {start} · Iminsi 7 irangira ku wa {end}",
+        "evidenceLink": "Ikimenyetso #{index}",
+        "disputeBtn": "Jurira Raporo (Iminsi 7)"
+      },
+      "disputeModal": {
+        "title": "Jurira Raporo y'Ubukode Butishyuwe",
+        "infoNotice": "Ushobora kujurira raporo inshuro imwe gusa. Kujurira bihisha raporo kandi bigahagarika inzitizi mu minsi 7 kugira ngo wowe na nyir'inzu mukemure ikibazo mu bwumvikane. Urugo ntiruca imanza.",
+        "reasonLabel": "Impamvu yo Kujurira",
+        "reasonPlaceholder": "Sobanura neza impamvu utemeranya n'amafaranga cyangwa igihe cyatanzwe...",
+        "evidenceLabel": "Imirongo y'Ibimenyetso (Si ngombwa, HTTPS imwe ku murongo)",
+        "reasonError": "Nyamuneka tanga impamvu isobanutse (nibura inyuguti 5).",
+        "evidenceError": "Buri murongo w'ibimenyetso ugomba kuba HTTPS yemewe.",
+        "submitButton": "Ohereza Ubujurire bwa Rimwe",
+        "submitting": "Turimo kohereza...",
+        "toastSuccess": "Ubujurire bwakiriwe. Igihe cy'iminsi 7 cyo guhagarika inzitizi kiratangiye.",
+        "submitError": "Ntibishobotse kohereza ubujurire bwawe.",
+        "uploadFiles": "Ohereza Ifoto / PDF",
+        "uploadingFiles": "Turimo kohereza..."
+      }
     }
   },
   "messages": {
@@ -417,7 +488,26 @@
     "downloadSuccess": "Wakuwemo {title} (kopi y'igerageza).",
     "emptyTitle": "Nta nyandiko zibonetse",
     "emptyDescription": "Nta masezerano y'ubukode, inyemezabwishyu, cyangwa inyandiko bihuye byabonetse.",
-    "clearFilters": "Siba ishungura"
+    "clearFilters": "Siba ishungura",
+    "agreements": {
+      "heading": "Amasezerano y'Ubukode yo Gusuzuma",
+      "subtitle": "Suzuma inyandiko y'ibanze y'amasezerano nyir'inzu yohereje wemeze cyangwa usabe ibihindurwa.",
+      "viewClauses": "Reba ingingo {count}",
+      "hideClauses": "Hisha ingingo",
+      "notePlaceholder": "Icyifuzo cyangwa ingingo wifuza ko zahindurwa...",
+      "noteRequired": "Nyamuneka sobanura impinduka usaba (nibura inyuguti 5).",
+      "requestChangesBtn": "Saba Impinduka",
+      "approveBtn": "Emeza Inyandiko",
+      "toastApproved": "Inyandiko y'amasezerano yemejwe.",
+      "toastChangesRequested": "Icyifuzo cy'impinduka cyoherejwe nyir'inzu.",
+      "reviewFailed": "Ntibishobotse kohereza igisubizo cyawe.",
+      "states": {
+        "DRAFT": "Inyandiko y'ibanze",
+        "SENT_FOR_REVIEW": "Itegereje Gusuzumwa",
+        "CHANGES_REQUESTED": "Hasabwe Impinduka",
+        "APPROVED": "Yemejwe"
+      }
+    }
   },
   "discovery": {
     "explore": {
