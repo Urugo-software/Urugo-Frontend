@@ -1,19 +1,22 @@
 import { useLocale, useTranslations } from "next-intl";
+import type { LandlordInquiryBackendStatus } from "@/api/landlord-inquiries.api";
 import { Pagination } from "@/components/shared/Pagination";
 import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
-import { localizeRelativeTime } from "@/i18n/display-format";
 import type { AppLocale } from "@/i18n/config";
-import type { LandlordInquiry, InquiryStatus } from "@/types/landlord";
+import {
+  formatInquiryTimestampKigali,
+  type LandlordInquiryItem,
+} from "@/services/landlord-inquiries.service";
 
-const SEED_INQUIRY_IDS = new Set(["inq-101", "inq-102", "inq-103"]);
-const TONE: Record<InquiryStatus, StatusTone> = {
-  New: "info",
-  Replied: "success",
-  Archived: "neutral",
+const TONE: Record<LandlordInquiryBackendStatus, StatusTone> = {
+  NEW: "info",
+  READ: "neutral",
+  REPLIED: "success",
+  ARCHIVED: "neutral",
 };
 
 interface InquiryListProps {
-  inquiries: LandlordInquiry[];
+  inquiries: LandlordInquiryItem[];
   selectedId: string | null;
   currentPage: number;
   totalPages: number;
@@ -34,7 +37,6 @@ export function InquiryList({
   onPageChange,
 }: InquiryListProps) {
   const t = useTranslations("landlord.inquiries");
-  const tSeed = useTranslations("landlord.seed.inquiries");
   const locale = useLocale() as AppLocale;
 
   return (
@@ -46,6 +48,7 @@ export function InquiryList({
             key={inquiry.id}
             type="button"
             onClick={() => onSelect(inquiry.id)}
+            aria-current={selected ? "true" : undefined}
             className={`w-full cursor-pointer border p-4 text-left transition-colors ${
               selected
                 ? "border-brand-blue/40 bg-brand-tint/30"
@@ -53,21 +56,27 @@ export function InquiryList({
             }`}
           >
             <div className="flex items-start justify-between gap-2">
-              <span className="truncate text-[15px] capitalize tracking-wide font-bold text-ink">
-                {inquiry.senderName}
+              <span className="truncate text-[15px] font-bold tracking-wide text-ink">
+                {inquiry.visitorName}
               </span>
-              <StatusBadge label={inquiry.status} tone={TONE[inquiry.status]} />
+              <StatusBadge
+                label={inquiry.status}
+                tone={TONE[inquiry.status]}
+              />
             </div>
-            <p className="my-2 truncate text-xs font-medium text-body ">
-              {inquiry.propertyName}
+            <p className="mt-1.5 truncate text-xs font-medium text-brand-blue">
+              {inquiry.propertyTitle}
             </p>
-            <p className="mt-1.5 line-clamp-2 text-xs  tracking-wide text-body">
-              {SEED_INQUIRY_IDS.has(inquiry.id)
-                ? tSeed(`${inquiry.id}.message`)
-                : inquiry.message}
+            {inquiry.propertyLocation && (
+              <p className="truncate text-[11px] text-faint">
+                {inquiry.propertyLocation}
+              </p>
+            )}
+            <p className="mt-2 line-clamp-2 text-xs tracking-wide text-body">
+              {inquiry.message}
             </p>
             <p className="mt-2 text-[11px] text-faint">
-              {localizeRelativeTime(inquiry.createdAt, locale)}
+              {formatInquiryTimestampKigali(inquiry.createdAt, locale)}
             </p>
           </button>
         );
