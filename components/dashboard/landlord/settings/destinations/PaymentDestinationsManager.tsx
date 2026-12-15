@@ -15,19 +15,19 @@ export function PaymentDestinationsManager({ onSave }: { onSave?: () => void }) 
 
   return (
     <div className="max-w-3xl space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h3 className="text-lg font-bold text-ink">{t("title")}</h3>
-          <p className="mt-1 text-xs text-body">{t("subtitle")}</p>
+          <h2 className="text-xl font-bold tracking-tight text-ink sm:text-[22px]">{t("title")}</h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-body">{t("subtitle")}</p>
         </div>
-        <Button type="button" onClick={() => mgr.setAddOpen(true)} className="cursor-pointer rounded-none">
-          <Plus className="mr-1.5 h-4 w-4" />
+        <Button type="button" onClick={() => mgr.setAddOpen(true)} className="h-10 w-full shrink-0 cursor-pointer rounded-none px-4 text-[13px] font-semibold sm:w-auto">
+          <Plus className="mr-1.5 size-4" />
           {t("addBtn")}
         </Button>
       </div>
 
-      <div className="flex items-start gap-2.5 border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-900">
-        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+      <div className="flex items-start gap-3 border border-amber-200 bg-amber-50/70 p-3.5 text-[13px] leading-relaxed text-amber-900 sm:p-4">
+        <ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber-700" />
         <p>{t("smsControlNotice")}</p>
       </div>
 
@@ -37,20 +37,22 @@ export function PaymentDestinationsManager({ onSave }: { onSave?: () => void }) 
           <div className="h-24 animate-pulse border border-line bg-muted/40" />
         </div>
       ) : mgr.isError ? (
-        <div className="flex items-center justify-between border border-rose-200 bg-rose-50/60 p-4 text-xs text-rose-800">
+        <div className="flex flex-col items-start justify-between gap-3 border border-rose-200 bg-rose-50/60 p-4 text-[13px] text-rose-800 sm:flex-row sm:items-center">
           <span>{t("errors.loadFailed")}</span>
-          <Button type="button" variant="outline" size="sm" onClick={() => void mgr.refetch()} className="cursor-pointer rounded-none">
-            <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+          <Button type="button" variant="outline" size="sm" onClick={() => void mgr.refetch()} className="h-9 w-full cursor-pointer rounded-none sm:w-auto">
+            <RefreshCw className="mr-1.5 size-3.5" />
             {t("retryBtn")}
           </Button>
         </div>
       ) : mgr.destinations.length === 0 ? (
-        <div className="flex flex-col items-center justify-center border border-dashed border-line bg-surface/40 px-6 py-10 text-center">
-          <Wallet className="h-8 w-8 text-muted-foreground" />
-          <p className="mt-3 text-sm font-semibold text-ink">{t("emptyTitle")}</p>
-          <p className="mt-1 max-w-md text-xs text-body">{t("emptySubtitle")}</p>
-          <Button type="button" onClick={() => mgr.setAddOpen(true)} className="mt-4 cursor-pointer rounded-none">
-            <Plus className="mr-1.5 h-4 w-4" />
+        <div className="flex flex-col items-center justify-center border border-dashed border-line bg-surface/40 px-6 py-12 text-center">
+          <div className="flex size-12 items-center justify-center border border-line bg-white text-body">
+            <Wallet className="size-5" />
+          </div>
+          <p className="mt-4 text-base font-bold tracking-tight text-ink">{t("emptyTitle")}</p>
+          <p className="mt-1.5 max-w-md text-sm leading-relaxed text-body">{t("emptySubtitle")}</p>
+          <Button type="button" onClick={() => mgr.setAddOpen(true)} className="mt-5 h-10 w-full cursor-pointer rounded-none px-5 text-[13px] font-semibold sm:w-auto">
+            <Plus className="mr-1.5 size-4" />
             {t("addFirstBtn")}
           </Button>
         </div>

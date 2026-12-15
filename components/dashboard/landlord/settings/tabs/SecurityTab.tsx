@@ -42,14 +42,14 @@ export function SecurityTab({ onSave }: { onSave: () => void }) {
 
   return (
     <form noValidate onSubmit={handleSubmit(onSubmit)} className="max-w-xl space-y-6">
-      <div>
-        <h3 className="text-lg font-bold text-ink">{t("title")}</h3>
-        <p className="mt-1 text-xs text-body">{t("subtitle")}</p>
+      <div className="border-b border-line pb-5">
+        <h2 className="text-xl font-bold tracking-tight text-ink sm:text-[22px]">{t("title")}</h2>
+        <p className="mt-1.5 text-sm leading-relaxed text-body">{t("subtitle")}</p>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-5">
         <Field>
-          <FieldLabel htmlFor="current-password">
+          <FieldLabel htmlFor="current-password" className="text-[13px] font-semibold text-ink">
             {t("currentPasswordLabel")} <span className="text-rose-600">*</span>
           </FieldLabel>
           <Input
@@ -57,14 +57,14 @@ export function SecurityTab({ onSave }: { onSave: () => void }) {
             type="password"
             autoComplete="current-password"
             aria-invalid={!!errors.currentPassword}
-            className="h-10 rounded-none"
+            className="h-11 rounded-none bg-white px-3 text-sm"
             {...register("currentPassword", { validate: (v) => v.length > 0 || t("currentPasswordRequired") })}
           />
           <FieldError>{errors.currentPassword?.message}</FieldError>
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="new-password">
+          <FieldLabel htmlFor="new-password" className="text-[13px] font-semibold text-ink">
             {t("newPasswordLabel")} <span className="text-rose-600">*</span>
           </FieldLabel>
           <Input
@@ -72,7 +72,7 @@ export function SecurityTab({ onSave }: { onSave: () => void }) {
             type="password"
             autoComplete="new-password"
             aria-invalid={!!errors.newPassword}
-            className="h-10 rounded-none"
+            className="h-11 rounded-none bg-white px-3 text-sm"
             {...register("newPassword", {
               validate: (v) =>
                 v.length < 8
@@ -80,12 +80,12 @@ export function SecurityTab({ onSave }: { onSave: () => void }) {
                   : LANDLORD_PASSWORD_POLICY_REGEX.test(v) || t("newPasswordRequirements"),
             })}
           />
-          <p className="text-[11px] text-faint">{t("newPasswordRequirements")}</p>
+          <p className="text-xs leading-relaxed text-faint">{t("newPasswordRequirements")}</p>
           <FieldError>{errors.newPassword?.message}</FieldError>
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="confirm-password">
+          <FieldLabel htmlFor="confirm-password" className="text-[13px] font-semibold text-ink">
             {t("confirmPasswordLabel")} <span className="text-rose-600">*</span>
           </FieldLabel>
           <Input
@@ -93,15 +93,15 @@ export function SecurityTab({ onSave }: { onSave: () => void }) {
             type="password"
             autoComplete="new-password"
             aria-invalid={!!errors.confirmPassword}
-            className="h-10 rounded-none"
+            className="h-11 rounded-none bg-white px-3 text-sm"
             {...register("confirmPassword", { validate: (v) => v === getValues("newPassword") || t("confirmPasswordMismatch") })}
           />
           <FieldError>{errors.confirmPassword?.message}</FieldError>
         </Field>
       </div>
 
-      <div className="flex justify-end border-t border-line pt-4">
-        <Button type="submit" disabled={busy} className="cursor-pointer rounded-none">
+      <div className="flex justify-end border-t border-line pt-5">
+        <Button type="submit" disabled={busy} className="h-10 w-full cursor-pointer rounded-none px-6 text-[13px] font-semibold sm:w-auto">
           {busy ? t("updatingBtn") : t("updateBtn")}
         </Button>
       </div>

@@ -56,14 +56,14 @@ export function VerifyDestinationModal({
       closeLabel={t("actions.close")}
       onClose={onClose}
     >
-      <div className="mt-3 flex items-start gap-2 border border-amber-200 bg-amber-50/70 p-2.5 text-[11px] text-amber-900">
-        <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
+      <div className="mt-4 flex items-start gap-2.5 border border-amber-200 bg-amber-50/70 p-3 text-xs leading-relaxed text-amber-900">
+        <ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber-700" />
         <span>{t("verifyModal.controlOnlyNote")}</span>
       </div>
 
       <form noValidate onSubmit={handleSubmit} className="mt-4 space-y-4">
         <Field>
-          <FieldLabel htmlFor="otp-code">{t("verifyModal.codeLabel")}</FieldLabel>
+          <FieldLabel htmlFor="otp-code" className="text-[13px] font-semibold text-ink">{t("verifyModal.codeLabel")}</FieldLabel>
           <Input
             id="otp-code"
             inputMode="numeric"
@@ -72,27 +72,27 @@ export function VerifyDestinationModal({
             placeholder="123456"
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-            className="h-11 rounded-none font-mono text-center text-lg tracking-[0.35em]"
+            className="h-12 rounded-none bg-white text-center font-mono text-lg tracking-[0.35em]"
           />
           <FieldError>{localError ?? undefined}</FieldError>
         </Field>
 
         {challengeExpired && (
-          <p className="border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900">{t("errors.otpExpired")}</p>
+          <p className="border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">{t("errors.otpExpired")}</p>
         )}
-        {error && <p className="border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800">{error}</p>}
+        {error && <p className="border border-rose-200 bg-rose-50 p-3 text-xs leading-relaxed text-rose-800">{error}</p>}
         {remainingAttempts !== null && (
           <p className="text-xs text-body">{t("verifyModal.attemptsRemaining", { count: remainingAttempts })}</p>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+        <div className="flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
           <Button
             type="button"
             variant="ghost"
             size="sm"
             disabled={isResending || resendCooldownSeconds > 0}
             onClick={() => void onResend()}
-            className="cursor-pointer rounded-none px-2 text-xs"
+            className="h-9 w-full cursor-pointer rounded-none px-2 text-xs font-semibold sm:w-auto"
           >
             {resendCooldownSeconds > 0
               ? t("verifyModal.resendIn", { seconds: resendCooldownSeconds })
@@ -100,11 +100,11 @@ export function VerifyDestinationModal({
                 ? t("verifyModal.resending")
                 : t("verifyModal.resendBtn")}
           </Button>
-          <div className="flex gap-2">
-            <Button type="button" variant="outline" onClick={onClose} className="cursor-pointer rounded-none">
+          <div className="flex flex-col-reverse gap-2 sm:flex-row">
+            <Button type="button" variant="outline" onClick={onClose} className="h-10 w-full cursor-pointer rounded-none sm:w-auto">
               {t("actions.cancel")}
             </Button>
-            <Button type="submit" disabled={isVerifying || challengeExpired} className="cursor-pointer rounded-none">
+            <Button type="submit" disabled={isVerifying || challengeExpired} className="h-10 w-full cursor-pointer rounded-none sm:w-auto">
               {isVerifying ? t("verifyModal.verifying") : t("verifyModal.verifyBtn")}
             </Button>
           </div>

@@ -47,8 +47,8 @@ export function AddDestinationModal({ isSubmitting, onClose, onSubmit }: AddDest
 
   return (
     <DestinationModalShell title={t("addModal.title")} subtitle={t("addModal.subtitle")} closeLabel={t("actions.close")} onClose={onClose}>
-      <form noValidate onSubmit={handleSubmit(handleFormSubmit)} className="mt-4 space-y-4">
-        <div className="grid grid-cols-2 gap-2">
+      <form noValidate onSubmit={handleSubmit(handleFormSubmit)} className="mt-5 space-y-4">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {(["MTN_MOMO", "AIRTEL_MONEY"] as const).map((net) => (
             <button
               key={net}
@@ -60,10 +60,10 @@ export function AddDestinationModal({ isSubmitting, onClose, onSubmit }: AddDest
                   void trigger("phoneNumber");
                 }
               }}
-              className={`cursor-pointer border px-3 py-2.5 text-left text-xs font-semibold ${selectedNetwork === net ? "border-primary bg-primary/10 text-primary" : "border-line bg-white text-ink"}`}
+              className={`cursor-pointer border px-3.5 py-3 text-left text-[13px] font-semibold transition-colors ${selectedNetwork === net ? "border-brand-blue bg-brand-tint/40 text-brand-blue" : "border-line bg-white text-ink hover:border-ink/25"}`}
             >
               {net === "MTN_MOMO" ? t("networks.mtn") : t("networks.airtel")}
-              <span className="mt-0.5 block text-[10px] font-normal text-body">
+              <span className="mt-0.5 block text-xs font-normal text-body">
                 {net === "MTN_MOMO" ? "078 / 079" : "072 / 073"}
               </span>
             </button>
@@ -71,11 +71,11 @@ export function AddDestinationModal({ isSubmitting, onClose, onSubmit }: AddDest
         </div>
 
         <Field>
-          <FieldLabel htmlFor="dest-phone">{t("addModal.phoneLabel")} *</FieldLabel>
+          <FieldLabel htmlFor="dest-phone" className="text-[13px] font-semibold text-ink">{t("addModal.phoneLabel")} *</FieldLabel>
           <Input
             id="dest-phone"
             placeholder={selectedNetwork === "MTN_MOMO" ? "0788123456" : "0722123456"}
-            className="h-10 rounded-none"
+            className="h-11 rounded-none bg-white px-3 text-sm"
             {...register("phoneNumber", {
               validate: (v, formValues) => {
                 const res = validateDestinationPhoneInput(v, formValues.network);
@@ -87,11 +87,11 @@ export function AddDestinationModal({ isSubmitting, onClose, onSubmit }: AddDest
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="dest-holder">{t("addModal.holderLabel")} *</FieldLabel>
+          <FieldLabel htmlFor="dest-holder" className="text-[13px] font-semibold text-ink">{t("addModal.holderLabel")} *</FieldLabel>
           <Input
             id="dest-holder"
             placeholder={t("addModal.holderPlaceholder")}
-            className="h-10 rounded-none"
+            className="h-11 rounded-none bg-white px-3 text-sm"
             {...register("accountHolderName", {
               validate: (v) => v.trim().length >= 2 || t("validation.holderRequired"),
             })}
@@ -100,15 +100,15 @@ export function AddDestinationModal({ isSubmitting, onClose, onSubmit }: AddDest
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="dest-label">{t("addModal.labelField")}</FieldLabel>
-          <Input id="dest-label" placeholder={t("addModal.labelPlaceholder")} className="h-10 rounded-none" {...register("label")} />
+          <FieldLabel htmlFor="dest-label" className="text-[13px] font-semibold text-ink">{t("addModal.labelField")}</FieldLabel>
+          <Input id="dest-label" placeholder={t("addModal.labelPlaceholder")} className="h-11 rounded-none bg-white px-3 text-sm" {...register("label")} />
         </Field>
 
-        {serverError && <p className="border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800">{serverError}</p>}
+        {serverError && <p className="border border-rose-200 bg-rose-50 p-3 text-xs leading-relaxed text-rose-800">{serverError}</p>}
 
-        <div className="flex justify-end gap-2 border-t border-line pt-4">
-          <Button type="button" variant="outline" onClick={onClose} className="cursor-pointer rounded-none">{t("actions.cancel")}</Button>
-          <Button type="submit" disabled={isSubmitting} className="cursor-pointer rounded-none">
+        <div className="flex flex-col-reverse justify-end gap-2 border-t border-line pt-4 sm:flex-row">
+          <Button type="button" variant="outline" onClick={onClose} className="h-10 w-full cursor-pointer rounded-none sm:w-auto">{t("actions.cancel")}</Button>
+          <Button type="submit" disabled={isSubmitting} className="h-10 w-full cursor-pointer rounded-none sm:w-auto">
             {isSubmitting ? t("addModal.submitting") : t("addModal.submitBtn")}
           </Button>
         </div>
