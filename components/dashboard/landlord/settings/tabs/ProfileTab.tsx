@@ -58,44 +58,50 @@ export function ProfileTab({ onSave }: { onSave: () => void }) {
 
   return (
     <form noValidate onSubmit={handleSubmit(onSubmit)} className="max-w-2xl space-y-6">
-      <div>
-        <h3 className="text-lg font-bold text-ink">{t("title")}</h3>
-        <p className="mt-1 text-xs text-body">{t("subtitle")}</p>
+      <div className="border-b border-line pb-5">
+        <h2 className="text-xl font-bold tracking-tight text-ink sm:text-[22px]">{t("title")}</h2>
+        <p className="mt-1.5 text-sm leading-relaxed text-body">{t("subtitle")}</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field className="sm:col-span-2">
-          <FieldLabel htmlFor="settings-name">{t("fullNameLabel")} <span className="text-rose-600">*</span></FieldLabel>
-          <Input id="settings-name" className="h-10 rounded-none" aria-invalid={!!errors.name} {...register("name", { validate: (v) => v.trim().length >= 2 || t("fullNameRequired") })} />
+          <FieldLabel htmlFor="settings-name" className="text-[13px] font-semibold text-ink">
+            {t("fullNameLabel")} <span className="text-rose-600">*</span>
+          </FieldLabel>
+          <Input id="settings-name" className="h-11 rounded-none bg-white px-3 text-sm" aria-invalid={!!errors.name} {...register("name", { validate: (v) => v.trim().length >= 2 || t("fullNameRequired") })} />
           <FieldError>{errors.name?.message}</FieldError>
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="settings-email">{t("emailLabel")}</FieldLabel>
-          <Input id="settings-email" type="email" value={profile.email} readOnly disabled className="h-10 rounded-none bg-surface/60 text-body" />
-          <p className="text-[11px] text-faint">{t("emailImmutableNote")}</p>
+          <FieldLabel htmlFor="settings-email" className="text-[13px] font-semibold text-ink">
+            {t("emailLabel")}
+          </FieldLabel>
+          <Input id="settings-email" type="email" value={profile.email} readOnly disabled className="h-11 rounded-none bg-surface/60 px-3 text-sm text-body" />
+          <p className="text-xs leading-relaxed text-faint">{t("emailImmutableNote")}</p>
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="settings-phone">{t("phoneLabel")} <span className="text-rose-600">*</span></FieldLabel>
-          <Input id="settings-phone" type="tel" className="h-10 rounded-none" aria-invalid={!!errors.phoneNumber} {...register("phoneNumber", { validate: (v) => v.replace(/\D/g, "").length >= 9 || t("phoneInvalid") })} />
+          <FieldLabel htmlFor="settings-phone" className="text-[13px] font-semibold text-ink">
+            {t("phoneLabel")} <span className="text-rose-600">*</span>
+          </FieldLabel>
+          <Input id="settings-phone" type="tel" className="h-11 rounded-none bg-white px-3 text-sm" aria-invalid={!!errors.phoneNumber} {...register("phoneNumber", { validate: (v) => v.replace(/\D/g, "").length >= 9 || t("phoneInvalid") })} />
           <FieldError>{errors.phoneNumber?.message}</FieldError>
         </Field>
       </div>
 
-      <fieldset className="space-y-3 border-t border-line pt-5">
+      <fieldset className="space-y-3 border-t border-line pt-6">
         <legend className="text-xs font-semibold uppercase tracking-wider text-faint">{t("visibilityLegend")}</legend>
-        <label className="flex cursor-pointer items-start justify-between gap-4 border border-line bg-surface/40 p-3.5">
-          <div>
+        <label className="flex cursor-pointer items-start justify-between gap-4 border border-line bg-surface/50 p-4 transition-colors hover:border-ink/25 sm:p-5">
+          <div className="space-y-1">
             <span className="block text-sm font-semibold text-ink">{t("showPublicContactTitle")}</span>
-            <span className="block text-xs text-body">{t("showPublicContactDesc")}</span>
+            <span className="block text-[13px] leading-relaxed text-body">{t("showPublicContactDesc")}</span>
           </div>
           <input type="checkbox" className="mt-1 size-4 shrink-0 cursor-pointer accent-brand" {...register("showPublicContact")} />
         </label>
       </fieldset>
 
-      <div className="flex justify-end border-t border-line pt-4">
-        <Button type="submit" disabled={busy} className="cursor-pointer rounded-none">
+      <div className="flex justify-end border-t border-line pt-5">
+        <Button type="submit" disabled={busy} className="h-10 w-full cursor-pointer rounded-none px-6 text-[13px] font-semibold sm:w-auto">
           {busy ? t("savingBtn") : t("saveBtn")}
         </Button>
       </div>

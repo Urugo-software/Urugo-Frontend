@@ -61,16 +61,16 @@ export function EditDestinationModal({
       closeLabel={t("actions.close")}
       onClose={onClose}
     >
-      <p className="mt-3 border border-line bg-surface/60 p-2.5 text-[11px] text-body">
+      <p className="mt-4 border border-line bg-surface/60 p-3 text-xs leading-relaxed text-body">
         {t("editModal.immutableHint")}
       </p>
 
       <form noValidate onSubmit={handleSubmit(handleFormSubmit)} className="mt-4 space-y-4">
         <Field>
-          <FieldLabel htmlFor="edit-holder">{t("addModal.holderLabel")} *</FieldLabel>
+          <FieldLabel htmlFor="edit-holder" className="text-[13px] font-semibold text-ink">{t("addModal.holderLabel")} *</FieldLabel>
           <Input
             id="edit-holder"
-            className="h-10 rounded-none"
+            className="h-11 rounded-none bg-white px-3 text-sm"
             {...register("accountHolderName", {
               validate: (v) => v.trim().length >= 2 || t("validation.holderRequired"),
             })}
@@ -79,22 +79,22 @@ export function EditDestinationModal({
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="edit-label">{t("addModal.labelField")}</FieldLabel>
-          <Input id="edit-label" className="h-10 rounded-none" {...register("label")} />
+          <FieldLabel htmlFor="edit-label" className="text-[13px] font-semibold text-ink">{t("addModal.labelField")}</FieldLabel>
+          <Input id="edit-label" className="h-11 rounded-none bg-white px-3 text-sm" {...register("label")} />
         </Field>
 
         {destination.status === "ACTIVE" && (
-          <label className="flex cursor-pointer items-center gap-2 text-xs text-ink">
-            <input type="checkbox" className="h-4 w-4 accent-primary" {...register("isDefault")} />
+          <label className="flex cursor-pointer items-center gap-2.5 border border-line bg-surface/40 p-3 text-[13px] text-ink">
+            <input type="checkbox" className="size-4 accent-brand" {...register("isDefault")} />
             <span>{t("editModal.setDefaultLabel")}</span>
           </label>
         )}
 
-        {serverError && <p className="border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800">{serverError}</p>}
+        {serverError && <p className="border border-rose-200 bg-rose-50 p-3 text-xs leading-relaxed text-rose-800">{serverError}</p>}
 
-        <div className="flex justify-end gap-2 border-t border-line pt-4">
-          <Button type="button" variant="outline" onClick={onClose} className="cursor-pointer rounded-none">{t("actions.cancel")}</Button>
-          <Button type="submit" disabled={isSubmitting} className="cursor-pointer rounded-none">
+        <div className="flex flex-col-reverse justify-end gap-2 border-t border-line pt-4 sm:flex-row">
+          <Button type="button" variant="outline" onClick={onClose} className="h-10 w-full cursor-pointer rounded-none sm:w-auto">{t("actions.cancel")}</Button>
+          <Button type="submit" disabled={isSubmitting} className="h-10 w-full cursor-pointer rounded-none sm:w-auto">
             {isSubmitting ? t("editModal.saving") : t("editModal.saveBtn")}
           </Button>
         </div>
