@@ -5,12 +5,18 @@ import { uploadLandlordDebtEvidence, uploadRenterDebtEvidence } from "@/api/rent
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { extractApiErrorMessage } from "@/utils/rental-debt";
 
+const MAX_UPLOAD_FILES = 5;
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+
 interface EvidenceUploadFieldProps {
   id: string;
   role: "landlord" | "renter";
   label: string;
   uploadLabel: string;
   uploadingLabel: string;
+  uploadErrorLabel?: string;
+  batchLimitErrorLabel?: string;
+  fileSizeErrorLabel?: string;
   value: string;
   onChange: (nextValue: string) => void;
   error?: string;
@@ -22,6 +28,9 @@ export function EvidenceUploadField({
   label,
   uploadLabel,
   uploadingLabel,
+  uploadErrorLabel,
+  batchLimitErrorLabel,
+  fileSizeErrorLabel,
   value,
   onChange,
   error,
@@ -33,6 +42,14 @@ export function EvidenceUploadField({
     const selected = Array.from(event.target.files ?? []);
     event.target.value = "";
     if (selected.length === 0) return;
+    if (selected.length > MAX_UPLOAD_FILES) {
+      toast.error(batchLimitErrorLabel ?? uploadErrorLabel ?? "");
+      return;
+    }
+    if (selected.some((file) => file.size > MAX_UPLOAD_BYTES)) {
+      toast.error(fileSizeErrorLabel ?? uploadErrorLabel ?? "");
+      return;
+    }
 
     setIsUploading(true);
     try {
@@ -45,7 +62,7 @@ export function EvidenceUploadField({
       const merged = Array.from(new Set([...existing, ...urls]));
       onChange(merged.join("\n"));
     } catch (err) {
-      toast.error(extractApiErrorMessage(err, "Upload failed"));
+      toast.error(extractApiErrorMessage(err, uploadErrorLabel ?? ""));
     } finally {
       setIsUploading(false);
     }

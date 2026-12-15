@@ -6,6 +6,9 @@ import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useChangeLandlordPassword } from "@/hooks/query/landlord-account.hooks";
+import { LANDLORD_PASSWORD_POLICY_REGEX } from "@/lib/api/landlord-account.api";
+import { extractApiErrorMessage } from "@/utils/rental-debt";
 
 interface SecurityValues {
   currentPassword: string;
@@ -15,32 +18,30 @@ interface SecurityValues {
 
 export function SecurityTab({ onSave }: { onSave: () => void }) {
   const t = useTranslations("landlord.settings.security");
-  const {
-    register,
-    handleSubmit,
-    getValues,
-    reset,
-    formState: { errors, isSubmitting },
-  } = useForm<SecurityValues>({
-    defaultValues: {
-      currentPassword: "",
-      newPassword: "",
-      confirmPassword: "",
-    },
+  const changePasswordMutation = useChangeLandlordPassword();
+  const { register, handleSubmit, getValues, reset, formState: { errors, isSubmitting } } = useForm<SecurityValues>({
+    defaultValues: { currentPassword: "", newPassword: "", confirmPassword: "" },
   });
 
-  const onSubmit = () => {
-    toast.success(t("toastUpdated"));
-    reset();
-    onSave();
+  const busy = isSubmitting || changePasswordMutation.isPending;
+
+  const onSubmit = async (vals: SecurityValues) => {
+    try {
+      await changePasswordMutation.mutateAsync({
+        currentPassword: vals.currentPassword,
+        newPassword: vals.newPassword,
+        confirmPassword: vals.confirmPassword,
+      });
+      toast.success(t("toastUpdated"));
+      reset();
+      onSave();
+    } catch (error) {
+      toast.error(extractApiErrorMessage(error, t("updateError")));
+    }
   };
 
   return (
-    <form
-      noValidate
-      onSubmit={handleSubmit(onSubmit)}
-      className="max-w-xl space-y-6"
-    >
+    <form noValidate onSubmit={handleSubmit(onSubmit)} className="max-w-xl space-y-6">
       <div>
         <h3 className="text-lg font-bold text-ink">{t("title")}</h3>
         <p className="mt-1 text-xs text-body">{t("subtitle")}</p>
@@ -49,8 +50,7 @@ export function SecurityTab({ onSave }: { onSave: () => void }) {
       <div className="space-y-4">
         <Field>
           <FieldLabel htmlFor="current-password">
-            {t("currentPasswordLabel")}{" "}
-            <span className="text-rose-600">*</span>
+            {t("currentPasswordLabel")} <span className="text-rose-600">*</span>
           </FieldLabel>
           <Input
             id="current-password"
@@ -58,9 +58,7 @@ export function SecurityTab({ onSave }: { onSave: () => void }) {
             autoComplete="current-password"
             aria-invalid={!!errors.currentPassword}
             className="h-10 rounded-none"
-            {...register("currentPassword", {
-              validate: (v) => v.length > 0 || t("currentPasswordRequired"),
-            })}
+            {...register("currentPassword", { validate: (v) => v.length > 0 || t("currentPasswordRequired") })}
           />
           <FieldError>{errors.currentPassword?.message}</FieldError>
         </Field>
@@ -76,16 +74,19 @@ export function SecurityTab({ onSave }: { onSave: () => void }) {
             aria-invalid={!!errors.newPassword}
             className="h-10 rounded-none"
             {...register("newPassword", {
-              validate: (v) => v.length >= 8 || t("newPasswordMin"),
+              validate: (v) =>
+                v.length < 8
+                  ? t("newPasswordMin")
+                  : LANDLORD_PASSWORD_POLICY_REGEX.test(v) || t("newPasswordRequirements"),
             })}
           />
+          <p className="text-[11px] text-faint">{t("newPasswordRequirements")}</p>
           <FieldError>{errors.newPassword?.message}</FieldError>
         </Field>
 
         <Field>
           <FieldLabel htmlFor="confirm-password">
-            {t("confirmPasswordLabel")}{" "}
-            <span className="text-rose-600">*</span>
+            {t("confirmPasswordLabel")} <span className="text-rose-600">*</span>
           </FieldLabel>
           <Input
             id="confirm-password"
@@ -93,22 +94,15 @@ export function SecurityTab({ onSave }: { onSave: () => void }) {
             autoComplete="new-password"
             aria-invalid={!!errors.confirmPassword}
             className="h-10 rounded-none"
-            {...register("confirmPassword", {
-              validate: (v) =>
-                v === getValues("newPassword") || t("confirmPasswordMismatch"),
-            })}
+            {...register("confirmPassword", { validate: (v) => v === getValues("newPassword") || t("confirmPasswordMismatch") })}
           />
           <FieldError>{errors.confirmPassword?.message}</FieldError>
         </Field>
       </div>
 
       <div className="flex justify-end border-t border-line pt-4">
-        <Button
-          type="submit"
-          disabled={isSubmitting}
-          className="cursor-pointer rounded-none"
-        >
-          {t("updateBtn")}
+        <Button type="submit" disabled={busy} className="cursor-pointer rounded-none">
+          {busy ? t("updatingBtn") : t("updateBtn")}
         </Button>
       </div>
     </form>

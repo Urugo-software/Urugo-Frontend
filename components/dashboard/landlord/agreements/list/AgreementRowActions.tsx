@@ -1,16 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import {
-  Check,
-  Copy,
-  FileEdit,
-  MoreHorizontal,
-  RefreshCw,
-  XCircle,
-} from "lucide-react";
+import { Check, Copy, FileEdit, MoreHorizontal } from "lucide-react";
 import toast from "react-hot-toast";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -20,35 +12,18 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
 import type { Agreement } from "@/types/agreement.types";
-import { createAgreementVersionDraft } from "@/utils/agreement-utils";
-import { createSafeId } from "@/utils/format";
 import { isAgreementEditable } from "./agreement-list.config";
 
 interface AgreementRowActionsProps {
   agreement: Agreement;
 }
 
-const CANCELLABLE_STATUSES = new Set([
-  "Draft",
-  "Ready for Review",
-  "Sent",
-  "Viewed",
-  "Changes Requested",
-]);
-
 export function AgreementRowActions({ agreement }: AgreementRowActionsProps) {
   const t = useTranslations("landlord.agreements.list");
-  const router = useRouter();
   const [copied, setCopied] = useState(false);
-  const updateAgreementStatus = useLandlordWorkspace(
-    (s) => s.updateAgreementStatus,
-  );
-  const upsertAgreement = useLandlordWorkspace((s) => s.upsertAgreement);
 
   const editable = isAgreementEditable(agreement.status);
-  const cancellable = CANCELLABLE_STATUSES.has(agreement.status);
   const editLabel =
     agreement.status === "Changes Requested"
       ? t("actions.reviseClauses")
@@ -67,18 +42,6 @@ export function AgreementRowActions({ agreement }: AgreementRowActionsProps) {
     } catch {
       toast.error(t("toasts.copyFailed"));
     }
-  }
-
-  function handleRenewAgreement() {
-    const newId = createSafeId("agr");
-    upsertAgreement(createAgreementVersionDraft(agreement, newId));
-    toast.success(t("toasts.renewalCreated"));
-    router.push(`/landlord/agreements/${newId}/edit`);
-  }
-
-  function handleCancel() {
-    updateAgreementStatus(agreement.id, "Cancelled");
-    toast.success(t("toasts.cancelled", { ref: agreement.referenceNumber }));
   }
 
   return (
@@ -118,15 +81,6 @@ export function AgreementRowActions({ agreement }: AgreementRowActionsProps) {
               <span>{editLabel}</span>
             </DropdownMenuItem>
           )}
-          {agreement.status === "Signed" && (
-            <DropdownMenuItem
-              className="cursor-pointer py-2 text-sm font-medium"
-              onClick={handleRenewAgreement}
-            >
-              <RefreshCw className="size-4 text-faint" />
-              <span>{t("actions.createRenewalDraft")}</span>
-            </DropdownMenuItem>
-          )}
           <DropdownMenuItem
             className="cursor-pointer py-2 text-sm font-medium"
             onClick={() => void handleCopyReference()}
@@ -143,15 +97,6 @@ export function AgreementRowActions({ agreement }: AgreementRowActionsProps) {
               </>
             )}
           </DropdownMenuItem>
-          {cancellable && (
-            <DropdownMenuItem
-              className="cursor-pointer py-2 text-sm font-medium text-red-700"
-              onClick={handleCancel}
-            >
-              <XCircle className="size-4 text-red-600" />
-              <span>{t("actions.cancelAgreement")}</span>
-            </DropdownMenuItem>
-          )}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

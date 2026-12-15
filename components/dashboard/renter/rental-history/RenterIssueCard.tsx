@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import type { AppLocale } from "@/i18n/config";
 import { formatDateLocalized, formatRwfLocalized } from "@/i18n/formatting";
 import { getObligationPolicyTone } from "@/utils/rental-debt";
+import { RenterIssueResolutionNotes } from "./RenterIssueResolutionNotes";
 
 interface RenterIssueCardProps {
   report: RenterDebtReportDto;
@@ -18,6 +19,7 @@ export function RenterIssueCard({ report, onDispute }: RenterIssueCardProps) {
   const t = useTranslations("renter.rentalHistory.live");
   const locale = useLocale() as AppLocale;
   const meta = getObligationPolicyTone(report.policy.effectiveState);
+  const unitName = report.lease.unit?.displayName?.trim();
 
   const restrictionText = report.policy.isRestricting
     ? t("restriction.active")
@@ -30,7 +32,9 @@ export function RenterIssueCard({ report, onDispute }: RenterIssueCardProps) {
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-base font-bold text-ink">{report.lease.property.title}</h3>
+            <h3 className="text-base font-bold text-ink">
+              {report.lease.property.title}{unitName ? ` · ${unitName}` : ""}
+            </h3>
             <StatusBadge label={t(`states.${report.policy.effectiveState}`)} tone={meta.tone} />
           </div>
           <p className="text-xs text-body">
@@ -43,9 +47,7 @@ export function RenterIssueCard({ report, onDispute }: RenterIssueCardProps) {
           </p>
         </div>
         <div className="text-left sm:text-right">
-          <span className="block font-ibm text-lg font-bold text-ink">
-            {formatRwfLocalized(report.claimedAmount, locale)}
-          </span>
+          <span className="block font-ibm text-lg font-bold text-ink">{formatRwfLocalized(report.claimedAmount, locale)}</span>
           <span className="text-xs font-medium text-faint">{restrictionText}</span>
         </div>
       </div>
@@ -61,7 +63,7 @@ export function RenterIssueCard({ report, onDispute }: RenterIssueCardProps) {
         </div>
 
         {report.disputedAt && (
-          <div className="space-y-1 border-l-2 border-amber-500 bg-amber-50/50 px-3.5 py-2.5 text-amber-950">
+          <div className="space-y-1.5 border-l-2 border-amber-500 bg-amber-50/50 px-3.5 py-2.5 text-amber-950">
             <p className="inline-flex items-center gap-1.5 font-semibold">
               <Clock aria-hidden="true" className="size-3.5" />
               {t("card.disputeWindow", {
@@ -70,8 +72,20 @@ export function RenterIssueCard({ report, onDispute }: RenterIssueCardProps) {
               })}
             </p>
             {report.disputeReason && <p className="text-sm text-ink">{report.disputeReason}</p>}
+            {report.disputeEvidenceUrls.length > 0 && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {report.disputeEvidenceUrls.map((url, idx) => (
+                  <a key={url} href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 border border-amber-200 bg-white px-2.5 py-1 text-xs font-medium text-brand-blue hover:underline">
+                    <ExternalLink aria-hidden="true" className="size-3" />
+                    <span>{t("card.disputeEvidenceLink", { index: idx + 1 })}</span>
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         )}
+
+        <RenterIssueResolutionNotes report={report} />
 
         {report.evidenceUrls.length > 0 && (
           <div className="flex flex-wrap gap-2 pt-1">

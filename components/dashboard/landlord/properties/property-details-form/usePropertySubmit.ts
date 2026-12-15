@@ -1,7 +1,6 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
-import { useLandlordProperties } from "@/store/landlord-properties.store";
 import {
   useCreateLandlordProperty,
   useUpdateLandlordProperty,
@@ -15,7 +14,6 @@ import type {
   ListingStatus,
 } from "@/types/landlord";
 import { PROPERTY_IMAGE_ERROR_KEYS } from "@/utils/property-image-validation";
-import { buildLocalProperty } from "./local-property";
 import { buildPropertyPayload } from "./property-payload";
 import { validatePropertyForm } from "./validate-property-form";
 import type { PropertyFields, PropertyForm } from "./types";
@@ -47,7 +45,6 @@ export function usePropertySubmit({
   const tStatuses = useTranslations("landlord.properties.statuses");
   const tGallery = useTranslations("landlord.properties.gallery");
   const router = useRouter();
-  const saveProperty = useLandlordProperties((state) => state.saveProperty);
   const createPropertyMutation = useCreateLandlordProperty();
   const updatePropertyMutation = useUpdateLandlordProperty();
   const updateStatusMutation = useUpdateLandlordPropertyStatus();
@@ -125,34 +122,19 @@ export function usePropertySubmit({
         });
       }
 
-      const localProperty = saveProperty(
-        buildLocalProperty(saved, values, prepared, { hasUnits, serviceMode }),
-        saved.id,
-        { createIfMissing: true },
-      );
-
-      if (!localProperty) {
-        form.setError(
-          "groupId",
-          { message: t("groupUnavailableError") },
-          { shouldFocus: true },
-        );
-        return;
-      }
-
-      const savedStatusLabel = localProperty.listingStatus
-        ? tStatuses(localProperty.listingStatus)
+      const savedStatusLabel = saved.listingStatus
+        ? tStatuses(saved.listingStatus)
         : "";
       toast.success(
         property
-          ? t("toastUpdated", { name: localProperty.name })
+          ? t("toastUpdated", { name: saved.name })
           : t("toastSaved", {
-              name: localProperty.name,
+              name: saved.name,
               status: savedStatusLabel,
             }),
       );
       router.push(
-        `/landlord/properties/${encodeURIComponent(localProperty.id)}`,
+        `/landlord/properties/${encodeURIComponent(saved.id)}`,
       );
     } catch (error) {
       toast.error(

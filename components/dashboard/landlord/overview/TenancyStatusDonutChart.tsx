@@ -19,31 +19,14 @@ export function TenancyStatusDonutChart({
     total > 0 ? Math.round((value / total) * 100) : 0;
 
   const chartData = [
-    {
-      key: "active" as const,
-      name: t("active"),
-      value: overview.active,
-      percent: pct(overview.active),
-      color: "#1D4ED8",
-    },
-    {
-      key: "endingSoon" as const,
-      name: t("endingSoon"),
-      value: overview.endingSoon,
-      percent: pct(overview.endingSoon),
-      color: "#D97706",
-    },
-    {
-      key: "closed" as const,
-      name: t("closed"),
-      value: overview.pendingClosure,
-      percent: pct(overview.pendingClosure),
-      color: "#475569",
-    },
+    { key: "active" as const, name: t("active"), value: overview.active, percent: pct(overview.active), color: "#1D4ED8" },
+    { key: "endingSoon" as const, name: t("endingSoon"), value: overview.endingSoon, percent: pct(overview.endingSoon), color: "#D97706" },
+    { key: "closed" as const, name: t("closed"), value: overview.pendingClosure, percent: pct(overview.pendingClosure), color: "#475569" },
   ].filter((item) => item.value > 0 || item.key !== "closed");
+  const activeSegments = chartData.filter((item) => item.value > 0).length;
 
   return (
-    <div className="flex h-full flex-col justify-between space-y-4 border border-line bg-white p-5 shadow-2xs sm:p-6">
+    <div className="flex flex-col space-y-5 border border-line bg-white p-5 shadow-2xs sm:p-6">
       <div>
         <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">
           {t("heading")}
@@ -52,7 +35,7 @@ export function TenancyStatusDonutChart({
         {total === 0 ? (
           <p className="py-10 text-center text-xs text-body">{t("empty")}</p>
         ) : (
-          <div className="mt-5 flex flex-col items-center gap-6 sm:flex-row">
+          <div className="mt-5 flex flex-col items-center gap-5 sm:flex-row xl:flex-col 2xl:flex-row">
             <div className="relative h-36 w-36 shrink-0">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -60,9 +43,9 @@ export function TenancyStatusDonutChart({
                     data={chartData}
                     cx="50%"
                     cy="50%"
-                    innerRadius={34}
-                    outerRadius={60}
-                    paddingAngle={3}
+                    innerRadius={38}
+                    outerRadius={62}
+                    paddingAngle={activeSegments > 1 ? 3 : 0}
                     dataKey="value"
                     strokeWidth={0}
                   >
@@ -84,9 +67,14 @@ export function TenancyStatusDonutChart({
                   />
                 </PieChart>
               </ResponsiveContainer>
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                <span className="font-ibm text-xl font-bold leading-none text-ink">
+                  {total}
+                </span>
+              </div>
             </div>
 
-            <div className="w-full min-w-0 flex-1 space-y-3.5">
+            <div className="w-full min-w-0 flex-1 space-y-3">
               {chartData.map((item) => (
                 <div
                   key={item.key}

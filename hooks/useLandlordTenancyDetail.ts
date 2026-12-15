@@ -3,20 +3,25 @@
 import { useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { useTranslations } from "next-intl";
+import type { LandlordPaymentDto } from "@/api/landlord-payments.api";
 import type { LandlordRenterLeaseStatus } from "@/api/landlord-renters.api";
 import {
   useExtendLandlordLease,
   useLandlordLease,
   useUpdateLandlordLeaseStatus,
 } from "@/hooks/query/landlord-leases.hooks";
-import { useLandlordPayments } from "@/hooks/query/landlord-payments.hooks";
+import {
+  useConfirmLandlordPaymentMutation,
+  useLandlordLeaseObligations,
+  useLandlordPayments,
+  useRejectLandlordPaymentMutation,
+} from "@/hooks/query/landlord-payments.hooks";
 import { useLandlordPropertyDetail } from "@/hooks/query/landlord-properties.hooks";
 import {
   addMonthsToIsoDate,
   canExtendLeaseStatus,
   getAvailableTenancyTransitions,
   getMinimumExtensionDateIso,
-  summarizeLeasePayments,
 } from "@/utils/landlord-tenancies";
 import { extractApiErrorMessage } from "@/utils/rental-debt";
 
@@ -25,9 +30,12 @@ export function useLandlordTenancyDetail(leaseId: string, fromPropertyId?: strin
   const tExtend = useTranslations("landlord.tenancies.extend");
   const leaseQuery = useLandlordLease(leaseId);
   const paymentsQuery = useLandlordPayments({ leaseId, page: 1, limit: 50 }, Boolean(leaseId));
+  const obligationsQuery = useLandlordLeaseObligations(leaseId, Boolean(leaseId));
   const originPropertyQuery = useLandlordPropertyDetail(fromPropertyId ?? "", Boolean(fromPropertyId));
   const updateStatus = useUpdateLandlordLeaseStatus();
   const extendLease = useExtendLandlordLease();
+  const confirmPaymentMutation = useConfirmLandlordPaymentMutation();
+  const rejectPaymentMutation = useRejectLandlordPaymentMutation();
 
   const [pendingStatus, setPendingStatus] = useState<LandlordRenterLeaseStatus | null>(null);
   const [transitionNotes, setTransitionNotes] = useState("");
@@ -35,10 +43,14 @@ export function useLandlordTenancyDetail(leaseId: string, fromPropertyId?: strin
   const [extendEndDate, setExtendEndDate] = useState("");
   const [extendGraceDays, setExtendGraceDays] = useState("");
   const [extendNotes, setExtendNotes] = useState("");
+  const [rejectTarget, setRejectTarget] = useState<LandlordPaymentDto | null>(null);
+  const [rejectError, setRejectError] = useState<string | null>(null);
+  const [isOfflineOpen, setIsOfflineOpen] = useState(false);
 
   const lease = leaseQuery.data;
   const payments = useMemo(() => paymentsQuery.data?.payments ?? [], [paymentsQuery.data?.payments]);
-  const paymentSummary = useMemo(() => summarizeLeasePayments(payments), [payments]);
+  const totalPaymentsCount = paymentsQuery.data?.pagination.total ?? payments.length;
+  const authoritativeRemainingBalance = obligationsQuery.data?.summary.totalRemainingBalance ?? 0;
   const availableTransitions = useMemo(
     () => (lease ? getAvailableTenancyTransitions(lease.status) : []),
     [lease],
@@ -125,10 +137,62 @@ export function useLandlordTenancyDetail(leaseId: string, fromPropertyId?: strin
     }
   };
 
+  const handleConfirmPayment = (paymentId: string) => {
+    confirmPaymentMutation.mutate(
+      { paymentId },
+      {
+        onSuccess: () => toast.success("Payment confirmed and allocated to rent months."),
+        onError: (err: unknown) => toast.error(err instanceof Error ? err.message : "Could not confirm payment."),
+      },
+    );
+  };
+
+  const handleRejectPayment = (paymentId: string, reason: string) => {
+    setRejectError(null);
+    rejectPaymentMutation.mutate(
+      { paymentId, reason },
+      {
+        onSuccess: () => {
+          toast.success("Pending payment marked as failed.");
+          setRejectTarget(null);
+        },
+        onError: (err: unknown) => {
+          const msg = err instanceof Error ? err.message : "Could not reject payment.";
+          setRejectError(msg);
+          toast.error(msg);
+        },
+      },
+    );
+  };
+
   return {
     lease,
     payments,
-    paymentSummary,
+    totalPaymentsCount,
+    obligationsData: obligationsQuery.data,
+    isLoadingObligations: obligationsQuery.isLoading,
+    isErrorObligations: obligationsQuery.isError,
+    refetchObligations: () => {
+      void obligationsQuery.refetch();
+    },
+    authoritativeRemainingBalance,
+    isMutatingPayment: confirmPaymentMutation.isPending || rejectPaymentMutation.isPending,
+    isRejectingPayment: rejectPaymentMutation.isPending,
+    rejectTarget,
+    rejectError,
+    openRejectPayment: (payment: LandlordPaymentDto) => {
+      setRejectError(null);
+      setRejectTarget(payment);
+    },
+    closeRejectPayment: () => {
+      setRejectError(null);
+      setRejectTarget(null);
+    },
+    handleConfirmPayment,
+    handleRejectPayment,
+    isOfflineOpen,
+    openOfflineModal: () => setIsOfflineOpen(true),
+    closeOfflineModal: () => setIsOfflineOpen(false),
     originProperty: originPropertyQuery.data,
     availableTransitions,
     canExtend,
@@ -158,6 +222,7 @@ export function useLandlordTenancyDetail(leaseId: string, fromPropertyId?: strin
     refetch: () => {
       void leaseQuery.refetch();
       void paymentsQuery.refetch();
+      void obligationsQuery.refetch();
     },
   };
 }

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 import {
+  ENDED_TENANCY_STATUSES,
   getObligationPolicyTone,
   parseEvidenceUrlLines,
 } from "../utils/rental-debt.ts";
@@ -142,10 +143,10 @@ test("conditional agreement generation strips raw placeholders and adapts clause
   }
 });
 
-test("rental-history UI components no longer read mock Zustand workspace stores", async () => {
+test("rental-history UI components use renter-history folder, block restricted onboarding, and drop obsolete SettleIssueModal", async () => {
   const paths = [
-    "../components/dashboard/landlord/blacklist/RentalHistoryOverview.tsx",
-    "../components/dashboard/landlord/blacklist/DisputeDetailsView.tsx",
+    "../components/dashboard/landlord/renter-history/RentalHistoryOverview.tsx",
+    "../components/dashboard/landlord/renter-history/DisputeDetailsView.tsx",
     "../components/dashboard/renter/rental-history/RenterRentalHistoryView.tsx",
     "../components/dashboard/renter/rental-history/RenterIssueCard.tsx",
     "../components/dashboard/renter/rental-history/DisputeIssueModal.tsx",
@@ -155,6 +156,30 @@ test("rental-history UI components no longer read mock Zustand workspace stores"
     assert.equal(src.includes("useLandlordWorkspace"), false, `${rel} still uses useLandlordWorkspace`);
     assert.equal(src.includes("useRenterWorkspace"), false, `${rel} still uses useRenterWorkspace`);
   }
+
+  // ENDED_TENANCY_STATUSES strictly allows TERMINATED and EXPIRED for new reports
+  assert.equal(ENDED_TENANCY_STATUSES.has("TERMINATED"), true);
+  assert.equal(ENDED_TENANCY_STATUSES.has("EXPIRED"), true);
+  assert.equal(ENDED_TENANCY_STATUSES.has("ACTIVE"), false);
+  assert.equal(ENDED_TENANCY_STATUSES.has("GRACE_PERIOD"), false);
+  assert.equal(ENDED_TENANCY_STATUSES.has("PENDING"), false);
+
+  // OnboardingObligationStep must not allow proceeding when hasActiveReports is true
+  const onboardingStepSrc = await readFile(
+    new URL("../components/dashboard/landlord/renters/onboarding/OnboardingObligationStep.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.equal(onboardingStepSrc.includes("proceedAnywayBtn"), false);
+  assert.match(onboardingStepSrc, /primaryLabel=\{hasActiveReports \? undefined : t\("continueBtn"\)\}/);
+  assert.match(onboardingStepSrc, /onPrimary=\{hasActiveReports \? undefined : onProceed\}/);
+
+  // Obsolete mock SettleIssueModal and blacklist directory must be removed
+  await assert.rejects(
+    access(new URL("../components/dashboard/renter/rental-history/SettleIssueModal.tsx", import.meta.url)),
+  );
+  await assert.rejects(
+    access(new URL("../components/dashboard/landlord/blacklist/RentalHistoryOverview.tsx", import.meta.url)),
+  );
 });
 
 test("EN and RW landlord and renter translation namespaces maintain 100% key parity", async () => {
