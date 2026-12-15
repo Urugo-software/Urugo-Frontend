@@ -110,6 +110,41 @@
         "viewing": "Gusura inzu"
       }
     },
+    "financials": {
+      "loading": "Birimo gufungura imibare y'imari...",
+      "loadError": "Ntibyashobotse gufungura imibare y'imari.",
+      "retry": "Ongera ugerageze",
+      "totalCollected": "Ubukode bwose bwakusanyijwe",
+      "totalCollectedHelper": "Amezi {paid} yishyuwe kandi yemejwe",
+      "outstandingBalance": "Asigaye kwishyurwa",
+      "outstandingHelper": "{partial} igice · {unpaid} atarishyurwa",
+      "overdueBalance": "Ubukode bwarengeje igihe",
+      "overdueHelper": "Amezi {overdue} yarengeje igihe · {suspended} yahagaritswe",
+      "pendingClaims": "Ubwishyu butegereje",
+      "pendingClaimsHelper": "{count} butegereje kwemezwa (ntibubarwa nk'ubwakusanyijwe)",
+      "obligationBreakdown": "Byishyuwe: {paid} · Igice: {partial} · Bitarishyurwa: {unpaid} · Byarengeje igihe: {overdue}",
+      "recentTitle": "Ibikorwa by'imari biheruka",
+      "viewAllPayments": "Fungura ubwishyu",
+      "recentEmpty": "Nta bikorwa by'imari birandikwa.",
+      "coveredMonthsPrefix": "Amezi",
+      "paidOn": "Byishyuwe {date}",
+      "initiatedOn": "Byatangiye {date}",
+      "expiredOn": "Byarangiye {date}",
+      "failureReasonPrefix": "Impamvu",
+      "statuses": {
+        "PENDING": "Bitegereje",
+        "CONFIRMED": "Byemejwe",
+        "PAID": "Byishyuwe",
+        "FAILED": "Byanze",
+        "CANCELLED": "Byahagaritswe",
+        "EXPIRED": "Byarangiye",
+        "REFUNDED": "Byasubijwe",
+        "REVERSED": "Byakuweho",
+        "OVERDUE": "Byarengeje igihe",
+        "PARTIAL": "Igice",
+        "GRACE": "Inyongera"
+      }
+    },
     "listingPanels": {
       "recentInquiries": "Ibibazo biheruka",
       "noInquiries": "Nta bibazo by'abapangayi biraboneka.",
@@ -1559,10 +1594,15 @@
       },
       "statuses": {
         "PENDING": "Bitegereje",
+        "CONFIRMED": "Byemejwe",
         "PAID": "Byishyuwe",
         "OVERDUE": "Byarengeje igihe",
         "PARTIAL": "Byishyuwe igice",
         "FAILED": "Byanze",
+        "CANCELLED": "Byahagaritswe",
+        "EXPIRED": "Byarangiye",
+        "REFUNDED": "Byasubijwe",
+        "REVERSED": "Byakuweho",
         "GRACE": "Igihe cy'inyongera"
       }
     },

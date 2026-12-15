@@ -110,6 +110,41 @@
         "viewing": "Viewing"
       }
     },
+    "financials": {
+      "loading": "Loading financial overview...",
+      "loadError": "Unable to load financial dashboard statistics.",
+      "retry": "Retry",
+      "totalCollected": "Total Rent Collected",
+      "totalCollectedHelper": "{paid} paid obligations confirmed",
+      "outstandingBalance": "Outstanding Balance",
+      "outstandingHelper": "{partial} partial · {unpaid} unpaid",
+      "overdueBalance": "Overdue Rent",
+      "overdueHelper": "{overdue} overdue obligations · {suspended} suspended",
+      "pendingClaims": "Pending Claims",
+      "pendingClaimsHelper": "{count} awaiting confirmation (not counted as collected)",
+      "obligationBreakdown": "Paid: {paid} · Partially Paid: {partial} · Unpaid: {unpaid} · Overdue: {overdue}",
+      "recentTitle": "Recent Financial Activity",
+      "viewAllPayments": "Open Payments",
+      "recentEmpty": "No recorded financial activity yet.",
+      "coveredMonthsPrefix": "Months",
+      "paidOn": "Paid {date}",
+      "initiatedOn": "Initiated {date}",
+      "expiredOn": "Expired {date}",
+      "failureReasonPrefix": "Reason",
+      "statuses": {
+        "PENDING": "Pending",
+        "CONFIRMED": "Confirmed",
+        "PAID": "Paid",
+        "FAILED": "Failed",
+        "CANCELLED": "Cancelled",
+        "EXPIRED": "Expired",
+        "REFUNDED": "Refunded",
+        "REVERSED": "Reversed",
+        "OVERDUE": "Overdue",
+        "PARTIAL": "Partial",
+        "GRACE": "Grace"
+      }
+    },
     "listingPanels": {
       "recentInquiries": "Recent Inquiries",
       "noInquiries": "No tenant inquiries yet.",
@@ -1559,10 +1594,15 @@
       },
       "statuses": {
         "PENDING": "Pending",
+        "CONFIRMED": "Confirmed",
         "PAID": "Paid",
         "OVERDUE": "Overdue",
         "PARTIAL": "Partial",
         "FAILED": "Failed",
+        "CANCELLED": "Cancelled",
+        "EXPIRED": "Expired",
+        "REFUNDED": "Refunded",
+        "REVERSED": "Reversed",
         "GRACE": "Grace Period"
       }
     },

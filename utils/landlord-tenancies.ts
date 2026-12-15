@@ -8,10 +8,15 @@ export type BackendLeaseStatus =
 
 export type BackendPaymentStatus =
   | "PENDING"
+  | "CONFIRMED"
   | "PAID"
   | "OVERDUE"
   | "PARTIAL"
   | "FAILED"
+  | "CANCELLED"
+  | "EXPIRED"
+  | "REFUNDED"
+  | "REVERSED"
   | "GRACE";
 
 export type LeaseBadgeTone = "success" | "warning" | "danger" | "info" | "neutral";
@@ -132,14 +137,19 @@ export function getMinimumExtensionDateIso(
 export function getPaymentStatusTone(status: BackendPaymentStatus): LeaseBadgeTone {
   switch (status) {
     case "PAID":
+    case "CONFIRMED":
       return "success";
     case "PENDING":
     case "PARTIAL":
     case "GRACE":
+    case "REFUNDED":
       return "warning";
     case "OVERDUE":
     case "FAILED":
+    case "REVERSED":
       return "danger";
+    case "CANCELLED":
+    case "EXPIRED":
     default:
       return "neutral";
   }
@@ -264,9 +274,16 @@ export function summarizeLeasePayments(
 
   for (const payment of payments) {
     const due = payment.amount + (payment.penaltyAmount ?? 0);
-    if (payment.status === "PAID") {
+    if (payment.status === "PAID" || payment.status === "CONFIRMED") {
       paidCount += 1;
       totalPaidRwf += payment.amount;
+    } else if (
+      payment.status === "CANCELLED" ||
+      payment.status === "EXPIRED" ||
+      payment.status === "REFUNDED" ||
+      payment.status === "REVERSED"
+    ) {
+      continue;
     } else if (payment.status === "OVERDUE" || payment.status === "FAILED") {
       overdueCount += 1;
       totalOutstandingRwf += due;
