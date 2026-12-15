@@ -89,8 +89,10 @@ export function LandlordOverviewDashboard() {
             <div className="xl:col-span-2"><RentCollectionChart data={chartData} /></div>
             <LandlordAttentionCard items={attentionItems} />
           </div>
-          <TenancyStatusDonutChart overview={{ active: stats?.leases.active ?? 0, endingSoon: stats?.leases.pending ?? 0, pendingClosure: Math.max(0, (stats?.leases.total ?? 0) - (stats?.leases.active ?? 0) - (stats?.leases.pending ?? 0)), total: stats?.leases.total ?? 0 }} />
-          <LandlordRecentFinancialActivityCard activities={fin?.recentActivity ?? []} />
+          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
+            <div className="xl:col-span-2"><LandlordRecentFinancialActivityCard activities={fin?.recentActivity ?? []} /></div>
+            <TenancyStatusDonutChart overview={{ active: stats?.leases.active ?? 0, endingSoon: stats?.leases.pending ?? 0, pendingClosure: Math.max(0, (stats?.leases.total ?? 0) - (stats?.leases.active ?? 0) - (stats?.leases.pending ?? 0)), total: stats?.leases.total ?? 0 }} />
+          </div>
         </>
       )}
     </div>

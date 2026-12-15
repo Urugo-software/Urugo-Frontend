@@ -28,100 +28,60 @@ export function LandlordGreetingHeader({
   const t = useTranslations("landlord.overview.greeting");
   const firstName = name.split(/\s+/)[0] || t("fallbackName");
 
-  const quickActions =
-    serviceMode === "listing_only"
-      ? [
-          {
-            label: t("actions.addListing"),
-            href: "/landlord/properties/new",
-            icon: Plus,
-            primary: true,
-          },
-          {
-            label: t("actions.inquiries"),
-            href: "/landlord/inquiries",
-            icon: MessageSquare,
-          },
-          {
-            label: t("actions.viewings"),
-            href: "/landlord/viewings",
-            icon: Calendar,
-          },
-        ]
-      : [
-          {
-            label: t("actions.addProperty"),
-            href: "/landlord/properties/new",
-            icon: Building2,
-            primary: true,
-          },
-          {
-            label: t("actions.addRenter"),
-            href: "/landlord/renters/add",
-            icon: UserPlus,
-          },
-          {
-            label: t("actions.agreements"),
-            href: "/landlord/agreements",
-            icon: FileText,
-          },
-          {
-            label: t("actions.payments"),
-            href: "/landlord/payments",
-            icon: CreditCard,
-          },
-        ];
+  const isListingOnly = serviceMode === "listing_only";
+  const quickActions = isListingOnly
+    ? [
+        { label: t("actions.addListing"), href: "/landlord/properties/new", icon: Plus, primary: true },
+        { label: t("actions.inquiries"), href: "/landlord/inquiries", icon: MessageSquare },
+        { label: t("actions.viewings"), href: "/landlord/viewings", icon: Calendar },
+      ]
+    : [
+        { label: t("actions.addProperty"), href: "/landlord/properties/new", icon: Building2, primary: true },
+        { label: t("actions.addRenter"), href: "/landlord/renters/add", icon: UserPlus },
+        { label: t("actions.agreements"), href: "/landlord/agreements", icon: FileText },
+        { label: t("actions.payments"), href: "/landlord/payments", icon: CreditCard },
+      ];
 
   return (
-    <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-      <div className="space-y-2.5">
-        <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
+      <div className="min-w-0 space-y-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             {t("welcome", { name: firstName })}
           </h2>
-          <span aria-hidden="true" className="text-line">
-            &middot;
-          </span>
-          <Link
-            href="/landlord/settings?tab=service"
-            className="hover:underline"
-          >
+          <span aria-hidden="true" className="text-line">&middot;</span>
+          <Link href="/landlord/settings?tab=service" className="hover:underline">
             <StatusBadge
-              label={
-                serviceMode === "listing_only"
-                  ? t("listingOnlyPlan")
-                  : t("managedPlan")
-              }
-              tone={serviceMode === "listing_only" ? "info" : "success"}
-              className={
-                serviceMode === "listing_only"
-                  ? "text-[13px] sm:text-sm"
-                  : undefined
-              }
+              label={isListingOnly ? t("listingOnlyPlan") : t("managedPlan")}
+              tone={isListingOnly ? "info" : "success"}
+              className={isListingOnly ? "text-[13px] sm:text-sm" : undefined}
             />
           </Link>
         </div>
-        <p className="text-sm md:text-[15px] leading-relaxed text-body">
-          {serviceMode === "listing_only"
-            ? t("listingOnlySubtitle")
-            : t("managedSubtitle")}
+        <p className="text-sm leading-relaxed text-body md:text-[15px]">
+          {isListingOnly ? t("listingOnlySubtitle") : t("managedSubtitle")}
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2.5">
+      <div
+        className={cn(
+          "grid w-full grid-cols-2 gap-2.5 xl:flex xl:w-auto xl:shrink-0 xl:items-center",
+          isListingOnly ? "sm:grid-cols-3" : "sm:grid-cols-4",
+        )}
+      >
         {quickActions.map(({ label, href, icon: Icon, primary }) => (
           <Link
             key={href}
             href={href}
             className={cn(
               buttonVariants({ variant: primary ? "default" : "outline" }),
-              serviceMode === "listing_only"
-                ? "h-10 gap-2 rounded-none px-4 text-[13px] font-semibold sm:text-sm"
-                : "h-10 gap-2 rounded-none px-4 text-xs font-semibold",
+              "h-10 w-full min-w-0 justify-center gap-2 rounded-none px-3 font-semibold whitespace-nowrap xl:w-auto xl:px-4",
+              isListingOnly ? "text-[13px] sm:text-sm" : "text-xs",
+              isListingOnly && primary && "col-span-2 sm:col-span-1",
             )}
           >
-            <Icon aria-hidden="true" className="size-3.5" />
-            <span>{label}</span>
+            <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+            <span className="truncate">{label}</span>
           </Link>
         ))}
       </div>
