@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { mapLeaseAgreementDtoToAgreement } from "@/api/lease-agreements.api";
 import { EmptyStateBox } from "@/components/shared/EmptyStateBox";
 import { Pagination } from "@/components/shared/Pagination";
+import SectionError from "@/components/shared/SectionError";
 import SectionLoading from "@/components/shared/SectionLoading";
 import { Button } from "@/components/ui/button";
 import { useLandlordLeaseAgreements } from "@/hooks/query/lease-agreements.hooks";
@@ -56,6 +57,11 @@ export function AgreementListContainer() {
 
         {agreementsQuery.isLoading ? (
           <SectionLoading message={t("templates.loading")} />
+        ) : agreementsQuery.isError ? (
+          <SectionError
+            message={t("list.loadError")}
+            onRetry={() => void agreementsQuery.refetch()}
+          />
         ) : filteredAgreements.length === 0 ? (
           <EmptyStateBox
             icon={FolderOpen}

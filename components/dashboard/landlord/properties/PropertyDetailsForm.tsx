@@ -3,26 +3,20 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
+import SectionError from "@/components/shared/SectionError";
 import { buttonVariants } from "@/components/ui/button";
 import { useLandlordPropertyDetail } from "@/hooks/query/landlord-properties.hooks";
 import { cn } from "@/lib/utils";
-import { useLandlordProperties } from "@/store/landlord-properties.store";
 import { PropertyForm } from "./property-details-form/PropertyForm";
 
 export function PropertyDetailsForm({ propertyId }: { propertyId?: string }) {
   const t = useTranslations("landlord.properties.form");
-  const storeProperty = useLandlordProperties((state) =>
-    state.properties.find((item) => item.id === propertyId),
-  );
-  // Existing mock/persisted properties stay authoritative in the store, but an
-  // edit link to a backend-only property still loads the real DTO.
-  const detailQuery = useLandlordPropertyDetail(
-    propertyId ?? "",
-    Boolean(propertyId) && !storeProperty,
-  );
-  const property = storeProperty ?? detailQuery.data;
-  const isLoading = Boolean(propertyId) && !property && detailQuery.isPending;
-  const missing = Boolean(propertyId) && !property && !detailQuery.isPending;
+  const isEditing = Boolean(propertyId);
+  const detailQuery = useLandlordPropertyDetail(propertyId ?? "", isEditing);
+  const property = isEditing ? detailQuery.data : undefined;
+  const isLoading = isEditing && detailQuery.isPending;
+  const isError = isEditing && detailQuery.isError;
+  const missing = isEditing && !detailQuery.isPending && !detailQuery.isError && !property;
 
   return (
     <main className="min-h-0 flex-1 overflow-y-auto bg-surface/30">
@@ -52,7 +46,12 @@ export function PropertyDetailsForm({ propertyId }: { propertyId?: string }) {
           </h2>
         </div>
 
-        {missing ? (
+        {isError ? (
+          <SectionError
+            message={t("loadError")}
+            onRetry={() => void detailQuery.refetch()}
+          />
+        ) : missing ? (
           <Link
             href="/landlord/properties"
             className={cn(

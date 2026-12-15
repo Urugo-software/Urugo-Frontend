@@ -10,19 +10,17 @@ import { NotificationItemCard } from "./NotificationItemCard";
 interface NotificationListProps {
   items: LandlordNotificationItem[];
   hasFilters: boolean;
+  isBusy?: boolean;
   onResetFilters: () => void;
   onMarkRead: (id: string) => void;
-  onToggleRead: (id: string) => void;
-  onDismiss: (id: string) => void;
 }
 
 export function NotificationList({
   items,
   hasFilters,
+  isBusy = false,
   onResetFilters,
   onMarkRead,
-  onToggleRead,
-  onDismiss,
 }: NotificationListProps) {
   const t = useTranslations("landlord.notifications");
 
@@ -56,9 +54,8 @@ export function NotificationList({
         <NotificationItemCard
           key={notif.id}
           notif={notif}
+          isBusy={isBusy}
           onMarkRead={onMarkRead}
-          onToggleRead={onToggleRead}
-          onDismiss={onDismiss}
         />
       ))}
     </div>

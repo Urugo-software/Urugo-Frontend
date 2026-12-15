@@ -1,29 +1,16 @@
 import { getTranslations } from "next-intl/server";
-import { mockAgreements } from "@/data/mock-agreements";
 import { AgreementDetailView } from "@/components/dashboard/landlord/agreements/AgreementDetailView";
 
 interface Props {
   params: Promise<{ id: string }>;
 }
 
-export async function generateMetadata({ params }: Props) {
-  const { id } = await params;
+export async function generateMetadata() {
   const t = await getTranslations("landlord.pages.agreements");
-  const agreement = mockAgreements.find((a) => a.id === id);
 
   return {
-    title: agreement
-      ? t("detailTitle", {
-          referenceNumber: agreement.referenceNumber,
-          renterName: agreement.renter.name,
-        })
-      : t("detailFallbackTitle"),
-    description: agreement
-      ? t("detailDescription", {
-          referenceNumber: agreement.referenceNumber,
-          renterName: agreement.renter.name,
-        })
-      : t("detailFallbackDescription"),
+    title: t("detailFallbackTitle"),
+    description: t("detailFallbackDescription"),
   };
 }
 

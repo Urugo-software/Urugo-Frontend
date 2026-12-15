@@ -362,6 +362,7 @@
       "backToPropertiesBtn": "Subira ku Nzu zanjye",
       "unavailableTitle": "Inzu ntiboneka",
       "loadingProperty": "Turimo gupakira amakuru y'inzu...",
+      "loadError": "Ntibyashobotse gufungura amakuru y'inzu. Ongera ugerageze.",
       "editTitle": "Hindura inzu",
       "addTitle": "Ongeramo inzu",
       "structureLegend": "Imiterere y'inzu",
@@ -2064,7 +2065,12 @@
     "emptyTitle": "Byose warabisomye",
     "emptyFilteredDesc": "Nta mamenyesha ahuye n'iyungurura wakoresheje.",
     "emptyDefaultDesc": "Amakuru mashya ku bwishyu bw'ubukode, ubukode n'impaka azagaragara hano.",
-    "showAllBtn": "Erekana byose"
+    "showAllBtn": "Erekana byose",
+    "loading": "Birimo gufungura amamenyesha...",
+    "loadError": "Ntibyashobotse gufungura amamenyesha. Ongera ugerageze.",
+    "markReadError": "Ntibyashobotse kwemeza ko imenyesha ryasomwe.",
+    "markAllError": "Ntibyashobotse kwemeza ko amamenyesha yose yasomwe.",
+    "paginationLabel": "amamenyesha"
   },
   "settings": {
     "title": "Igenamiterere",
@@ -2137,6 +2143,15 @@
       "showEmailTitle": "Erekana imeyili ku mugaragaro",
       "showEmailDesc": "Garagaza imeyili yawe ku makarita y'inzu (bitabaye ibyo iguma ihishe muri Urugo).",
       "saveBtn": "Bika umwirondoro",
+      "savingBtn": "Birimo kubikwa...",
+      "loading": "Birimo gufungura amakuru y'umwirondoro...",
+      "loadError": "Ntibyashobotse gufungura amakuru y'umwirondoro wawe. Ongera ugerageze.",
+      "saveError": "Ntibyashobotse kubika impinduka z'umwirondoro. Ongera ugerageze.",
+      "partialVisibilityFailed": "Amakuru y'umwirondoro yabitswe, ariko uko amakuru yawe agaragara ntibyashoboye guhindurwa. Ongera ugerageze.",
+      "partialProfileFailed": "Uko amakuru yawe agaragara byabitswe, ariko amakuru y'umwirondoro ntiyashoboye guhindurwa. Ongera ugerageze.",
+      "emailImmutableNote": "Imeyili ya konti yawe ntishobora guhindurirwa hano.",
+      "showPublicContactTitle": "Erekana amakuru yo kuvugana ku matangazo rusange",
+      "showPublicContactDesc": "Emerera abashaka gukodesha kubona amakuru yawe yo kuvugana ku mapaji y'amazu watangaje.",
       "toastSaved": "Umwirondoro n'uko amakuru agaragara byabitswe."
     },
     "payouts": {
@@ -2266,10 +2281,13 @@
       "currentPasswordRequired": "Andika ijambobanga ukoresha ubu.",
       "newPasswordLabel": "Ijambobanga rishya",
       "newPasswordMin": "Ijambobanga rishya rigomba kugira nibura inyuguti 8.",
+      "newPasswordRequirements": "Koresha nibura inyuguti 8 zirimo inyuguti nkuru, ntoya, umubare n'ikimenyetso (@$!%*?&).",
       "confirmPasswordLabel": "Emeza ijambobanga rishya",
       "confirmPasswordMismatch": "Amagambo y'ibanga ntahuye.",
       "updateBtn": "Hindura ijambobanga",
-      "toastUpdated": "Ijambobanga ryahinduwe (igerageza)."
+      "updatingBtn": "Birimo guhindurwa...",
+      "updateError": "Ntibyashobotse guhindura ijambobanga ryawe. Ongera ugerageze.",
+      "toastUpdated": "Ijambobanga ryahinduwe neza."
     }
   },
   "helpCenter": {
@@ -2388,6 +2406,7 @@
         "clearFilters": "Siba amayungurura"
       },
       "paginationItemLabel": "amasezerano",
+      "loadError": "Ntibyashobotse gufungura amasezerano y'ubukode. Ongera ugerageze.",
       "columns": {
         "agreement": "Amasezerano",
         "property": "Inzu",

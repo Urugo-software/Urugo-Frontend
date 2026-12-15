@@ -362,6 +362,7 @@
       "backToPropertiesBtn": "Back to My Properties",
       "unavailableTitle": "Property unavailable",
       "loadingProperty": "Loading property details...",
+      "loadError": "Could not load property details. Please try again.",
       "editTitle": "Edit Property",
       "addTitle": "Add Property",
       "structureLegend": "Property Structure",
@@ -2064,7 +2065,12 @@
     "emptyTitle": "You're all caught up",
     "emptyFilteredDesc": "No notifications match your current filter.",
     "emptyDefaultDesc": "New updates on rent payments, tenancies, and disputes will appear here.",
-    "showAllBtn": "Show all notifications"
+    "showAllBtn": "Show all notifications",
+    "loading": "Loading notifications...",
+    "loadError": "Could not load notifications. Please try again.",
+    "markReadError": "Could not mark notification as read.",
+    "markAllError": "Could not mark all notifications as read.",
+    "paginationLabel": "notifications"
   },
   "settings": {
     "title": "Settings",
@@ -2137,6 +2143,15 @@
       "showEmailTitle": "Show email address publicly",
       "showEmailDesc": "Expose your email address on listing cards (otherwise kept private inside Urugo).",
       "saveBtn": "Save Profile",
+      "savingBtn": "Saving...",
+      "loading": "Loading profile settings...",
+      "loadError": "Could not load your profile settings. Please try again.",
+      "saveError": "Could not save your profile changes. Please try again.",
+      "partialVisibilityFailed": "Your profile details were saved, but the contact visibility setting could not be updated. Please try again.",
+      "partialProfileFailed": "Your contact visibility was saved, but the profile details could not be updated. Please try again.",
+      "emailImmutableNote": "Your account email cannot be changed here.",
+      "showPublicContactTitle": "Show contact details on public listings",
+      "showPublicContactDesc": "Allow prospective tenants to view your contact details directly on your published property pages.",
       "toastSaved": "Profile and contact visibility saved."
     },
     "payouts": {
@@ -2266,10 +2281,13 @@
       "currentPasswordRequired": "Enter your current password.",
       "newPasswordLabel": "New password",
       "newPasswordMin": "New password must be at least 8 characters long.",
+      "newPasswordRequirements": "Use at least 8 characters with uppercase, lowercase, a number, and a symbol (@$!%*?&).",
       "confirmPasswordLabel": "Confirm new password",
       "confirmPasswordMismatch": "Passwords do not match.",
       "updateBtn": "Update Password",
-      "toastUpdated": "Password updated (local preview)."
+      "updatingBtn": "Updating...",
+      "updateError": "Could not update your password. Please try again.",
+      "toastUpdated": "Password updated successfully."
     }
   },
   "helpCenter": {
@@ -2388,6 +2406,7 @@
         "clearFilters": "Clear filters"
       },
       "paginationItemLabel": "agreements",
+      "loadError": "Could not load tenancy agreements. Please try again.",
       "columns": {
         "agreement": "Agreement",
         "property": "Property",
