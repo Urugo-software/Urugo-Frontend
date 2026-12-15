@@ -113,25 +113,3 @@ export function useExtendLandlordLease() {
     },
   });
 }
-
-export function useExtendLandlordLease() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: ({
-      leaseId,
-      payload,
-    }: {
-      leaseId: string;
-      payload: ExtendLandlordLeasePayload;
-    }) => extendLandlordLease(leaseId, payload),
-    onSuccess: async () => {
-      await Promise.all([
-        client.invalidateQueries({ queryKey: landlordLeaseKeys.all }),
-        client.invalidateQueries({ queryKey: landlordRenterKeys.all }),
-        client.invalidateQueries({ queryKey: landlordPropertyKeys.all }),
-        client.invalidateQueries({ queryKey: landlordPropertyKeys.units }),
-        client.invalidateQueries({ queryKey: leaseAgreementKeys.all }),
-      ]);
-    },
-  });
-}
