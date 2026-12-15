@@ -235,6 +235,7 @@
     "resolved": "Resolved",
     "closed": "Closed",
     "new": "New",
+    "read": "Read",
     "replied": "Replied",
     "archived": "Archived",
     "confirmed": "Confirmed",

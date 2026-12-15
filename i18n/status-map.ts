@@ -18,6 +18,7 @@ const STATUS_KEY_MAP: Record<string, string> = {
   resolved: "resolved",
   closed: "closed",
   new: "new",
+  read: "read",
   replied: "replied",
   archived: "archived",
   confirmed: "confirmed",
