@@ -2065,16 +2065,100 @@
       "toastSaved": "Profile and contact visibility saved."
     },
     "payouts": {
-      "title": "Payout Accounts",
-      "subtitle": "Configure where rent transfers and payment references should be directed.",
-      "momoLabel": "MTN Mobile Money / Airtel Money Number",
-      "momoPlaceholder": "e.g., 0788123456",
-      "momoInvalid": "Enter a valid Rwandan mobile money number.",
-      "bankLabel": "Bank Account (IBAN / Local Account)",
-      "bankPlaceholder": "e.g., BK — 00012345678",
-      "bankInvalid": "Enter a valid bank account reference.",
-      "saveBtn": "Save Payout Accounts",
-      "toastSaved": "Payout details saved."
+      "title": "Verified Payment Destinations",
+      "subtitle": "Manage Mobile Money numbers where rent payments can be routed. Each number must be verified by SMS OTP before activation.",
+      "smsControlNotice": "SMS OTP verification confirms control of your phone number only. It does not verify Mobile Money KYC registration or account ownership with the telco.",
+      "addBtn": "Add Destination",
+      "addFirstBtn": "Add Mobile Money Destination",
+      "retryBtn": "Retry",
+      "emptyTitle": "No payment destinations yet",
+      "emptySubtitle": "Add your MTN Mobile Money or Airtel Money number and verify phone control by SMS to prepare for rent payouts.",
+      "defaultBadge": "Default",
+      "revokeConfirmText": "Revoking permanently disables this destination and cancels pending SMS codes. Continue?",
+      "networks": {
+        "mtn": "MTN Mobile Money",
+        "airtel": "Airtel Money"
+      },
+      "status": {
+        "PENDING_VERIFICATION": "Pending Verification",
+        "ACTIVE": "Active",
+        "INACTIVE": "Inactive",
+        "REVOKED": "Revoked"
+      },
+      "verificationLevel": {
+        "UNVERIFIED": "Awaiting SMS phone control verification",
+        "SMS_OTP_CONTROL_VERIFIED": "SMS phone control verified (not telco KYC)",
+        "PROVIDER_KYC_VERIFIED": "Provider KYC verified"
+      },
+      "actions": {
+        "verifyOtp": "Verify Code",
+        "setDefault": "Set Default",
+        "edit": "Edit",
+        "activate": "Activate",
+        "deactivate": "Deactivate",
+        "revoke": "Revoke",
+        "confirmRevoke": "Revoke Permanently",
+        "cancel": "Cancel",
+        "close": "Close"
+      },
+      "addModal": {
+        "title": "Add Mobile Money Destination",
+        "subtitle": "Select the network explicitly and enter your Rwandan mobile number. We will send a 6-digit SMS code.",
+        "phoneLabel": "Rwandan Mobile Money Number",
+        "holderLabel": "Account Holder Name",
+        "holderPlaceholder": "e.g., Jean Bosco Habimana",
+        "labelField": "Optional Label",
+        "labelPlaceholder": "e.g., Main Rent Collection Wallet",
+        "submitBtn": "Add & Send SMS Code",
+        "submitting": "Adding…"
+      },
+      "editModal": {
+        "title": "Edit Payment Destination",
+        "immutableHint": "Phone number and Mobile Money network cannot be edited in place. To use a different number, add and verify a new destination.",
+        "setDefaultLabel": "Use as default active payment destination",
+        "saveBtn": "Save Changes",
+        "saving": "Saving…"
+      },
+      "verifyModal": {
+        "title": "Confirm SMS Verification Code",
+        "subtitle": "Enter the 6-digit code sent to {phone}. Codes expire after 10 minutes.",
+        "controlOnlyNote": "Entering this code confirms control of this phone number only; it does not verify Mobile Money KYC registration.",
+        "codeLabel": "6-Digit SMS Code",
+        "attemptsRemaining": "{count} verification attempt(s) remaining.",
+        "resendBtn": "Resend code",
+        "resending": "Sending…",
+        "resendIn": "Resend in {seconds}s",
+        "verifyBtn": "Verify & Activate",
+        "verifying": "Verifying…"
+      },
+      "validation": {
+        "invalidPhone": "Enter a valid Rwandan mobile number (072, 073, 078, or 079).",
+        "prefixMismatchMtn": "MTN Mobile Money numbers in Rwanda must start with 078 or 079.",
+        "prefixMismatchAirtel": "Airtel Money numbers in Rwanda must start with 072 or 073.",
+        "holderRequired": "Enter the account holder name (at least 2 characters).",
+        "otpFormat": "Enter the 6-digit numeric verification code."
+      },
+      "errors": {
+        "loadFailed": "We could not load your payment destinations. Please try again.",
+        "rateLimited": "Too many SMS requests. Please wait before trying again.",
+        "rateLimitedRetry": "Too many SMS requests. Please wait {seconds} seconds before trying again.",
+        "cooldown": "Please wait {seconds} seconds before requesting a new verification code.",
+        "duplicateDestination": "An active or pending payment destination already exists for this network and phone number.",
+        "unauthorized": "Your session has expired. Please sign in again to continue.",
+        "forbidden": "Your account is not authorized to perform this action.",
+        "otpExpired": "This verification code has expired. Request a new code to continue.",
+        "otpExhausted": "Maximum verification attempts reached. Request a new code.",
+        "otpInvalid": "Invalid verification code. Please check the SMS and try again.",
+        "generic": "Something went wrong. Please try again."
+      },
+      "toastCreated": "Destination added. Check your SMS for the 6-digit verification code.",
+      "toastUpdated": "Payment destination updated.",
+      "toastVerified": "Payment destination verified and activated.",
+      "toastResent": "A new verification code has been queued via SMS.",
+      "toastDefaultSet": "Default payment destination updated.",
+      "toastActivated": "Payment destination activated.",
+      "toastDeactivated": "Payment destination deactivated.",
+      "toastRevoked": "Payment destination revoked."
     },
     "notificationsTab": {
       "title": "Notification Preferences",

@@ -6,6 +6,8 @@ type UserFacingError = Error & {
   status?: number;
   code?: string;
   retryAfterSeconds?: number;
+  remainingAttempts?: number;
+  expiresAt?: string;
   name: "UserFacingApiError";
 };
 
@@ -80,7 +82,13 @@ export function toUserFacingApiError(
     return unexpected;
   }
 
-  const apiError = error as AxiosError<{ message?: unknown; code?: unknown }>;
+  const apiError = error as AxiosError<{
+    message?: unknown;
+    code?: unknown;
+    retryAfterSeconds?: unknown;
+    remainingAttempts?: unknown;
+    expiresAt?: unknown;
+  }>;
   const status = apiError.response?.status;
   const backendMessage = safeResponseMessage(apiError);
   const code = safeResponseCode(apiError);
@@ -91,8 +99,30 @@ export function toUserFacingApiError(
   result.name = "UserFacingApiError";
   if (status !== undefined) {
     result.status = status;
-    const retryAfter = Number(apiError.response?.headers?.["retry-after"]);
-    if (Number.isFinite(retryAfter) && retryAfter > 0) result.retryAfterSeconds = retryAfter;
+    const headerRetry = Number(apiError.response?.headers?.["retry-after"]);
+    const bodyRetry = Number(apiError.response?.data?.retryAfterSeconds);
+    const retryAfter =
+      Number.isFinite(headerRetry) && headerRetry > 0
+        ? headerRetry
+        : Number.isFinite(bodyRetry) && bodyRetry > 0
+          ? bodyRetry
+          : NaN;
+    if (Number.isFinite(retryAfter) && retryAfter > 0 && retryAfter <= 86_400) {
+      result.retryAfterSeconds = Math.ceil(retryAfter);
+    }
+    const rawAttempts = apiError.response?.data?.remainingAttempts;
+    if (typeof rawAttempts === "number" && Number.isInteger(rawAttempts) && rawAttempts >= 0 && rawAttempts <= 100) {
+      result.remainingAttempts = rawAttempts;
+    }
+    const rawExpires = apiError.response?.data?.expiresAt;
+    if (
+      typeof rawExpires === "string" &&
+      rawExpires.length <= 40 &&
+      /^\d{4}-\d{2}-\d{2}T/.test(rawExpires) &&
+      Number.isFinite(Date.parse(rawExpires))
+    ) {
+      result.expiresAt = rawExpires;
+    }
   }
   if (code) {
     result.code = code;

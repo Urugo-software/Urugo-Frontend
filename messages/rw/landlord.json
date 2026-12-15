@@ -2065,16 +2065,100 @@
       "toastSaved": "Umwirondoro n'uko amakuru agaragara byabitswe."
     },
     "payouts": {
-      "title": "Konti zo kwishyurirwaho",
-      "subtitle": "Gena aho ubwishyu bw'ubukode n'inyemezabwishyu bigomba kunyuzwa.",
-      "momoLabel": "Nomero ya MTN Mobile Money / Airtel Money",
-      "momoPlaceholder": "Urugero: 0788123456",
-      "momoInvalid": "Andika nomero yemewe ya Mobile Money yo mu Rwanda.",
-      "bankLabel": "Konti ya banki (IBAN / Konti yo mu Rwanda)",
-      "bankPlaceholder": "Urugero: BK — 00012345678",
-      "bankInvalid": "Andika inomero ya konti ya banki yemewe.",
-      "saveBtn": "Bika konti zo kwishyurirwaho",
-      "toastSaved": "Amakuru ya konti zo kwishyurirwaho yabitswe."
+      "title": "Konti zo Kwishyurirwaho Zemejwe",
+      "subtitle": "Cunga nomero za Mobile Money zinyuzwaho ubwishyu bw'ubukode. Buri nomero igomba kwemezwa hakoreshejwe kode ya SMS mbere yo gukora.",
+      "smsControlNotice": "Kwemeza ukoresheje kode ya SMS byemeza gusa ko ari wowe ufite iyo nomero ya telefoni. Ntibyemeza iyandikishwa rya KYC rya Mobile Money muri sosiyete y'itumanaho.",
+      "addBtn": "Ongeraho Konti",
+      "addFirstBtn": "Ongeraho Nomero ya Mobile Money",
+      "retryBtn": "Ongera ugerageze",
+      "emptyTitle": "Nta konti zo kwishyurirwaho zirashyirwaho",
+      "emptySubtitle": "Ongeraho nomero ya MTN Mobile Money cyangwa Airtel Money hanyuma uyemeze ukoresheje SMS kugira ngo witegure kwakira ubwishyu.",
+      "defaultBadge": "Y'ibanze",
+      "revokeConfirmText": "Guhagarika burundu iyi konti birayikuraho kandi bihagarike kode za SMS zitegereje. Ukomeze?",
+      "networks": {
+        "mtn": "MTN Mobile Money",
+        "airtel": "Airtel Money"
+      },
+      "status": {
+        "PENDING_VERIFICATION": "Itegereje Kwemezwa",
+        "ACTIVE": "Irakora",
+        "INACTIVE": "Yahagaritswe By'agateganyo",
+        "REVOKED": "Yahagaritswe Burundu"
+      },
+      "verificationLevel": {
+        "UNVERIFIED": "Itegereje kwemezwa na SMS ko ufite iyi nomero",
+        "SMS_OTP_CONTROL_VERIFIED": "Byemejwe na SMS ko ufite iyi nomero (si KYC ya Mobile Money)",
+        "PROVIDER_KYC_VERIFIED": "Byemejwe na KYC y'ikigo cy'ubwishyu"
+      },
+      "actions": {
+        "verifyOtp": "Emeza Kode",
+        "setDefault": "Gira iy'Ibanze",
+        "edit": "Hindura",
+        "activate": "Subiza mu Gikorwa",
+        "deactivate": "Hagarika By'agateganyo",
+        "revoke": "Hagarika Burundu",
+        "confirmRevoke": "Emeza Guhagarika Burundu",
+        "cancel": "Hagarika",
+        "close": "Funga"
+      },
+      "addModal": {
+        "title": "Ongeraho Nomero ya Mobile Money",
+        "subtitle": "Hitamo umuyoboro neza hanyuma wandike nomero ya telefoni yo mu Rwanda. Tuzakoherereza kode y'imibare 6 kuri SMS.",
+        "phoneLabel": "Nomero ya Mobile Money yo mu Rwanda",
+        "holderLabel": "Amazina ya Nyir'ikonti",
+        "holderPlaceholder": "Urugero: Jean Bosco Habimana",
+        "labelField": "Izina ry'inyongera (si itegeko)",
+        "labelPlaceholder": "Urugero: Konti Nyamukuru y'Ubukode",
+        "submitBtn": "Ongeraho & Ohereza Kode ya SMS",
+        "submitting": "Birakorwa…"
+      },
+      "editModal": {
+        "title": "Hindura Amakuru ya Konti",
+        "immutableHint": "Nomero ya telefoni n'umuyoboro wa Mobile Money ntibishobora guhindurwa aha. Ushaka indi nomero, ongeraho kandi wemeze konti nshya.",
+        "setDefaultLabel": "Koresha nk'ikonti y'ibanze yo kwishyurirwaho",
+        "saveBtn": "Bika Impinduka",
+        "saving": "Birabikwa…"
+      },
+      "verifyModal": {
+        "title": "Emeza Kode ya SMS",
+        "subtitle": "Andika kode y'imibare 6 yoherejwe kuri {phone}. Kode irangira nyuma y'iminota 10.",
+        "controlOnlyNote": "Kwandika iyi kode byemeza gusa ko ufite iyi nomero ya telefoni; ntibyemeza iyandikishwa rya KYC rya Mobile Money.",
+        "codeLabel": "Kode ya SMS y'Imibare 6",
+        "attemptsRemaining": "Hasigaye inshuro {count} zo kugerageza.",
+        "resendBtn": "Ongera wohereze kode",
+        "resending": "Birimo koherezwa…",
+        "resendIn": "Ongera wohereze nyuma ya {seconds}s",
+        "verifyBtn": "Emeza & Tangiza",
+        "verifying": "Birimo kwemezwa…"
+      },
+      "validation": {
+        "invalidPhone": "Andika nomero yemewe yo mu Rwanda (072, 073, 078, cyangwa 079).",
+        "prefixMismatchMtn": "Nomero za MTN Mobile Money mu Rwanda zigomba gutangira na 078 cyangwa 079.",
+        "prefixMismatchAirtel": "Nomero za Airtel Money mu Rwanda zigomba gutangira na 072 cyangwa 073.",
+        "holderRequired": "Andika amazina ya nyir'ikonti (nibura inyuguti 2).",
+        "otpFormat": "Andika kode y'imibare 6 gusa."
+      },
+      "errors": {
+        "loadFailed": "Ntitwashoboye kuzana konti zawe zo kwishyurirwaho. Ongera ugerageze.",
+        "rateLimited": "Wasabye SMS nyinshi icyarimwe. Tegereza mbere yo kongera kugerageza.",
+        "rateLimitedRetry": "Wasabye SMS nyinshi icyarimwe. Tegereza amasegonda {seconds} mbere yo kongera kugerageza.",
+        "cooldown": "Tegereza amasegonda {seconds} mbere yo gusaba indi kode ya SMS.",
+        "duplicateDestination": "Konti ikora cyangwa itegereje kwemezwa isanzwe ihari kuri uyu muyoboro n'iyi nomero.",
+        "unauthorized": "Igihe cyawe cyo kwinjira cyarangiye. Ongera winjire kugira ngo ukomeze.",
+        "forbidden": "Konti yawe ntiyemerewe gukora iki gikorwa.",
+        "otpExpired": "Iyi kode yararangiye. Saba kode nshya kugira ngo ukomeze.",
+        "otpExhausted": "Wageze ku mubare ntarengwa wo kugerageza. Saba kode nshya.",
+        "otpInvalid": "Kode wanditse si yo. Suzuma SMS yawe wongere ugerageze.",
+        "generic": "Habaye ikibazo. Ongera ugerageze."
+      },
+      "toastCreated": "Konti yongeweho. Reba SMS yawe ubone kode y'imibare 6.",
+      "toastUpdated": "Amakuru ya konti yavuguruwe.",
+      "toastVerified": "Konti yemejwe kandi yatangiye gukora.",
+      "toastResent": "Kode nshya ya SMS yashyizwe ku murongo wo koherezwa.",
+      "toastDefaultSet": "Konti y'ibanze yo kwishyurirwaho yavuguruwe.",
+      "toastActivated": "Konti yasubijwe mu gikorwa.",
+      "toastDeactivated": "Konti yahagaritswe by'agateganyo.",
+      "toastRevoked": "Konti yahagaritswe burundu."
     },
     "notificationsTab": {
       "title": "Igenamiterere ry'amamenyesha",
