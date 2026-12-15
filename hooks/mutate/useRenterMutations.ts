@@ -31,36 +31,6 @@ export function useCreateMaintenanceRequest() {
   });
 }
 
-export function usePayRent() {
-  const queryClient = useQueryClient();
-  const t = useTranslations("renter.toasts");
-
-  return useMutation({
-    mutationFn: async (data: {
-      paymentId?: string;
-      paymentMethod: string;
-      phone?: string;
-      amountRwf: number;
-      referenceNumber?: string;
-      receiptName?: string;
-      period?: string;
-    }) => {
-      await new Promise((r) => setTimeout(r, 200));
-      return useRenterWorkspace.getState().recordRentPayment(data);
-    },
-    onSuccess: () => {
-      toast.success(t("paymentRecorded"));
-      queryClient.invalidateQueries({ queryKey: ["renter-payments"] });
-      queryClient.invalidateQueries({ queryKey: ["renter-documents"] });
-      queryClient.invalidateQueries({ queryKey: ["renter-overview"] });
-      queryClient.invalidateQueries({ queryKey: ["renter-notifications"] });
-    },
-    onError: () => {
-      toast.error(t("paymentFailed"));
-    },
-  });
-}
-
 export function useUpdateRenterProfile() {
   const queryClient = useQueryClient();
   const t = useTranslations("renter.toasts");

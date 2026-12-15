@@ -9,26 +9,15 @@ import {
   Check,
   DollarSign,
   FileText,
-  MailOpen,
   MessageSquare,
   Settings2,
-  X,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import type { AppLocale } from "@/i18n/config";
-import { localizeRelativeTime } from "@/i18n/display-format";
+import { formatDateTimeLocalized } from "@/i18n/formatting";
 import { cn } from "@/lib/utils";
 import type { LandlordNotificationItem } from "@/types/landlord";
-
-const SEED_NOTIF_IDS = new Set([
-  "notif-1",
-  "notif-2",
-  "notif-3",
-  "notif-4",
-  "notif-5",
-  "notif-6",
-]);
 
 const CATEGORY_META = {
   payment: { icon: DollarSign, key: "payment", tone: "text-success" },
@@ -41,27 +30,18 @@ const CATEGORY_META = {
 
 interface NotificationItemCardProps {
   notif: LandlordNotificationItem;
+  isBusy?: boolean;
   onMarkRead: (id: string) => void;
-  onToggleRead: (id: string) => void;
-  onDismiss: (id: string) => void;
 }
 
 export function NotificationItemCard({
   notif,
+  isBusy = false,
   onMarkRead,
-  onToggleRead,
-  onDismiss,
 }: NotificationItemCardProps) {
   const t = useTranslations("landlord.notifications");
-  const tSeed = useTranslations("landlord.seed.notifications");
   const locale = useLocale() as AppLocale;
-  const isSeed = SEED_NOTIF_IDS.has(notif.id);
-  const title = isSeed ? tSeed(`${notif.id}.title`) : notif.title;
-  const message = isSeed ? tSeed(`${notif.id}.message`) : notif.message;
-  const actionLabel =
-    isSeed && notif.actionLabel
-      ? tSeed(`${notif.id}.actionLabel`)
-      : notif.actionLabel || t("viewDetailsFallback");
+  const actionLabel = notif.actionLabel || t("viewDetailsFallback");
   const meta = CATEGORY_META[notif.category] ?? {
     icon: Bell,
     key: "fallback",
@@ -90,29 +70,24 @@ export function NotificationItemCard({
             </span>
             <span aria-hidden="true" className="text-line">&middot;</span>
             <span className="text-faint">
-              {localizeRelativeTime(notif.timestamp, locale)}
+              {formatDateTimeLocalized(notif.timestamp, locale)}
             </span>
             {notif.isUnread && (
               <>
                 <span aria-hidden="true" className="text-line">&middot;</span>
-                <span className="font-semibold text-brand-blue">
-                  {t("unreadBadge")}
-                </span>
+                <span className="font-semibold text-brand-blue">{t("unreadBadge")}</span>
               </>
             )}
           </div>
 
-          <h2 className="text-[15px] font-semibold leading-snug text-ink">
-            {title}
-          </h2>
-
-          <p className="text-sm leading-relaxed text-body">{message}</p>
+          <h2 className="text-[15px] font-semibold leading-snug text-ink">{notif.title}</h2>
+          <p className="text-sm leading-relaxed text-body">{notif.message}</p>
 
           {notif.actionHref && (
             <div className="pt-1">
               <Link
                 href={notif.actionHref}
-                onClick={() => onMarkRead(notif.id)}
+                onClick={() => { if (notif.isUnread) onMarkRead(notif.id); }}
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"
               >
                 <span>{actionLabel}</span>
@@ -123,34 +98,22 @@ export function NotificationItemCard({
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1 self-end sm:self-start">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          title={notif.isUnread ? t("markAsRead") : t("markAsUnread")}
-          aria-label={notif.isUnread ? t("markAsRead") : t("markAsUnread")}
-          onClick={() => onToggleRead(notif.id)}
-          className="size-8 cursor-pointer rounded-none text-faint hover:text-ink"
-        >
-          {notif.isUnread ? (
+      {notif.isUnread ? (
+        <div className="flex shrink-0 items-center gap-1 self-end sm:self-start">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            disabled={isBusy}
+            title={t("markAsRead")}
+            aria-label={t("markAsRead")}
+            onClick={() => onMarkRead(notif.id)}
+            className="size-8 cursor-pointer rounded-none text-faint hover:text-ink"
+          >
             <Check className="size-4" />
-          ) : (
-            <MailOpen className="size-4" />
-          )}
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          title={t("dismissAria")}
-          aria-label={t("dismissAria")}
-          onClick={() => onDismiss(notif.id)}
-          className="size-8 cursor-pointer rounded-none text-faint hover:text-ink"
-        >
-          <X className="size-4" />
-        </Button>
-      </div>
+          </Button>
+        </div>
+      ) : null}
     </article>
   );
 }

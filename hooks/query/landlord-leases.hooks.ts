@@ -12,6 +12,7 @@ import type { LandlordRenterLeaseStatus } from "@/api/landlord-renters.api";
 import { landlordPropertyKeys } from "@/services/landlord-properties.service";
 import { landlordRenterKeys } from "@/services/landlord-renters.service";
 import { leaseAgreementKeys } from "@/hooks/query/lease-agreements.hooks";
+import { landlordPaymentKeys } from "@/hooks/query/landlord-payments.hooks";
 
 export const landlordLeaseKeys = {
   all: ["landlord-leases"] as const,
@@ -84,6 +85,7 @@ export function useUpdateLandlordLeaseStatus() {
         client.invalidateQueries({ queryKey: landlordPropertyKeys.all }),
         client.invalidateQueries({ queryKey: landlordPropertyKeys.units }),
         client.invalidateQueries({ queryKey: leaseAgreementKeys.all }),
+        client.invalidateQueries({ queryKey: landlordPaymentKeys.obligationsAll }),
       ]);
     },
   });
@@ -106,6 +108,7 @@ export function useExtendLandlordLease() {
         client.invalidateQueries({ queryKey: landlordPropertyKeys.all }),
         client.invalidateQueries({ queryKey: landlordPropertyKeys.units }),
         client.invalidateQueries({ queryKey: leaseAgreementKeys.all }),
+        client.invalidateQueries({ queryKey: landlordPaymentKeys.obligationsAll }),
       ]);
     },
   });

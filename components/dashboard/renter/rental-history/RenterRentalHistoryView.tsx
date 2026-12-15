@@ -102,7 +102,11 @@ export function RenterRentalHistoryView() {
         </div>
       )}
 
-      <DisputeIssueModal report={disputeTarget} onClose={() => setDisputeTarget(null)} />
+      <DisputeIssueModal
+        key={disputeTarget?.id ?? "closed"}
+        report={disputeTarget}
+        onClose={() => setDisputeTarget(null)}
+      />
     </div>
   );
 }
