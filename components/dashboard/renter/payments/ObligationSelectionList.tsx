@@ -1,9 +1,9 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
 import type { AppLocale } from "@/i18n/config";
-import { formatRwfLocalized } from "@/i18n/formatting";
+import { formatDateTimeLocalized, formatRwfLocalized } from "@/i18n/formatting";
 import type { RentObligationDto } from "@/lib/api/renter-payments.api";
 import {
   formatBillingMonth,
@@ -19,15 +19,6 @@ const STATUS_TONE: Record<string, StatusTone> = {
   UNPAID: "neutral",
 };
 
-const STATUS_LABEL: Record<string, string> = {
-  PAID: "Paid",
-  SETTLED: "Settled",
-  WAIVED: "Waived",
-  PARTIALLY_PAID: "Partially Paid",
-  OVERDUE: "Overdue",
-  UNPAID: "Unpaid",
-};
-
 interface Props {
   obligations: RentObligationDto[];
   selectedIds: string[];
@@ -35,13 +26,14 @@ interface Props {
 }
 
 export function ObligationSelectionList({ obligations, selectedIds, onToggle }: Props) {
+  const t = useTranslations("renter.payments.payRentLive");
   const locale = useLocale() as AppLocale;
   const selectedSet = new Set(selectedIds);
 
   if (obligations.length === 0) {
     return (
       <div className="border border-line bg-white p-5 text-sm text-body">
-        No rent obligations have been generated for this lease yet.
+        {t("noObligations")}
       </div>
     );
   }
@@ -52,6 +44,11 @@ export function ObligationSelectionList({ obligations, selectedIds, onToggle }: 
         const isReserved = Boolean(ob.isReservedByPendingPayment || (ob.pendingReservedAmount ?? 0) > 0);
         const selectable = isObligationSelectable(ob);
         const checked = selectedSet.has(ob.id);
+        const statusLabel = ob.effectiveStatus in STATUS_TONE
+          ? t(`obligationStatuses.${ob.effectiveStatus}`)
+          : ob.effectiveStatus;
+        const reservedAmt = formatRwfLocalized(ob.pendingReservedAmount ?? ob.remainingBalance, locale);
+
         return (
           <label
             key={ob.id}
@@ -72,12 +69,22 @@ export function ObligationSelectionList({ obligations, selectedIds, onToggle }: 
                   {formatBillingMonth(ob.billingYear, ob.billingMonth, locale)}
                 </p>
                 <p className="text-xs text-body">
-                  Original: {formatRwfLocalized(ob.expectedAmount, locale)} · Paid: {formatRwfLocalized(ob.amountPaid, locale)}
-                  {ob.suspendedAmount > 0 ? ` · Suspended: ${formatRwfLocalized(ob.suspendedAmount, locale)}` : ""}
+                  {t("originalPaid", {
+                    original: formatRwfLocalized(ob.expectedAmount, locale),
+                    paid: formatRwfLocalized(ob.amountPaid, locale),
+                  })}
+                  {ob.suspendedAmount > 0
+                    ? t("suspendedSuffix", { amount: formatRwfLocalized(ob.suspendedAmount, locale) })
+                    : ""}
                 </p>
                 {isReserved ? (
                   <p className="text-xs text-amber-800">
-                    Awaiting confirmation ({formatRwfLocalized(ob.pendingReservedAmount ?? ob.remainingBalance, locale)} pending) — reserved by an active payment claim. Cancel it or wait for expiry before selecting again.
+                    {ob.pendingPaymentExpiresAt
+                      ? t("reservedWithExpiry", {
+                          amount: reservedAmt,
+                          expiresAt: formatDateTimeLocalized(ob.pendingPaymentExpiresAt, locale),
+                        })
+                      : t("reservedWithoutExpiry", { amount: reservedAmt })}
                   </p>
                 ) : null}
               </div>
@@ -85,12 +92,12 @@ export function ObligationSelectionList({ obligations, selectedIds, onToggle }: 
             <div className="flex items-center gap-3">
               <div className="text-right">
                 <p className="font-ibm font-semibold text-ink">{formatRwfLocalized(ob.remainingBalance, locale)}</p>
-                <p className="text-[11px] text-faint">Remaining</p>
+                <p className="text-[11px] text-faint">{t("remaining")}</p>
               </div>
               {isReserved ? (
-                <StatusBadge label="Awaiting Confirmation" tone="warning" />
+                <StatusBadge label={t("awaitingConfirmation")} tone="warning" />
               ) : (
-                <StatusBadge label={STATUS_LABEL[ob.effectiveStatus] ?? ob.effectiveStatus} tone={STATUS_TONE[ob.effectiveStatus] ?? "neutral"} />
+                <StatusBadge label={statusLabel} tone={STATUS_TONE[ob.effectiveStatus] ?? "neutral"} />
               )}
             </div>
           </label>

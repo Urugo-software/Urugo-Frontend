@@ -41,12 +41,19 @@ export function isObligationSelectable(ob: SelectableMonthLike): boolean {
   );
 }
 
+/** Message key under `renter.payments.payRentLive.validation`. */
+export type RentSelectionErrorKey =
+  | "selectAtLeastOne"
+  | "wholeAmount"
+  | "amountPositive"
+  | "amountExceeds";
+
 export interface RentSelectionEvaluation<T extends SelectableMonthLike> {
   selected: T[];
   requiredFullTotal: number;
   canUsePartial: boolean;
   effectiveAmount: number;
-  validationError: string | null;
+  validationError: RentSelectionErrorKey | null;
 }
 
 export function evaluateRentMonthSelection<T extends SelectableMonthLike>(
@@ -73,7 +80,7 @@ export function evaluateRentMonthSelection<T extends SelectableMonthLike>(
       requiredFullTotal: 0,
       canUsePartial: false,
       effectiveAmount: 0,
-      validationError: "Select at least one unpaid rent month.",
+      validationError: "selectAtLeastOne",
     };
   }
 
@@ -104,7 +111,7 @@ export function evaluateRentMonthSelection<T extends SelectableMonthLike>(
       requiredFullTotal,
       canUsePartial: true,
       effectiveAmount: 0,
-      validationError: "Enter a whole RWF amount.",
+      validationError: "wholeAmount",
     };
   }
 
@@ -115,7 +122,7 @@ export function evaluateRentMonthSelection<T extends SelectableMonthLike>(
       requiredFullTotal,
       canUsePartial: true,
       effectiveAmount: 0,
-      validationError: "Payment amount must be greater than zero.",
+      validationError: "amountPositive",
     };
   }
   if (parsed > requiredFullTotal) {
@@ -124,7 +131,7 @@ export function evaluateRentMonthSelection<T extends SelectableMonthLike>(
       requiredFullTotal,
       canUsePartial: true,
       effectiveAmount: parsed,
-      validationError: "Amount cannot exceed the remaining balance for this month.",
+      validationError: "amountExceeds",
     };
   }
 

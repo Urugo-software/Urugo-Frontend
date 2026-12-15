@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
 import type { LandlordPaymentDto, LandlordPaymentStatus } from "@/api/landlord-payments.api";
 import SectionError from "@/components/shared/SectionError";
@@ -20,6 +21,7 @@ const STATUS_TABS: Array<"ALL" | LandlordPaymentStatus> = [
 ];
 
 export function LandlordPaymentsView() {
+  const t = useTranslations("landlord.payments.live");
   const [statusFilter, setStatusFilter] = useState<"ALL" | LandlordPaymentStatus>("ALL");
   const [page, setPage] = useState(1);
   const [rejectTarget, setRejectTarget] = useState<LandlordPaymentDto | null>(null);
@@ -38,8 +40,8 @@ export function LandlordPaymentsView() {
     confirmMutation.mutate(
       { paymentId },
       {
-        onSuccess: () => toast.success("Payment confirmed and allocated to rent months."),
-        onError: (err: unknown) => toast.error(err instanceof Error ? err.message : "Could not confirm payment."),
+        onSuccess: () => toast.success(t("confirmSuccess")),
+        onError: (err: unknown) => toast.error(err instanceof Error ? err.message : t("confirmError")),
       },
     );
   };
@@ -50,11 +52,11 @@ export function LandlordPaymentsView() {
       { paymentId, reason },
       {
         onSuccess: () => {
-          toast.success("Pending payment marked as failed.");
+          toast.success(t("rejectSuccess"));
           setRejectTarget(null);
         },
         onError: (err: unknown) => {
-          const msg = err instanceof Error ? err.message : "Could not reject payment.";
+          const msg = err instanceof Error ? err.message : t("rejectError");
           setRejectError(msg);
           toast.error(msg);
         },
@@ -62,8 +64,8 @@ export function LandlordPaymentsView() {
     );
   };
 
-  if (query.isLoading) return <SectionLoading message="Loading landlord payments..." />;
-  if (query.isError) return <SectionError message="Unable to load landlord payments." onRetry={() => void query.refetch()} />;
+  if (query.isLoading) return <SectionLoading message={t("loading")} />;
+  if (query.isError) return <SectionError message={t("loadError")} onRetry={() => void query.refetch()} />;
 
   const payments = query.data?.payments ?? [];
   const pagination = query.data?.pagination;
@@ -73,21 +75,21 @@ export function LandlordPaymentsView() {
     <div className="min-h-0 flex-1 space-y-6 overflow-y-auto bg-surface/30 p-4 pb-16 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">Payments</h2>
-          <p className="mt-1 text-sm text-body">Review renter payment claims, confirm settlements, and record offline rent payments.</p>
+          <h2 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">{t("title")}</h2>
+          <p className="mt-1 text-sm text-body">{t("subtitle")}</p>
         </div>
-        <Button type="button" className="rounded-none text-xs" onClick={() => setIsOfflineOpen(true)}>Record Offline Payment</Button>
+        <Button type="button" className="rounded-none text-xs" onClick={() => setIsOfflineOpen(true)}>{t("recordOfflineBtn")}</Button>
       </div>
 
       <div className="flex flex-wrap gap-2">
         {STATUS_TABS.map((tab) => (
-          <Button key={tab} type="button" size="sm" variant={statusFilter === tab ? "default" : "outline"} onClick={() => { setStatusFilter(tab); setPage(1); }}>{tab}</Button>
+          <Button key={tab} type="button" size="sm" variant={statusFilter === tab ? "default" : "outline"} onClick={() => { setStatusFilter(tab); setPage(1); }}>{t(`statuses.${tab}`)}</Button>
         ))}
       </div>
 
       <div className="divide-y divide-line border border-line bg-white">
         {payments.length === 0 ? (
-          <p className="p-6 text-sm text-body">No payments found for this filter.</p>
+          <p className="p-6 text-sm text-body">{t("emptyForFilter")}</p>
         ) : (
           payments.map((payment) => (
             <LandlordPaymentRow
@@ -103,9 +105,9 @@ export function LandlordPaymentsView() {
 
       {pagination && pagination.totalPages > 1 ? (
         <div className="flex items-center justify-end gap-2">
-          <Button type="button" size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</Button>
-          <span className="text-xs text-body">Page {pagination.page} of {pagination.totalPages}</span>
-          <Button type="button" size="sm" variant="outline" disabled={page >= pagination.totalPages} onClick={() => setPage((p) => p + 1)}>Next</Button>
+          <Button type="button" size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>{t("previousPage")}</Button>
+          <span className="text-xs text-body">{t("pageOf", { page: pagination.page, pages: pagination.totalPages })}</span>
+          <Button type="button" size="sm" variant="outline" disabled={page >= pagination.totalPages} onClick={() => setPage((p) => p + 1)}>{t("nextPage")}</Button>
         </div>
       ) : null}
 

@@ -1,10 +1,10 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import type { AppLocale } from "@/i18n/config";
-import { formatDateLocalized, formatRwfLocalized } from "@/i18n/formatting";
+import { formatDateLocalized, formatDateTimeLocalized, formatRwfLocalized } from "@/i18n/formatting";
 import type { LandlordPaymentDto } from "@/lib/api/landlord-payments.api";
 import { formatBillingMonth } from "@/utils/rent-month-selection";
 
@@ -32,8 +32,16 @@ export function LandlordPaymentRow({
   onConfirm,
   onReject,
 }: Props) {
+  const t = useTranslations("landlord.payments.live");
+  const tMethods = useTranslations("renter.payments.payRentLive.methods");
   const locale = useLocale() as AppLocale;
   const months = payment.coveredMonths ?? [];
+  const method = payment.paymentMethod;
+  const methodLabel = method && tMethods.has(method) ? tMethods(method) : method;
+  const statusLabel = payment.status in STATUS_TONE ? t(`statuses.${payment.status}`) : payment.status;
+  const showPendingExpiry = payment.status === "PENDING" && Boolean(payment.expiresAt);
+  const showExpiredAt = payment.status === "EXPIRED" && Boolean(payment.expiredAt);
+  const showFailureReason = payment.status === "FAILED" && Boolean(payment.failureReason);
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 p-4 text-sm">
@@ -47,13 +55,19 @@ export function LandlordPaymentRow({
         </p>
         <p className="text-xs text-body">
           {payment.paidDate
-            ? `Paid ${formatDateLocalized(payment.paidDate, locale)}`
-            : `Initiated ${formatDateLocalized(payment.createdAt, locale)}`}
-          {payment.paymentMethod ? ` · ${payment.paymentMethod}` : ""}
+            ? t("paidDate", { date: formatDateLocalized(payment.paidDate, locale) })
+            : t("initiatedDate", { date: formatDateLocalized(payment.createdAt, locale) })}
+          {methodLabel ? ` · ${methodLabel}` : ""}
+          {showPendingExpiry
+            ? ` · ${t("expiresAt", { date: formatDateTimeLocalized(payment.expiresAt!, locale) })}`
+            : ""}
+          {showExpiredAt
+            ? ` · ${t("expiredAt", { date: formatDateTimeLocalized(payment.expiredAt!, locale) })}`
+            : ""}
         </p>
         {months.length > 0 ? (
           <p className="text-xs text-ink">
-            Months covered:{" "}
+            {t("monthsCovered")}{" "}
             {months
               .map(
                 (m) =>
@@ -62,30 +76,22 @@ export function LandlordPaymentRow({
               .join(", ")}
           </p>
         ) : (
-          <p className="text-xs text-faint">Legacy payment (no month allocation recorded)</p>
+          <p className="text-xs text-faint">{t("legacyNoAllocation")}</p>
         )}
+        {showFailureReason ? (
+          <p className="text-xs text-danger">{t("failureReason", { reason: payment.failureReason! })}</p>
+        ) : null}
       </div>
 
       <div className="flex items-center gap-2">
-        <StatusBadge label={payment.status} tone={STATUS_TONE[payment.status] ?? "neutral"} />
+        <StatusBadge label={statusLabel} tone={STATUS_TONE[payment.status] ?? "neutral"} />
         {payment.status === "PENDING" ? (
           <>
-            <Button
-              type="button"
-              size="sm"
-              disabled={isBusy}
-              onClick={() => onConfirm(payment.id)}
-            >
-              Confirm
+            <Button type="button" size="sm" disabled={isBusy} onClick={() => onConfirm(payment.id)}>
+              {t("confirmBtn")}
             </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={isBusy}
-              onClick={() => onReject(payment.id)}
-            >
-              Reject
+            <Button type="button" size="sm" variant="outline" disabled={isBusy} onClick={() => onReject(payment.id)}>
+              {t("rejectBtn")}
             </Button>
           </>
         ) : null}

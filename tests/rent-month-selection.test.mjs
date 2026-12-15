@@ -87,10 +87,10 @@ test("single-month selection supports partial installment only when allowInstall
   assert.equal(allowed.validationError, null);
 
   const overpayment = evaluateRentMonthSelection(sampleObligations, ["ob-feb"], true, "160000");
-  assert.match(overpayment.validationError ?? "", /cannot exceed/i);
+  assert.equal(overpayment.validationError, "amountExceeds");
 
   const nonInteger = evaluateRentMonthSelection(sampleObligations, ["ob-feb"], true, "60000.5");
-  assert.match(nonInteger.validationError ?? "", /whole RWF/i);
+  assert.equal(nonInteger.validationError, "wholeAmount");
 
   const disabled = evaluateRentMonthSelection(sampleObligations, ["ob-feb"], false, "60000");
   assert.equal(disabled.canUsePartial, false);

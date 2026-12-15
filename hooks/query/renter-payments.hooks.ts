@@ -34,10 +34,15 @@ export function useRenterLeaseObligationsQuery(leaseId: string | null) {
   });
 }
 
-export function useRenterPaymentsQuery(page = 1, leaseId?: string | null) {
+export function useRenterPaymentsQuery(
+  page = 1,
+  leaseId?: string | null,
+  enabled = true,
+) {
   return useQuery({
     queryKey: ["renter-payments-live", page, leaseId ?? "ALL"],
     queryFn: () => listRenterPayments({ page, leaseId: leaseId ?? undefined }),
+    enabled,
   });
 }
 

@@ -1740,6 +1740,41 @@
           "helper": "Bibika impamvu yo kwanga bitaremye umwenda utarishyurwa."
         }
       }
+    },
+    "live": {
+      "loading": "Birimo gufungura ubwishyu bwa nyir'inzu...",
+      "loadError": "Ntibyashobotse gufungura ubwishyu bwa nyir'inzu.",
+      "title": "Ubwishyu",
+      "subtitle": "Suzuma ubusabe bw'ubwishyu bw'abapangayi, emeza ayishyuwe, kandi wandike ubwishyu bwakozwe hanze ya sisitemu.",
+      "recordOfflineBtn": "Andika ubwishyu bwakozwe hanze",
+      "emptyForFilter": "Nta bwishyu bubonetse kuri iyi shungura.",
+      "previousPage": "Ahabanza",
+      "nextPage": "Ibikurikira",
+      "pageOf": "Urupapuro rwa {page} muri {pages}",
+      "confirmSuccess": "Ubwishyu bwemejwe kandi bushirwa ku mezi y'ubukode.",
+      "confirmError": "Ntibyashobotse kwemeza ubwishyu.",
+      "rejectSuccess": "Ubwishyu bwari butegereje bwashyizwe mu byanze.",
+      "rejectError": "Ntibyashobotse kwanga ubwishyu.",
+      "confirmBtn": "Emeza",
+      "rejectBtn": "Anga",
+      "paidDate": "Byishyuwe ku wa {date}",
+      "initiatedDate": "Byatangijwe ku wa {date}",
+      "expiresAt": "Bizarangira ku wa {date}",
+      "expiredAt": "Byarangiye ku wa {date}",
+      "monthsCovered": "Amezi yishyuwe:",
+      "legacyNoAllocation": "Ubwishyu bwa kera (nta mezi yashyizweho)",
+      "failureReason": "Impamvu: {reason}",
+      "statuses": {
+        "ALL": "Byose",
+        "PENDING": "Bitegereje",
+        "CONFIRMED": "Byemejwe",
+        "PAID": "Byishyuwe",
+        "FAILED": "Byanze",
+        "CANCELLED": "Byahagaritswe",
+        "EXPIRED": "Byarangiye",
+        "REFUNDED": "Byasubijwe",
+        "REVERSED": "Byahinduwe"
+      }
     }
   },
   "renterHistory": {

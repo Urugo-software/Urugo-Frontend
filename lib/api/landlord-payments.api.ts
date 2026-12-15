@@ -1,5 +1,8 @@
 import api from "@/lib/axios";
-import type { LeaseObligationsResponseDto } from "@/lib/api/renter-payments.api";
+import {
+  fetchAllLeaseObligations,
+  type LeaseObligationsResponseDto,
+} from "@/lib/api/renter-payments.api";
 
 export type LandlordPaymentStatus =
   | "PENDING"
@@ -47,6 +50,8 @@ export interface LandlordPaymentDto {
   notes: string | null;
   confirmedAt?: string | null;
   cancelledAt?: string | null;
+  expiresAt?: string | null;
+  expiredAt?: string | null;
   failedAt?: string | null;
   failureReason?: string | null;
   coveredMonths?: LandlordCoveredMonthDto[];
@@ -115,11 +120,9 @@ export interface RecordOfflineRentPaymentPayload {
 export async function listLandlordLeaseObligations(
   leaseId: string,
 ): Promise<LeaseObligationsResponseDto> {
-  const response = await api.get<{ data: LeaseObligationsResponseDto }>(
+  return fetchAllLeaseObligations(
     `/api/landlord/leases/${encodeURIComponent(leaseId)}/obligations`,
-    { params: { limit: 100 } },
   );
-  return response.data.data;
 }
 
 export async function recordLandlordOfflinePayment(

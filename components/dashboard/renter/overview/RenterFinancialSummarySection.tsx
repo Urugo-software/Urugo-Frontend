@@ -53,7 +53,10 @@ export function RenterFinancialSummarySection({ data }: Props) {
           <div className="divide-y divide-line border border-line">
             {leases.map((lease) => (
               <div key={lease.leaseId} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs">
-                <Link href="/renter/payments" className="font-semibold text-ink hover:underline">
+                <Link
+                  href={`/renter/payments?leaseId=${encodeURIComponent(lease.leaseId)}`}
+                  className="font-semibold text-ink hover:underline"
+                >
                   {lease.propertyTitle} ({lease.status})
                 </Link>
                 <span className="text-body">

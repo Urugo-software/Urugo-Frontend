@@ -1740,6 +1740,41 @@
           "helper": "Records rejection notes without creating unpaid debt."
         }
       }
+    },
+    "live": {
+      "loading": "Loading landlord payments...",
+      "loadError": "Unable to load landlord payments.",
+      "title": "Payments",
+      "subtitle": "Review renter payment claims, confirm settlements, and record offline rent payments.",
+      "recordOfflineBtn": "Record Offline Payment",
+      "emptyForFilter": "No payments found for this filter.",
+      "previousPage": "Previous",
+      "nextPage": "Next",
+      "pageOf": "Page {page} of {pages}",
+      "confirmSuccess": "Payment confirmed and allocated to rent months.",
+      "confirmError": "Could not confirm payment.",
+      "rejectSuccess": "Pending payment marked as failed.",
+      "rejectError": "Could not reject payment.",
+      "confirmBtn": "Confirm",
+      "rejectBtn": "Reject",
+      "paidDate": "Paid {date}",
+      "initiatedDate": "Initiated {date}",
+      "expiresAt": "Expires {date}",
+      "expiredAt": "Expired {date}",
+      "monthsCovered": "Months covered:",
+      "legacyNoAllocation": "Legacy payment (no month allocation recorded)",
+      "failureReason": "Reason: {reason}",
+      "statuses": {
+        "ALL": "All",
+        "PENDING": "Pending",
+        "CONFIRMED": "Confirmed",
+        "PAID": "Paid",
+        "FAILED": "Failed",
+        "CANCELLED": "Cancelled",
+        "EXPIRED": "Expired",
+        "REFUNDED": "Refunded",
+        "REVERSED": "Reversed"
+      }
     }
   },
   "renterHistory": {

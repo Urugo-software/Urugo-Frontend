@@ -60,6 +60,12 @@ export interface LeaseObligationsResponseDto {
   };
   verifiedDestination?: VerifiedDestinationSummaryDto | null;
   obligations: RentObligationDto[];
+  pagination?: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
 }
 
 export interface RenterLeaseSummaryDto {
@@ -130,6 +136,8 @@ export interface InitiateRenterPaymentResultDto {
     amount: number;
     status: string;
     paymentMethod: string | null;
+    expiresAt?: string | null;
+    expiredAt?: string | null;
     coveredMonths: CoveredMonthDto[];
     createdAt: string;
   };
@@ -202,14 +210,62 @@ export async function listRenterLeases(): Promise<RenterLeaseSummaryDto[]> {
   return Array.isArray(raw) ? raw : (raw?.leases ?? []);
 }
 
+export const OBLIGATION_PAGE_LIMIT = 50;
+export const MAX_OBLIGATION_FETCH_PAGES = 20;
+
+export async function fetchAllLeaseObligations(
+  endpoint: string,
+  maxPages = MAX_OBLIGATION_FETCH_PAGES,
+): Promise<LeaseObligationsResponseDto> {
+  const firstRes = await api.get<{ data: LeaseObligationsResponseDto }>(endpoint, {
+    params: { page: 1, limit: OBLIGATION_PAGE_LIMIT },
+  });
+  const firstData = firstRes.data.data;
+  const totalPages = Math.min(
+    Math.max(1, firstData.pagination?.totalPages ?? 1),
+    maxPages,
+  );
+
+  if (totalPages <= 1) {
+    return firstData;
+  }
+
+  const seen = new Set(firstData.obligations.map((ob) => ob.id));
+  const merged = [...firstData.obligations];
+
+  for (let page = 2; page <= totalPages; page += 1) {
+    const nextRes = await api.get<{ data: LeaseObligationsResponseDto }>(endpoint, {
+      params: { page, limit: OBLIGATION_PAGE_LIMIT },
+    });
+    const nextItems = nextRes.data.data.obligations ?? [];
+    for (const ob of nextItems) {
+      if (!seen.has(ob.id)) {
+        seen.add(ob.id);
+        merged.push(ob);
+      }
+    }
+    if (nextItems.length < OBLIGATION_PAGE_LIMIT) break;
+  }
+
+  return {
+    ...firstData,
+    obligations: merged,
+    pagination: firstData.pagination
+      ? {
+          ...firstData.pagination,
+          page: totalPages,
+          limit: OBLIGATION_PAGE_LIMIT,
+        }
+      : undefined,
+  };
+}
+
 export async function listRenterLeaseObligations(
   leaseId: string,
 ): Promise<LeaseObligationsResponseDto> {
-  const response = await api.get<{ data: LeaseObligationsResponseDto }>(
+  return fetchAllLeaseObligations(
     `/api/renter/leases/${encodeURIComponent(leaseId)}/obligations`,
-    { params: { page: 1, limit: 50 } },
   );
-  return response.data.data;
 }
 
 export async function listRenterPayments(

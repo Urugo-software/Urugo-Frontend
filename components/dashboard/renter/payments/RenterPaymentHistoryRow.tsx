@@ -1,10 +1,10 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import type { AppLocale } from "@/i18n/config";
-import { formatDateLocalized, formatRwfLocalized } from "@/i18n/formatting";
+import { formatDateLocalized, formatDateTimeLocalized, formatRwfLocalized } from "@/i18n/formatting";
 import type { RenterPaymentDto } from "@/lib/api/renter-payments.api";
 import { formatBillingMonth } from "@/utils/rent-month-selection";
 
@@ -26,8 +26,10 @@ interface Props {
 }
 
 export function RenterPaymentHistoryRow({ payment, isCancelling, onCancel }: Props) {
+  const t = useTranslations("renter.payments.live");
   const locale = useLocale() as AppLocale;
   const showFailureReason = payment.status === "FAILED" && Boolean(payment.failureReason);
+  const statusLabel = payment.status in STATUS_TONE ? t(`statuses.${payment.status}`) : payment.status;
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
@@ -37,18 +39,18 @@ export function RenterPaymentHistoryRow({ payment, isCancelling, onCancel }: Pro
         </p>
         <p className="text-xs text-body">
           {payment.paidDate
-            ? `Paid ${formatDateLocalized(payment.paidDate, locale)}`
-            : `Initiated ${formatDateLocalized(payment.createdAt, locale)}`}
+            ? t("paidDate", { date: formatDateLocalized(payment.paidDate, locale) })
+            : t("initiatedDate", { date: formatDateLocalized(payment.createdAt, locale) })}
           {payment.status === "PENDING" && payment.expiresAt
-            ? ` · Expires ${formatDateLocalized(payment.expiresAt, locale)}`
+            ? ` · ${t("expiresAt", { date: formatDateTimeLocalized(payment.expiresAt, locale) })}`
             : ""}
           {payment.status === "EXPIRED" && payment.expiredAt
-            ? ` · Expired ${formatDateLocalized(payment.expiredAt, locale)}`
+            ? ` · ${t("expiredAt", { date: formatDateTimeLocalized(payment.expiredAt, locale) })}`
             : ""}
         </p>
         {payment.coveredMonths.length > 0 ? (
           <p className="text-xs text-ink">
-            Months:{" "}
+            {t("monthsPrefix")}{" "}
             {payment.coveredMonths
               .map(
                 (m) =>
@@ -58,12 +60,12 @@ export function RenterPaymentHistoryRow({ payment, isCancelling, onCancel }: Pro
           </p>
         ) : null}
         {showFailureReason ? (
-          <p className="text-xs text-danger">Reason: {payment.failureReason}</p>
+          <p className="text-xs text-danger">{t("failureReason", { reason: payment.failureReason! })}</p>
         ) : null}
       </div>
 
       <div className="flex items-center gap-2">
-        <StatusBadge label={payment.status} tone={STATUS_TONE[payment.status] ?? "neutral"} />
+        <StatusBadge label={statusLabel} tone={STATUS_TONE[payment.status] ?? "neutral"} />
         {payment.status === "PENDING" ? (
           <Button
             type="button"
@@ -72,7 +74,7 @@ export function RenterPaymentHistoryRow({ payment, isCancelling, onCancel }: Pro
             disabled={isCancelling}
             onClick={() => onCancel(payment.id)}
           >
-            Cancel
+            {t("cancelButton")}
           </Button>
         ) : null}
       </div>
