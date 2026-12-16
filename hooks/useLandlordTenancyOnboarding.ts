@@ -13,6 +13,10 @@ import {
 } from "@/api/registration.api";
 import { useAuthSession } from "@/hooks/query/useAuthSession";
 import { useCreateLandlordLease } from "@/hooks/query/landlord-leases.hooks";
+import {
+  useLandlordPropertyCollection,
+  useLandlordPropertyUnits,
+} from "@/hooks/query/landlord-properties.hooks";
 import { useLandlordRenter } from "@/hooks/query/landlord-renters.hooks";
 import { landlordRenterKeys } from "@/services/landlord-renters.service";
 import type { Agreement, AgreementLanguage, SavedAgreementTemplate } from "@/types/agreement.types";
@@ -21,6 +25,8 @@ import {
   buildLeaseCreatePayload,
   buildLeasePayloadSignature,
   buildOnboardingAgreementDraft,
+  isPropertyEligibleForOnboarding,
+  isUnitEligibleForOnboarding,
   loadPersistedInvitationSession,
   savePersistedInvitationSession,
   type OnboardingPropertyItem,
@@ -53,6 +59,8 @@ export function useLandlordTenancyOnboarding() {
   const createLease = useCreateLandlordLease();
 
   const initialRenterId = searchParams.get("renterId")?.trim() || null;
+  const initialPropertyId = searchParams.get("propertyId")?.trim() || null;
+  const initialUnitId = searchParams.get("unitId")?.trim() || null;
   const [step, setStepState] = useState<OnboardingStepId>(initialRenterId ? "obligation" : "renter");
   const [direction, setDirection] = useState<1 | -1>(1);
   const setStep = useCallback((next: OnboardingStepId) => {
@@ -64,9 +72,9 @@ export function useLandlordTenancyOnboarding() {
 
   const [selectedRenterId, setSelectedRenterId] = useState<string | null>(initialRenterId);
   const [invitationSession, setInvitationSession] = useState<PersistedInvitationSession | null>(() => loadPersistedInvitationSession());
-  const [selectedProperty, setSelectedProperty] = useState<OnboardingPropertyItem | null>(null);
-  const [selectedUnit, setSelectedUnit] = useState<PropertyUnitDto | null>(null);
-  const [terms, setTerms] = useState<OnboardingTermsDraft>(INITIAL_TERMS);
+  const [propertyOverride, setPropertyOverride] = useState<OnboardingPropertyItem | null | undefined>(undefined);
+  const [unitOverride, setUnitOverride] = useState<PropertyUnitDto | null | undefined>(undefined);
+  const [termsOverrides, setTermsOverrides] = useState<Partial<OnboardingTermsDraft>>({});
   const [agreementLanguage, setAgreementLanguage] = useState<AgreementLanguage>(locale === "rw" ? "rw" : "en");
   const [selectedTemplate, setSelectedTemplate] = useState<SavedAgreementTemplate | null>(null);
   const [finalizedAgreement, setFinalizedAgreement] = useState<Agreement | null>(null);
@@ -77,6 +85,58 @@ export function useLandlordTenancyOnboarding() {
 
   const idempotencyRef = useRef<{ signature: string; key: string } | null>(null);
   const renterQuery = useLandlordRenter(selectedRenterId ?? "");
+  const preselectPropertiesQuery = useLandlordPropertyCollection(Boolean(initialPropertyId));
+
+  const preselectedProperty = useMemo(() => {
+    if (!initialPropertyId) return null;
+    const found = (preselectPropertiesQuery.data ?? []).find((p) => p.id === initialPropertyId);
+    return found && isPropertyEligibleForOnboarding(found) ? found : null;
+  }, [initialPropertyId, preselectPropertiesQuery.data]);
+
+  const selectedProperty = propertyOverride === undefined ? preselectedProperty : propertyOverride;
+  const shouldFetchPreselectedUnits = Boolean(
+    initialUnitId &&
+      selectedProperty &&
+      selectedProperty.id === initialPropertyId &&
+      selectedProperty.mode === "MULTI_UNIT",
+  );
+  const preselectUnitsQuery = useLandlordPropertyUnits(
+    selectedProperty?.id ?? "",
+    shouldFetchPreselectedUnits,
+  );
+
+  const preselectedUnit = useMemo(() => {
+    if (!shouldFetchPreselectedUnits || !initialUnitId) return null;
+    const found = (preselectUnitsQuery.data ?? []).find((u) => u.id === initialUnitId);
+    return found && isUnitEligibleForOnboarding(found) ? found : null;
+  }, [initialUnitId, preselectUnitsQuery.data, shouldFetchPreselectedUnits]);
+
+  const selectedUnit = unitOverride === undefined ? preselectedUnit : unitOverride;
+
+  const terms = useMemo<OnboardingTermsDraft>(() => {
+    const defaultRent =
+      selectedProperty?.mode === "MULTI_UNIT"
+        ? selectedUnit?.monthlyRent
+          ? String(selectedUnit.monthlyRent)
+          : ""
+        : selectedProperty?.expectedMonthlyRentRwf
+          ? String(selectedProperty.expectedMonthlyRentRwf)
+          : "";
+    const defaultDeposit =
+      selectedProperty?.mode === "MULTI_UNIT"
+        ? selectedUnit?.securityDeposit !== null && selectedUnit?.securityDeposit !== undefined
+          ? String(selectedUnit.securityDeposit)
+          : ""
+        : selectedProperty?.securityDepositRwf !== undefined
+          ? String(selectedProperty.securityDepositRwf)
+          : "";
+    return {
+      ...INITIAL_TERMS,
+      monthlyRent: defaultRent,
+      securityDeposit: defaultDeposit,
+      ...termsOverrides,
+    };
+  }, [selectedProperty, selectedUnit, termsOverrides]);
 
   const invitationStatusQuery = useQuery({
     queryKey: ["landlord-onboarding-invitation", invitationSession?.requestId],
@@ -139,9 +199,9 @@ export function useLandlordTenancyOnboarding() {
     savePersistedInvitationSession(null);
     setInvitationSession(null);
     setSelectedRenterId(null);
-    setSelectedProperty(null);
-    setSelectedUnit(null);
-    setTerms(INITIAL_TERMS);
+    setPropertyOverride(null);
+    setUnitOverride(null);
+    setTermsOverrides({});
     setSelectedTemplate(null);
     setFinalizedAgreement(null);
     setSubmitError(null);
@@ -149,35 +209,33 @@ export function useLandlordTenancyOnboarding() {
   }, [router]);
 
   const handleSelectProperty = useCallback((property: OnboardingPropertyItem | null) => {
-    setSelectedProperty(property);
-    setSelectedUnit(null);
+    setPropertyOverride(property);
+    setUnitOverride(null);
     setFinalizedAgreement(null);
-    if (property && property.mode !== "MULTI_UNIT") {
-      setTerms((prev) => ({
-        ...prev,
-        monthlyRent: property.expectedMonthlyRentRwf ? String(property.expectedMonthlyRentRwf) : prev.monthlyRent,
-        securityDeposit: property.securityDepositRwf !== undefined ? String(property.securityDepositRwf) : prev.securityDeposit,
-      }));
-    }
+    setTermsOverrides((prev) => {
+      const next = { ...prev };
+      delete next.monthlyRent;
+      delete next.securityDeposit;
+      return next;
+    });
   }, []);
 
   const handleSelectUnit = useCallback((unit: PropertyUnitDto | null) => {
-    setSelectedUnit(unit);
+    setUnitOverride(unit);
     setFinalizedAgreement(null);
-    if (unit) {
-      setTerms((prev) => ({
-        ...prev,
-        monthlyRent: unit.monthlyRent ? String(unit.monthlyRent) : prev.monthlyRent,
-        securityDeposit: unit.securityDeposit !== null && unit.securityDeposit !== undefined ? String(unit.securityDeposit) : prev.securityDeposit,
-      }));
-    }
+    setTermsOverrides((prev) => {
+      const next = { ...prev };
+      delete next.monthlyRent;
+      delete next.securityDeposit;
+      return next;
+    });
   }, []);
 
   const handleUpdateTerms = useCallback((patch: Partial<OnboardingTermsDraft>) => {
     setTermsError(null);
     setSubmitError(null);
     setFinalizedAgreement(null);
-    setTerms((prev) => ({ ...prev, ...patch }));
+    setTermsOverrides((prev) => ({ ...prev, ...patch }));
   }, []);
 
   const handleContinueFromTerms = useCallback(() => {

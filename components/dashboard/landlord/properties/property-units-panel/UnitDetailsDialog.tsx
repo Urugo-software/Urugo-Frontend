@@ -1,15 +1,26 @@
 import Image from "next/image";
+import Link from "next/link";
+import { UserPlus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { PropertyUnitDto } from "@/api/landlord-properties.api";
 import { ModalDialog } from "@/components/shared/ModalDialog";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import type { LandlordServiceMode } from "@/types/landlord";
 import { formatRwf } from "@/utils/format";
+import { buildAddRenterHref, isUnitEligibleForOnboarding } from "@/utils/tenancy-onboarding-core";
 
 interface UnitDetailsDialogProps {
   unit: PropertyUnitDto | null;
+  propertyId: string;
+  serviceMode: LandlordServiceMode;
   onClose: () => void;
 }
 
-export function UnitDetailsDialog({ unit, onClose }: UnitDetailsDialogProps) {
+export function UnitDetailsDialog({ unit, propertyId, serviceMode, onClose }: UnitDetailsDialogProps) {
+  const tUnits = useTranslations("landlord.properties.units");
+  const canAddRenter = Boolean(unit && serviceMode === "managed" && isUnitEligibleForOnboarding(unit));
+
   return (
     <ModalDialog
       open={Boolean(unit)}
@@ -17,14 +28,21 @@ export function UnitDetailsDialog({ unit, onClose }: UnitDetailsDialogProps) {
       title={unit?.displayName ?? "Unit Details"}
       description="Current rental terms, photos, and publication status."
       footer={
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onClose}
-          className="rounded-none"
-        >
-          Close
-        </Button>
+        <>
+          {canAddRenter && unit && (
+            <Link
+              href={buildAddRenterHref(propertyId, unit.id)}
+              onClick={onClose}
+              className={cn(buttonVariants({ variant: "default" }), "h-9 rounded-none text-xs font-semibold")}
+            >
+              <UserPlus aria-hidden="true" className="size-3.5" />
+              <span>{tUnits("addRenter")}</span>
+            </Link>
+          )}
+          <Button type="button" variant="outline" onClick={onClose} className="rounded-none">
+            Close
+          </Button>
+        </>
       }
     >
       {unit && (

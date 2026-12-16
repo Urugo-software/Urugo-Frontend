@@ -2,12 +2,15 @@ import axios, { type AxiosError } from "axios";
 
 type ApiErrorContext = "login" | "google" | "default";
 
-type UserFacingError = Error & {
+export type MissingIdentityField = "phoneNumber" | "nationalId";
+
+export type UserFacingError = Error & {
   status?: number;
   code?: string;
   retryAfterSeconds?: number;
   remainingAttempts?: number;
   expiresAt?: string;
+  missingFields?: MissingIdentityField[];
   name: "UserFacingApiError";
 };
 
@@ -88,6 +91,7 @@ export function toUserFacingApiError(
     retryAfterSeconds?: unknown;
     remainingAttempts?: unknown;
     expiresAt?: unknown;
+    data?: { missingFields?: unknown };
   }>;
   const status = apiError.response?.status;
   const backendMessage = safeResponseMessage(apiError);
@@ -122,6 +126,16 @@ export function toUserFacingApiError(
       Number.isFinite(Date.parse(rawExpires))
     ) {
       result.expiresAt = rawExpires;
+    }
+    const rawMissingFields = apiError.response?.data?.data?.missingFields;
+    if (Array.isArray(rawMissingFields)) {
+      const validMissing = rawMissingFields.filter(
+        (field): field is MissingIdentityField =>
+          field === "phoneNumber" || field === "nationalId",
+      );
+      if (validMissing.length > 0) {
+        result.missingFields = [...new Set(validMissing)];
+      }
     }
   }
   if (code) {

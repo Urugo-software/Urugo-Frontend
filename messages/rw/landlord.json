@@ -488,6 +488,7 @@
       "differentBuildingCoverOptional": "Iyi nyubako yihariye ishobora kugira ifoto imwe y'igifuniko itari ngombwa."
     },
     "units": {
+      "addRenter": "Ongeramo umupangayi",
       "manageLease": "Genzura ubukode",
       "previewHeading": "Uko itangazo ry'umuryango rizagaragara",
       "previewNote": "Ni icyitegererezo gusa. Ntabwo gitangaza umuryango.",
@@ -543,6 +544,7 @@
       "backToProperties": "Subira ku Nzu zanjye",
       "backToGroup": "Subira kuri {name}",
       "editProperty": "Hindura",
+      "addRenter": "Ongeramo umupangayi",
       "manageUnitsLeases": "Imiryango",
       "manageLease": "Ubukode",
       "viewPhotoAria": "Reba ifoto ya {index}",
@@ -1085,6 +1087,8 @@
       }
     },
     "onboarding": {
+      "preselectedTarget": "Urashyiraho umupangayi kuri: {property}",
+      "preselectedTargetWithUnit": "Urashyiraho umupangayi kuri: {property} · {unit}",
       "steps": {
         "ariaLabel": "Intambwe zo gushyiraho amasezerano",
         "renter": "Umupangayi",

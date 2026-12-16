@@ -16,11 +16,28 @@ export const loginUserService = (credentials: LoginProps) =>
 export const googleAuthService = (input: GoogleAuthInput) =>
   api.post("/api/auth/google", input);
 
-export const getAuthSession = () => api.get("/api/auth/session");
+export interface AuthSessionRequestOptions {
+  skipAuthRefresh?: boolean;
+}
+
+export const getAuthSession = (options?: AuthSessionRequestOptions) =>
+  api.get(
+    "/api/auth/session",
+    options?.skipAuthRefresh ? { _skipAuthRefresh: true } : undefined,
+  );
 
 export const refreshAuthSession = () => api.post("/api/auth/refresh");
 
 export const logoutUserService = () => api.post("/api/auth/logout");
 
+export interface ActivateLandlordPayload {
+  selectedLandlordPlan: LandlordPlan;
+  phoneNumber?: string;
+  nationalId?: string;
+}
+
 export const updateLandlordPlanService = (selectedLandlordPlan: LandlordPlan) =>
   api.patch("/api/auth/landlord/plan", { selectedLandlordPlan });
+
+export const activateLandlordRoleService = (payload: ActivateLandlordPayload) =>
+  api.post("/api/auth/landlord/activate", payload);

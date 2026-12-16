@@ -18,10 +18,10 @@ interface DestinationCardProps {
 }
 
 const STATUS_STYLES = {
-  ACTIVE: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  PENDING_VERIFICATION: "border-amber-200 bg-amber-50 text-amber-800",
-  INACTIVE: "border-slate-200 bg-slate-100 text-slate-700",
-  REVOKED: "border-rose-200 bg-rose-50 text-rose-700",
+  ACTIVE: " text-emerald-800",
+  PENDING_VERIFICATION: "text-amber-800",
+  INACTIVE: "text-slate-700",
+  REVOKED: " text-rose-700",
 } as const;
 
 export function DestinationCard({
@@ -38,12 +38,11 @@ export function DestinationCard({
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-bold tracking-tight text-ink">{networkLabel}</span>
             <span className="font-mono text-[13px] font-medium text-ink">{dest.maskedPhone}</span>
-            <span className={`border px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[dest.status]}`}>
+            <span className={` px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[dest.status]}`}>
               {t(`status.${dest.status}`)}
             </span>
             {dest.isDefault && (
-              <span className="inline-flex items-center gap-1 border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
-                <Star className="size-3 fill-current" />
+              <span className="inline-flex items-center gap-1  px-2 py-0.5 text-xs font-semibold text-primary">
                 {t("defaultBadge")}
               </span>
             )}

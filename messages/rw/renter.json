@@ -794,12 +794,37 @@
     "sections": {
       "profileTitle": "Amakuru yihariye",
       "profileDesc": "Reba amakuru y'umwirondoro ajyanye na konti yawe y'umupangayi.",
+      "landlordTitle": "Uburenganzira bwa Nyir'inzu",
+      "landlordDesc": "Fungura umwanya wa nyir'inzu kuri iyi konti yawe ya Urugo kugira ngo utangaze kandi ucunge inzu.",
       "languageTitle": "Ururimi",
       "languageDesc": "Hitamo ururimi wifuza gukoresha ku mapaji yose ya Urugo.",
       "securityTitle": "Ijambobanga n'umutekano",
       "securityDesc": "Hindura ijambobanga rya konti yawe ukoresheje ijambobanga rikomeye.",
       "notificationsTitle": "Amahitamo y'amamenyesha",
       "notificationsDesc": "Hitamo amamenyesha n'ibikwibutsa wifuza kubona ku bikorwa byawe by'ubukode."
+    },
+    "landlordActivation": {
+      "reusesAccountNote": "Konti yawe isanzwe ({email}), amasezerano y'ubukode, n'amateka y'ubwishyu biguma uko byari. Ushobora guhinduranya hagati y'Umupangayi na Nyir'inzu igihe cyose mu ruhande.",
+      "missingFieldsHint": "Uzuza amakuru abura hasi kugira ngo urangize gufungura umwanya wa nyir'inzu.",
+      "phoneLabel": "Nimero ya telefoni",
+      "phonePlaceholder": "+250 788 000 000",
+      "nationalIdLabel": "Indangamuntu (imibare 16)",
+      "nationalIdPlaceholder": "Andika imibare 16 y'indangamuntu yawe",
+      "submit": "Fungura Umwanya wa Nyir'inzu",
+      "submitting": "Birimo gufungurwa...",
+      "activatedToast": "Umwanya wa nyir'inzu wafunguwe kuri konti yawe.",
+      "alreadyActiveToast": "Umwanya wa nyir'inzu usanzwe ukora kuri konti yawe.",
+      "validation": {
+        "phoneRequired": "Nyamuneka andika nimero ya telefoni yawe.",
+        "phoneInvalid": "Andika nimero ya telefoni yemewe (urugero: +250 788 000 000).",
+        "nationalIdRequired": "Nyamuneka andika imibare 16 y'indangamuntu yawe.",
+        "nationalIdInvalid": "Indangamuntu igomba kuba imibare 16 nyayo."
+      },
+      "errors": {
+        "rateLimited": "Wagerageje inshuro nyinshi. Nyamuneka tegereza akanya wongere ugerageze.",
+        "rateLimitedWait": "Wagerageje inshuro nyinshi. Ongera ugerageze nyuma y'amasegonda {seconds}.",
+        "generic": "Ntibyashobotse gufungura uburenganzira bwa nyir'inzu ubu. Ongera ugerageze."
+      }
     },
     "profile": {
       "loading": "Birimo gufungura umwirondoro...",

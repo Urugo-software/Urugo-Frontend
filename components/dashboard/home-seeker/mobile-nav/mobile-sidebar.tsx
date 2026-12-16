@@ -120,6 +120,7 @@ function MobileSidebar({
         <SidebarAccountMenu
           onOpenChange={setAccountMenuOpen}
           onAfterLogout={() => setMobileSidebarOpen(false)}
+          onAfterNavigate={() => setMobileSidebarOpen(false)}
         />
       </motion.div>
     </div>

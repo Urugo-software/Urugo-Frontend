@@ -226,6 +226,22 @@ export async function getPublicPropertyById(
   }
 }
 
+export async function recordPublicPropertyView(propertyId: string): Promise<void> {
+  try {
+    await api.post(`/api/properties/${encodeURIComponent(propertyId)}/view`);
+  } catch {
+    // Non-blocking engagement ping; never disrupt public listing browsing.
+  }
+}
+
+export async function recordPublicUnitView(unitId: string): Promise<void> {
+  try {
+    await api.post(`/api/units/${encodeURIComponent(unitId)}/view`);
+  } catch {
+    // Non-blocking engagement ping; never disrupt public listing browsing.
+  }
+}
+
 export async function submitPropertyInquiry(
   propertyId: string,
   payload: { name: string; phone: string; email: string; message: string },

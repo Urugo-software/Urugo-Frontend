@@ -488,6 +488,7 @@
       "differentBuildingCoverOptional": "This private building profile may have one optional cover photo."
     },
     "units": {
+      "addRenter": "Add Renter",
       "manageLease": "Manage lease",
       "previewHeading": "Public unit listing preview",
       "previewNote": "Preview only. This does not publish the unit.",
@@ -543,6 +544,7 @@
       "backToProperties": "Back to My Properties",
       "backToGroup": "Back to {name}",
       "editProperty": "Edit Property",
+      "addRenter": "Add Renter",
       "manageUnitsLeases": "Manage Units & Leases",
       "manageLease": "Manage Lease",
       "viewPhotoAria": "View photo {index}",
@@ -1085,6 +1087,8 @@
       }
     },
     "onboarding": {
+      "preselectedTarget": "Adding renter for: {property}",
+      "preselectedTargetWithUnit": "Adding renter for: {property} · {unit}",
       "steps": {
         "ariaLabel": "Tenancy onboarding steps",
         "renter": "Renter",

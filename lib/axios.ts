@@ -17,7 +17,16 @@ const api = axios.create({
   withCredentials: true,
 });
 
-type RetryableAuthRequest = InternalAxiosRequestConfig & { _authRetried?: boolean };
+declare module "axios" {
+  export interface AxiosRequestConfig {
+    _skipAuthRefresh?: boolean;
+  }
+}
+
+type RetryableAuthRequest = InternalAxiosRequestConfig & {
+  _authRetried?: boolean;
+  _skipAuthRefresh?: boolean;
+};
 
 let refreshInFlight: Promise<void> | null = null;
 
@@ -25,7 +34,7 @@ function isProtectedApiRequest(request: RetryableAuthRequest | undefined): boole
   const url = request?.url;
   if (!url) return false;
   if (/^\/api\/requests\/[^/]+$/.test(url)) return request?.method?.toLowerCase() === "get";
-  return /^\/api\/(?:auth\/session|auth\/landlord\/plan|admin|landlord|renter|schedules)(?:\/|$)/.test(url);
+  return /^\/api\/(?:auth\/session|auth\/landlord\/(?:plan|activate)|admin|landlord|renter|schedules)(?:\/|$)/.test(url);
 }
 
 async function refreshSessionOnce(): Promise<void> {
@@ -52,7 +61,13 @@ api.interceptors.response.use(
     }
 
     const request = error.config as RetryableAuthRequest | undefined;
-    if (error.response?.status === 401 && request && !request._authRetried && isProtectedApiRequest(request)) {
+    if (
+      error.response?.status === 401 &&
+      request &&
+      !request._authRetried &&
+      !request._skipAuthRefresh &&
+      isProtectedApiRequest(request)
+    ) {
       request._authRetried = true;
       try {
         await refreshSessionOnce();

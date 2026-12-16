@@ -91,6 +91,19 @@ export function isUnitEligibleForOnboarding(unit: PropertyUnitDto): boolean {
   return !hasReservingLease;
 }
 
+export function buildAddRenterHref(
+  propertyId: string,
+  unitId?: string | null,
+): string {
+  const params = new URLSearchParams();
+  const cleanPropertyId = propertyId.trim();
+  if (cleanPropertyId) params.set("propertyId", cleanPropertyId);
+  const cleanUnitId = unitId?.trim();
+  if (cleanPropertyId && cleanUnitId) params.set("unitId", cleanUnitId);
+  const query = params.toString();
+  return query ? `/landlord/renters/add?${query}` : "/landlord/renters/add";
+}
+
 export function computeEndDateFromDuration(
   startDateStr: string,
   durationMonthsStr: string,
