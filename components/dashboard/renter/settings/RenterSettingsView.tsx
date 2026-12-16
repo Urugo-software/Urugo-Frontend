@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { SettingsSection } from "./SettingsSection";
 import { ProfileInfoForm } from "./ProfileInfoForm";
+import { ActivateLandlordSection } from "./ActivateLandlordSection";
 import { ChangePasswordForm } from "./ChangePasswordForm";
 import { NotificationPreferences } from "./NotificationPreferences";
 
@@ -28,6 +29,8 @@ export function RenterSettingsView() {
           >
             <ProfileInfoForm />
           </SettingsSection>
+
+          <ActivateLandlordSection />
 
           <SettingsSection
             title={t("sections.languageTitle")}

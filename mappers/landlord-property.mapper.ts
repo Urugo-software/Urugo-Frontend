@@ -59,6 +59,7 @@ export function mapLandlordProperty(dto: PropertyDto): LandlordPropertyItem {
     hasUnits: dto.mode === "MULTI_UNIT",
     status: dto.status as PropertyStatus,
     isActive: dto.isActive,
+    viewsCount: typeof dto.viewsCount === "number" ? dto.viewsCount : 0,
     type: dto.property_type,
   };
 }

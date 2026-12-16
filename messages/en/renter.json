@@ -794,12 +794,37 @@
     "sections": {
       "profileTitle": "Personal Information",
       "profileDesc": "Review the personal details associated with your renter account.",
+      "landlordTitle": "Landlord Access",
+      "landlordDesc": "Activate the landlord workspace on your existing Urugo account to list and manage properties.",
       "languageTitle": "Language",
       "languageDesc": "Choose your preferred display language across the Urugo dashboard.",
       "securityTitle": "Password & Security",
       "securityDesc": "Update your account password with a strong password.",
       "notificationsTitle": "Notification Preferences",
       "notificationsDesc": "Choose which alerts and reminders you want to receive for your rental activity."
+    },
+    "landlordActivation": {
+      "reusesAccountNote": "Your existing account ({email}), rental relationships, and payment history stay intact. You can switch between Renter and Landlord workspaces anytime from the sidebar.",
+      "missingFieldsHint": "Complete the missing detail below to finish activating your landlord workspace.",
+      "phoneLabel": "Phone Number",
+      "phonePlaceholder": "+250 788 000 000",
+      "nationalIdLabel": "National ID (16 digits)",
+      "nationalIdPlaceholder": "Enter your 16-digit National ID",
+      "submit": "Activate Landlord Workspace",
+      "submitting": "Activating...",
+      "activatedToast": "Landlord workspace activated on your account.",
+      "alreadyActiveToast": "Your landlord workspace is already active.",
+      "validation": {
+        "phoneRequired": "Please enter your phone number.",
+        "phoneInvalid": "Enter a valid phone number (e.g. +250 788 000 000).",
+        "nationalIdRequired": "Please enter your 16-digit National ID.",
+        "nationalIdInvalid": "National ID must be exactly 16 numeric digits."
+      },
+      "errors": {
+        "rateLimited": "Too many attempts. Please wait a moment and try again.",
+        "rateLimitedWait": "Too many attempts. Please try again in {seconds} seconds.",
+        "generic": "Unable to activate landlord access right now. Please try again."
+      }
     },
     "profile": {
       "loading": "Loading profile...",

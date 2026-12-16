@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 
 import { logoutUserService } from "@/api/auth.api";
 import { toUserFacingApiError } from "@/lib/api-error";
+import { clearWorkspacePreference } from "@/utils/workspace-roles";
 
 export function useLogout() {
   const router = useRouter();
@@ -14,6 +15,7 @@ export function useLogout() {
   return useMutation({
     mutationFn: logoutUserService,
     onSuccess: () => {
+      clearWorkspacePreference();
       queryClient.clear();
       toast.success(t("signOutSuccess"));
       router.replace("/auth/sign-in");

@@ -35,12 +35,42 @@ function computeInitials(name: string): string {
     .join("");
 }
 
+function isStrictRole(value: unknown): value is AuthRole {
+  return typeof value === "string" && value.trim().length > 0 && value.trim() === value;
+}
+
+function effectiveRolesForUser(
+  user: (Pick<AuthUser, "role"> & { roles?: AuthRole[] }) | null | undefined,
+): AuthRole[] {
+  if (!user) return [];
+  const list = Array.isArray(user.roles) ? user.roles.filter(isStrictRole) : [];
+  if (list.length > 0) return [...new Set(list)];
+  return isStrictRole(user.role) ? [user.role] : [];
+}
+
+function workspaceFromPath(pathname?: string | null): "LANDLORD" | "RENTER" | null {
+  if (!pathname) return null;
+  if (pathname === "/landlord" || pathname.startsWith("/landlord/")) return "LANDLORD";
+  if (pathname === "/renter" || pathname.startsWith("/renter/")) return "RENTER";
+  return null;
+}
+
 export function resolveSidebarAccount(
-  user: Pick<AuthUser, "name" | "email" | "role"> | null | undefined,
+  user:
+    | (Pick<AuthUser, "name" | "email" | "role"> & { roles?: AuthRole[] })
+    | null
+    | undefined,
+  pathname?: string | null,
 ): SidebarAccountInfo {
   const displayName = user?.name?.trim() ?? "";
   const email = user?.email?.trim() ?? "";
-  const roleKey = user?.role ? (ROLE_KEY_MAP[user.role] ?? "member") : "member";
+  const effectiveRoles = effectiveRolesForUser(user);
+  const pathWorkspace = workspaceFromPath(pathname);
+  const activeRole: AuthRole | undefined =
+    pathWorkspace && effectiveRoles.includes(pathWorkspace)
+      ? pathWorkspace
+      : effectiveRoles[0];
+  const roleKey = activeRole ? (ROLE_KEY_MAP[activeRole] ?? "member") : "member";
 
   return {
     displayName,

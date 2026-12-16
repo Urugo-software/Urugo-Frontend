@@ -219,6 +219,8 @@
   "accountMenu": {
     "openAria": "Fungura menu ya konti",
     "accountFallback": "Konti",
+    "switchToLandlord": "Jya kuri Nyir'inzu",
+    "switchToRenter": "Jya ku Mupangayi",
     "roles": {
       "superAdmin": "Umuyobozi mukuru",
       "admin": "Umuyobozi",

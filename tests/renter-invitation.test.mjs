@@ -286,7 +286,7 @@ test("landlord renter invitation translations have full English and Kinyarwanda 
 
 test("plan selection uses the authenticated backend contract and existing login keeps role dashboard routing", () => {
   assert.match(authApiSource, /patch\(\"\/api\/auth\/landlord\/plan\"/);
-  assert.match(loginHookSource, /getPostLoginRoute\(user\.role\)/);
+  assert.match(loginHookSource, /resolvePostLoginRoute\(user,/);
 });
 
 test("invitation status states map accurately without confusing queued, sent, pending, or accepted and never display request UUIDs", async () => {

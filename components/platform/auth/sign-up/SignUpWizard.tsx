@@ -9,9 +9,11 @@ import { useForm } from "react-hook-form";
 
 import { FieldDescription, FieldGroup } from "@/components/ui/field";
 import { useStartPublicLandlordRegistration } from "@/hooks/mutate/usePublicLandlordRegistration";
+import { useAuthSession } from "@/hooks/query/useAuthSession";
 import type { LandlordPlan } from "@/types/auth";
 
 import { AUTH_CARD_CLASS } from "../auth-styles";
+import { AuthenticatedSignUpCard } from "./AuthenticatedSignUpCard";
 import FirstStep from "./FirstStep";
 import SecondStep from "./SecondStep";
 import SignUpFormHeader from "./SignUpFormHeader";
@@ -42,6 +44,11 @@ export function SignUpWizard() {
     emailStatus: "QUEUED" | "RESENT" | "COOLDOWN";
     retryAfterSeconds?: number;
   } | null>(null);
+  const { data: sessionUser } = useAuthSession({
+    enabled: !isRenterInvite && !registrationRequest,
+    refetchOnWindowFocus: false,
+    skipAuthRefresh: true,
+  });
   const [registrationError, setRegistrationError] = useState<string | null>(null);
   const idempotencyRef = useRef<{ fingerprint: string; key: string } | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -118,38 +125,13 @@ export function SignUpWizard() {
   }));
 
   const stepFields: Record<1 | 2, readonly SignUpField[]> = {
-    1: [{
-      id: "fullName",
-      label: t("fields.fullName.label"),
-      type: "text",
-      autoComplete: "name",
-      placeholder: t("fields.fullName.placeholder"),
-      required: true,
-    }, {
-      id: "email",
-      label: t("fields.email.label"),
-      type: "email",
-      autoComplete: "email",
-      placeholder: t("fields.email.placeholder"),
-      required: true,
-    }],
+    1: [
+      { id: "fullName", label: t("fields.fullName.label"), type: "text", autoComplete: "name", placeholder: t("fields.fullName.placeholder"), required: true },
+      { id: "email", label: t("fields.email.label"), type: "email", autoComplete: "email", placeholder: t("fields.email.placeholder"), required: true },
+    ],
     2: [
-      {
-        id: "telephone",
-        label: t("fields.telephone.label"),
-        type: "tel",
-        autoComplete: "tel",
-        placeholder: t("fields.telephone.placeholder"),
-        required: true,
-      },
-      {
-        id: "nationalId",
-        label: t("fields.nationalId.label"),
-        type: "text",
-        autoComplete: "off",
-        placeholder: t("fields.nationalId.placeholder"),
-        required: true,
-      },
+      { id: "telephone", label: t("fields.telephone.label"), type: "tel", autoComplete: "tel", placeholder: t("fields.telephone.placeholder"), required: true },
+      { id: "nationalId", label: t("fields.nationalId.label"), type: "text", autoComplete: "off", placeholder: t("fields.nationalId.placeholder"), required: true },
     ],
   };
 
@@ -165,6 +147,10 @@ export function SignUpWizard() {
         </Link>
       </div>
     );
+  }
+
+  if (sessionUser) {
+    return <AuthenticatedSignUpCard user={sessionUser} />;
   }
 
   if (registrationRequest) {

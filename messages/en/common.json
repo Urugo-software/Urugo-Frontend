@@ -219,6 +219,8 @@
   "accountMenu": {
     "openAria": "Open account menu",
     "accountFallback": "Account",
+    "switchToLandlord": "Switch to Landlord",
+    "switchToRenter": "Switch to Renter",
     "roles": {
       "superAdmin": "Super Admin",
       "admin": "Admin",

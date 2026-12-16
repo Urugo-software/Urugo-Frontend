@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import type { LandlordPlan } from "@/types/auth";
 
 import { AUTH_LABEL_CLASS, AUTH_SECONDARY_BUTTON_CLASS } from "../auth-styles";
+import { LandlordPlanSelector } from "./LandlordPlanSelector";
 
 type ThirdStepProps = {
   selectedPlan: LandlordPlan;
@@ -28,7 +29,6 @@ function ThirdStep({
 }: ThirdStepProps) {
   const t = useTranslations("auth.signUp.plan");
   const tActions = useTranslations("common.actions");
-  const plans: LandlordPlan[] = ["LISTING_ONLY", "MANAGED_PLAN"];
 
   return (
     <>
@@ -37,33 +37,11 @@ function ThirdStep({
         <FieldDescription className="text-xs text-body">
           {t("description")}
         </FieldDescription>
-        <div
-          role="radiogroup"
-          aria-label={t("label")}
-          className="grid gap-3 sm:grid-cols-2"
-        >
-          {plans.map((plan) => (
-            <button
-              key={plan}
-              type="button"
-              role="radio"
-              aria-checked={selectedPlan === plan}
-              disabled={pending}
-              onClick={() => onSelectPlan(plan)}
-              className={`flex min-h-28 cursor-pointer flex-col items-start gap-2 rounded-xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-60 ${selectedPlan === plan ? "border-brand bg-brand-tint/40" : "border-line bg-white hover:bg-surface/60"}`}
-            >
-              <span className="flex w-full items-center justify-between gap-2 text-sm font-semibold text-ink">
-                {t(`options.${plan}.title`)}
-                {selectedPlan === plan && (
-                  <Check aria-hidden="true" className="size-4 text-brand" />
-                )}
-              </span>
-              <span className="text-xs leading-relaxed text-body">
-                {t(`options.${plan}.description`)}
-              </span>
-            </button>
-          ))}
-        </div>
+        <LandlordPlanSelector
+          selectedPlan={selectedPlan}
+          onSelectPlan={onSelectPlan}
+          disabled={pending}
+        />
       </Field>
 
       <Field className="pt-1">

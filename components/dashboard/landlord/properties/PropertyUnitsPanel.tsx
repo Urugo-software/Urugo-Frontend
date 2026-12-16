@@ -84,6 +84,8 @@ export function PropertyUnitsPanel({
       />
       <UnitDetailsDialog
         unit={actions.viewingUnit}
+        propertyId={propertyId}
+        serviceMode={serviceMode}
         onClose={() => actions.setViewingUnit(null)}
       />
       <DeleteUnitDialog

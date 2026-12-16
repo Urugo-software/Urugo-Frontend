@@ -39,6 +39,7 @@ export interface PropertyDto {
   property_type: "HOUSE" | "APARTMENT" | "COMMERCIAL" | "STUDIO" | "ROOM";
   status: PropertyStatus;
   isActive: boolean;
+  viewsCount?: number;
   property_photos: string[];
   mediaAssets?: Array<{ id: string; secureUrl: string; position: number }>;
   amenities: string[];

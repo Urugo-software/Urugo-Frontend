@@ -12,6 +12,7 @@ import PropertyAmenities from "./PropertyAmenities";
 import PropertyGallery from "./PropertyGallery";
 import PropertyHeader from "./PropertyHeader";
 import PropertySidebar from "./PropertySidebar";
+import { PropertyViewTracker } from "./PropertyViewTracker";
 
 interface PropertyDetailsProps {
   property: Property;
@@ -32,11 +33,8 @@ export default async function PropertyDetails({
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-6 pb-20 sm:px-6 sm:py-7 sm:pb-24">
-      <Breadcrumbs
-        items={breadcrumbs}
-        mobileBackHref="/properties"
-        mobileBackLabel={t("details.backToProperties")}
-      />
+      <PropertyViewTracker propertyId={property.id} listingType={property.listingType} unitId={property.unitId} />
+      <Breadcrumbs items={breadcrumbs} mobileBackHref="/properties" mobileBackLabel={t("details.backToProperties")} />
 
       <PropertyGallery images={property.images} />
 

@@ -6,7 +6,10 @@ import toast from "react-hot-toast";
 
 import type { GoogleAuthInput } from "@/api/auth.api";
 import { AUTH_SESSION_QUERY_KEY, loginWithGoogle } from "@/services/auth.service";
-import { getPostLoginRoute } from "@/utils/auth-helpers";
+import {
+  readWorkspacePreference,
+  resolvePostLoginRoute,
+} from "@/utils/workspace-roles";
 
 export function useGoogleAuth() {
   const router = useRouter();
@@ -19,7 +22,13 @@ export function useGoogleAuth() {
     onSuccess: (user) => {
       queryClient.setQueryData(AUTH_SESSION_QUERY_KEY, user);
       toast.success(tLogin("signInSuccess"));
-      startNavigation(() => router.replace(getPostLoginRoute(user.role)));
+      const nextPath =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("next")
+          : null;
+      const preferredWorkspace = readWorkspacePreference(user.id);
+      const destination = resolvePostLoginRoute(user, { nextPath, preferredWorkspace });
+      startNavigation(() => router.replace(destination));
     },
     onError: (error) => {
       toast.error(error.message || tLogin("signInErrorFallback"));
