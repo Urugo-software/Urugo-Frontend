@@ -10,14 +10,23 @@ export interface LandlordRenterInvitationResult {
   emailStatus: LandlordRenterInvitationEmailStatus;
 }
 
-export interface LandlordManualRenterResult {
-  requestId: string;
-  renterId: string;
-  outcome: LandlordRenterInvitationOutcome;
-  replayed: boolean;
-  associationStatus: "ACTIVE";
-  accountStatus: "PENDING_ACTIVATION";
-}
+export type LandlordManualRenterResult =
+  | {
+      requestId: string;
+      renterId: string;
+      outcome: LandlordRenterInvitationOutcome;
+      replayed: boolean;
+      associationStatus: "ACTIVE";
+      accountStatus: "PENDING_ACTIVATION";
+    }
+  | {
+      requestId: string;
+      outcome: LandlordRenterInvitationOutcome;
+      replayed: boolean;
+      associationStatus: "PENDING_CONSENT";
+      accountStatus: "EXISTING_ACCOUNT_CONSENT_REQUIRED";
+      emailStatus: LandlordRenterInvitationEmailStatus;
+    };
 
 export interface RegistrationStartResult {
   requestId: string;
@@ -117,12 +126,47 @@ export function mapLandlordManualRenterResponse(
   if (envelope.success !== true || !isRecord(envelope.data)) return null;
 
   const payload = envelope.data;
-  if (
-    typeof payload.requestId !== "string" ||
-    !payload.requestId.trim() ||
-    typeof payload.renterId !== "string" ||
-    !payload.renterId.trim()
-  ) {
+  if (typeof payload.requestId !== "string" || !payload.requestId.trim()) {
+    return null;
+  }
+
+  const isReplay =
+    payload.replayed === true || payload.outcome === "IDEMPOTENT_REPLAY";
+
+  if (payload.associationStatus === "PENDING_CONSENT") {
+    if (payload.accountStatus !== "EXISTING_ACCOUNT_CONSENT_REQUIRED") {
+      return null;
+    }
+    if (isReplay) {
+      if (payload.emailStatus !== undefined && payload.emailStatus !== "ALREADY_QUEUED") {
+        return null;
+      }
+      return {
+        requestId: payload.requestId,
+        outcome: "IDEMPOTENT_REPLAY",
+        replayed: true,
+        associationStatus: "PENDING_CONSENT",
+        accountStatus: "EXISTING_ACCOUNT_CONSENT_REQUIRED",
+        emailStatus: "ALREADY_QUEUED",
+      };
+    }
+    if (payload.emailStatus !== "QUEUED") {
+      return null;
+    }
+    if (payload.outcome !== undefined && payload.outcome !== "CREATED") {
+      return null;
+    }
+    return {
+      requestId: payload.requestId,
+      outcome: "CREATED",
+      replayed: false,
+      associationStatus: "PENDING_CONSENT",
+      accountStatus: "EXISTING_ACCOUNT_CONSENT_REQUIRED",
+      emailStatus: "QUEUED",
+    };
+  }
+
+  if (typeof payload.renterId !== "string" || !payload.renterId.trim()) {
     return null;
   }
 
@@ -132,9 +176,6 @@ export function mapLandlordManualRenterResponse(
   if (payload.accountStatus !== undefined && payload.accountStatus !== "PENDING_ACTIVATION") {
     return null;
   }
-
-  const isReplay =
-    payload.replayed === true || payload.outcome === "IDEMPOTENT_REPLAY";
 
   if (isReplay) {
     if (payload.outcome !== undefined && payload.outcome !== "IDEMPOTENT_REPLAY") {

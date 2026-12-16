@@ -33,7 +33,12 @@ export function PendingInvitationsList({
           return (
             <li key={inv.requestId} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
               <div className="min-w-0 space-y-0.5">
-                <p className="font-bold text-ink">{inv.renterName}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-bold text-ink">{inv.renterName}</p>
+                  <span className="border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-900">
+                    {t("pendingConsentBadge")}
+                  </span>
+                </div>
                 <p className="truncate text-body">
                   {inv.renterEmail} &middot;{" "}
                   <span className="text-faint">

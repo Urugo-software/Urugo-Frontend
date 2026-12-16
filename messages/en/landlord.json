@@ -906,7 +906,9 @@
       },
       "errors": {
         "duplicateRequest": "An active invitation already exists for this renter.",
-        "identityConflict": "An Urugo account already exists with matching identity details. Linking existing renter accounts is not supported in this phase.",
+        "alreadyAssociated": "This renter is already linked to your landlord account. Select them from your existing renters list.",
+        "selfRentingNotAllowed": "You cannot invite or register your own account as a renter.",
+        "identityConflict": "The submitted identity details could not be linked to an eligible account. Check the information and try again.",
         "idempotencyKeyReused": "Please submit the form again to create a new registration.",
         "validation": "Please review the renter's identity and contact details and try again.",
         "unauthorized": "Your session has expired. Sign in again as a landlord to register renters.",
@@ -944,6 +946,14 @@
         "manualReplayed": {
           "title": "Renter Already Registered",
           "description": "This renter is already in your directory. You can continue to tenancy setup."
+        },
+        "manualPendingConsent": {
+          "title": "Confirmation Email Sent to Existing Account",
+          "description": "This person already has a Urugo account. A confirmation email has been queued so they can sign in, verify the code, and consent before linking."
+        },
+        "manualPendingConsentReplayed": {
+          "title": "Confirmation Already Pending",
+          "description": "A confirmation request for this existing Urugo account is already pending their consent. No duplicate email was queued."
         }
       }
     },
@@ -1284,6 +1294,7 @@
       },
       "pendingList": {
         "heading": "{count, plural, one {# Pending Renter Registration} other {# Pending Renter Registrations}}",
+        "pendingConsentBadge": "Pending Consent",
         "expiresOn": "Expires {date}",
         "cancelBtn": "Cancel Registration",
         "cancelling": "Cancelling...",

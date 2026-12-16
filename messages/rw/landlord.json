@@ -906,7 +906,9 @@
       },
       "errors": {
         "duplicateRequest": "Hari ubutumire bukikora kuri uyu mupangayi.",
-        "identityConflict": "Hari konti ya Urugo isanzwe ihuye n'aya makuru y'umwirondoro. Guhuza abapangayi basanzwe kuri Urugo ntibirashyirwaho muri iki cyiciro.",
+        "alreadyAssociated": "Uyu mupangayi asanzwe ahujwe na konti yawe ya nyir'inzu. Muhitemo ku rutonde rw'abapangayi bawe.",
+        "selfRentingNotAllowed": "Ntushobora gutumira cyangwa kwandika konti yawe bwite nk'umupangayi.",
+        "identityConflict": "Amakuru y'umwirondoro yatanzwe ntiyashoboye guhuzwa na konti yemewe. Suzuma amakuru wongere ugerageze.",
         "idempotencyKeyReused": "Ongera wohereze ifishi kugira ngo utangire kwiyandikisha gushya.",
         "validation": "Nyamuneka suzuma amakuru y'umwirondoro n'ay'itumanaho y'umupangayi wongere ugerageze.",
         "unauthorized": "Igihe cyo kwinjira cyarangiye. Ongera winjire nka nyir'inzu kugira ngo wandike abapangayi.",
@@ -944,6 +946,14 @@
         "manualReplayed": {
           "title": "Umupangayi Yari Yanditswe",
           "description": "Uyu mupangayi asanzwe ku rutonde rwawe. Ushobora gukomeza gushyiraho ubukode."
+        },
+        "manualPendingConsent": {
+          "title": "Imeri yo Kwemeza Yoherejwe kuri Konti Isanzwe",
+          "description": "Uyu muntu asanzwe afite konti ya Urugo. Imeri yo kwemeza yoherejwe kugira ngo yinjire, yemeze kode, atange ubushake mbere yo guhuzwa."
+        },
+        "manualPendingConsentReplayed": {
+          "title": "Kwemeza Bisanzwe Bitegerejwe",
+          "description": "Ubusabe bwo kwemeza iyi konti isanzwe ya Urugo busanzwe butegereje ubushake bwe. Nta yindi meri yongeye koherezwa."
         }
       }
     },
@@ -1284,6 +1294,7 @@
       },
       "pendingList": {
         "heading": "{count, plural, one {Hari Ubutumire # Butegereje} other {Hari Ubutumire # Butegereje}}",
+        "pendingConsentBadge": "Tegereje Kwemezwa",
         "expiresOn": "Birangira {date}",
         "cancelBtn": "Hagarika Kwiyandikisha",
         "cancelling": "Turimo guhagarika...",

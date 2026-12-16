@@ -155,6 +155,9 @@ export function resolvePostLoginRoute(
   const roles = getEffectiveUserRoles(user);
 
   const rawNext = options?.nextPath?.trim();
+  if (rawNext === "/auth/activate" && !hasStaffRole(user)) {
+    return "/auth/activate";
+  }
   if (isSafeNextPath(rawNext)) {
     const pathOnly = rawNext.split("?")[0]?.split("#")[0] ?? rawNext;
     if (requiredRolesForPath(pathOnly) !== null && isAuthorizedForPath(user, pathOnly)) {
