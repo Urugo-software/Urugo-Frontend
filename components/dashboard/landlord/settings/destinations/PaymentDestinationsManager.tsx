@@ -14,7 +14,7 @@ export function PaymentDestinationsManager({ onSave }: { onSave?: () => void }) 
   const mgr = usePaymentDestinationsManager(onSave);
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="space-y-6">
       <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-ink sm:text-[22px]">{t("title")}</h2>

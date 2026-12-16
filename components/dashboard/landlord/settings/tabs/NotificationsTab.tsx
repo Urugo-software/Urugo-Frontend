@@ -26,7 +26,7 @@ export function NotificationsTab({ onSave }: { onSave: () => void }) {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="max-w-2xl space-y-6">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       <div className="border-b border-line pb-5">
         <h2 className="text-xl font-bold tracking-tight text-ink sm:text-[22px]">{t("title")}</h2>
         <p className="mt-1.5 text-sm leading-relaxed text-body">{t("subtitle")}</p>
