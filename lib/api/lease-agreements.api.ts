@@ -207,6 +207,17 @@ export async function listRenterLeaseAgreements(): Promise<LeaseAgreementDto[]> 
   }
 }
 
+export async function getRenterLeaseAgreement(id: string): Promise<LeaseAgreementDto> {
+  try {
+    const res = await api.get<DataEnvelope<LeaseAgreementDto>>(
+      `/api/renter/agreements/${encodeURIComponent(id)}`,
+    );
+    return res.data.data;
+  } catch (error) {
+    throw AxiosErrorHandler(error);
+  }
+}
+
 export async function submitRenterAgreementReview(
   id: string,
   payload: { decision: "APPROVE" | "REQUEST_CHANGES"; note?: string },

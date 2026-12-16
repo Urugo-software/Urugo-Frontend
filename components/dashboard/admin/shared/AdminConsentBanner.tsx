@@ -5,8 +5,10 @@ import { ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
+import { useAuthSession } from "@/hooks/query/useAuthSession";
+import { toLandlordServiceMode } from "@/mappers/landlord-plan.mapper";
 import { useAdminWorkspace } from "@/store/admin-workspace.store";
-import { computeApprovalStatus } from "@/utils/admin-approvals";
+import { filterActionablePartyConsents } from "@/utils/admin-approvals";
 
 interface AdminConsentBannerProps {
   party: "landlord" | "renter";
@@ -15,24 +17,27 @@ interface AdminConsentBannerProps {
 export function AdminConsentBanner({ party }: AdminConsentBannerProps) {
   const t = useTranslations("admin.partyConsent");
   const tCommon = useTranslations("admin.common");
+  const { data: session } = useAuthSession();
   const approvals = useAdminWorkspace((s) => s.approvals);
+  const users = useAdminWorkspace((s) => s.users);
   const respond = useAdminWorkspace((s) => s.respondToApprovalRequest);
 
-  const pending = approvals.filter((req) => {
-    if (computeApprovalStatus(req) !== "Pending Consent") return false;
-    const consent =
-      party === "landlord" ? req.landlordConsent : req.renterConsent;
-    return consent.required && consent.status === "Pending";
+  const currentServiceMode =
+    party === "landlord"
+      ? toLandlordServiceMode(session?.selectedLandlordPlan)
+      : null;
+  const pending = filterActionablePartyConsents(approvals, {
+    party,
+    currentUserId: session?.id ?? null,
+    currentServiceMode,
+    users,
   });
 
   if (pending.length === 0) return null;
 
-  const handleDecision = (
-    requestId: string,
-    decision: "Approved" | "Rejected",
-  ) => {
+  const handleDecision = (requestId: string, decision: "Approved" | "Rejected") => {
     try {
-      respond({ requestId, party, decision });
+      respond({ requestId, party, decision, currentServiceMode });
       toast.success(
         decision === "Approved" ? t("approvedToast") : t("rejectedToast"),
       );
@@ -63,9 +68,7 @@ export function AdminConsentBanner({ party }: AdminConsentBannerProps) {
           >
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold text-brand-blue">
-                  {req.id}
-                </span>
+                <span className="text-xs font-bold text-brand-blue">{req.id}</span>
                 <StatusBadge label="Pending" tone="warning" />
               </div>
               <p className="text-sm font-bold text-ink">{req.title}</p>

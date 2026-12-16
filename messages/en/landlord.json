@@ -21,6 +21,8 @@
     }
   },
   "overview": {
+    "listingLoading": "Loading listing overview...",
+    "listingLoadError": "Unable to load listing overview statistics.",
     "greeting": {
       "fallbackName": "Landlord",
       "welcome": "Good morning, {name}",
@@ -41,6 +43,9 @@
     "kpis": {
       "activeListings": "Active Listings",
       "activeListingsHelper": "{total} total · {draft} draft · {rented} rented",
+      "totalListings": "Total Listings",
+      "totalListingsHelper": "{paused} paused · {archived} archived",
+      "loadErrorHelper": "Unable to load this metric right now",
       "listingViews": "Listing Views (30d)",
       "listingViewsHelper": "Across published Urugo property listings",
       "pendingInquiries": "Pending Inquiries",
@@ -148,11 +153,14 @@
     "listingPanels": {
       "recentInquiries": "Recent Inquiries",
       "noInquiries": "No tenant inquiries yet.",
+      "inquiriesError": "Unable to load recent inquiries.",
       "manageAllInquiries": "Manage All Inquiries",
       "viewingRequests": "Viewing Requests",
       "noViewings": "No viewing requests yet.",
+      "viewingsError": "Unable to load viewing requests.",
       "manageViewings": "Manage Viewing Requests",
       "visibilitySnapshot": "Listing Visibility Snapshot",
+      "visibilityError": "Unable to load listing visibility breakdown.",
       "rentedStatus": "Rented",
       "manageProperties": "Manage My Properties",
       "upgradeTitle": "Need digital leases, rent tracking, and verified rental history?",

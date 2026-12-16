@@ -21,6 +21,8 @@
     }
   },
   "overview": {
+    "listingLoading": "Birimo gufungura incamake y'amatangazo...",
+    "listingLoadError": "Ntibyashobotse gufungura incamake y'amatangazo.",
     "greeting": {
       "fallbackName": "Nyir'inzu",
       "welcome": "Muraho, {name}",
@@ -41,6 +43,9 @@
     "kpis": {
       "activeListings": "Inzu zitangajwe",
       "activeListingsHelper": "{total} zose · {draft} z'ibanze · {rented} zakodeshejwe",
+      "totalListings": "Amatangazo yose",
+      "totalListingsHelper": "{paused} ahagaze · {archived} yabitswe",
+      "loadErrorHelper": "Ntibyashobotse kubona uyu mubare ubu",
       "listingViews": "Abasuye amatangazo (iminsi 30)",
       "listingViewsHelper": "Ku nzu zawe zose zitangajwe kuri Urugo",
       "pendingInquiries": "Ibibazo bitegereje",
@@ -148,11 +153,14 @@
     "listingPanels": {
       "recentInquiries": "Ibibazo biheruka",
       "noInquiries": "Nta bibazo by'abapangayi biraboneka.",
+      "inquiriesError": "Ntibyashobotse gufungura ibibazo biheruka.",
       "manageAllInquiries": "Cunga ibibazo",
       "viewingRequests": "Ubusabe bwo gusura inzu",
       "noViewings": "Nta busabe bwo gusura inzu buraboneka.",
+      "viewingsError": "Ntibyashobotse gufungura ubusabe bwo gusura inzu.",
       "manageViewings": "Cunga amasura",
       "visibilitySnapshot": "Imiterere y'amatangazo y'inzu",
+      "visibilityError": "Ntibyashobotse gufungura imiterere y'amatangazo.",
       "rentedStatus": "Yakodeshejwe",
       "manageProperties": "Cunga inzu",
       "upgradeTitle": "Ukeneye amasezerano y'ikoranabuhanga, gukurikirana ubukode n'amateka yizewe?",

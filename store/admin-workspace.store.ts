@@ -35,7 +35,11 @@ import type {
   UserAccountStatus,
   VerificationStatus,
 } from "@/types/admin";
-import type { IssueStatus, ListingStatus } from "@/types/landlord";
+import type {
+  IssueStatus,
+  LandlordServiceMode,
+  ListingStatus,
+} from "@/types/landlord";
 import type { RenterNotificationCategory } from "@/types/renter";
 import {
   applyPartyConsentDecision,
@@ -43,6 +47,9 @@ import {
   canExecuteApproval,
   computeApprovalStatus,
   getApprovingPartyNames,
+  isActionablePendingApproval,
+  isServiceModeChangeStale,
+  validateServiceModeChangeRequest,
 } from "@/utils/admin-approvals";
 import {
   assertAdminPermission,
@@ -173,7 +180,12 @@ interface AdminWorkspaceStore {
     party: "landlord" | "renter";
     decision: "Approved" | "Rejected";
     note?: string;
+    currentServiceMode?: LandlordServiceMode | null;
   }) => void;
+  invalidateStaleServiceModeApprovals: (
+    landlordId: string,
+    activeServiceMode: LandlordServiceMode,
+  ) => void;
   cancelApprovalRequest: (requestId: string, reason: string) => void;
 
   correctLeaseNonMaterialNote: (
@@ -619,6 +631,17 @@ export const useAdminWorkspace = create<AdminWorkspaceStore>()(
           }
         }
 
+        if (actionType === "landlord_service_mode_change") {
+          const targetLandlordId = payload.landlordId || targetId;
+          const modeCheck = validateServiceModeChangeRequest({
+            landlordId: targetLandlordId,
+            newServiceMode: payload.newServiceMode,
+            users: s.users,
+            approvals: s.approvals,
+          });
+          if (!modeCheck.valid) throw new Error(modeCheck.error);
+        }
+
         if (
           actionType === "renter_landlord_association" &&
           payload.propertyId &&
@@ -700,7 +723,13 @@ export const useAdminWorkspace = create<AdminWorkspaceStore>()(
         return request;
       },
 
-      respondToApprovalRequest: ({ requestId, party, decision, note }) => {
+      respondToApprovalRequest: ({
+        requestId,
+        party,
+        decision,
+        note,
+        currentServiceMode,
+      }) => {
         const s = get();
         const existing = s.approvals.find((a) => a.id === requestId);
         if (!existing) throw new Error("Approval request not found.");
@@ -720,6 +749,41 @@ export const useAdminWorkspace = create<AdminWorkspaceStore>()(
           liveStatus === "Rejected"
         ) {
           throw new Error(`Approval request is already ${liveStatus.toLowerCase()}.`);
+        }
+
+        // Revalidate landlord's actual service mode before approving an upgrade/change.
+        const validityCtx = {
+          users: s.users,
+          currentServiceMode:
+            party === "landlord" ? currentServiceMode : undefined,
+        };
+        if (
+          decision === "Approved" &&
+          isServiceModeChangeStale(existing, validityCtx)
+        ) {
+          const staleReason =
+            existing.payload.newServiceMode === "managed"
+              ? "Landlord is already in Full Management mode."
+              : "Landlord is already on the requested service mode.";
+          const staleAudit = makeAuditEntry(s.currentAdminName, "ADMIN", {
+            category: "approval",
+            action: "STALE_CONSENT_REQUEST_CANCELLED",
+            targetType: existing.targetType,
+            targetId: existing.targetId,
+            targetLabel: existing.title,
+            reason: staleReason,
+            approvalRequestId: existing.id,
+            executionStatus: "Cancelled",
+          });
+          set((curr) => ({
+            approvals: curr.approvals.map((a) =>
+              a.id === requestId ? { ...a, status: "Cancelled" } : a,
+            ),
+            auditLogs: [staleAudit, ...curr.auditLogs],
+          }));
+          throw new Error(
+            `This consent request is no longer valid: ${staleReason}`,
+          );
         }
 
         let updated = applyPartyConsentDecision(
@@ -749,7 +813,7 @@ export const useAdminWorkspace = create<AdminWorkspaceStore>()(
           ),
         ];
 
-        const execCheck = canExecuteApproval(updated);
+        const execCheck = canExecuteApproval(updated, Date.now(), validityCtx);
         let nextUsers = s.users;
         let nextProperties = s.properties;
         let nextLeases = s.leases;
@@ -867,6 +931,50 @@ export const useAdminWorkspace = create<AdminWorkspaceStore>()(
           properties: nextProperties,
           leases: nextLeases,
           auditLogs: [...logs, ...curr.auditLogs],
+        }));
+      },
+
+      invalidateStaleServiceModeApprovals: (landlordId, activeServiceMode) => {
+        const s = get();
+        const staleIds = new Set<string>();
+        const staleLogs: AdminAuditLogEntry[] = [];
+
+        for (const req of s.approvals) {
+          if (req.actionType !== "landlord_service_mode_change") continue;
+          const reqLandlordId =
+            req.payload.landlordId || req.landlordConsent.partyId || req.targetId;
+          if (reqLandlordId !== landlordId) continue;
+          if (req.payload.newServiceMode !== activeServiceMode) continue;
+          if (!isActionablePendingApproval(req)) continue;
+
+          staleIds.add(req.id);
+          staleLogs.push(
+            makeAuditEntry(s.currentAdminName, "ADMIN", {
+              category: "approval",
+              action: "STALE_CONSENT_REQUEST_CANCELLED",
+              targetType: req.targetType,
+              targetId: req.targetId,
+              targetLabel: req.title,
+              reason:
+                activeServiceMode === "managed"
+                  ? "Landlord is already in Full Management mode."
+                  : "Landlord is already on the requested service mode.",
+              approvalRequestId: req.id,
+              executionStatus: "Cancelled",
+            }),
+          );
+        }
+
+        if (staleIds.size === 0) return;
+
+        set((curr) => ({
+          users: curr.users.map((u) =>
+            u.id === landlordId ? { ...u, serviceMode: activeServiceMode } : u,
+          ),
+          approvals: curr.approvals.map((a) =>
+            staleIds.has(a.id) ? { ...a, status: "Cancelled" } : a,
+          ),
+          auditLogs: [...staleLogs, ...curr.auditLogs],
         }));
       },
 

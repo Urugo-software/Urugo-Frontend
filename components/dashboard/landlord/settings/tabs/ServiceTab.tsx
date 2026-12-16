@@ -8,6 +8,7 @@ import { Building2, Check, ShieldCheck } from "lucide-react";
 import { ModalDialog } from "@/components/shared/ModalDialog";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
+import { useAdminWorkspace } from "@/store/admin-workspace.store";
 import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
 import type { LandlordServiceMode } from "@/types/landlord";
 import { AUTH_SESSION_QUERY_KEY, saveLandlordPlan } from "@/services/auth.service";
@@ -60,6 +61,9 @@ export function ServiceTab({ onSave }: { onSave: () => void }) {
       const user = await planMutation.mutateAsync(plan);
       queryClient.setQueryData(AUTH_SESSION_QUERY_KEY, user);
       setServiceMode(mode);
+      if (user?.id) {
+        useAdminWorkspace.getState().invalidateStaleServiceModeApprovals(user.id, mode);
+      }
       toast.success(t("planSaved"));
       onSave();
       setPendingMode(null);
