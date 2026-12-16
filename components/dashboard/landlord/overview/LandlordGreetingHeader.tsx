@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import {
   Building2,
@@ -26,7 +24,7 @@ export function LandlordGreetingHeader({
   serviceMode,
 }: LandlordGreetingHeaderProps) {
   const t = useTranslations("landlord.overview.greeting");
-  const firstName = name.split(/\s+/)[0] || t("fallbackName");
+  const firstName = name.trim().split(/\s+/)[0] || t("fallbackName");
 
   const isListingOnly = serviceMode === "listing_only";
   const quickActions = isListingOnly
