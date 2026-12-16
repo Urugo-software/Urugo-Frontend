@@ -216,6 +216,19 @@
   "profileMenu": {
     "openAria": "Open profile menu"
   },
+  "accountMenu": {
+    "openAria": "Open account menu",
+    "accountFallback": "Account",
+    "roles": {
+      "superAdmin": "Super Admin",
+      "admin": "Admin",
+      "landlord": "Landlord",
+      "renter": "Renter",
+      "homeSeeker": "Home Seeker",
+      "agent": "Agent",
+      "member": "Account"
+    }
+  },
   "statuses": {
     "paid": "Paid",
     "pending": "Pending",

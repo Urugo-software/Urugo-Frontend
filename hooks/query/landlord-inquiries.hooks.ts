@@ -25,6 +25,7 @@ export function useLandlordInquiries(
     queryFn: () => listLandlordInquiries(params),
     enabled,
     placeholderData: keepPreviousData,
+    staleTime: 20_000,
   });
 }
 

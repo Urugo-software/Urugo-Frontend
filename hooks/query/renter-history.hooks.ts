@@ -14,6 +14,7 @@ import {
   type DebtReportListParams,
   type DisputeRenterDebtReportPayload,
 } from "@/api/renter-history.api";
+import { landlordDashboardKeys } from "@/hooks/query/landlord-dashboard.hooks";
 import { landlordLeaseKeys } from "@/hooks/query/landlord-leases.hooks";
 import { landlordRenterKeys } from "@/services/landlord-renters.service";
 
@@ -38,6 +39,7 @@ function useInvalidateRenterHistory() {
       client.invalidateQueries({ queryKey: renterHistoryKeys.all }),
       client.invalidateQueries({ queryKey: landlordRenterKeys.all }),
       client.invalidateQueries({ queryKey: landlordLeaseKeys.all }),
+      client.invalidateQueries({ queryKey: landlordDashboardKeys.stats }),
     ]);
   };
 }

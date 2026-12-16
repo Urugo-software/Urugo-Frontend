@@ -1,14 +1,14 @@
 "use client";
 
-import { Fragment, useEffect } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { HelpCircle, Settings, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 
 import { useDashboardNavigation } from "@/hooks/useDashboardNavigation";
+import { SidebarAccountMenu } from "../../SidebarAccountMenu";
 import { SidebarItem } from "../../SidebarItem";
-import { WorkspaceRoleSwitcher } from "../../WorkspaceRoleSwitcher";
 
 function MobileSidebar({
   setMobileSidebarOpen,
@@ -17,22 +17,19 @@ function MobileSidebar({
 }) {
   const pathname = usePathname();
   const tNav = useTranslations("common.navigation");
-  const {
-    isAdmin,
-    activeWorkspaceRole,
-    rootHref,
-    navList,
-    persona,
-    isActive,
-  } = useDashboardNavigation(pathname);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const { isAdmin, rootHref, navList, isActive } =
+    useDashboardNavigation(pathname);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileSidebarOpen(false);
+      if (event.key === "Escape" && !accountMenuOpen && !event.defaultPrevented) {
+        setMobileSidebarOpen(false);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [setMobileSidebarOpen]);
+  }, [accountMenuOpen, setMobileSidebarOpen]);
 
   return (
     <div
@@ -120,27 +117,10 @@ function MobileSidebar({
           )}
         </nav>
 
-        <div className="shrink-0 border-t border-line bg-surface px-5 py-4">
-          <div className="flex items-center justify-between gap-2.5">
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="grid size-10 shrink-0 place-items-center bg-brand-tint text-sm font-bold text-brand-blue">
-                {persona.initials}
-              </div>
-              <div className="min-w-0">
-                <div className="truncate text-[13.5px] font-bold text-ink">
-                  {persona.name}
-                </div>
-                <div className="truncate text-[12.5px] text-faint">
-                  {persona.subtitle}
-                </div>
-              </div>
-            </div>
-            <WorkspaceRoleSwitcher
-              currentRole={activeWorkspaceRole}
-              onNavigate={() => setMobileSidebarOpen(false)}
-            />
-          </div>
-        </div>
+        <SidebarAccountMenu
+          onOpenChange={setAccountMenuOpen}
+          onAfterLogout={() => setMobileSidebarOpen(false)}
+        />
       </motion.div>
     </div>
   );
