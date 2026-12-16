@@ -52,7 +52,11 @@ export function useStartAdminRenterInvitation() {
 }
 
 export function useVerifyRenterInvitation() {
-  return useMutation<void, Error, { requestId: string; capabilityToken: string; code: string }>({
+  return useMutation<
+    { accountMode: "NEW_ACCOUNT" | "EXISTING_ACCOUNT" },
+    Error,
+    { requestId: string; capabilityToken: string; code: string }
+  >({
     mutationFn: verifyRenterInvitation,
   });
 }

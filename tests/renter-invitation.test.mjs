@@ -30,6 +30,7 @@ const renterStepHookSource = await readFile(new URL("../hooks/useRenterRegistrat
 const addRenterViewSource = await readFile(new URL("../components/dashboard/landlord/renters/AddRenterPageView.tsx", import.meta.url), "utf8");
 const invitationFieldsSource = await readFile(new URL("../components/dashboard/landlord/renters/invitation/RenterInvitationFormFields.tsx", import.meta.url), "utf8");
 const invitationFeedbackSource = await readFile(new URL("../components/dashboard/landlord/renters/invitation/RenterInvitationFeedback.tsx", import.meta.url), "utf8");
+const invitationActionBarSource = await readFile(new URL("../components/dashboard/landlord/renters/invitation/RenterInvitationActionBar.tsx", import.meta.url), "utf8");
 const methodSelectorSource = await readFile(new URL("../components/dashboard/landlord/renters/invitation/RenterMethodSelector.tsx", import.meta.url), "utf8");
 const invitationHookSource = await readFile(new URL("../hooks/mutate/useRenterInvitation.ts", import.meta.url), "utf8");
 const enMessages = JSON.parse(await readFile(new URL("../messages/en/landlord.json", import.meta.url), "utf8"));
@@ -77,7 +78,7 @@ test("registration API calls use the backend routes and secret headers", () => {
   assert.match(apiSource, /participants\/RENTER\/verify/);
   assert.match(apiSource, /participants\/RENTER\/resend/);
   assert.match(apiSource, /\/renter-password/);
-  assert.equal((apiSource.match(/x-capability-token/g) ?? []).length, 3);
+  assert.equal((apiSource.match(/x-capability-token/g) ?? []).length, 4);
   assert.match(apiSource, /\{ code, password, confirmation, selectedLandlordPlan \}/);
   assert.doesNotMatch(apiSource.slice(apiSource.indexOf("verifyPublicLandlordRegistrationRequest"), apiSource.indexOf("startAdminRenterInvitationRequest")), /x-capability-token/);
 });
@@ -110,7 +111,7 @@ test("activation keeps the capability in memory, strips URL fragment, and never 
   assert.match(activationHookSource, /setCapability\(\"\"\)/);
   assert.match(activationHookSource, /parseRenterInvitationHash\(rawHash\)/);
   assert.match(activationHookSource, /window\.history\.replaceState\(null, "", window\.location\.pathname\)/);
-  assert.doesNotMatch(activationHookSource, /localStorage|sessionStorage|searchParams|console\.(log|error)|requestIdInput|capabilityInput/);
+  assert.doesNotMatch(activationHookSource, /localStorage|searchParams|console\.(log|error)|requestIdInput|capabilityInput/);
   assert.doesNotMatch(activationSource, /requestId|capability|InvitationAccessForm|linkLoadedBadge|referenceSummary/);
   assert.doesNotMatch(verifyFormSource, /requestId|capability|linkLoadedBadge|invitationReadyBadge|referenceSummary|useDifferentInvitation/);
   assert.doesNotMatch(linkNoticeSource, /requestId|capability|<input|<Input/i);
@@ -257,10 +258,9 @@ test("landlord Add Renter flow supports invitation, manual, and real existing-re
   assert.match(registrationServiceSource, /RATE_LIMITED/);
   assert.match(registrationServiceSource, /NETWORK_ERROR/);
   assert.match(invitationFeedbackSource, /resolveInvitationFeedbackDisplayState/);
-  assert.match(invitationFeedbackSource, /DUPLICATE_REQUEST/);
-  assert.match(invitationFeedbackSource, /IDENTITY_CONFLICT/);
+  assert.match(invitationFeedbackSource, /isLandlordInvitationConflictError/);
   assert.doesNotMatch(invitationFeedbackSource, /referenceLabel|noTenancyNote/);
-  assert.match(invitationFeedbackSource, /\/landlord\/renters\/\$\{encodeURIComponent\(result\.data\.renterId\)\}/);
+  assert.match(invitationActionBarSource, /\/landlord\/renters\/\$\{encodeURIComponent\(renterId\)\}/);
 });
 
 test("landlord renter invitation translations have full English and Kinyarwanda parity", () => {

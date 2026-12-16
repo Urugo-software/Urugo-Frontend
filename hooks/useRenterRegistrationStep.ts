@@ -73,6 +73,9 @@ export function useRenterRegistrationStep(onInvitationStarted: (requestId: strin
       if (method === "manual") {
         const data = await registerManually.mutateAsync({ identity, idempotencyKey: key });
         setResult({ method: "manual", data });
+        if (data.associationStatus === "PENDING_CONSENT") {
+          onInvitationStarted(data.requestId);
+        }
       } else {
         const data = await startInvitation.mutateAsync({ identity, idempotencyKey: key });
         setResult({ method: "invitation", data });

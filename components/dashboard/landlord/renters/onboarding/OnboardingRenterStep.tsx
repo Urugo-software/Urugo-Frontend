@@ -37,7 +37,10 @@ export function OnboardingRenterStep(props: OnboardingRenterStepProps) {
   const isManual = state.method === "manual";
   const SubmitIcon = isManual ? UserPlus : MailCheck;
   const activeInvitationMatchesResult =
-    state.result?.method === "invitation" && state.result.data.requestId === props.pendingRequestId;
+    (state.result?.method === "invitation" ||
+      (state.result?.method === "manual" &&
+        state.result.data.associationStatus === "PENDING_CONSENT")) &&
+    state.result.data.requestId === props.pendingRequestId;
 
   async function handleCancelAndReset(requestId: string) {
     const ok = await props.onCancelInvitation(requestId);

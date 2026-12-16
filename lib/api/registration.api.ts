@@ -23,18 +23,31 @@ export interface LandlordRenterInvitationResponse {
   };
 }
 
-export interface LandlordManualRenterResponse {
-  success: true;
-  message: string;
-  data: {
-    requestId: string;
-    renterId: string;
-    outcome?: LandlordInvitationOutcome;
-    replayed?: boolean;
-    associationStatus?: "ACTIVE";
-    accountStatus?: "PENDING_ACTIVATION";
-  };
-}
+export type LandlordManualRenterResponse =
+  | {
+      success: true;
+      message: string;
+      data: {
+        requestId: string;
+        renterId: string;
+        outcome?: LandlordInvitationOutcome;
+        replayed?: boolean;
+        associationStatus?: "ACTIVE";
+        accountStatus?: "PENDING_ACTIVATION";
+      };
+    }
+  | {
+      success: true;
+      message: string;
+      data: {
+        requestId: string;
+        outcome?: LandlordInvitationOutcome;
+        replayed?: boolean;
+        associationStatus: "PENDING_CONSENT";
+        accountStatus: "EXISTING_ACCOUNT_CONSENT_REQUIRED";
+        emailStatus: LandlordInvitationEmailStatus;
+      };
+    };
 
 export interface RenterInvitationStartResponse {
   success: true;
@@ -120,6 +133,27 @@ export const startAdminRenterInvitationRequest = (
     "/api/admin/renters",
     { identity, landlordUserId },
     { headers: { "Idempotency-Key": idempotencyKey } },
+  );
+
+export interface RegistrationInvitationContextResponse {
+  success: true;
+  message?: string;
+  data: {
+    requestId: string;
+    status: RegistrationRequestStatusResponse["data"]["status"];
+    accountMode: "NEW_ACCOUNT" | "EXISTING_ACCOUNT";
+    requiresAuthentication: boolean;
+    matchesCurrentSession?: boolean;
+  };
+}
+
+export const getRenterInvitationContextRequest = (
+  requestId: string,
+  capabilityToken: string,
+) =>
+  api.get<RegistrationInvitationContextResponse>(
+    `/api/requests/${encodeURIComponent(requestId)}/invitation-context`,
+    { headers: { "x-capability-token": capabilityToken } },
   );
 
 export const verifyRenterInvitationRequest = (

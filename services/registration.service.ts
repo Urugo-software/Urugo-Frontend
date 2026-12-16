@@ -1,6 +1,7 @@
 import {
   activateRenterInvitationRequest,
   completePublicLandlordRegistrationRequest,
+  getRenterInvitationContextRequest,
   registerLandlordRenterManuallyRequest,
   resendRenterInvitationRequest,
   resendPublicLandlordRegistrationRequest,
@@ -10,6 +11,7 @@ import {
   verifyPublicLandlordRegistrationRequest,
   verifyRenterInvitationRequest,
   type LandlordRegistrationIdentity,
+  type RegistrationInvitationContextResponse,
   type RenterInvitationIdentity,
 } from "@/api/registration.api";
 import type { LandlordPlan } from "@/types/auth";
@@ -25,9 +27,11 @@ import {
 } from "@/mappers/registration.mapper";
 import {
   LandlordRenterInvitationError,
+  RegistrationAuthenticationRequiredError,
   RegistrationCooldownError,
   RegistrationCodeRejectedError,
   RegistrationInvitationRejectedError,
+  RegistrationLinkingConflictError,
   RegistrationResendRejectedError,
 } from "@/utils/renter-invitation";
 
@@ -102,6 +106,12 @@ function toLandlordInvitationError(error: unknown): LandlordRenterInvitationErro
   const message = apiMessage(error, fallback);
 
   if (status === 409) {
+    if (code === "ALREADY_ASSOCIATED") {
+      return new LandlordRenterInvitationError("ALREADY_ASSOCIATED", message, { status });
+    }
+    if (code === "SELF_RENTING_NOT_ALLOWED") {
+      return new LandlordRenterInvitationError("SELF_RENTING_NOT_ALLOWED", message, { status });
+    }
     if (code === "DUPLICATE_REQUEST") {
       return new LandlordRenterInvitationError("DUPLICATE_REQUEST", message, { status });
     }
@@ -111,7 +121,7 @@ function toLandlordInvitationError(error: unknown): LandlordRenterInvitationErro
     if (code === "IDEMPOTENCY_KEY_REUSED") {
       return new LandlordRenterInvitationError("IDEMPOTENCY_KEY_REUSED", message, { status });
     }
-    return new LandlordRenterInvitationError("IDENTITY_CONFLICT", message, { status });
+    return new LandlordRenterInvitationError("UNEXPECTED_RESPONSE", message, { status });
   }
   if (status === 400 || status === 422) {
     return new LandlordRenterInvitationError("VALIDATION_ERROR", message, { status });
@@ -264,17 +274,51 @@ export async function startAdminRenterInvitation(input: {
   }
 }
 
+export type RenterInvitationContext = RegistrationInvitationContextResponse["data"];
+
+export async function getRenterInvitationContext(input: {
+  requestId: string;
+  capabilityToken: string;
+}): Promise<RenterInvitationContext> {
+  try {
+    const response = await getRenterInvitationContextRequest(input.requestId, input.capabilityToken);
+    return response.data.data;
+  } catch (error) {
+    const status = apiStatus(error);
+    if (status === 429) throw new RegistrationCooldownError(retryAfterSeconds(error));
+    if (status === 400 || status === 401 || status === 403 || status === 404) {
+      throw new RegistrationInvitationRejectedError();
+    }
+    throw new Error(apiMessage(error, "We could not load this invitation. Please try again."));
+  }
+}
+
 export async function verifyRenterInvitation(input: {
   requestId: string;
   capabilityToken: string;
   code: string;
-}): Promise<void> {
+}): Promise<{ accountMode: "NEW_ACCOUNT" | "EXISTING_ACCOUNT" }> {
   try {
-    await verifyRenterInvitationRequest(input.requestId, input.capabilityToken, input.code);
+    const response = await verifyRenterInvitationRequest(input.requestId, input.capabilityToken, input.code);
+    const accountMode = response.data?.data?.accountMode === "EXISTING_ACCOUNT"
+      ? "EXISTING_ACCOUNT"
+      : "NEW_ACCOUNT";
+    return { accountMode };
   } catch (error) {
-    if (apiStatus(error) === 400) throw new RegistrationCodeRejectedError();
-    if (apiStatus(error) === 403) throw new RegistrationInvitationRejectedError();
-    if (apiStatus(error) === 429) throw new RegistrationCooldownError(retryAfterSeconds(error));
+    const status = apiStatus(error);
+    const code = apiCode(error);
+    if (status === 401 || code === "AUTHENTICATION_REQUIRED") {
+      throw new RegistrationAuthenticationRequiredError();
+    }
+    if (status === 409 && (code === "ALREADY_ASSOCIATED" || code === "SELF_RENTING_NOT_ALLOWED")) {
+      throw new RegistrationLinkingConflictError(
+        code,
+        apiMessage(error, "This invitation could not be linked to your account."),
+      );
+    }
+    if (status === 400) throw new RegistrationCodeRejectedError();
+    if (status === 403) throw new RegistrationInvitationRejectedError();
+    if (status === 429) throw new RegistrationCooldownError(retryAfterSeconds(error));
     throw new Error(apiMessage(error, "We could not verify that code. Check it or request a new one."));
   }
 }
@@ -287,6 +331,10 @@ export async function resendRenterInvitation(input: {
     await resendRenterInvitationRequest(input.requestId, input.capabilityToken);
   } catch (error) {
     const status = apiStatus(error);
+    const code = apiCode(error);
+    if (status === 401 || code === "AUTHENTICATION_REQUIRED") {
+      throw new RegistrationAuthenticationRequiredError();
+    }
     if (status === 429) {
       throw new RegistrationCooldownError(retryAfterSeconds(error));
     }

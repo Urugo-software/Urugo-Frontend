@@ -8,6 +8,8 @@ const NATIONAL_ID_PATTERN = /^\d{16}$/;
 
 export type LandlordRenterInvitationErrorCode =
   | "DUPLICATE_REQUEST"
+  | "ALREADY_ASSOCIATED"
+  | "SELF_RENTING_NOT_ALLOWED"
   | "IDENTITY_CONFLICT"
   | "IDEMPOTENCY_KEY_REUSED"
   | "VALIDATION_ERROR"
@@ -163,11 +165,49 @@ export class RegistrationResendRejectedError extends Error {
   }
 }
 
+export class RegistrationAuthenticationRequiredError extends Error {
+  constructor() {
+    super("Sign in to your existing Urugo account to continue.");
+    this.name = "RegistrationAuthenticationRequiredError";
+  }
+}
+
+export class RegistrationWrongAccountError extends Error {
+  constructor() {
+    super("You are signed in to a different Urugo account than the one invited.");
+    this.name = "RegistrationWrongAccountError";
+  }
+}
+
+export class RegistrationLinkingConflictError extends Error {
+  readonly code: "ALREADY_ASSOCIATED" | "SELF_RENTING_NOT_ALLOWED";
+
+  constructor(code: "ALREADY_ASSOCIATED" | "SELF_RENTING_NOT_ALLOWED", message: string) {
+    super(message);
+    this.name = "RegistrationLinkingConflictError";
+    this.code = code;
+  }
+}
+
+export function isLandlordInvitationConflictError(
+  code: LandlordRenterInvitationErrorCode,
+): boolean {
+  return (
+    code === "DUPLICATE_REQUEST" ||
+    code === "ALREADY_ASSOCIATED" ||
+    code === "SELF_RENTING_NOT_ALLOWED" ||
+    code === "IDENTITY_CONFLICT" ||
+    code === "IDEMPOTENCY_KEY_REUSED"
+  );
+}
+
 export const LANDLORD_RENTER_REGISTRATION_ERROR_KEYS: Record<
   LandlordRenterInvitationErrorCode,
   string
 > = {
   DUPLICATE_REQUEST: "errors.duplicateRequest",
+  ALREADY_ASSOCIATED: "errors.alreadyAssociated",
+  SELF_RENTING_NOT_ALLOWED: "errors.selfRentingNotAllowed",
   IDENTITY_CONFLICT: "errors.identityConflict",
   IDEMPOTENCY_KEY_REUSED: "errors.idempotencyKeyReused",
   VALIDATION_ERROR: "errors.validation",
@@ -260,13 +300,16 @@ export type InvitationFeedbackDisplayState =
   | "invitationAccepted"
   | "invitationClosed"
   | "manualCreated"
-  | "manualReplayed";
+  | "manualReplayed"
+  | "manualPendingConsent"
+  | "manualPendingConsentReplayed";
 
 export function resolveInvitationFeedbackDisplayState(
   outcome: {
     method: "invitation" | "manual";
     replayed?: boolean;
     outcome?: string;
+    associationStatus?: "ACTIVE" | "PENDING_CONSENT";
   },
   liveStatus?: {
     status: string;
@@ -275,6 +318,14 @@ export function resolveInvitationFeedbackDisplayState(
   },
 ): InvitationFeedbackDisplayState {
   const isReplay = Boolean(outcome.replayed || outcome.outcome === "IDEMPOTENT_REPLAY");
+  if (outcome.method === "manual" && outcome.associationStatus === "PENDING_CONSENT") {
+    if (liveStatus) {
+      const bannerState = resolveInvitationBannerDisplayState(liveStatus);
+      if (bannerState === "accepted") return "invitationAccepted";
+      if (bannerState === "closed") return "invitationClosed";
+    }
+    return isReplay ? "manualPendingConsentReplayed" : "manualPendingConsent";
+  }
   if (outcome.method === "manual") {
     return isReplay ? "manualReplayed" : "manualCreated";
   }
@@ -285,4 +336,70 @@ export function resolveInvitationFeedbackDisplayState(
     if (bannerState === "closed") return "invitationClosed";
   }
   return isReplay ? "invitationReplayed" : "invitationQueued";
+}
+
+const CONTINUATION_STORAGE_KEY = "urugo_pending_renter_invitation";
+
+export interface PendingInvitationContinuation {
+  requestId: string;
+  capability: string;
+}
+
+function getInvitationSessionStore(): Storage | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
+export function savePendingInvitationContinuation(
+  value: PendingInvitationContinuation,
+): void {
+  const store = getInvitationSessionStore();
+  if (!store) return;
+  if (
+    !isValidRenterInvitationReference(value.requestId) ||
+    !isValidRenterInvitationCapability(value.capability)
+  ) {
+    return;
+  }
+  try {
+    store.setItem(CONTINUATION_STORAGE_KEY, JSON.stringify(value));
+  } catch {
+    // Ignore storage quota or privacy-mode errors; in-memory state remains primary.
+  }
+}
+
+export function loadPendingInvitationContinuation(): PendingInvitationContinuation | null {
+  const store = getInvitationSessionStore();
+  if (!store) return null;
+  try {
+    const raw = store.getItem(CONTINUATION_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PendingInvitationContinuation>;
+    if (
+      typeof parsed.requestId === "string" &&
+      typeof parsed.capability === "string" &&
+      isValidRenterInvitationReference(parsed.requestId) &&
+      isValidRenterInvitationCapability(parsed.capability)
+    ) {
+      return { requestId: parsed.requestId, capability: parsed.capability };
+    }
+  } catch {
+    // Fall through to clear malformed entry.
+  }
+  clearPendingInvitationContinuation();
+  return null;
+}
+
+export function clearPendingInvitationContinuation(): void {
+  const store = getInvitationSessionStore();
+  if (!store) return;
+  try {
+    store.removeItem(CONTINUATION_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors.
+  }
 }
