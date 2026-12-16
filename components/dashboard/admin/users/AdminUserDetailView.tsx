@@ -12,21 +12,14 @@ import { Button } from "@/components/ui/button";
 import type { AppLocale } from "@/i18n/config";
 import { formatRwfLocalized } from "@/i18n/formatting";
 import { useAdminWorkspace } from "@/store/admin-workspace.store";
+import { validateServiceModeChangeRequest } from "@/utils/admin-approvals";
 import { getAdminStatusTone } from "@/utils/admin-status-tone";
 import { AdminConsentRequestModal } from "../shared/AdminConsentRequestModal";
 import { AdminDetailGrid } from "../shared/AdminDetailGrid";
 import { AdminReasonModal } from "../shared/AdminReasonModal";
 import { AdminShellSection } from "../shared/AdminShellSection";
 
-type ModalMode =
-  | null
-  | "verify"
-  | "reject_kyc"
-  | "restrict"
-  | "suspend"
-  | "reinstate"
-  | "emergency"
-  | "service_mode";
+type ModalMode = null | "verify" | "reject_kyc" | "restrict" | "suspend" | "reinstate" | "emergency" | "service_mode";
 
 export function AdminUserDetailView({ userId }: { userId: string }) {
   const t = useTranslations("admin.users");
@@ -36,10 +29,9 @@ export function AdminUserDetailView({ userId }: { userId: string }) {
   const properties = useAdminWorkspace((s) => s.properties);
   const leases = useAdminWorkspace((s) => s.leases);
   const payments = useAdminWorkspace((s) => s.payments);
+  const approvals = useAdminWorkspace((s) => s.approvals);
   const verifyIdentity = useAdminWorkspace((s) => s.verifyUserIdentity);
-  const updateAccountStatus = useAdminWorkspace(
-    (s) => s.updateUserAccountStatus,
-  );
+  const updateAccountStatus = useAdminWorkspace((s) => s.updateUserAccountStatus);
   const initiateApproval = useAdminWorkspace((s) => s.initiateApprovalRequest);
   const [modalMode, setModalMode] = useState<ModalMode>(null);
 
@@ -57,15 +49,13 @@ export function AdminUserDetailView({ userId }: { userId: string }) {
   }
 
   const linkedProperties = properties.filter((p) => p.landlordId === user.id);
-  const linkedLeases = leases.filter(
-    (l) => l.landlordId === user.id || l.renterId === user.id,
-  );
-  const linkedPayments = payments.filter(
-    (p) => p.landlordId === user.id || p.renterId === user.id,
-  );
+  const linkedLeases = leases.filter((l) => l.landlordId === user.id || l.renterId === user.id);
+  const linkedPayments = payments.filter((p) => p.landlordId === user.id || p.renterId === user.id);
 
-  const targetServiceMode =
-    user.serviceMode === "listing_only" ? "managed" : "listing_only";
+  const targetServiceMode = user.serviceMode === "listing_only" ? "managed" : "listing_only";
+  const canProposeServiceMode =
+    user.role === "LANDLORD" &&
+    validateServiceModeChangeRequest({ landlordId: user.id, newServiceMode: targetServiceMode, users, approvals }).valid;
 
   return (
     <AdminShellSection
@@ -188,7 +178,7 @@ export function AdminUserDetailView({ userId }: { userId: string }) {
               {t("reinstateAccount")}
             </Button>
           )}
-          {user.role === "LANDLORD" && (
+          {canProposeServiceMode && (
             <Button
               type="button"
               variant="outline"
@@ -392,23 +382,27 @@ export function AdminUserDetailView({ userId }: { userId: string }) {
         defaultSummary={`Change ${user.name}'s service mode to ${targetServiceMode}.`}
         requireEvidence={false}
         onSubmitRequest={(values) => {
-          initiateApproval({
-            actionType: "landlord_service_mode_change",
-            title: `Switch ${user.name} to ${targetServiceMode}`,
-            targetType: "user",
-            targetId: user.id,
-            reason: values.reason,
-            evidenceRef: values.evidenceRef || "Landlord request",
-            requiresLandlord: true,
-            requiresRenter: false,
-            payload: {
-              landlordId: user.id,
-              landlordName: user.name,
-              newServiceMode: targetServiceMode,
-              summary: values.summary,
-            },
-          });
-          toast.success(t("consentSentToast"));
+          try {
+            initiateApproval({
+              actionType: "landlord_service_mode_change",
+              title: `Switch ${user.name} to ${targetServiceMode}`,
+              targetType: "user",
+              targetId: user.id,
+              reason: values.reason,
+              evidenceRef: values.evidenceRef || "Landlord request",
+              requiresLandlord: true,
+              requiresRenter: false,
+              payload: {
+                landlordId: user.id,
+                landlordName: user.name,
+                newServiceMode: targetServiceMode,
+                summary: values.summary,
+              },
+            });
+            toast.success(t("consentSentToast"));
+          } catch (error) {
+            toast.error(error instanceof Error ? error.message : tCommon("actionFailed"));
+          }
         }}
       />
     </AdminShellSection>

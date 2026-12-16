@@ -8,7 +8,7 @@ import { EmptyStateBox } from "@/components/shared/EmptyStateBox";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { useAdminWorkspace } from "@/store/admin-workspace.store";
-import { computeApprovalStatus } from "@/utils/admin-approvals";
+import { getEffectiveApprovalStatus } from "@/utils/admin-approvals";
 import { getAdminStatusTone } from "@/utils/admin-status-tone";
 import { ShieldCheck } from "lucide-react";
 import { AdminDetailGrid } from "../shared/AdminDetailGrid";
@@ -18,6 +18,7 @@ import { AdminShellSection } from "../shared/AdminShellSection";
 export function AdminApprovalDetailView({ requestId }: { requestId: string }) {
   const t = useTranslations("admin.approvals");
   const approvals = useAdminWorkspace((s) => s.approvals);
+  const users = useAdminWorkspace((s) => s.users);
   const cancelRequest = useAdminWorkspace((s) => s.cancelApprovalRequest);
   const [cancelOpen, setCancelOpen] = useState(false);
 
@@ -34,9 +35,8 @@ export function AdminApprovalDetailView({ requestId }: { requestId: string }) {
     );
   }
 
-  const liveStatus = computeApprovalStatus(req);
-  const canCancel =
-    liveStatus === "Pending Consent" || liveStatus === "Approved";
+  const liveStatus = getEffectiveApprovalStatus(req, { users });
+  const canCancel = liveStatus === "Pending Consent" || liveStatus === "Approved";
 
   return (
     <AdminShellSection

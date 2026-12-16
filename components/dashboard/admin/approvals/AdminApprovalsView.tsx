@@ -8,12 +8,9 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { useAdminWorkspace } from "@/store/admin-workspace.store";
 import type { AdminApprovalRequest } from "@/types/admin";
-import { computeApprovalStatus } from "@/utils/admin-approvals";
+import { getEffectiveApprovalStatus } from "@/utils/admin-approvals";
 import { getAdminStatusTone } from "@/utils/admin-status-tone";
-import {
-  AdminEntityTable,
-  type AdminTableColumn,
-} from "../shared/AdminEntityTable";
+import { AdminEntityTable, type AdminTableColumn } from "../shared/AdminEntityTable";
 import { AdminFilterBar } from "../shared/AdminFilterBar";
 import { AdminShellSection } from "../shared/AdminShellSection";
 import { NewAssociationRequestModal } from "./NewAssociationRequestModal";
@@ -21,6 +18,7 @@ import { NewAssociationRequestModal } from "./NewAssociationRequestModal";
 export function AdminApprovalsView() {
   const t = useTranslations("admin.approvals");
   const approvals = useAdminWorkspace((s) => s.approvals);
+  const users = useAdminWorkspace((s) => s.users);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
@@ -28,7 +26,7 @@ export function AdminApprovalsView() {
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return approvals.filter((req) => {
-      const liveStatus = computeApprovalStatus(req);
+      const liveStatus = getEffectiveApprovalStatus(req, { users });
       const matchesStatus = !statusFilter || liveStatus === statusFilter;
       const matchesQuery =
         !q ||
@@ -37,7 +35,7 @@ export function AdminApprovalsView() {
         req.payload.summary.toLowerCase().includes(q);
       return matchesStatus && matchesQuery;
     });
-  }, [approvals, searchQuery, statusFilter]);
+  }, [approvals, users, searchQuery, statusFilter]);
 
   const columns: AdminTableColumn<AdminApprovalRequest>[] = [
     {
@@ -92,7 +90,7 @@ export function AdminApprovalsView() {
       key: "status",
       header: t("colStatus"),
       render: (item) => {
-        const liveStatus = computeApprovalStatus(item);
+        const liveStatus = getEffectiveApprovalStatus(item, { users });
         return (
           <StatusBadge
             label={liveStatus}

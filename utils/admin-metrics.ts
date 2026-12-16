@@ -8,6 +8,34 @@ import type {
   AdminUserRecord,
 } from "@/types/admin";
 
+function isApprovalStillPending(
+  req: AdminApprovalRequest,
+  users: readonly AdminUserRecord[],
+  nowMs: number,
+): boolean {
+  if (req.status !== "Pending Consent" && req.status !== "Approved") {
+    return false;
+  }
+  const landlordRejected =
+    req.landlordConsent.required && req.landlordConsent.status === "Rejected";
+  const renterRejected =
+    req.renterConsent.required && req.renterConsent.status === "Rejected";
+  if (landlordRejected || renterRejected) return false;
+  if (req.status === "Pending Consent") {
+    const expiryMs = Date.parse(req.expiresAt);
+    if (Number.isFinite(expiryMs) && nowMs > expiryMs) return false;
+  }
+  if (req.actionType === "landlord_service_mode_change" && req.payload.newServiceMode) {
+    const landlordId =
+      req.payload.landlordId || req.landlordConsent.partyId || req.targetId;
+    const landlord = users.find((u) => u.id === landlordId);
+    if (landlord && (landlord.role !== "LANDLORD" || landlord.serviceMode === req.payload.newServiceMode)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export interface AdminOverviewSummary {
   totalUsers: number;
   landlordsCount: number;
@@ -69,8 +97,9 @@ export function computeAdminOverviewSummary(input: {
     (c) => c.status === "Escalated",
   ).length;
 
-  const pendingApprovalsCount = input.approvals.filter(
-    (a) => a.status === "Pending Consent" || a.status === "Approved",
+  const nowMs = Date.now();
+  const pendingApprovalsCount = input.approvals.filter((a) =>
+    isApprovalStillPending(a, input.users, nowMs),
   ).length;
 
   const disputedHistoryCount = input.renterHistory.filter(

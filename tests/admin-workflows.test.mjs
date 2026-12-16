@@ -4,7 +4,12 @@ import {
   applyPartyConsentDecision,
   canExecuteApproval,
   computeApprovalStatus,
+  filterActionablePartyConsents,
   getApprovingPartyNames,
+  getEffectiveApprovalStatus,
+  isActionablePendingApproval,
+  isServiceModeChangeStale,
+  validateServiceModeChangeRequest,
 } from "../utils/admin-approvals.ts";
 import { computeAdminOverviewSummary } from "../utils/admin-metrics.ts";
 import {
@@ -230,4 +235,170 @@ test("terminal approval states ignore subsequent consent mutations and report ap
     "Landlord: Emmanuel Ntaganda",
     "Renter: Aline Mukamana",
   ]);
+});
+
+test("service-mode upgrade validation allows Listing-Only, blocks Full Management, and prevents duplicates", () => {
+  const users = [
+    { id: "usr-lnd-listing", role: "LANDLORD", serviceMode: "listing_only" },
+    { id: "usr-lnd-managed", role: "LANDLORD", serviceMode: "managed" },
+    { id: "usr-rnt-1", role: "RENTER" },
+  ];
+
+  // 1. Listing-Only landlord can request upgrade to Full Management
+  assert.deepEqual(
+    validateServiceModeChangeRequest({
+      landlordId: "usr-lnd-listing",
+      newServiceMode: "managed",
+      users,
+      approvals: [],
+    }),
+    { valid: true },
+  );
+
+  // 2. Full Management landlord cannot request another upgrade
+  const alreadyManaged = validateServiceModeChangeRequest({
+    landlordId: "usr-lnd-managed",
+    newServiceMode: "managed",
+    users,
+    approvals: [],
+  });
+  assert.equal(alreadyManaged.valid, false);
+  assert.match(alreadyManaged.error, /already in Full Management/i);
+
+  // 3. Duplicate active pending upgrade request is blocked
+  const activeUpgradeReq = {
+    ...mockApprovalPendingLandlord,
+    id: "APR-902",
+    targetId: "usr-lnd-listing",
+    landlordConsent: {
+      ...mockApprovalPendingLandlord.landlordConsent,
+      partyId: "usr-lnd-listing",
+    },
+    payload: {
+      landlordId: "usr-lnd-listing",
+      newServiceMode: "managed",
+      summary: "Switch service mode from Listing-Only to Full Management.",
+    },
+  };
+  const duplicateCheck = validateServiceModeChangeRequest({
+    landlordId: "usr-lnd-listing",
+    newServiceMode: "managed",
+    users,
+    approvals: [activeUpgradeReq],
+  });
+  assert.equal(duplicateCheck.valid, false);
+  assert.match(duplicateCheck.error, /already exists/i);
+
+  // Non-landlord rejected
+  const nonLandlord = validateServiceModeChangeRequest({
+    landlordId: "usr-rnt-1",
+    newServiceMode: "managed",
+    users,
+    approvals: [],
+  });
+  assert.equal(nonLandlord.valid, false);
+});
+
+test("stale Full Management upgrade requests cannot be approved or exposed as actionable pending approvals, while valid requests and rejections still work", () => {
+  const apr902 = {
+    ...mockApprovalPendingLandlord,
+    id: "APR-902",
+    targetId: "usr-lnd-2",
+    landlordConsent: {
+      ...mockApprovalPendingLandlord.landlordConsent,
+      partyId: "usr-lnd-2",
+    },
+    payload: {
+      landlordId: "usr-lnd-2",
+      landlordName: "Eric Niyonzima",
+      newServiceMode: "managed",
+      summary: "Switch service mode from Listing-Only to Full Management.",
+    },
+  };
+
+  const listingUsers = [
+    { id: "usr-lnd-2", role: "LANDLORD", serviceMode: "listing_only", status: "Active", propertiesCount: 1, activeLeasesCount: 0 },
+  ];
+  const upgradedUsers = [
+    { id: "usr-lnd-2", role: "LANDLORD", serviceMode: "managed", status: "Active", propertiesCount: 1, activeLeasesCount: 0 },
+  ];
+
+  // Valid request when landlord is Listing-Only: actionable, approvable, and rejectable
+  assert.equal(isServiceModeChangeStale(apr902, { users: listingUsers }), false);
+  assert.equal(getEffectiveApprovalStatus(apr902, { users: listingUsers }), "Pending Consent");
+  assert.equal(isActionablePendingApproval(apr902, { users: listingUsers }), true);
+
+  const validApproved = applyPartyConsentDecision(apr902, "landlord", "Approved");
+  assert.equal(canExecuteApproval(validApproved, Date.now(), { users: listingUsers }).allowed, true);
+
+  // Concurrent / repeated approval after execution is blocked
+  const executed = { ...validApproved, status: "Executed" };
+  assert.equal(applyPartyConsentDecision(executed, "landlord", "Approved").status, "Executed");
+  assert.equal(canExecuteApproval(executed, Date.now(), { users: listingUsers }).allowed, false);
+
+  // Rejection continues to work and blocks execution
+  const rejected = applyPartyConsentDecision(apr902, "landlord", "Rejected", "No longer needed");
+  assert.equal(rejected.status, "Rejected");
+  assert.equal(canExecuteApproval(rejected, Date.now(), { users: listingUsers }).allowed, false);
+  assert.equal(applyPartyConsentDecision(rejected, "landlord", "Approved").status, "Rejected");
+
+  // Once landlord is already in Full Management, APR-902 becomes stale and non-actionable
+  assert.equal(isServiceModeChangeStale(apr902, { users: upgradedUsers }), true);
+  assert.equal(getEffectiveApprovalStatus(apr902, { users: upgradedUsers }), "Cancelled");
+  assert.equal(isActionablePendingApproval(apr902, { users: upgradedUsers }), false);
+  assert.equal(canExecuteApproval(validApproved, Date.now(), { users: upgradedUsers }).allowed, false);
+
+  // Admin overview summary excludes stale requests from pendingApprovalsCount
+  const overviewWithStale = computeAdminOverviewSummary({
+    users: upgradedUsers,
+    properties: mockProperties,
+    leases: mockLeases,
+    payments: mockPayments,
+    cases: mockCases,
+    approvals: [apr902],
+    renterHistory: mockRenterHistory,
+  });
+  assert.equal(overviewWithStale.pendingApprovalsCount, 0);
+
+  // Party consent banner hides APR-902 from:
+  // (a) a real authenticated landlord with a different ID
+  assert.deepEqual(
+    filterActionablePartyConsents([apr902], {
+      party: "landlord",
+      currentUserId: "real-landlord-cuid-123",
+      currentServiceMode: "listing_only",
+      users: listingUsers,
+    }),
+    [],
+  );
+  // (b) the matching landlord who is already in Full Management mode
+  assert.deepEqual(
+    filterActionablePartyConsents([apr902], {
+      party: "landlord",
+      currentUserId: "usr-lnd-2",
+      currentServiceMode: "managed",
+      users: listingUsers,
+    }),
+    [],
+  );
+  // (c) unauthenticated / loading session
+  assert.deepEqual(
+    filterActionablePartyConsents([apr902], {
+      party: "landlord",
+      currentUserId: null,
+      currentServiceMode: "listing_only",
+      users: listingUsers,
+    }),
+    [],
+  );
+  // (d) matching Listing-Only landlord DOES see the valid pending request
+  assert.equal(
+    filterActionablePartyConsents([apr902], {
+      party: "landlord",
+      currentUserId: "usr-lnd-2",
+      currentServiceMode: "listing_only",
+      users: listingUsers,
+    }).length,
+    1,
+  );
 });
