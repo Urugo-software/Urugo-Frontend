@@ -1,19 +1,26 @@
-"use client";
-
 import { useTranslations } from "next-intl";
+import type { LeaseAgreementDto } from "@/api/lease-agreements.api";
+import type { RenterLeaseDetailDto } from "@/api/renter.api";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { getStatusTranslationKey } from "@/i18n/status-map";
-import type { RenterLease } from "@/types/renter";
+import {
+  formatLeasePropertyAddress,
+  mapBackendLeaseStatusToLabel,
+} from "@/utils/renter-core";
 
 interface Props {
-  lease: RenterLease;
+  lease: RenterLeaseDetailDto;
+  agreement?: LeaseAgreementDto | null;
 }
 
-export function LeasePageHeader({ lease }: Props) {
+export function LeasePageHeader({ lease, agreement }: Props) {
   const t = useTranslations("renter.lease");
   const tStatuses = useTranslations("common.statuses");
-  const statusKey = getStatusTranslationKey(lease.status);
-  const translatedStatus = statusKey ? tStatuses(statusKey) : lease.status;
+  const normalizedStatus = mapBackendLeaseStatusToLabel(lease.status);
+  const statusKey = getStatusTranslationKey(normalizedStatus);
+  const translatedStatus = statusKey ? tStatuses(statusKey) : normalizedStatus;
+  const unitName = agreement?.lease.unit?.displayName;
+  const address = formatLeasePropertyAddress(lease.property);
 
   return (
     <div className="mb-6 flex flex-wrap items-start justify-between gap-3 border-b border-line pb-5">
@@ -22,15 +29,19 @@ export function LeasePageHeader({ lease }: Props) {
           {t("title")}
         </h2>
         <p className="mt-1 text-sm text-body">
-          {t("subtitle", {
-            property: lease.propertyName,
-            unit: lease.unitNumber,
-          })}
+          {unitName
+            ? t("subtitle", {
+                property: lease.property.title,
+                unit: unitName,
+              })
+            : address
+              ? `${lease.property.title} — ${address}`
+              : lease.property.title}
         </p>
       </div>
       <StatusBadge
         label={t("leaseBadge", { status: translatedStatus })}
-        tone={lease.status === "Active" ? "success" : "warning"}
+        tone={lease.isActive || lease.status === "ACTIVE" ? "success" : "warning"}
         className="text-sm"
       />
     </div>

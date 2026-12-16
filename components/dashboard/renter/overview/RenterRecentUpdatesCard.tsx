@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { ArrowRight, Bell, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -9,22 +7,41 @@ import type { RenterNotification } from "@/types/renter";
 interface RenterRecentUpdatesCardProps {
   notifications: RenterNotification[];
   actionableIssuesCount: number;
+  isLoadingStanding?: boolean;
+  hasStandingError?: boolean;
 }
 
 export function RenterRecentUpdatesCard({
   notifications,
   actionableIssuesCount,
+  isLoadingStanding = false,
+  hasStandingError = false,
 }: RenterRecentUpdatesCardProps) {
   const t = useTranslations("renter.overview.updatesCard");
   const tWorkspace = useTranslations("renter.workspace");
   const recent = notifications.slice(0, 3);
 
-  const standingLabel =
-    actionableIssuesCount > 0
-      ? actionableIssuesCount === 1
-        ? t("noticePendingSingle", { count: actionableIssuesCount })
-        : t("noticePendingPlural", { count: actionableIssuesCount })
-      : t("goodStanding");
+  const standingLabel = hasStandingError
+    ? t("standingUnavailable")
+    : isLoadingStanding
+      ? t("standingLoading")
+      : actionableIssuesCount > 0
+        ? actionableIssuesCount === 1
+          ? t("noticePendingSingle", { count: actionableIssuesCount })
+          : t("noticePendingPlural", { count: actionableIssuesCount })
+        : t("goodStanding");
+
+  const standingTone = hasStandingError || isLoadingStanding
+    ? "neutral"
+    : actionableIssuesCount > 0
+      ? "warning"
+      : "success";
+
+  const standingDescription = hasStandingError
+    ? t("standingErrorDescription")
+    : actionableIssuesCount > 0
+      ? t("standingActionDescription")
+      : t("standingClearDescription");
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
@@ -82,15 +99,9 @@ export function RenterRecentUpdatesCard({
             </span>
             <ShieldCheck aria-hidden="true" className="size-4 text-success" />
           </div>
-          <StatusBadge
-            label={standingLabel}
-            tone={actionableIssuesCount > 0 ? "warning" : "success"}
-            className="text-sm"
-          />
+          <StatusBadge label={standingLabel} tone={standingTone} className="text-sm" />
           <p className="mt-2 text-xs leading-relaxed text-body">
-            {actionableIssuesCount > 0
-              ? t("standingActionDescription")
-              : t("standingClearDescription")}
+            {standingDescription}
           </p>
         </div>
 

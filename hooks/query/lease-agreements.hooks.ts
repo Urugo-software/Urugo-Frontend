@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   getLandlordLeaseAgreement,
+  getRenterLeaseAgreement,
   listLandlordLeaseAgreements,
   listRenterLeaseAgreements,
   sendLandlordLeaseAgreementForReview,
@@ -16,6 +17,7 @@ export const leaseAgreementKeys = {
     ["lease-agreements", "landlord", params ?? {}] as const,
   landlordDetail: (id: string) => ["lease-agreements", "landlord", "detail", id] as const,
   renterList: ["lease-agreements", "renter"] as const,
+  renterDetail: (id: string) => ["lease-agreements", "renter", "detail", id] as const,
 };
 
 export function useLandlordLeaseAgreements(
@@ -76,6 +78,15 @@ export function useRenterLeaseAgreements(enabled = true) {
     queryKey: leaseAgreementKeys.renterList,
     queryFn: listRenterLeaseAgreements,
     enabled,
+    staleTime: 30_000,
+  });
+}
+
+export function useRenterLeaseAgreement(id: string | null, enabled = true) {
+  return useQuery({
+    queryKey: leaseAgreementKeys.renterDetail(id ?? ""),
+    queryFn: () => getRenterLeaseAgreement(id!),
+    enabled: Boolean(id) && enabled,
     staleTime: 30_000,
   });
 }
