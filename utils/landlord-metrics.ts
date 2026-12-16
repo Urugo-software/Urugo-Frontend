@@ -45,6 +45,20 @@ export interface ListingOnlyDashboardStats {
   confirmedViewings: number;
 }
 
+export interface LiveListingOverviewMetrics {
+  totalListings: number;
+  publishedListings: number;
+  draftListings: number;
+  pausedListings: number;
+  rentedListings: number;
+  archivedListings: number;
+  totalInquiries: number;
+  pendingInquiries: number;
+  totalViewings: number;
+  pendingViewings: number;
+  confirmedViewings: number;
+}
+
 export function computeManagedStats(input: {
   properties: readonly LandlordPropertyItem[];
   units: readonly PropertyUnit[];
@@ -219,5 +233,51 @@ export function computeListingOnlyStats(input: {
     pendingInquiries: inquiries.filter((i) => i.status === "New").length,
     pendingViewings: viewings.filter((v) => v.status === "Pending").length,
     confirmedViewings: viewings.filter((v) => v.status === "Confirmed").length,
+  };
+}
+
+function toSafeCount(value: number | undefined): number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0
+    ? Math.floor(value)
+    : 0;
+}
+
+export function summarizeListingOverviewMetrics(input: {
+  properties: readonly Pick<LandlordPropertyItem, "listingStatus" | "occupancyStatus">[];
+  totalInquiries: number;
+  pendingInquiries: number;
+  totalViewings: number;
+  pendingViewings: number;
+  confirmedViewings: number;
+}): LiveListingOverviewMetrics {
+  let publishedListings = 0;
+  let draftListings = 0;
+  let pausedListings = 0;
+  let rentedListings = 0;
+  let archivedListings = 0;
+
+  for (const property of input.properties) {
+    const status =
+      property.listingStatus ??
+      (property.occupancyStatus === "Occupied" ? "Rented" : "Draft");
+    if (status === "Published") publishedListings += 1;
+    else if (status === "Draft") draftListings += 1;
+    else if (status === "Paused") pausedListings += 1;
+    else if (status === "Rented") rentedListings += 1;
+    else if (status === "Archived") archivedListings += 1;
+  }
+
+  return {
+    totalListings: input.properties.length,
+    publishedListings,
+    draftListings,
+    pausedListings,
+    rentedListings,
+    archivedListings,
+    totalInquiries: toSafeCount(input.totalInquiries),
+    pendingInquiries: toSafeCount(input.pendingInquiries),
+    totalViewings: toSafeCount(input.totalViewings),
+    pendingViewings: toSafeCount(input.pendingViewings),
+    confirmedViewings: toSafeCount(input.confirmedViewings),
   };
 }
