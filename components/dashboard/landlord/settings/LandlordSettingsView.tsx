@@ -41,7 +41,7 @@ export function LandlordSettingsView() {
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-4 pb-16 sm:p-8 sm:pb-20 md:p-10 md:pb-24">
-      <div className="mx-auto max-w-6xl space-y-6">
+      <div className="max-w-[1400px] space-y-6">
         <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="min-w-0 space-y-1.5">
             <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{t("title")}</h1>
