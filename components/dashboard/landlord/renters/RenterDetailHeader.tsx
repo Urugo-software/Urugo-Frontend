@@ -1,6 +1,6 @@
 "use client";
 
-import { Info, Phone, ShieldCheck, UserMinus, XCircle } from "lucide-react";
+import { Info, ShieldCheck, UserMinus, XCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
 import { UserAvatar } from "@/components/shared/UserAvatar";
@@ -8,6 +8,7 @@ import type { AppLocale } from "@/i18n/config";
 import { formatRwfLocalized } from "@/i18n/formatting";
 import type { LandlordRenterView } from "@/types/landlord-renter";
 import { summarizeRenterTenancies } from "@/utils/renter-tenancy";
+import { RenterContactLine } from "./RenterContactLine";
 
 interface RenterDetailHeaderProps {
   renter: LandlordRenterView;
@@ -56,10 +57,7 @@ export function RenterDetailHeader({
                 </span>
               )}
             </div>
-            <p className="inline-flex items-center gap-1.5 text-sm text-body">
-              <Phone aria-hidden="true" className="size-4 text-faint" />
-              <span>{renter.phone || t("noPhone")}</span>
-            </p>
+            <RenterContactLine email={renter.email} phone={renter.phone} />
           </div>
         </div>
 

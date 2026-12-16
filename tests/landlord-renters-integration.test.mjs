@@ -6,6 +6,7 @@ import {
   mapLandlordRentersPage,
 } from "../mappers/landlord-renter.mapper.ts";
 import { getLandlordRenterErrorStatus } from "../utils/landlord-renter-error.ts";
+import { formatRenterLocation } from "../utils/renter-profile.ts";
 import {
   summarizeRenterTenancies,
   toSafeHttpUrl,
@@ -144,6 +145,36 @@ test("maps pagination and empty phone numbers without inventing values", () => {
     totalPages: 1,
   });
   assert.equal(page.renters[0].phone, "");
+});
+
+test("maps non-confidential renter profile fields and normalizes blanks", () => {
+  const renter = mapLandlordRenter({
+    ...renterDto,
+    email: "john.renter@example.test",
+    country: "Rwanda",
+    city: "Kigali",
+    province: "Kigali City",
+    district: "GASABO",
+    sector: "Kimironko",
+    cell: "  ",
+    address: "KG 11 Ave",
+    createdAt: "2025-11-10T09:00:00.000Z",
+    associatedAt: "2026-01-15T10:30:00.000Z",
+  });
+
+  assert.equal(renter.email, "john.renter@example.test");
+  assert.equal(renter.cell, null);
+  assert.equal(renter.address, "KG 11 Ave");
+  assert.equal(renter.createdAt, "2025-11-10T09:00:00.000Z");
+  assert.equal(
+    formatRenterLocation(renter),
+    "Kimironko, Gasabo, Kigali, Kigali City, Rwanda",
+  );
+
+  const legacy = mapLandlordRenter(renterDto);
+  assert.equal(legacy.email, null);
+  assert.equal(formatRenterLocation(legacy), null);
+  assert.equal("nationalId" in legacy, false);
 });
 
 test("renters list and detail use the backend read hooks instead of the mock store", async () => {

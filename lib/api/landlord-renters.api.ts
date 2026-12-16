@@ -69,9 +69,19 @@ export interface LandlordRenterRemovalEligibilityDto {
 export interface LandlordRenterDto {
   id: string;
   name: string;
+  email?: string | null;
   phoneNumber: string | null;
   image: string | null;
   emailVerified: boolean;
+  country?: string | null;
+  city?: string | null;
+  province?: string | null;
+  district?: string | null;
+  sector?: string | null;
+  cell?: string | null;
+  address?: string | null;
+  createdAt?: string | null;
+  associatedAt?: string | null;
   registrationStatus?: LandlordRenterRegistrationStatus;
   associationStatus: LandlordRenterAssociationStatus | null;
   leases: LandlordRenterLeaseDto[];

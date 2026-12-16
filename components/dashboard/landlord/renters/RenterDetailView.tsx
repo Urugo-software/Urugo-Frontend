@@ -14,6 +14,7 @@ import { CancelRenterRegistrationModal } from "./CancelRenterRegistrationModal";
 import { RenterDetailHeader } from "./RenterDetailHeader";
 import { RenterLeasesSection } from "./RenterLeasesSection";
 import { RenterObligationBanner } from "./RenterObligationBanner";
+import { RenterProfileInfoCard } from "./RenterProfileInfoCard";
 
 export function RenterDetailView({ renterId }: { renterId: string }) {
   const t = useTranslations("landlord.renters");
@@ -61,6 +62,7 @@ export function RenterDetailView({ renterId }: { renterId: string }) {
         onRequestCancelRegistration={() => actions.setRenterModal("cancelRegistration")}
         onRequestRemoveRenter={() => actions.setRenterModal("removeRenter")}
       />
+      <RenterProfileInfoCard renter={renter} />
       <RenterObligationBanner obligationStatus={renter.obligationStatus} />
       <RenterLeasesSection
         leases={renter.leases}

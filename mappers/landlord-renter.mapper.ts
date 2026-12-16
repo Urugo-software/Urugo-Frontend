@@ -83,14 +83,30 @@ function fallbackRemovalEligibility(
   return { canRemove: true, canCancelRegistration: false, blockReason: null };
 }
 
+function normalizeOptionalText(value: string | null | undefined): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
 export function mapLandlordRenter(dto: LandlordRenterDto): LandlordRenterView {
   const registrationStatus = dto.registrationStatus ?? fallbackRegistrationStatus(dto);
   return {
     id: dto.id,
     name: dto.name,
+    email: normalizeOptionalText(dto.email),
     phone: dto.phoneNumber ?? "",
     avatar: dto.image,
     emailVerified: dto.emailVerified,
+    country: normalizeOptionalText(dto.country),
+    city: normalizeOptionalText(dto.city),
+    province: normalizeOptionalText(dto.province),
+    district: normalizeOptionalText(dto.district),
+    sector: normalizeOptionalText(dto.sector),
+    cell: normalizeOptionalText(dto.cell),
+    address: normalizeOptionalText(dto.address),
+    createdAt: normalizeOptionalText(dto.createdAt),
+    associatedAt: normalizeOptionalText(dto.associatedAt),
     registrationStatus,
     associationStatus: dto.associationStatus,
     leases: dto.leases.map(mapLandlordRenterLease),
