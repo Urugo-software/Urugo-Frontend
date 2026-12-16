@@ -10,13 +10,16 @@ import {
   roleNavItems,
   type NavItemConfig,
 } from "@/data/dashboard-data";
+import { useLandlordNotifications } from "@/hooks/query/landlord-account.hooks";
+import { useLandlordDashboardStats } from "@/hooks/query/landlord-dashboard.hooks";
+import { useLandlordInquiries } from "@/hooks/query/landlord-inquiries.hooks";
+import { useLandlordViewings } from "@/hooks/query/landlord-viewings.hooks";
+import { useAuthSession } from "@/hooks/query/useAuthSession";
+import { toLandlordServiceMode } from "@/mappers/landlord-plan.mapper";
 import { useAdminWorkspace } from "@/store/admin-workspace.store";
 import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
-import { useRenterWorkspace } from "@/store/renter-workspace.store";
 import type { RoleType } from "@/types";
-import { isIssueActionable } from "@/utils/rental-debt";
-import { useDashboardPersona } from "@/hooks/useDashboardPersona";
-import { useLandlordViewings } from "@/hooks/query/landlord-viewings.hooks";
+import { resolveSidebarBadgeCount } from "@/utils/sidebar-account";
 
 export function useDashboardNavigation(
   pathname: string,
@@ -26,22 +29,42 @@ export function useDashboardNavigation(
   const isAdmin = pathname.startsWith("/admin");
   const isLandlord = pathname.startsWith("/landlord");
   const isRenter = pathname.startsWith("/renter");
+
+  const { data: sessionUser } = useAuthSession();
+  const storeServiceMode = useLandlordWorkspace((s) => s.serviceMode);
+  const serviceMode =
+    toLandlordServiceMode(sessionUser?.selectedLandlordPlan) ?? storeServiceMode;
+  const isManagedLandlord = isLandlord && serviceMode !== "listing_only";
+
+  const newInquiriesQuery = useLandlordInquiries(
+    { page: 1, limit: 1, status: "NEW" },
+    isLandlord,
+  );
   const pendingViewingsQuery = useLandlordViewings(
     { page: 1, limit: 1, status: "Pending" },
     { enabled: isLandlord, refetchInterval: 60_000 },
   );
-  const pendingViewingCount = pendingViewingsQuery.data?.pagination.total ?? 0;
-  const serviceMode = useLandlordWorkspace((s) => s.serviceMode);
-  const inquiries = useLandlordWorkspace((s) => s.inquiries);
-  const viewings = useLandlordWorkspace((s) => s.viewings);
-  const landlordPayments = useLandlordWorkspace((s) => s.payments);
-  const issues = useLandlordWorkspace((s) => s.issues);
-  const landlordNotifications = useLandlordWorkspace((s) => s.notifications);
+  const landlordStatsQuery = useLandlordDashboardStats(isManagedLandlord);
+  const landlordNotifQuery = useLandlordNotifications(
+    { page: 1, limit: 5 },
+    isLandlord,
+  );
 
-  const renterProfile = useRenterWorkspace((s) => s.profile);
-  const renterPayments = useRenterWorkspace((s) => s.payments);
-  const renterMaintenance = useRenterWorkspace((s) => s.maintenance);
-  const renterNotifications = useRenterWorkspace((s) => s.notifications);
+  const newInquiryCount = resolveSidebarBadgeCount(
+    newInquiriesQuery.data?.pagination.total,
+  );
+  const pendingViewingCount = resolveSidebarBadgeCount(
+    pendingViewingsQuery.data?.pagination.total,
+  );
+  const pendingPaymentClaimsCount = resolveSidebarBadgeCount(
+    landlordStatsQuery.data?.financials?.summary.pendingClaimsCount,
+  );
+  const actionableDebtReportsCount = resolveSidebarBadgeCount(
+    landlordStatsQuery.data?.debtReports.actionable,
+  );
+  const unreadLandlordNotificationsCount = resolveSidebarBadgeCount(
+    landlordNotifQuery.data?.unreadCount,
+  );
 
   const adminApprovals = useAdminWorkspace((s) => s.approvals);
   const adminProperties = useAdminWorkspace((s) => s.properties);
@@ -86,75 +109,35 @@ export function useDashboardNavigation(
     }
 
     if (isLandlord) {
-      const relevantNotifications = landlordNotifications.filter(
-        (n) =>
-          n.isUnread &&
-          (serviceMode === "managed" ||
-            n.category === "inquiry" ||
-            n.category === "viewing" ||
-            n.category === "system"),
-      );
       return getLandlordNavItems(serviceMode, {
-        inquiries: inquiries.filter((i) => i.status === "New").length,
+        inquiries: newInquiryCount,
         viewings: pendingViewingCount,
-        payments: landlordPayments.filter((p) => p.status === "Pending").length,
-        issues: issues.filter((i) => isIssueActionable(i.status)).length,
-        notifications: relevantNotifications.length,
+        payments: pendingPaymentClaimsCount,
+        issues: actionableDebtReportsCount,
+        notifications: unreadLandlordNotificationsCount,
       });
     }
 
     if (isRenter) {
-      const renterNameLower = renterProfile.name.trim().toLowerCase();
-      const myIssues = issues.filter(
-        (i) =>
-          i.renterName.trim().toLowerCase() === renterNameLower ||
-          i.id === "iss-501",
-      );
-      const myActiveLeads =
-        inquiries.filter(
-          (i) =>
-            i.senderName.trim().toLowerCase() === renterNameLower &&
-            i.status !== "Archived",
-        ).length +
-        viewings.filter(
-          (v) =>
-            v.requesterName.trim().toLowerCase() === renterNameLower &&
-            v.status !== "Rejected",
-        ).length;
-
-      return getRenterNavItems({
-        activeInquiries: myActiveLeads,
-        pendingPayments: renterPayments.filter((p) => p.status !== "Paid").length,
-        activeMaintenance: renterMaintenance.filter(
-          (m) => m.status === "Pending" || m.status === "In Progress",
-        ).length,
-        actionableIssues: myIssues.filter((i) => isIssueActionable(i.status))
-          .length,
-        unreadNotifications: renterNotifications.filter((n) => !n.read).length,
-      });
+      return getRenterNavItems();
     }
 
     return roleNavItems[derivedRole] || roleNavItems.home_seeker;
   }, [
+    actionableDebtReportsCount,
     adminApprovals,
     adminCases,
     adminNotifications,
     adminProperties,
     derivedRole,
-    inquiries,
     isAdmin,
     isLandlord,
     isRenter,
-    issues,
-    landlordNotifications,
-    landlordPayments,
-    renterMaintenance,
-    renterNotifications,
-    renterPayments,
-    renterProfile.name,
-    serviceMode,
-    viewings,
+    newInquiryCount,
+    pendingPaymentClaimsCount,
     pendingViewingCount,
+    serviceMode,
+    unreadLandlordNotificationsCount,
   ]);
 
   const navList: NavItemConfig[] = useMemo(
@@ -165,8 +148,6 @@ export function useDashboardNavigation(
       })),
     [rawNavList, tNav],
   );
-
-  const persona = useDashboardPersona(pathname);
 
   const activeWorkspaceRole: "renter" | "landlord" | "home_seeker" | "admin" =
     isAdmin ? "admin" : derivedRole;
@@ -179,7 +160,6 @@ export function useDashboardNavigation(
     serviceMode,
     rootHref,
     navList,
-    persona,
     isActive: (href: string) => isNavItemActive(pathname, href, rootHref),
   };
 }

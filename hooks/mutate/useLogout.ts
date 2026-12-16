@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
 
 import { logoutUserService } from "@/api/auth.api";
+import { toUserFacingApiError } from "@/lib/api-error";
 
 export function useLogout() {
   const router = useRouter();
@@ -17,6 +18,7 @@ export function useLogout() {
       toast.success(t("signOutSuccess"));
       router.replace("/auth/sign-in");
     },
-    onError: (error: Error) => toast.error(error.message || t("signOutError")),
+    onError: (error: unknown) =>
+      toast.error(toUserFacingApiError(error, t("signOutError")).message),
   });
 }

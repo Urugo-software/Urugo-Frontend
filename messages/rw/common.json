@@ -216,6 +216,19 @@
   "profileMenu": {
     "openAria": "Fungura menu y'umwirondoro"
   },
+  "accountMenu": {
+    "openAria": "Fungura menu ya konti",
+    "accountFallback": "Konti",
+    "roles": {
+      "superAdmin": "Umuyobozi mukuru",
+      "admin": "Umuyobozi",
+      "landlord": "Nyir'inzu",
+      "renter": "Umupangayi",
+      "homeSeeker": "Ushaka inzu",
+      "agent": "Umukozi",
+      "member": "Konti"
+    }
+  },
   "statuses": {
     "paid": "Yishyuwe",
     "pending": "Itegereje",
