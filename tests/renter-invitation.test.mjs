@@ -22,7 +22,7 @@ import { RegistrationCooldownError } from "../utils/renter-invitation.ts";
 const apiSource = await readFile(new URL("../lib/api/registration.api.ts", import.meta.url), "utf8");
 const activationSource = await readFile(new URL("../components/platform/auth/invitation/RenterInvitationActivation.tsx", import.meta.url), "utf8");
 const activationHookSource = await readFile(new URL("../hooks/useRenterInvitationActivation.ts", import.meta.url), "utf8");
-const verifyFormSource = await readFile(new URL("../components/platform/auth/invitation/InvitationVerifyForm.tsx", import.meta.url), "utf8");
+const confirmFormSource = await readFile(new URL("../components/platform/auth/invitation/RenterEmailLinkConfirmationForm.tsx", import.meta.url), "utf8");
 const linkNoticeSource = await readFile(new URL("../components/platform/auth/invitation/InvitationLinkNotice.tsx", import.meta.url), "utf8");
 const landlordSource = await readFile(new URL("../components/dashboard/landlord/renters/RenterRegistrationWizard.tsx", import.meta.url), "utf8");
 const renterStepSource = await readFile(new URL("../components/dashboard/landlord/renters/onboarding/OnboardingRenterStep.tsx", import.meta.url), "utf8");
@@ -75,10 +75,9 @@ test("registration API calls use the backend routes and secret headers", () => {
   assert.match(apiSource, /participants\/APPLICANT\/resend/);
   assert.match(apiSource, /\/api\/auth\/register/);
   assert.match(apiSource, /requests\/\$\{encodeURIComponent\(requestId\)\}\/password/);
-  assert.match(apiSource, /participants\/RENTER\/verify/);
   assert.match(apiSource, /participants\/RENTER\/resend/);
-  assert.match(apiSource, /\/renter-password/);
-  assert.equal((apiSource.match(/x-capability-token/g) ?? []).length, 4);
+  assert.match(apiSource, /requests\/\$\{encodeURIComponent\(requestId\)\}\/confirm/);
+  assert.equal((apiSource.match(/x-capability-token/g) ?? []).length, 3);
   assert.match(apiSource, /\{ code, password, confirmation, selectedLandlordPlan \}/);
   assert.doesNotMatch(apiSource.slice(apiSource.indexOf("verifyPublicLandlordRegistrationRequest"), apiSource.indexOf("startAdminRenterInvitationRequest")), /x-capability-token/);
 });
@@ -87,14 +86,14 @@ test("resend cooldown honors Retry-After and successful resend replaces the old 
   const cooldown = new RegistrationCooldownError(45);
   assert.equal(cooldown.retryAfterSeconds, 45);
   assert.match(registrationServiceSource, /response\?\.headers\?\.\[\"retry-after\"\]/);
-  assert.match(activationHookSource, /setCapability\(\"\"\)[\s\S]*setStage\(nextStage\)/);
+  assert.match(activationHookSource, /setCapability\(\"\"\)[\s\S]*setStage\(next\)/);
   assert.match(activationHookSource, /clearInvitation\(\"resent\"\)/);
   assert.equal(new RegistrationInvitationRejectedError().name, "RegistrationInvitationRejectedError");
   assert.equal(new RegistrationCodeRejectedError().name, "RegistrationCodeRejectedError");
   assert.equal(new RegistrationResendRejectedError().name, "RegistrationResendRejectedError");
   assert.match(registrationServiceSource, /apiStatus\(error\) === 400\) throw new RegistrationCodeRejectedError\(\)/);
   assert.match(registrationServiceSource, /apiStatus\(error\) === 400\)\s*\{\s*throw new RegistrationResendRejectedError\(\)/);
-  assert.match(activationHookSource, /cause instanceof RegistrationCodeRejectedError/);
+  assert.match(activationHookSource, /cause instanceof RegistrationInvitationRejectedError/);
 });
 
 test("public landlord resend keeps the verification error separate and starts the cooldown after delivery", async () => {
@@ -109,11 +108,13 @@ test("public landlord resend keeps the verification error separate and starts th
 test("activation keeps the capability in memory, strips URL fragment, and never renders internal references or manual capability inputs", () => {
   assert.match(activationHookSource, /const \[requestId, setRequestId\] = useState\(\"\"\);[\s\S]*const \[capability, setCapability\] = useState\(\"\"\)/);
   assert.match(activationHookSource, /setCapability\(\"\"\)/);
-  assert.match(activationHookSource, /parseRenterInvitationHash\(rawHash\)/);
+  assert.match(activationHookSource, /parseRenterInvitationHash\(hash\)/);
   assert.match(activationHookSource, /window\.history\.replaceState\(null, "", window\.location\.pathname\)/);
   assert.doesNotMatch(activationHookSource, /localStorage|searchParams|console\.(log|error)|requestIdInput|capabilityInput/);
   assert.doesNotMatch(activationSource, /requestId|capability|InvitationAccessForm|linkLoadedBadge|referenceSummary/);
-  assert.doesNotMatch(verifyFormSource, /requestId|capability|linkLoadedBadge|invitationReadyBadge|referenceSummary|useDifferentInvitation/);
+  assert.doesNotMatch(activationHookSource, /verifyRenterInvitationRequest|participants\/RENTER\/verify|\/renter-password/);
+  assert.match(confirmFormSource, /accountMode === \"NEW_ACCOUNT\"/);
+  assert.match(confirmFormSource, /type=\"checkbox\"/);
   assert.doesNotMatch(linkNoticeSource, /requestId|capability|<input|<Input/i);
   assert.doesNotMatch(apiSource, /capabilityToken[^\n]*URLSearchParams|\?[^\n]*capabilityToken/);
 });

@@ -24,7 +24,7 @@ export type LandlordManualRenterResult =
       outcome: LandlordRenterInvitationOutcome;
       replayed: boolean;
       associationStatus: "PENDING_CONSENT";
-      accountStatus: "EXISTING_ACCOUNT_CONSENT_REQUIRED";
+      accountStatus: "EXISTING_ACCOUNT_CONSENT_REQUIRED" | "PENDING_ACTIVATION";
       emailStatus: LandlordRenterInvitationEmailStatus;
     };
 
@@ -34,8 +34,44 @@ export interface RegistrationStartResult {
   retryAfterSeconds?: number;
 }
 
+export interface RenterInvitationContext {
+  requestId: string;
+  status: "PENDING_CONSENT";
+  accountMode: "NEW_ACCOUNT" | "EXISTING_ACCOUNT";
+  registrationMethod: "INVITATION" | "MANUAL";
+  landlordName: string;
+  applicant: { name: string; email: string };
+  requiresAuthentication: boolean;
+  matchesCurrentSession?: boolean;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export function mapRenterInvitationContext(value: unknown, expectedRequestId: string): RenterInvitationContext | null {
+  if (!isRecord(value) || value.success !== true || !isRecord(value.data)) return null;
+  const data = value.data;
+  if (
+    data.requestId !== expectedRequestId || data.status !== "PENDING_CONSENT" ||
+    (data.accountMode !== "NEW_ACCOUNT" && data.accountMode !== "EXISTING_ACCOUNT") ||
+    (data.registrationMethod !== "INVITATION" && data.registrationMethod !== "MANUAL") ||
+    typeof data.landlordName !== "string" || !isRecord(data.applicant) ||
+    typeof data.applicant.name !== "string" || !data.applicant.name.trim() ||
+    typeof data.applicant.email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.applicant.email) ||
+    typeof data.requiresAuthentication !== "boolean" ||
+    (data.matchesCurrentSession !== undefined && typeof data.matchesCurrentSession !== "boolean")
+  ) return null;
+  return {
+    requestId: data.requestId,
+    status: "PENDING_CONSENT",
+    accountMode: data.accountMode,
+    registrationMethod: data.registrationMethod,
+    landlordName: data.landlordName,
+    applicant: { name: data.applicant.name, email: data.applicant.email },
+    requiresAuthentication: data.requiresAuthentication,
+    ...(typeof data.matchesCurrentSession === "boolean" ? { matchesCurrentSession: data.matchesCurrentSession } : {}),
+  };
 }
 
 /** Maps the API envelope into the frontend's registration start model. */
@@ -134,7 +170,10 @@ export function mapLandlordManualRenterResponse(
     payload.replayed === true || payload.outcome === "IDEMPOTENT_REPLAY";
 
   if (payload.associationStatus === "PENDING_CONSENT") {
-    if (payload.accountStatus !== "EXISTING_ACCOUNT_CONSENT_REQUIRED") {
+    if (
+      payload.accountStatus !== "EXISTING_ACCOUNT_CONSENT_REQUIRED" &&
+      payload.accountStatus !== "PENDING_ACTIVATION"
+    ) {
       return null;
     }
     if (isReplay) {
@@ -146,7 +185,7 @@ export function mapLandlordManualRenterResponse(
         outcome: "IDEMPOTENT_REPLAY",
         replayed: true,
         associationStatus: "PENDING_CONSENT",
-        accountStatus: "EXISTING_ACCOUNT_CONSENT_REQUIRED",
+        accountStatus: payload.accountStatus,
         emailStatus: "ALREADY_QUEUED",
       };
     }
@@ -161,7 +200,7 @@ export function mapLandlordManualRenterResponse(
       outcome: "CREATED",
       replayed: false,
       associationStatus: "PENDING_CONSENT",
-      accountStatus: "EXISTING_ACCOUNT_CONSENT_REQUIRED",
+      accountStatus: payload.accountStatus,
       emailStatus: "QUEUED",
     };
   }

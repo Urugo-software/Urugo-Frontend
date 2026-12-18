@@ -44,7 +44,7 @@ export type LandlordManualRenterResponse =
         outcome?: LandlordInvitationOutcome;
         replayed?: boolean;
         associationStatus: "PENDING_CONSENT";
-        accountStatus: "EXISTING_ACCOUNT_CONSENT_REQUIRED";
+        accountStatus: "EXISTING_ACCOUNT_CONSENT_REQUIRED" | "PENDING_ACTIVATION";
         emailStatus: LandlordInvitationEmailStatus;
       };
     };
@@ -142,6 +142,9 @@ export interface RegistrationInvitationContextResponse {
     requestId: string;
     status: RegistrationRequestStatusResponse["data"]["status"];
     accountMode: "NEW_ACCOUNT" | "EXISTING_ACCOUNT";
+    registrationMethod: "INVITATION" | "MANUAL";
+    landlordName: string;
+    applicant: { name: string; email: string };
     requiresAuthentication: boolean;
     matchesCurrentSession?: boolean;
   };
@@ -156,14 +159,21 @@ export const getRenterInvitationContextRequest = (
     { headers: { "x-capability-token": capabilityToken } },
   );
 
-export const verifyRenterInvitationRequest = (
+export interface ConfirmRenterEmailLinkPayload {
+  confirmed: true;
+  identity?: RenterInvitationIdentity;
+  password?: string;
+  confirmation?: string;
+}
+
+export const confirmRenterEmailLinkRequest = (
   requestId: string,
   capabilityToken: string,
-  code: string,
+  payload: ConfirmRenterEmailLinkPayload,
 ) =>
   api.post<RegistrationActionResponse>(
-    `/api/requests/${encodeURIComponent(requestId)}/participants/RENTER/verify`,
-    { code },
+    `/api/requests/${encodeURIComponent(requestId)}/confirm`,
+    payload,
     { headers: { "x-capability-token": capabilityToken } },
   );
 
@@ -227,16 +237,4 @@ export const cancelRegistrationRequest = (requestId: string, reason?: string) =>
 export const getRegistrationRequestStatusRequest = (requestId: string) =>
   api.get<RegistrationRequestStatusResponse>(
     `/api/requests/${encodeURIComponent(requestId)}`,
-  );
-
-export const activateRenterInvitationRequest = (
-  requestId: string,
-  capabilityToken: string,
-  password: string,
-  confirmation: string,
-) =>
-  api.post<RegistrationActionResponse>(
-    `/api/requests/${encodeURIComponent(requestId)}/renter-password`,
-    { password, confirmation },
-    { headers: { "x-capability-token": capabilityToken } },
   );

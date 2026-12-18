@@ -165,20 +165,6 @@ export class RegistrationResendRejectedError extends Error {
   }
 }
 
-export class RegistrationAuthenticationRequiredError extends Error {
-  constructor() {
-    super("Sign in to your existing Urugo account to continue.");
-    this.name = "RegistrationAuthenticationRequiredError";
-  }
-}
-
-export class RegistrationWrongAccountError extends Error {
-  constructor() {
-    super("You are signed in to a different Urugo account than the one invited.");
-    this.name = "RegistrationWrongAccountError";
-  }
-}
-
 export class RegistrationLinkingConflictError extends Error {
   readonly code: "ALREADY_ASSOCIATED" | "SELF_RENTING_NOT_ALLOWED";
 
@@ -186,6 +172,13 @@ export class RegistrationLinkingConflictError extends Error {
     super(message);
     this.name = "RegistrationLinkingConflictError";
     this.code = code;
+  }
+}
+
+export class RegistrationIdentityConflictError extends Error {
+  constructor() {
+    super("The identity details do not match the invitation.");
+    this.name = "RegistrationIdentityConflictError";
   }
 }
 
@@ -241,8 +234,8 @@ export type ParsedRenterInvitationHash =
   | { status: "invalid" };
 
 /**
- * Parses renter activation details strictly from the URL fragment (#...).
- * Never reads OTP codes from the URL; OTP must be entered manually by the renter.
+ * Parses renter activation capability details strictly from the URL fragment (#...).
+ * Capability values are never accepted from query parameters.
  */
 export function parseRenterInvitationHash(hash: string): ParsedRenterInvitationHash {
   const raw = hash.startsWith("#") ? hash.slice(1).trim() : hash.trim();
@@ -336,70 +329,4 @@ export function resolveInvitationFeedbackDisplayState(
     if (bannerState === "closed") return "invitationClosed";
   }
   return isReplay ? "invitationReplayed" : "invitationQueued";
-}
-
-const CONTINUATION_STORAGE_KEY = "urugo_pending_renter_invitation";
-
-export interface PendingInvitationContinuation {
-  requestId: string;
-  capability: string;
-}
-
-function getInvitationSessionStore(): Storage | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return window.sessionStorage;
-  } catch {
-    return null;
-  }
-}
-
-export function savePendingInvitationContinuation(
-  value: PendingInvitationContinuation,
-): void {
-  const store = getInvitationSessionStore();
-  if (!store) return;
-  if (
-    !isValidRenterInvitationReference(value.requestId) ||
-    !isValidRenterInvitationCapability(value.capability)
-  ) {
-    return;
-  }
-  try {
-    store.setItem(CONTINUATION_STORAGE_KEY, JSON.stringify(value));
-  } catch {
-    // Ignore storage quota or privacy-mode errors; in-memory state remains primary.
-  }
-}
-
-export function loadPendingInvitationContinuation(): PendingInvitationContinuation | null {
-  const store = getInvitationSessionStore();
-  if (!store) return null;
-  try {
-    const raw = store.getItem(CONTINUATION_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<PendingInvitationContinuation>;
-    if (
-      typeof parsed.requestId === "string" &&
-      typeof parsed.capability === "string" &&
-      isValidRenterInvitationReference(parsed.requestId) &&
-      isValidRenterInvitationCapability(parsed.capability)
-    ) {
-      return { requestId: parsed.requestId, capability: parsed.capability };
-    }
-  } catch {
-    // Fall through to clear malformed entry.
-  }
-  clearPendingInvitationContinuation();
-  return null;
-}
-
-export function clearPendingInvitationContinuation(): void {
-  const store = getInvitationSessionStore();
-  if (!store) return;
-  try {
-    store.removeItem(CONTINUATION_STORAGE_KEY);
-  } catch {
-    // Ignore storage errors.
-  }
 }

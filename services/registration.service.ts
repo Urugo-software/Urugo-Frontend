@@ -1,5 +1,5 @@
 import {
-  activateRenterInvitationRequest,
+  confirmRenterEmailLinkRequest,
   completePublicLandlordRegistrationRequest,
   getRenterInvitationContextRequest,
   registerLandlordRenterManuallyRequest,
@@ -9,9 +9,7 @@ import {
   startLandlordRenterInvitationRequest,
   startPublicLandlordRegistrationRequest,
   verifyPublicLandlordRegistrationRequest,
-  verifyRenterInvitationRequest,
   type LandlordRegistrationIdentity,
-  type RegistrationInvitationContextResponse,
   type RenterInvitationIdentity,
 } from "@/api/registration.api";
 import type { LandlordPlan } from "@/types/auth";
@@ -20,6 +18,7 @@ import {
   mapLandlordManualRenterResponse,
   mapLandlordRenterInvitationResponse,
   mapRegistrationStartResponse,
+  mapRenterInvitationContext,
   type LandlordManualRenterResult,
   type LandlordRenterInvitationResult,
   type RegistrationStartEmailStatus,
@@ -27,13 +26,15 @@ import {
 } from "@/mappers/registration.mapper";
 import {
   LandlordRenterInvitationError,
-  RegistrationAuthenticationRequiredError,
   RegistrationCooldownError,
   RegistrationCodeRejectedError,
   RegistrationInvitationRejectedError,
   RegistrationLinkingConflictError,
+  RegistrationIdentityConflictError,
   RegistrationResendRejectedError,
 } from "@/utils/renter-invitation";
+
+export type RenterInvitationContext = import("@/mappers/registration.mapper").RenterInvitationContext;
 
 function apiStatus(error: unknown): number | undefined {
   if (typeof error !== "object" || error === null) return undefined;
@@ -274,52 +275,23 @@ export async function startAdminRenterInvitation(input: {
   }
 }
 
-export type RenterInvitationContext = RegistrationInvitationContextResponse["data"];
-
 export async function getRenterInvitationContext(input: {
   requestId: string;
   capabilityToken: string;
 }): Promise<RenterInvitationContext> {
   try {
     const response = await getRenterInvitationContextRequest(input.requestId, input.capabilityToken);
-    return response.data.data;
+    const mapped = mapRenterInvitationContext(response.data, input.requestId);
+    if (!mapped) throw new RegistrationInvitationRejectedError();
+    return mapped;
   } catch (error) {
+    if (error instanceof RegistrationInvitationRejectedError) throw error;
     const status = apiStatus(error);
     if (status === 429) throw new RegistrationCooldownError(retryAfterSeconds(error));
     if (status === 400 || status === 401 || status === 403 || status === 404) {
       throw new RegistrationInvitationRejectedError();
     }
     throw new Error(apiMessage(error, "We could not load this invitation. Please try again."));
-  }
-}
-
-export async function verifyRenterInvitation(input: {
-  requestId: string;
-  capabilityToken: string;
-  code: string;
-}): Promise<{ accountMode: "NEW_ACCOUNT" | "EXISTING_ACCOUNT" }> {
-  try {
-    const response = await verifyRenterInvitationRequest(input.requestId, input.capabilityToken, input.code);
-    const accountMode = response.data?.data?.accountMode === "EXISTING_ACCOUNT"
-      ? "EXISTING_ACCOUNT"
-      : "NEW_ACCOUNT";
-    return { accountMode };
-  } catch (error) {
-    const status = apiStatus(error);
-    const code = apiCode(error);
-    if (status === 401 || code === "AUTHENTICATION_REQUIRED") {
-      throw new RegistrationAuthenticationRequiredError();
-    }
-    if (status === 409 && (code === "ALREADY_ASSOCIATED" || code === "SELF_RENTING_NOT_ALLOWED")) {
-      throw new RegistrationLinkingConflictError(
-        code,
-        apiMessage(error, "This invitation could not be linked to your account."),
-      );
-    }
-    if (status === 400) throw new RegistrationCodeRejectedError();
-    if (status === 403) throw new RegistrationInvitationRejectedError();
-    if (status === 429) throw new RegistrationCooldownError(retryAfterSeconds(error));
-    throw new Error(apiMessage(error, "We could not verify that code. Check it or request a new one."));
   }
 }
 
@@ -331,41 +303,50 @@ export async function resendRenterInvitation(input: {
     await resendRenterInvitationRequest(input.requestId, input.capabilityToken);
   } catch (error) {
     const status = apiStatus(error);
-    const code = apiCode(error);
-    if (status === 401 || code === "AUTHENTICATION_REQUIRED") {
-      throw new RegistrationAuthenticationRequiredError();
-    }
     if (status === 429) {
       throw new RegistrationCooldownError(retryAfterSeconds(error));
     }
-    if (status === 400 || status === 403) {
+    if (status === 400 || status === 401 || status === 403 || status === 404) {
       throw new RegistrationInvitationRejectedError();
     }
     throw new Error(apiMessage(error, "We could not request another invitation email."));
   }
 }
 
-export async function activateRenterInvitation(input: {
+export async function confirmRenterEmailLink(input: {
   requestId: string;
   capabilityToken: string;
-  password: string;
-  confirmation: string;
+  accountMode: "NEW_ACCOUNT" | "EXISTING_ACCOUNT";
+  confirmed: true;
+  identity?: RenterInvitationIdentity;
+  password?: string;
+  confirmation?: string;
 }): Promise<void> {
   try {
-    await activateRenterInvitationRequest(
-      input.requestId,
-      input.capabilityToken,
-      input.password,
-      input.confirmation,
-    );
+    await confirmRenterEmailLinkRequest(input.requestId, input.capabilityToken, {
+      confirmed: input.confirmed,
+      ...(input.accountMode === "NEW_ACCOUNT"
+        ? { identity: input.identity, password: input.password, confirmation: input.confirmation }
+        : {}),
+    });
   } catch (error) {
     const status = apiStatus(error);
+    const code = apiCode(error);
     if (status === 429) {
       throw new RegistrationCooldownError(retryAfterSeconds(error));
     }
-    if (status === 400 || status === 403) {
+    if (status === 409 && code === "IDENTITY_CONFLICT") {
+      throw new RegistrationIdentityConflictError();
+    }
+    if (status === 409 && (code === "ALREADY_ASSOCIATED" || code === "SELF_RENTING_NOT_ALLOWED")) {
+      throw new RegistrationLinkingConflictError(
+        code,
+        apiMessage(error, "This invitation could not be confirmed."),
+      );
+    }
+    if (status === 400 || status === 401 || status === 403 || status === 404) {
       throw new RegistrationInvitationRejectedError();
     }
-    throw new Error(apiMessage(error, "We could not activate this invitation. It may have expired or already been used."));
+    throw new Error(apiMessage(error, "We could not confirm this invitation. Please try again."));
   }
 }

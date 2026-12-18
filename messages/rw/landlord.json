@@ -948,12 +948,12 @@
           "description": "Uyu mupangayi asanzwe ku rutonde rwawe. Ushobora gukomeza gushyiraho ubukode."
         },
         "manualPendingConsent": {
-          "title": "Imeri yo Kwemeza Yoherejwe kuri Konti Isanzwe",
-          "description": "Uyu muntu asanzwe afite konti ya Urugo. Imeri yo kwemeza yoherejwe kugira ngo yinjire, yemeze kode, atange ubushake mbere yo guhuzwa."
+          "title": "Umuyoboro wo Kwiyandikisha Woherejwe",
+          "description": "Umuyoboro wo kwiyandikisha washyizwe ku murongo wo koherezwa. Umupangayi agomba gufungura imeri iheruka akemeza mbere y'uko ahuzwa n'uyu nyir'inzu."
         },
         "manualPendingConsentReplayed": {
-          "title": "Kwemeza Bisanzwe Bitegerejwe",
-          "description": "Ubusabe bwo kwemeza iyi konti isanzwe ya Urugo busanzwe butegereje ubushake bwe. Nta yindi meri yongeye koherezwa."
+          "title": "Kwemeza Umupangayi Birategerejwe",
+          "description": "Kwemeza kwiyandikisha biracyategerejwe. Nta yindi meri yongeye koherezwa."
         }
       }
     },

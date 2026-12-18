@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Mail } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -24,12 +23,6 @@ export function InvitationLinkNotice({ mode }: InvitationLinkNoticeProps) {
         <p>{isResent ? t("resentNotice") : t("missingLink")}</p>
       </div>
 
-      <Link
-        href="/auth/sign-in"
-        className="flex h-10 w-full items-center justify-center border border-line bg-white text-sm font-semibold text-ink transition-colors hover:bg-surface"
-      >
-        {t("backToSignIn")}
-      </Link>
     </div>
   );
 }
