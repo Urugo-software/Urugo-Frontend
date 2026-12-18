@@ -840,20 +840,23 @@
     },
     "invitation": {
       "title": "Ongeramo Umupangayi Mushya",
-      "subtitle": "Hitamo kohereza ubutumire kuri imeyili cyangwa kwandika umupangayi ako kanya igihe adafite interineti cyangwa imeyili hafi ye.",
+      "subtitle": "Hitamo uburyo bwo kwiyandikisha, hanyuma utangire wandika indangamuntu y'imibare 16 y'umupangayi.",
       "methods": {
         "groupLabel": "Uburyo bwo kwandika umupangayi",
         "invitationTitle": "Kwandika ukoresheje Ubutumire",
         "invitationDesc": "Ohereza ubutumire kuri imeyili kugira ngo umupangayi yemeze uburenganzira bwe kandi afungure konti ye nyuma.",
         "manualTitle": "Kwandika Ako Kanya (Imbonankubone)",
-        "manualDesc": "Andika umupangayi ako kanya muri kumwe utarinze gutegereza ko afungura imeyili."
+        "manualDesc": "Andika amakuru y'umupangayi mushya muri kumwe, utarinze gutegereza imeyili ako kanya."
       },
-      "scopeNote": "Gutumira umupangayi bikora ubutumire bwa konti gusa. Ntibitanga inzu cyangwa umuryango, ntibishyiraho ubukode, kandi ntibikora amasezerano. Guhuza konti z'abapangayi basanzwe kuri Urugo ntibiratangira gukora.",
+      "scopeNote": "Banza wandike indangamuntu y'umupangayi. Iyo hari konti ya Urugo yemerewe ihuye na yo, nyirayo ahabwa umuyoboro wihariye wo kwemeza. Bitabaye ibyo, andika amakuru ye ukomeze. Iyi ntambwe ntitanga inzu cyangwa ngo ishyireho ubukode n'amasezerano.",
+      "checkNationalId": "Komeza ukoresheje Indangamuntu",
+      "checkingNationalId": "Turimo kugenzura indangamuntu…",
+      "noAccountFound": "Nta konti yemerewe yabonetse ihuye n'iyi ndangamuntu. Andika amakuru y'umupangayi ukomeze kwiyandikisha.",
       "submit": "Ohereza Ubutumire bw'Umupangayi",
       "submitting": "Ubutumire burimo koherezwa…",
       "cancel": "Hagarika",
       "manual": {
-        "scopeNote": "Kwandika ako kanya bihanga konti nshya y'umupangayi bikayihuza n'urutonde rw'abapangayi bawe ukoresheje amakuru ye nyayo. Nta jambo ry'ibanga rishyirwaho ubu, kandi nta nzu, umuryango, ubukode, cyangwa amasezerano bikorwa. Guhuza konti zisanzwe kuri Urugo ntibikorerwa hano.",
+        "scopeNote": "Ku mupangayi mushya, kwandika ako kanya bibika amakuru ye bigatangiza gufungura konti. Nyir'konti isanzwe ni we wemeza ihuzwa abinyujije kuri imeyili. Nta nzu, umuryango, ubukode cyangwa amasezerano bikorwa hano.",
         "submit": "Andika Umupangayi Ako Kanya",
         "submitting": "Umupangayi arimo kwandikwa…",
         "result": {
@@ -919,6 +922,14 @@
         "unexpected": "Ntibyashobotse kwemeza imiterere y'ubusabe bivuye kuri seriveri. Ongera ugerageze."
       },
       "states": {
+        "existingAccountConsentPending": {
+          "title": "Hategerejwe Kwemeza k'Umupangayi",
+          "description": "Imeyili yizewe yo kwemeza iri ku murongo wo koherezwa kuri konti ya Urugo ihuye n'indangamuntu. Nyir'iyo konti agomba kubanza kubyemeza. Nta makuru ye y'ibanga yerekanwa hano."
+        },
+        "existingAccountConsentPendingReplayed": {
+          "title": "Kwemeza Umupangayi Birategerejwe",
+          "description": "Ubusabe bwo kwemeza ubu bukangikora. Nyir'konti ashobora gukoresha imeyili iheruka."
+        },
         "invitationQueued": {
           "title": "Ubutumire Bwakozwe",
           "description": "Ubutumire bw'umupangayi burimo gutunganywa."

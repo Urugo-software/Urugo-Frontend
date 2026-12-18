@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type {
   LandlordManualRenterResult,
+  LandlordRenterIdLookupResult,
   LandlordRenterInvitationResult,
 } from "@/mappers/registration.mapper";
 import { landlordRenterKeys } from "@/services/landlord-renters.service";
@@ -9,6 +10,7 @@ import {
   registerLandlordRenterManually,
   resendRenterInvitation,
   startAdminRenterInvitation,
+  startLandlordRenterIdLookup,
   startLandlordRenterInvitation,
   type RenterInvitationQueued,
 } from "@/services/registration.service";
@@ -23,6 +25,14 @@ export function useStartLandlordRenterInvitation() {
       idempotencyKey: string;
     }
   >({ mutationFn: startLandlordRenterInvitation });
+}
+
+export function useStartLandlordRenterIdLookup() {
+  return useMutation<
+    LandlordRenterIdLookupResult,
+    LandlordRenterInvitationError | Error,
+    { nationalId: string; idempotencyKey: string }
+  >({ mutationFn: startLandlordRenterIdLookup, gcTime: 0 });
 }
 
 export function useRegisterLandlordRenterManually() {

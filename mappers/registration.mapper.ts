@@ -10,6 +10,10 @@ export interface LandlordRenterInvitationResult {
   emailStatus: LandlordRenterInvitationEmailStatus;
 }
 
+export type LandlordRenterIdLookupResult =
+  | { accountFound: false }
+  | ({ accountFound: true } & LandlordRenterInvitationResult);
+
 export type LandlordManualRenterResult =
   | {
       requestId: string;
@@ -47,6 +51,15 @@ export interface RenterInvitationContext {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export function mapLandlordRenterIdLookupResponse(response: unknown): LandlordRenterIdLookupResult | null {
+  if (!isRecord(response) || !isRecord(response.data) || response.data.success !== true || !isRecord(response.data.data)) return null;
+  const payload = response.data.data;
+  if (payload.accountFound === false) return { accountFound: false };
+  const invitation = mapLandlordRenterInvitationResponse(response);
+  if (!invitation || payload.accountFound !== true) return null;
+  return { accountFound: true, ...invitation };
 }
 
 export function mapRenterInvitationContext(value: unknown, expectedRequestId: string): RenterInvitationContext | null {

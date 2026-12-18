@@ -15,6 +15,7 @@ import { RenterInvitationActionBar } from "./RenterInvitationActionBar";
 
 export type RenterRegistrationOutcome =
   | { method: "invitation"; data: LandlordRenterInvitationResult }
+  | { method: "existing"; data: LandlordRenterInvitationResult }
   | { method: "manual"; data: LandlordManualRenterResult };
 
 interface RenterInvitationFeedbackProps {
