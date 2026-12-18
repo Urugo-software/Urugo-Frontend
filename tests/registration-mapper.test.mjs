@@ -4,9 +4,22 @@ import {
   mapLandlordManualRenterResponse,
   mapLandlordRenterInvitationResponse,
   mapRegistrationStartResponse,
+  mapRenterInvitationContext,
 } from "../mappers/registration.mapper.ts";
 
 const response = (data) => ({ data: { success: true, data } });
+
+test("maps safe invitation context and rejects malformed or mismatched responses", () => {
+  const value = response({
+    requestId: "req_12345678", status: "PENDING_CONSENT", accountMode: "NEW_ACCOUNT",
+    registrationMethod: "MANUAL", landlordName: "A landlord",
+    applicant: { name: "A renter", email: "renter@example.com" }, requiresAuthentication: false,
+  });
+  assert.equal(mapRenterInvitationContext(value.data, "req_12345678")?.applicant.email, "renter@example.com");
+  assert.equal(mapRenterInvitationContext(value.data, "req_other123"), null);
+  assert.equal(mapRenterInvitationContext(response({ ...value.data.data, status: "CANCELLED" }).data, "req_12345678"), null);
+  assert.equal(mapRenterInvitationContext(response({ ...value.data.data, applicant: { name: "", email: "bad" } }).data, "req_12345678"), null);
+});
 
 test("maps a new registration response", () => {
   assert.deepEqual(
@@ -149,5 +162,16 @@ test("maps landlord manual renter registration CREATED and IDEMPOTENT_REPLAY out
   assert.equal(
     mapLandlordManualRenterResponse({ data: { success: true, message: "ok" } }),
     null,
+  );
+  assert.equal(
+    mapLandlordManualRenterResponse(response({
+      requestId: "req-manual-pending-new",
+      outcome: "CREATED",
+      replayed: false,
+      associationStatus: "PENDING_CONSENT",
+      accountStatus: "PENDING_ACTIVATION",
+      emailStatus: "QUEUED",
+    }))?.accountStatus,
+    "PENDING_ACTIVATION",
   );
 });

@@ -948,12 +948,12 @@
           "description": "This renter is already in your directory. You can continue to tenancy setup."
         },
         "manualPendingConsent": {
-          "title": "Confirmation Email Sent to Existing Account",
-          "description": "This person already has a Urugo account. A confirmation email has been queued so they can sign in, verify the code, and consent before linking."
+          "title": "Renter Registration Link Sent",
+          "description": "A registration link has been queued. The renter must open the latest email and explicitly confirm before the landlord relationship becomes active."
         },
         "manualPendingConsentReplayed": {
-          "title": "Confirmation Already Pending",
-          "description": "A confirmation request for this existing Urugo account is already pending their consent. No duplicate email was queued."
+          "title": "Renter Confirmation Already Pending",
+          "description": "A registration confirmation is already pending. No duplicate email was queued."
         }
       }
     },

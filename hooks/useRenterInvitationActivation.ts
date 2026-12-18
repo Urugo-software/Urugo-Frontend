@@ -1,182 +1,99 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import {
-  useActivateRenterInvitation,
+  useConfirmRenterEmailLink,
   useResendRenterInvitation,
-  useVerifyRenterInvitation,
 } from "@/hooks/mutate/useRenterInvitation";
-import { logoutUserService } from "@/api/auth.api";
-import { AUTH_SESSION_QUERY_KEY, loadAuthSession } from "@/services/auth.service";
 import {
   getRenterInvitationContext,
   type RenterInvitationContext,
 } from "@/services/registration.service";
 import {
-  RegistrationAuthenticationRequiredError,
-  RegistrationCodeRejectedError,
+  isValidRenterActivationPassword,
+  parseRenterInvitationHash,
   RegistrationCooldownError,
   RegistrationInvitationRejectedError,
   RegistrationLinkingConflictError,
-  clearPendingInvitationContinuation,
-  isValidRenterActivationPassword,
-  isValidRenterInvitationCode,
-  loadPendingInvitationContinuation,
-  parseRenterInvitationHash,
-  savePendingInvitationContinuation,
-  type PendingInvitationContinuation,
+  RegistrationIdentityConflictError,
 } from "@/utils/renter-invitation";
-import { getEffectiveUserRoles } from "@/utils/workspace-roles";
-import type { ActivationStage } from "@/components/platform/auth/invitation/InvitationStepIndicator";
+
+export type RenterInvitationActivationStage = "loading" | "invalid" | "resent" | "confirm" | "complete";
+export interface RenterIdentityForm { name: string; email: string; phoneNumber: string; nationalId: string }
+const EMPTY_IDENTITY: RenterIdentityForm = { name: "", email: "", phoneNumber: "", nationalId: "" };
 
 export function useRenterInvitationActivation() {
   const t = useTranslations("auth.invitationActivation");
-  const router = useRouter();
-  const queryClient = useQueryClient();
-
-  const [stage, setStage] = useState<ActivationStage>("loading");
-  const [accountMode, setAccountMode] = useState<"NEW_ACCOUNT" | "EXISTING_ACCOUNT">("NEW_ACCOUNT");
+  const [stage, setStage] = useState<RenterInvitationActivationStage>("loading");
+  const [context, setContext] = useState<RenterInvitationContext | null>(null);
   const [requestId, setRequestId] = useState("");
   const [capability, setCapability] = useState("");
-  const [code, setCode] = useState("");
-  const [consentChecked, setConsentChecked] = useState(false);
+  const [identity, setIdentity] = useState(EMPTY_IDENTITY);
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  const [consentChecked, setConsentChecked] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resendSeconds, setResendSeconds] = useState(0);
-  const [isSwitchingAccount, setIsSwitchingAccount] = useState(false);
-  const [isRefreshingSession, setIsRefreshingSession] = useState(false);
-
-  const pendingTargetRef = useRef<PendingInvitationContinuation | null>(null);
+  const pendingTargetRef = useRef<{ requestId: string; capability: string } | null>(null);
   const contextPromiseRef = useRef<{ key: string; promise: Promise<RenterInvitationContext> } | null>(null);
-
-  const verify = useVerifyRenterInvitation();
+  const submissionInFlightRef = useRef(false);
+  const confirm = useConfirmRenterEmailLink();
   const resend = useResendRenterInvitation();
-  const activate = useActivateRenterInvitation();
-  const isBusy =
-    verify.isPending ||
-    resend.isPending ||
-    activate.isPending ||
-    isSwitchingAccount ||
-    isRefreshingSession;
 
-  const clearInvitation = useCallback((nextStage: "invalid" | "resent" = "invalid") => {
-    clearPendingInvitationContinuation();
+  const clearInvitation = useCallback((next: "invalid" | "resent") => {
     pendingTargetRef.current = null;
     contextPromiseRef.current = null;
-    setCapability("");
-    setRequestId("");
-    setCode("");
-    setConsentChecked(false);
-    setPassword("");
-    setConfirmation("");
-    setError(null);
-    setResendSeconds(0);
-    setStage(nextStage);
+    setRequestId(""); setCapability(""); setContext(null);
+    setIdentity(EMPTY_IDENTITY); setPassword(""); setConfirmation("");
+    setConsentChecked(false); setError(null); setStage(next);
   }, []);
 
   useEffect(() => {
     let active = true;
-    const rawHash = window.location.hash;
-    const hasQuery = Boolean(window.location.search);
-
-    if (rawHash) {
-      const parsed = parseRenterInvitationHash(rawHash);
+    const hash = window.location.hash;
+    if (hash) {
+      const parsed = parseRenterInvitationHash(hash);
       window.history.replaceState(null, "", window.location.pathname);
       if (parsed.status === "invalid") {
-        pendingTargetRef.current = null;
-        contextPromiseRef.current = null;
-        clearPendingInvitationContinuation();
         queueMicrotask(() => {
-          if (!active) return;
-          setStage("invalid");
-          setError(t("invalidLink"));
+          if (active) { setStage("invalid"); setError(t("invalidLink")); }
         });
         return () => { active = false; };
       }
-      if (parsed.status === "valid") {
-        pendingTargetRef.current = {
-          requestId: parsed.requestId,
-          capability: parsed.capability,
-        };
-      }
-    } else if (hasQuery) {
-      window.history.replaceState(null, "", window.location.pathname);
+      if (parsed.status === "valid") pendingTargetRef.current = parsed;
     }
-
-    const target = pendingTargetRef.current ?? loadPendingInvitationContinuation();
-
+    if (window.location.search) window.history.replaceState(null, "", window.location.pathname);
+    const target = pendingTargetRef.current;
     if (!target) {
-      queueMicrotask(() => {
-        if (!active) return;
-        setStage("invalid");
-      });
+      queueMicrotask(() => { if (active) setStage("invalid"); });
       return () => { active = false; };
     }
-
-    const targetKey = `${target.requestId}:${target.capability}`;
-    if (contextPromiseRef.current?.key !== targetKey) {
-      contextPromiseRef.current = {
-        key: targetKey,
-        promise: getRenterInvitationContext({
-          requestId: target.requestId,
-          capabilityToken: target.capability,
-        }),
-      };
-    }
-
-    void (async () => {
-      try {
-        const context = await contextPromiseRef.current!.promise;
-        if (!active) return;
-
-        if (context.status !== "PENDING_CONSENT") {
-          clearInvitation("invalid");
-          setError(t("activationFailed"));
-          return;
-        }
-
-        setRequestId(target.requestId);
-        setCapability(target.capability);
-        setAccountMode(context.accountMode);
-        setError(null);
-
-        if (context.accountMode === "EXISTING_ACCOUNT") {
-          if (context.requiresAuthentication) {
-            savePendingInvitationContinuation(target);
-            setStage("authRequired");
-            return;
-          }
-          if (context.matchesCurrentSession === false) {
-            savePendingInvitationContinuation(target);
-            setStage("wrongAccount");
-            return;
-          }
-        }
-
-        clearPendingInvitationContinuation();
-        setStage("verify");
-      } catch (cause) {
-        if (!active) return;
-        if (cause instanceof RegistrationCooldownError) {
-          setStage("invalid");
-          setError(t("rateLimited", { seconds: cause.retryAfterSeconds }));
-          return;
-        }
+    const key = `${target.requestId}:${target.capability}`;
+    if (contextPromiseRef.current?.key !== key) contextPromiseRef.current = {
+      key,
+      promise: getRenterInvitationContext({ requestId: target.requestId, capabilityToken: target.capability }),
+    };
+    pendingTargetRef.current = target;
+    void contextPromiseRef.current.promise.then((value) => {
+      if (!active) return;
+      if (value.status !== "PENDING_CONSENT") throw new RegistrationInvitationRejectedError();
+      setContext(value); setRequestId(target.requestId); setCapability(target.capability);
+      setIdentity({ ...EMPTY_IDENTITY, name: value.applicant.name, email: value.applicant.email });
+      setStage("confirm"); setError(null);
+    }).catch((cause: unknown) => {
+      if (!active) return;
+      if (cause instanceof RegistrationCooldownError) {
+        setError(t("rateLimited", { seconds: cause.retryAfterSeconds }));
+        setStage("invalid");
+      } else if (cause instanceof RegistrationInvitationRejectedError) {
         clearInvitation("invalid");
-        setError(
-          cause instanceof RegistrationInvitationRejectedError
-            ? t("activationFailed")
-            : cause instanceof Error
-              ? cause.message
-              : t("activationFailed"),
-        );
+        setError(t("activationFailed"));
+      } else {
+        setError(cause instanceof Error ? cause.message : t("activationFailed"));
+        setStage("invalid");
       }
-    })();
-
+    });
     return () => { active = false; };
   }, [clearInvitation, t]);
 
@@ -186,173 +103,68 @@ export function useRenterInvitationActivation() {
     return () => window.clearTimeout(timer);
   }, [resendSeconds]);
 
-  const signInToContinue = () => {
-    savePendingInvitationContinuation({ requestId, capability });
-    router.push("/auth/sign-in?next=/auth/activate");
-  };
-
-  const switchAccount = async () => {
-    setIsSwitchingAccount(true);
-    setError(null);
-    savePendingInvitationContinuation({ requestId, capability });
-    try {
-      await logoutUserService();
-    } catch {
-      // Proceed to sign-in even if session cookie was already cleared.
-    } finally {
-      queryClient.setQueryData(AUTH_SESSION_QUERY_KEY, null);
-      setIsSwitchingAccount(false);
-      router.push("/auth/sign-in?next=/auth/activate");
-    }
-  };
-
-  const cancelInvitation = () => {
-    clearInvitation("invalid");
-  };
-
-  const verifyCode = async (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!isValidRenterInvitationCode(code)) {
-      setError(t("invalidCodeFormat"));
-      return;
-    }
-    if (accountMode === "EXISTING_ACCOUNT" && !consentChecked) {
-      setError(t("consentRequired"));
-      return;
+    if (submissionInFlightRef.current) return;
+    if (!context || !consentChecked) { setError(t("consentRequired")); return; }
+    const nationalId = identity.nationalId.trim();
+    if (context.accountMode === "NEW_ACCOUNT") {
+      if (!identity.name.trim() || !/^\+?\d{7,15}$/.test(identity.phoneNumber.replace(/[\s().-]/g, "")) || !/^\d{16}$/.test(nationalId)) {
+        setError(t("identityRequired")); return;
+      }
+      if (!isValidRenterActivationPassword(password) || password !== confirmation) {
+        setError(password !== confirmation ? t("passwordMismatch") : t("passwordRequirements")); return;
+      }
     }
     setError(null);
+    submissionInFlightRef.current = true;
     try {
-      const result = await verify.mutateAsync({ requestId, capabilityToken: capability, code });
-      setCode("");
-      if (result.accountMode === "EXISTING_ACCOUNT" || accountMode === "EXISTING_ACCOUNT") {
-        setIsRefreshingSession(true);
-        try {
-          const refreshedUser = await queryClient.fetchQuery({
-            queryKey: AUTH_SESSION_QUERY_KEY,
-            queryFn: () => loadAuthSession(),
-            staleTime: 0,
-          });
-          if (!getEffectiveUserRoles(refreshedUser).includes("RENTER")) {
-            setError(t("sessionRefreshFailed"));
-            return;
-          }
-        } catch {
-          setError(t("sessionRefreshFailed"));
-          return;
-        } finally {
-          setIsRefreshingSession(false);
-        }
-
-        clearPendingInvitationContinuation();
-        pendingTargetRef.current = null;
-        contextPromiseRef.current = null;
-        setAccountMode("EXISTING_ACCOUNT");
-        setCapability("");
-        setRequestId("");
-        setConsentChecked(false);
-        setStage("complete");
-        return;
-      }
-      setStage("password");
+      await confirm.mutateAsync({
+        requestId, capabilityToken: capability, accountMode: context.accountMode, confirmed: true,
+        ...(context.accountMode === "NEW_ACCOUNT" ? { identity: { ...identity, nationalId }, password, confirmation } : {}),
+      });
+      confirm.reset();
+      pendingTargetRef.current = null;
+      contextPromiseRef.current = null;
+      setCapability(""); setRequestId(""); setConsentChecked(false); setStage("complete");
+      setIdentity(EMPTY_IDENTITY); setPassword(""); setConfirmation("");
     } catch (cause) {
-      if (cause instanceof RegistrationAuthenticationRequiredError) {
-        savePendingInvitationContinuation({ requestId, capability });
-        setStage("authRequired");
-      } else if (cause instanceof RegistrationLinkingConflictError) {
-        clearInvitation("invalid");
-        setError(
-          cause.code === "ALREADY_ASSOCIATED"
-            ? t("alreadyAssociated")
-            : t("selfRentingNotAllowed"),
-        );
-      } else if (cause instanceof RegistrationCodeRejectedError) {
-        setError(t("verificationFailed"));
-      } else if (cause instanceof RegistrationInvitationRejectedError) {
-        clearInvitation("invalid");
-        setError(t("activationFailed"));
-      } else if (cause instanceof RegistrationCooldownError) {
-        setError(t("rateLimited", { seconds: cause.retryAfterSeconds }));
-      } else {
-        setError(cause instanceof Error ? cause.message : t("verificationFailed"));
-      }
+      if (cause instanceof RegistrationCooldownError) setError(t("rateLimited", { seconds: cause.retryAfterSeconds }));
+      else if (cause instanceof RegistrationLinkingConflictError) setError(
+        cause.code === "ALREADY_ASSOCIATED" ? t("alreadyAssociated") : t("selfRentingNotAllowed"),
+      );
+      else if (cause instanceof RegistrationIdentityConflictError) setError(t("identityConflict"));
+      else if (cause instanceof RegistrationInvitationRejectedError) {
+        clearInvitation("invalid"); setError(t("activationFailed"));
+      } else setError(cause instanceof Error ? cause.message : t("activationFailed"));
+    } finally {
+      submissionInFlightRef.current = false;
     }
   };
 
-  const resendCode = async () => {
+  const resendLink = async () => {
+    if (submissionInFlightRef.current) return;
+    submissionInFlightRef.current = true;
     setError(null);
     try {
       await resend.mutateAsync({ requestId, capabilityToken: capability });
+      resend.reset();
       clearInvitation("resent");
-      setResendSeconds(60);
-    } catch (cause) {
-      if (cause instanceof RegistrationAuthenticationRequiredError) {
-        savePendingInvitationContinuation({ requestId, capability });
-        setStage("authRequired");
-      } else if (cause instanceof RegistrationCooldownError) {
-        setError(t("resendCooldown", { seconds: cause.retryAfterSeconds }));
-        setResendSeconds(cause.retryAfterSeconds);
-      } else if (cause instanceof RegistrationInvitationRejectedError) {
-        clearInvitation("invalid");
-        setError(t("activationFailed"));
-      } else {
-        setError(cause instanceof Error ? cause.message : t("resendFailed"));
-      }
     }
-  };
-
-  const establishPassword = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!isValidRenterActivationPassword(password)) {
-      setError(t("passwordRequirements"));
-      return;
-    }
-    if (password !== confirmation) {
-      setError(t("passwordMismatch"));
-      return;
-    }
-    setError(null);
-    try {
-      await activate.mutateAsync({ requestId, capabilityToken: capability, password, confirmation });
-      clearInvitation("invalid");
-      setStage("complete");
-    } catch (cause) {
+    catch (cause) {
       if (cause instanceof RegistrationCooldownError) {
-        setError(t("rateLimited", { seconds: cause.retryAfterSeconds }));
-        return;
-      }
-      clearInvitation("invalid");
-      setError(
-        cause instanceof RegistrationInvitationRejectedError
-          ? t("activationFailed")
-          : cause instanceof Error
-            ? cause.message
-            : t("activationFailed"),
-      );
+        setResendSeconds(cause.retryAfterSeconds); setError(t("resendCooldown", { seconds: cause.retryAfterSeconds }));
+      } else if (cause instanceof RegistrationInvitationRejectedError) {
+        clearInvitation("invalid"); setError(t("activationFailed"));
+      } else setError(cause instanceof Error ? cause.message : t("resendFailed"));
+    } finally {
+      submissionInFlightRef.current = false;
     }
   };
 
   return {
-    stage,
-    accountMode,
-    code,
-    setCode,
-    consentChecked,
-    setConsentChecked,
-    password,
-    setPassword,
-    confirmation,
-    setConfirmation,
-    error,
-    resendSeconds,
-    isBusy,
-    isVerifying: verify.isPending,
-    isResending: resend.isPending,
-    isActivating: activate.isPending,
-    signInToContinue,
-    switchAccount,
-    cancelInvitation,
-    verifyCode,
-    resendCode,
-    establishPassword,
+    stage, context, identity, setIdentity, password, setPassword, confirmation, setConfirmation,
+    consentChecked, setConsentChecked, error, resendSeconds, isBusy: confirm.isPending || resend.isPending,
+    isConfirming: confirm.isPending, isResending: resend.isPending, submit, resendLink,
   };
 }

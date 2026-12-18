@@ -5,12 +5,11 @@ import type {
 } from "@/mappers/registration.mapper";
 import { landlordRenterKeys } from "@/services/landlord-renters.service";
 import {
-  activateRenterInvitation,
+  confirmRenterEmailLink,
   registerLandlordRenterManually,
   resendRenterInvitation,
   startAdminRenterInvitation,
   startLandlordRenterInvitation,
-  verifyRenterInvitation,
   type RenterInvitationQueued,
 } from "@/services/registration.service";
 import type { LandlordRenterInvitationError } from "@/utils/renter-invitation";
@@ -51,27 +50,21 @@ export function useStartAdminRenterInvitation() {
   }>({ mutationFn: startAdminRenterInvitation });
 }
 
-export function useVerifyRenterInvitation() {
-  return useMutation<
-    { accountMode: "NEW_ACCOUNT" | "EXISTING_ACCOUNT" },
-    Error,
-    { requestId: string; capabilityToken: string; code: string }
-  >({
-    mutationFn: verifyRenterInvitation,
-  });
-}
-
 export function useResendRenterInvitation() {
   return useMutation<void, Error, { requestId: string; capabilityToken: string }>({
     mutationFn: resendRenterInvitation,
+    gcTime: 0,
   });
 }
 
-export function useActivateRenterInvitation() {
+export function useConfirmRenterEmailLink() {
   return useMutation<void, Error, {
     requestId: string;
     capabilityToken: string;
-    password: string;
-    confirmation: string;
-  }>({ mutationFn: activateRenterInvitation });
+    accountMode: "NEW_ACCOUNT" | "EXISTING_ACCOUNT";
+    confirmed: true;
+    identity?: { name: string; email: string; phoneNumber: string; nationalId: string };
+    password?: string;
+    confirmation?: string;
+  }>({ mutationFn: confirmRenterEmailLink, gcTime: 0 });
 }
