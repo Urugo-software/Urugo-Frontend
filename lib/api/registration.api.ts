@@ -23,6 +23,20 @@ export interface LandlordRenterInvitationResponse {
   };
 }
 
+export interface LandlordRenterIdLookupResponse {
+  success: true;
+  message: string;
+  data:
+    | { accountFound: false }
+    | {
+        accountFound: true;
+        requestId: string;
+        outcome: LandlordInvitationOutcome;
+        replayed: boolean;
+        emailStatus: LandlordInvitationEmailStatus;
+      };
+}
+
 export type LandlordManualRenterResponse =
   | {
       success: true;
@@ -72,6 +86,16 @@ export const startLandlordRenterInvitationRequest = (
   api.post<LandlordRenterInvitationResponse>(
     "/api/landlord/renters",
     { identity },
+    { headers: { "Idempotency-Key": idempotencyKey } },
+  );
+
+export const startLandlordRenterIdLookupRequest = (
+  nationalId: string,
+  idempotencyKey: string,
+) =>
+  api.post<LandlordRenterIdLookupResponse>(
+    "/api/landlord/renters/identify",
+    { nationalId },
     { headers: { "Idempotency-Key": idempotencyKey } },
   );
 

@@ -6,6 +6,7 @@ import {
   resendRenterInvitationRequest,
   resendPublicLandlordRegistrationRequest,
   startAdminRenterInvitationRequest,
+  startLandlordRenterIdLookupRequest,
   startLandlordRenterInvitationRequest,
   startPublicLandlordRegistrationRequest,
   verifyPublicLandlordRegistrationRequest,
@@ -17,10 +18,12 @@ import { toUserFacingApiError } from "@/lib/api-error";
 import {
   mapLandlordManualRenterResponse,
   mapLandlordRenterInvitationResponse,
+  mapLandlordRenterIdLookupResponse,
   mapRegistrationStartResponse,
   mapRenterInvitationContext,
   type LandlordManualRenterResult,
   type LandlordRenterInvitationResult,
+  type LandlordRenterIdLookupResult,
   type RegistrationStartEmailStatus,
   type RegistrationStartResult,
 } from "@/mappers/registration.mapper";
@@ -163,6 +166,22 @@ export async function startLandlordRenterInvitation(input: {
         "UNEXPECTED_RESPONSE",
         "The server returned an unexpected invitation response. Please check your invitation status or try again.",
       );
+    }
+    return mapped;
+  } catch (error) {
+    throw toLandlordInvitationError(error);
+  }
+}
+
+export async function startLandlordRenterIdLookup(input: {
+  nationalId: string;
+  idempotencyKey: string;
+}): Promise<LandlordRenterIdLookupResult> {
+  try {
+    const response = await startLandlordRenterIdLookupRequest(input.nationalId, input.idempotencyKey);
+    const mapped = mapLandlordRenterIdLookupResponse(response);
+    if (!mapped) {
+      throw new LandlordRenterInvitationError("UNEXPECTED_RESPONSE", "The server returned an unexpected identity-check response. Please try again.");
     }
     return mapped;
   } catch (error) {

@@ -105,7 +105,7 @@ test("7 & 8 & 9: manual registration maps HTTP 202 pending-consent, HTTP 200 rep
     }),
     "manualPendingConsentReplayed",
   );
-  assert.match(registrationStepHookSource, /if \(data\.associationStatus === "PENDING_CONSENT"\)\s*\{\s*onInvitationStarted\(data\.requestId\);/);
+  assert.match(registrationStepHookSource, /associationStatus === "PENDING_CONSENT"\) onInvitationStarted\(data\.requestId\)/);
 });
 
 test("10: backend error codes map accurately without collapsing every 409 to IDENTITY_CONFLICT", async () => {

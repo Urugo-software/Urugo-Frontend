@@ -127,6 +127,12 @@ export function validateLandlordRenterInvitationInput(
   return errors;
 }
 
+export function validateRenterNationalIdInput(value: string): LandlordRenterInvitationFieldErrors {
+  const nationalId = value.trim().replace(/\s+/g, "");
+  if (!nationalId) return { nationalId: "national_id_required" };
+  return NATIONAL_ID_PATTERN.test(nationalId) ? {} : { nationalId: "national_id_invalid" };
+}
+
 export function buildInvitationIdentitySignature(
   input: LandlordRenterInvitationFormInput,
 ): string {
@@ -288,6 +294,8 @@ export function resolveInvitationBannerDisplayState(statusData?: {
 
 export type InvitationFeedbackDisplayState =
   | "invitationQueued"
+  | "existingAccountConsentPending"
+  | "existingAccountConsentPendingReplayed"
   | "invitationReplayed"
   | "invitationSent"
   | "invitationAccepted"
@@ -299,7 +307,7 @@ export type InvitationFeedbackDisplayState =
 
 export function resolveInvitationFeedbackDisplayState(
   outcome: {
-    method: "invitation" | "manual";
+    method: "invitation" | "manual" | "existing";
     replayed?: boolean;
     outcome?: string;
     associationStatus?: "ACTIVE" | "PENDING_CONSENT";
@@ -311,6 +319,14 @@ export function resolveInvitationFeedbackDisplayState(
   },
 ): InvitationFeedbackDisplayState {
   const isReplay = Boolean(outcome.replayed || outcome.outcome === "IDEMPOTENT_REPLAY");
+  if (outcome.method === "existing") {
+    if (liveStatus) {
+      const bannerState = resolveInvitationBannerDisplayState(liveStatus);
+      if (bannerState === "accepted") return "invitationAccepted";
+      if (bannerState === "closed") return "invitationClosed";
+    }
+    return isReplay ? "existingAccountConsentPendingReplayed" : "existingAccountConsentPending";
+  }
   if (outcome.method === "manual" && outcome.associationStatus === "PENDING_CONSENT") {
     if (liveStatus) {
       const bannerState = resolveInvitationBannerDisplayState(liveStatus);

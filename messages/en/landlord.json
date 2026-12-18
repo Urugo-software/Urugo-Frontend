@@ -840,20 +840,23 @@
     },
     "invitation": {
       "title": "Add a New Renter",
-      "subtitle": "Choose whether to send an email invitation or register the renter directly in person when they do not have immediate internet or email access.",
+      "subtitle": "Choose a registration method, then start with the renter's 16-digit National ID.",
       "methods": {
         "groupLabel": "Renter registration method",
         "invitationTitle": "Invitation Registration",
         "invitationDesc": "Send an email invitation so the renter verifies consent and activates their own account later.",
         "manualTitle": "Manual Registration",
-        "manualDesc": "Register the renter directly in person now without requiring immediate email access."
+        "manualDesc": "Enter details for a new renter in person without requiring immediate email access."
       },
-      "scopeNote": "Inviting a renter registers their account invitation only. It does not assign a property or unit, create a tenancy, or generate a lease agreement. Linking existing Urugo renter accounts is not yet supported.",
+      "scopeNote": "Start with the renter's National ID. If an eligible Urugo account exists, its owner receives a private confirmation link. Otherwise, enter their details to continue. This step does not assign a property or create a tenancy or lease.",
+      "checkNationalId": "Continue with National ID",
+      "checkingNationalId": "Checking National ID…",
+      "noAccountFound": "No eligible account matched this ID. Enter the renter's details to continue registration.",
       "submit": "Send Renter Invitation",
       "submitting": "Submitting invitation…",
       "cancel": "Cancel",
       "manual": {
-        "scopeNote": "Manual registration creates a new renter account and links them to your landlord roster using their real identity details. No password is set yet, and no property, unit, tenancy, or lease agreement is created. Linking existing Urugo accounts is not supported here.",
+        "scopeNote": "For a new renter, manual registration records their details and starts account activation. Existing account holders confirm the link themselves by email. No property, unit, tenancy, or lease agreement is created here.",
         "submit": "Register Renter Manually",
         "submitting": "Registering renter…",
         "result": {
@@ -919,6 +922,14 @@
         "unexpected": "We could not confirm the registration status from the server. Please try again."
       },
       "states": {
+        "existingAccountConsentPending": {
+          "title": "Renter Confirmation Requested",
+          "description": "A secure confirmation email is queued for the address on the matching Urugo account. The account holder must confirm before you can continue. No private contact details are shown here."
+        },
+        "existingAccountConsentPendingReplayed": {
+          "title": "Renter Confirmation Already Pending",
+          "description": "A confirmation request is already active for this renter. The account holder can use the latest email."
+        },
         "invitationQueued": {
           "title": "Invitation Created",
           "description": "The renter's invitation is being processed."

@@ -1,15 +1,13 @@
-import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { MailCheck, Search, UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { PendingLandlordInvitationDto, RegistrationRequestStatusResponse } from "@/api/registration.api";
-import { Button } from "@/components/ui/button";
 import { useRenterRegistrationStep, type OnboardingRenterMethod } from "@/hooks/useRenterRegistrationStep";
 import { RenterInvitationFeedback } from "../invitation/RenterInvitationFeedback";
-import { RenterInvitationFormFields } from "../invitation/RenterInvitationFormFields";
 import { ExistingRenterSearchPanel } from "./ExistingRenterSearchPanel";
 import { InvitationResumeBanner } from "./InvitationResumeBanner";
 import { PendingInvitationsList } from "./PendingInvitationsList";
+import { RenterRegistrationForm } from "./RenterRegistrationForm";
 
 interface OnboardingRenterStepProps {
   pendingRequestId: string | null;
@@ -31,13 +29,11 @@ const METHODS: Array<{ id: OnboardingRenterMethod; icon: typeof MailCheck; key: 
 ];
 
 export function OnboardingRenterStep(props: OnboardingRenterStepProps) {
-  const t = useTranslations("landlord.renters.invitation");
   const tOnb = useTranslations("landlord.renters.onboarding.renterStep");
   const state = useRenterRegistrationStep(props.onInvitationStarted);
   const isManual = state.method === "manual";
-  const SubmitIcon = isManual ? UserPlus : MailCheck;
   const activeInvitationMatchesResult =
-    (state.result?.method === "invitation" ||
+    (state.result?.method === "invitation" || state.result?.method === "existing" ||
       (state.result?.method === "manual" &&
         state.result.data.associationStatus === "PENDING_CONSENT")) &&
     state.result.data.requestId === props.pendingRequestId;
@@ -98,16 +94,7 @@ export function OnboardingRenterStep(props: OnboardingRenterStepProps) {
             <>
               <RenterInvitationFeedback result={state.result} liveStatus={activeInvitationMatchesResult ? props.invitationStatus : undefined} error={state.submissionError} onReset={state.handleReset} onContinueToTenancy={props.onSelectRenter} onCancelInvitation={(id) => void handleCancelAndReset(id)} isCancelling={Boolean(props.cancellingInvitationId)} />
               {!state.result && (
-                <form onSubmit={(e) => void state.form.handleSubmit(state.onSubmit)(e)} noValidate className="space-y-6 border border-line bg-surface/20 p-5 sm:p-6">
-                  <RenterInvitationFormFields register={state.form.register} errors={state.form.formState.errors} disabled={state.isSubmitting} />
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
-                    <Link href="/landlord/renters" className="text-xs font-semibold text-faint transition-colors hover:text-ink">{t("cancel")}</Link>
-                    <Button type="submit" disabled={state.isSubmitting} className="group h-10 cursor-pointer gap-2 rounded-none bg-ink px-5 text-xs font-semibold text-white hover:bg-black disabled:opacity-60">
-                      <SubmitIcon aria-hidden="true" className="size-4 transition-transform duration-200 group-hover:scale-110" />
-                      <span>{state.isSubmitting ? t(isManual ? "manual.submitting" : "submitting") : t(isManual ? "manual.submit" : "submit")}</span>
-                    </Button>
-                  </div>
-                </form>
+                <RenterRegistrationForm state={state} isManual={isManual} />
               )}
             </>
           )}

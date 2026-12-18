@@ -16,8 +16,10 @@ import {
   resolveInvitationBannerDisplayState,
   resolveInvitationFeedbackDisplayState,
   validateLandlordRenterInvitationInput,
+  validateRenterNationalIdInput,
 } from "../utils/renter-invitation.ts";
 import { RegistrationCooldownError } from "../utils/renter-invitation.ts";
+import { mapLandlordRenterIdLookupResponse } from "../mappers/registration.mapper.ts";
 
 const apiSource = await readFile(new URL("../lib/api/registration.api.ts", import.meta.url), "utf8");
 const activationSource = await readFile(new URL("../components/platform/auth/invitation/RenterInvitationActivation.tsx", import.meta.url), "utf8");
@@ -26,6 +28,7 @@ const confirmFormSource = await readFile(new URL("../components/platform/auth/in
 const linkNoticeSource = await readFile(new URL("../components/platform/auth/invitation/InvitationLinkNotice.tsx", import.meta.url), "utf8");
 const landlordSource = await readFile(new URL("../components/dashboard/landlord/renters/RenterRegistrationWizard.tsx", import.meta.url), "utf8");
 const renterStepSource = await readFile(new URL("../components/dashboard/landlord/renters/onboarding/OnboardingRenterStep.tsx", import.meta.url), "utf8");
+const renterRegistrationFormSource = await readFile(new URL("../components/dashboard/landlord/renters/onboarding/RenterRegistrationForm.tsx", import.meta.url), "utf8");
 const renterStepHookSource = await readFile(new URL("../hooks/useRenterRegistrationStep.ts", import.meta.url), "utf8");
 const addRenterViewSource = await readFile(new URL("../components/dashboard/landlord/renters/AddRenterPageView.tsx", import.meta.url), "utf8");
 const invitationFieldsSource = await readFile(new URL("../components/dashboard/landlord/renters/invitation/RenterInvitationFormFields.tsx", import.meta.url), "utf8");
@@ -51,6 +54,30 @@ test("renter invitation references and capability match backend formats", () => 
   assert.equal(isValidRenterInvitationCapability("a".repeat(42) + "+"), false);
 });
 
+test("ID-first lookup contract maps only an opaque pending confirmation or a no-match result", () => {
+  assert.deepEqual(mapLandlordRenterIdLookupResponse({
+    data: { success: true, data: { accountFound: false } },
+  }), { accountFound: false });
+  assert.deepEqual(mapLandlordRenterIdLookupResponse({
+    data: { success: true, data: {
+      accountFound: true,
+      requestId: "request_12345678",
+      outcome: "CREATED",
+      replayed: false,
+      emailStatus: "QUEUED",
+    } },
+  }), {
+    accountFound: true,
+    requestId: "request_12345678",
+    outcome: "CREATED",
+    replayed: false,
+    emailStatus: "QUEUED",
+  });
+  assert.equal(mapLandlordRenterIdLookupResponse({
+    data: { success: true, data: { accountFound: true, email: "private@example.com" } },
+  }), null);
+});
+
 test("OTP and password validation match the backend activation rules", () => {
   assert.equal(isValidRenterInvitationCode("123456"), true);
   assert.equal(isValidRenterInvitationCode("12345a"), false);
@@ -69,6 +96,7 @@ test("six OTP inputs can shrink inside narrow verification cards", () => {
 test("registration API calls use the backend routes and secret headers", () => {
   assert.match(apiSource, /\/api\/landlord\/renters/);
   assert.match(apiSource, /\/api\/landlord\/renters\/manual/);
+  assert.match(apiSource, /\/api\/landlord\/renters\/identify/);
   assert.match(apiSource, /\/api\/admin\/renters/);
   assert.match(apiSource, /Idempotency-Key/);
   assert.match(apiSource, /participants\/APPLICANT\/verify/);
@@ -170,6 +198,9 @@ test("landlord registration retries use method-scoped idempotency keys for uncha
 });
 
 test("landlord renter invitation form validation and normalization match backend identity rules", () => {
+  assert.deepEqual(validateRenterNationalIdInput(""), { nationalId: "national_id_required" });
+  assert.deepEqual(validateRenterNationalIdInput("123456789012345"), { nationalId: "national_id_invalid" });
+  assert.deepEqual(validateRenterNationalIdInput(" 1199 6700 5432 1098 "), {});
   const emptyErrors = validateLandlordRenterInvitationInput({
     name: "   ",
     email: "",
@@ -244,7 +275,11 @@ test("landlord Add Renter flow supports invitation, manual, and real existing-re
 
   // Loading & disabled states are wired across form fields and submit button
   assert.match(invitationFieldsSource, /disabled=\{disabled\}/);
-  assert.match(renterStepHookSource, /startInvitation\.isPending \|\| registerManually\.isPending/);
+  assert.match(renterStepHookSource, /identify\.isPending \|\| startInvitation\.isPending \|\| registerManually\.isPending/);
+  assert.match(renterStepHookSource, /identifiedNationalId !== nationalId/);
+  assert.match(renterStepHookSource, /lookup\.accountFound/);
+  assert.match(renterStepSource, /<RenterRegistrationForm state=\{state\}/);
+  assert.match(renterRegistrationFormSource, /showRegistrationDetails=\{state\.detailsVisible\}/);
   assert.match(renterStepHookSource, /if \(inFlightRef\.current \|\| isSubmitting \|\| method === "existing"\) return/);
 
   // Service and feedback distinguish CREATED, IDEMPOTENT_REPLAY, DUPLICATE_REQUEST, IDENTITY_CONFLICT, and transport errors
@@ -358,6 +393,17 @@ test("invitation status states map accurately without confusing queued, sent, pe
   assert.equal(
     resolveInvitationFeedbackDisplayState({ method: "manual", outcome: "IDEMPOTENT_REPLAY", replayed: true }),
     "manualReplayed",
+  );
+  assert.equal(
+    resolveInvitationFeedbackDisplayState({ method: "existing", outcome: "CREATED", replayed: false }),
+    "existingAccountConsentPending",
+  );
+  assert.equal(
+    resolveInvitationFeedbackDisplayState(
+      { method: "existing", outcome: "CREATED", replayed: false },
+      { status: "COMPLETED", renterId: "renter-1" },
+    ),
+    "invitationAccepted",
   );
 
   assert.equal(enMessages.renters.invitation.states.invitationQueued.title, "Invitation Created");
