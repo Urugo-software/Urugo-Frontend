@@ -69,7 +69,7 @@ export function RenterInquiriesView() {
         </div>
 
         <Link
-          href="/renter/explore"
+          href="/properties"
           className={cn(
             buttonVariants({ variant: "default" }),
             "h-9 rounded-none px-4 text-xs font-semibold",
@@ -112,10 +112,10 @@ export function RenterInquiriesView() {
           description={t("emptyDescription")}
           action={
             <Link
-              href="/renter/explore"
+              href="/properties"
               className={cn(buttonVariants({ variant: "outline" }), "rounded-none")}
             >
-              {t("exploreHomes")}
+              {t("browseListings")}
             </Link>
           }
         />

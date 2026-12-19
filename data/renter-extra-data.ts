@@ -158,6 +158,6 @@ export const mockRenterFaqs: RenterFaqItem[] = [
     category: "Discovery",
     question: "Can I browse new homes and request viewings as a renter?",
     answer:
-      "Yes. Use Explore Homes to search available listings by district, budget, and bedrooms, message landlords with inquiries, and book viewing visits.",
+      "Yes. Browse current public listings on Urugo and open a listing to contact its landlord or request a viewing.",
   },
 ];

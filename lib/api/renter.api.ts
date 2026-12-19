@@ -53,6 +53,8 @@ export interface RenterLeaseDetailDto {
   isActive: boolean;
   createdAt: string;
   property: RenterLeasePropertyDto;
+  unit: { id: string; displayName: string | null; unitType: string | null; floor: number | null } | null;
+  landlord: { name: string };
 }
 
 export interface ChangeRenterPasswordPayload {
@@ -132,11 +134,6 @@ export async function fetchRenterOverview() {
       (m) => m.status === "Pending" || m.status === "In Progress",
     ).length,
   };
-}
-
-export async function fetchRenterProperty() {
-  await delay();
-  return useRenterWorkspace.getState().property;
 }
 
 export async function fetchRenterPayments() {

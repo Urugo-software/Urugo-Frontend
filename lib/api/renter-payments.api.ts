@@ -105,6 +105,7 @@ export interface RenterPaymentDto {
   expiresAt?: string | null;
   expiredAt?: string | null;
   failureReason?: string | null;
+  receiptUrl: string | null;
   createdAt: string;
   coveredMonths: CoveredMonthDto[];
 }

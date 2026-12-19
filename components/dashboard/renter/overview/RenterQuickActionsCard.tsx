@@ -3,8 +3,6 @@
 import Link from "next/link";
 import {
   Building2,
-  Calendar,
-  Compass,
   Folder,
   History,
   ScrollText,
@@ -15,8 +13,6 @@ const QUICK_ACTIONS = [
   { key: "myProperty", href: "/renter/property", icon: Building2 },
   { key: "leaseAgreement", href: "/renter/lease", icon: ScrollText },
   { key: "documentsAndReceipts", href: "/renter/documents", icon: Folder },
-  { key: "exploreHomes", href: "/renter/explore", icon: Compass },
-  { key: "inquiriesAndVisits", href: "/renter/inquiries", icon: Calendar },
   { key: "rentalHistory", href: "/renter/rental-history", icon: History },
 ] as const;
 
