@@ -17,7 +17,6 @@ import {
   ShieldCheck,
   Settings,
   History,
-  Compass,
   CheckSquare,
   Globe,
 } from "lucide-react";
@@ -101,7 +100,6 @@ export function getLandlordNavItems(
 }
 
 export interface RenterNavOptions {
-  activeInquiries?: number;
   pendingPayments?: number;
   activeMaintenance?: number;
   actionableIssues?: number;
@@ -115,14 +113,6 @@ export function getRenterNavItems(
 
   return [
     { label: "Overview", labelKey: "overview", href: "/renter", icon: LayoutDashboard },
-    { label: "Explore Homes", labelKey: "exploreHomes", href: "/renter/explore", icon: Compass },
-    {
-      label: "Inquiries & Visits",
-      labelKey: "inquiriesAndVisits",
-      href: "/renter/inquiries",
-      icon: Calendar,
-      badge: badge(options.activeInquiries),
-    },
     { label: "My Property", labelKey: "myProperty", href: "/renter/property", icon: Building2 },
     { label: "Lease", labelKey: "lease", href: "/renter/lease", icon: ScrollText },
     {

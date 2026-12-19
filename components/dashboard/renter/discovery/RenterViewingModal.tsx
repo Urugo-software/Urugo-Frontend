@@ -72,7 +72,7 @@ export function RenterViewingModal({
       date: tWorkspace("justNow"),
       read: false,
       category: "inquiry",
-      href: "/renter/inquiries",
+      href: "/properties",
       actionLabel: t("notifAction"),
     });
     toast.success(t("toastSuccess"));

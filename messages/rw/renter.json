@@ -632,6 +632,7 @@
     "searchPlaceholder": "Shakisha inyandiko n'inyemezabwishyu...",
     "searchLabel": "Shakisha inyandiko",
     "categoriesAria": "Ibyiciro by'inyandiko",
+    "paginationAria": "Amapaji y'inyandiko",
     "categories": {
       "all": "Byose",
       "leaseAgreement": "Amasezerano y'ubukode",
@@ -738,7 +739,7 @@
       "questionError": "Andika byibuze inyuguti 8.",
       "notifTitle": "Ikibazo ku nzu cyoherejwe",
       "notifMessage": "Ikibazo cyawe kuri {property} cyagejejwe kuri nyir'inzu.",
-      "notifAction": "Reba ibibazo",
+      "notifAction": "Reba amatangazo",
       "toastSuccess": "Ikibazo cyoherejwe kuri nyir'inzu."
     },
     "viewingModal": {
@@ -755,7 +756,7 @@
       "notePlaceholder": "Ibibazo cyangwa amabwiriza y'igihe uzagerera ku nzu...",
       "notifTitle": "Ubusabe bwo gusura bwoherejwe",
       "notifMessage": "Wasabye gusura {property} ku wa {date} saa {time}.",
-      "notifAction": "Kurikirana isura",
+      "notifAction": "Reba amatangazo",
       "toastSuccess": "Ubusabe bwo gusura bwoherejwe kuri nyir'inzu."
     }
   },

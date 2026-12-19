@@ -632,6 +632,7 @@
     "searchPlaceholder": "Search documents and receipts...",
     "searchLabel": "Search documents",
     "categoriesAria": "Document categories",
+    "paginationAria": "Document pages",
     "categories": {
       "all": "All",
       "leaseAgreement": "Lease Agreement",
@@ -738,7 +739,7 @@
       "questionError": "Enter at least 8 characters.",
       "notifTitle": "Property Inquiry Sent",
       "notifMessage": "Your inquiry for {property} was delivered to the landlord.",
-      "notifAction": "View Inquiries",
+      "notifAction": "Browse Listings",
       "toastSuccess": "Inquiry sent to the landlord."
     },
     "viewingModal": {
@@ -755,7 +756,7 @@
       "notePlaceholder": "Any questions or preferred arrival instructions...",
       "notifTitle": "Viewing Request Submitted",
       "notifMessage": "Requested a viewing for {property} on {date} at {time}.",
-      "notifAction": "Track Visit",
+      "notifAction": "Browse Listings",
       "toastSuccess": "Viewing request sent to the landlord."
     }
   },

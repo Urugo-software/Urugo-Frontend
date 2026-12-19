@@ -1,50 +1,85 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useRenterProperty } from "@/hooks/query/renter.hooks";
-import SectionLoading from "@/components/shared/SectionLoading";
 import SectionError from "@/components/shared/SectionError";
-import { useRenterWorkspace } from "@/store/renter-workspace.store";
+import SectionLoading from "@/components/shared/SectionLoading";
+import {
+  useRenterLeaseDetail,
+  useRenterLeaseDetails,
+} from "@/hooks/query/renter.hooks";
+import { useRenterLeaseParam } from "@/hooks/useRenterLeaseParam";
+import {
+  formatLeasePropertyAddress,
+  mapBackendLeaseStatusToLabel,
+} from "@/utils/renter-core";
+import { LeaseEmptyState } from "../lease/LeaseEmptyState";
 import { PropertyDetailHeader } from "./PropertyDetailHeader";
-import { PropertyLeaseCard } from "./PropertyLeaseCard";
-import { LandlordContactCard } from "./LandlordContactCard";
-import { PropertySpecsCard } from "./PropertySpecsCard";
+import { RenterPropertySummaryCards } from "./RenterPropertySummaryCards";
 
 export function RenterPropertyView() {
   const t = useTranslations("renter.property");
-  const { isLoading, isError, refetch } = useRenterProperty();
-  const property = useRenterWorkspace((s) => s.property);
+  const tLease = useTranslations("renter.lease");
+  const leasesQuery = useRenterLeaseDetails();
+  const leases = leasesQuery.data ?? [];
+  const { activeLeaseId, setLeaseId } = useRenterLeaseParam(leases);
+  const leaseQuery = useRenterLeaseDetail(activeLeaseId);
+  const lease = leaseQuery.data ?? leases.find((item) => item.id === activeLeaseId);
 
-  if (isLoading) {
+  if (leasesQuery.isLoading) {
     return <SectionLoading message={t("loading")} />;
   }
-  if (isError) {
+  if (leasesQuery.isError || leaseQuery.isError) {
     return (
       <SectionError
         message={t("loadError")}
-        onRetry={() => void refetch()}
+        onRetry={() => {
+          void leasesQuery.refetch();
+          void leaseQuery.refetch();
+        }}
       />
     );
   }
+  if (!lease) return <LeaseEmptyState />;
+
+  const unitName = lease.unit?.displayName?.trim();
+  const propertyName = unitName
+    ? `${lease.property.title} · ${unitName}`
+    : lease.property.title;
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto bg-surface/30 p-4 pb-16 sm:p-8 sm:pb-20 md:p-10 md:pb-24">
+    <div className="min-h-0 flex-1 space-y-5 overflow-y-auto bg-surface/30 p-4 pb-16 sm:p-8 sm:pb-20 md:p-10 md:pb-24">
+      {leases.length > 1 ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <label
+            htmlFor="renter-property-lease"
+            className="text-xs font-semibold text-ink"
+          >
+            {tLease("selectLeaseLabel")}
+          </label>
+          <select
+            id="renter-property-lease"
+            value={activeLeaseId ?? ""}
+            onChange={(event) => setLeaseId(event.target.value)}
+            className="h-9 border border-line bg-white px-3 text-xs font-medium text-ink"
+          >
+            {leases.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.property.title}
+                {item.unit?.displayName ? ` · ${item.unit.displayName}` : ""}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
       <PropertyDetailHeader
-        name={property.name}
-        address={property.address}
-        image={property.image}
-        leaseStatus={property.leaseStatus}
+        name={propertyName}
+        address={formatLeasePropertyAddress(lease.property)}
+        leaseStatus={mapBackendLeaseStatusToLabel(lease.status)}
       />
-
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        <PropertyLeaseCard property={property} />
-        <LandlordContactCard
-          name={property.landlordName}
-          phone={property.landlordPhone}
-          email={property.email}
-        />
-        <PropertySpecsCard property={property} />
-      </div>
+      <RenterPropertySummaryCards
+        lease={lease}
+        landlordName={lease.landlord.name}
+      />
     </div>
   );
 }

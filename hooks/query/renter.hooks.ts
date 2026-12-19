@@ -2,7 +2,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   changeRenterPassword,
   fetchRenterOverview,
-  fetchRenterProperty,
   fetchRenterPayments,
   fetchRenterMaintenance,
   fetchRenterDocuments,
@@ -59,13 +58,6 @@ export function useRenterOverview() {
   return useQuery({
     queryKey: ["renter-overview"],
     queryFn: fetchRenterOverview,
-  });
-}
-
-export function useRenterProperty() {
-  return useQuery({
-    queryKey: ["renter-property"],
-    queryFn: fetchRenterProperty,
   });
 }
 

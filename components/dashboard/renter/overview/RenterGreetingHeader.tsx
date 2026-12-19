@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Compass, CreditCard } from "lucide-react";
+import { CreditCard } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { UserAvatar } from "@/components/shared/UserAvatar";
 import { buttonVariants } from "@/components/ui/button";
@@ -65,16 +65,6 @@ export function RenterGreetingHeader({
             {t("payRentNow")}
           </Link>
         )}
-        <Link
-          href="/renter/explore"
-          className={cn(
-            buttonVariants({ variant: "outline" }),
-            "h-9 rounded-none px-4 text-xs font-semibold",
-          )}
-        >
-          <Compass aria-hidden="true" className="size-4" />
-          {t("exploreHomes")}
-        </Link>
       </div>
     </div>
   );
