@@ -89,7 +89,7 @@
     "components/dashboard/renter/maintenance/CreateMaintenanceModal.tsx": 147,
     "components/dashboard/renter/maintenance/RenterMaintenanceView.tsx": 126,
     "components/dashboard/renter/notifications/NotificationItemCard.tsx": 135,
-    "components/dashboard/renter/notifications/RenterNotificationsView.tsx": 163,
+    "components/dashboard/renter/notifications/RenterNotificationsView.tsx": 120,
     "components/dashboard/renter/payments/PayRentView.tsx": 183,
     "components/dashboard/renter/payments/PaymentHistoryTable.tsx": 238,
     "components/dashboard/renter/payments/PaymentReceiptModal.tsx": 138,
