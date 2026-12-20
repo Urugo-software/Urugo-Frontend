@@ -12,8 +12,8 @@ interface NotificationListProps {
   hasFilters: boolean;
   onResetFilters: () => void;
   onMarkRead: (id: string) => void;
-  onToggleRead: (id: string) => void;
-  onDismiss: (id: string) => void;
+  onToggleRead?: (id: string) => void;
+  onDismiss?: (id: string) => void;
 }
 
 export function NotificationList({

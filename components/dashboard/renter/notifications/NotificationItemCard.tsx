@@ -29,8 +29,8 @@ const CATEGORY_META = {
 interface NotificationItemCardProps {
   notif: RenterNotification;
   onMarkRead: (id: string) => void;
-  onToggleRead: (id: string) => void;
-  onDismiss: (id: string) => void;
+  onToggleRead?: (id: string) => void;
+  onDismiss?: (id: string) => void;
 }
 
 export function NotificationItemCard({
@@ -102,32 +102,16 @@ export function NotificationItemCard({
       </div>
 
       <div className="flex shrink-0 items-center gap-1 self-end sm:self-start">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          title={toggleReadLabel}
-          aria-label={toggleReadLabel}
-          onClick={() => onToggleRead(notif.id)}
-          className="size-8 cursor-pointer rounded-none text-faint hover:text-ink"
-        >
-          {!notif.read ? (
-            <Check className="size-4" />
-          ) : (
-            <MailOpen className="size-4" />
-          )}
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          title={t("dismissNotification")}
-          aria-label={t("dismissNotification")}
-          onClick={() => onDismiss(notif.id)}
-          className="size-8 cursor-pointer rounded-none text-faint hover:text-ink"
-        >
-          <X className="size-4" />
-        </Button>
+        {(onToggleRead || !notif.read) && (
+          <Button type="button" variant="ghost" size="icon" title={toggleReadLabel} aria-label={toggleReadLabel} onClick={() => (onToggleRead ? onToggleRead(notif.id) : onMarkRead(notif.id))} className="size-8 cursor-pointer rounded-none text-faint hover:text-ink">
+            {!notif.read ? <Check className="size-4" /> : <MailOpen className="size-4" />}
+          </Button>
+        )}
+        {onDismiss && (
+          <Button type="button" variant="ghost" size="icon" title={t("dismissNotification")} aria-label={t("dismissNotification")} onClick={() => onDismiss(notif.id)} className="size-8 cursor-pointer rounded-none text-faint hover:text-ink">
+            <X className="size-4" />
+          </Button>
+        )}
       </div>
     </article>
   );
