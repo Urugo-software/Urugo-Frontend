@@ -24,7 +24,7 @@ export function RenterDocumentsPagination({
       >
         {labels.previous}
       </Button>
-      <span className="text-xs text-body">{labels.pageOf}</span>
+      <span className="text-sm text-body">{labels.pageOf}</span>
       <Button
         type="button"
         size="sm"

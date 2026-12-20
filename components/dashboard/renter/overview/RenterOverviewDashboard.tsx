@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import SectionError from "@/components/shared/SectionError";
 import SectionLoading from "@/components/shared/SectionLoading";
 import { useRenterDebtReports } from "@/hooks/query/renter-history.hooks";
+import { useRenterNotificationsList } from "@/hooks/query/renter-notifications.hooks";
 import { useRenterDashboardStatsQuery } from "@/hooks/query/renter-payments.hooks";
 import {
   useRenterLeaseDetails,
@@ -17,7 +18,6 @@ import {
 } from "@/utils/renter-core";
 import { RenterFinancialSummarySection } from "./RenterFinancialSummarySection";
 import { RenterGreetingHeader } from "./RenterGreetingHeader";
-import { RenterMaintenanceSummaryCard } from "./RenterMaintenanceSummaryCard";
 import { RenterQuickActionsCard } from "./RenterQuickActionsCard";
 import { RenterRecentPaymentActivityCard } from "./RenterRecentPaymentActivityCard";
 import { RenterRecentUpdatesCard } from "./RenterRecentUpdatesCard";
@@ -28,6 +28,7 @@ export function RenterOverviewDashboard() {
   const profileQ = useRenterProfile();
   const leasesQ = useRenterLeaseDetails();
   const debtReportsQ = useRenterDebtReports({ page: 1, pageSize: 50 });
+  const notificationsQ = useRenterNotificationsList(1, 3);
   const authQ = useAuthSession();
 
   if (statsQ.isLoading) {
@@ -60,6 +61,18 @@ export function RenterOverviewDashboard() {
   );
   const hasOutstandingRent = statsQ.data.summary.totalOutstandingBalance > 0;
 
+  const recentNotifications = (notificationsQ.data?.notifications ?? []).map(
+    (n) => ({
+      id: n.id,
+      title: n.title,
+      message: n.message,
+      date: new Date(n.createdAt).toLocaleDateString(),
+      read: n.isRead,
+      category: "lease" as const,
+      href: n.actionUrl || "/renter/notifications",
+    }),
+  );
+
   return (
     <div className="min-h-0 flex-1 space-y-6 overflow-y-auto bg-surface/30 p-4 pb-16 sm:p-8 sm:pb-20 md:p-10 md:pb-24">
       <RenterGreetingHeader
@@ -67,21 +80,19 @@ export function RenterOverviewDashboard() {
         avatar={renterAvatar}
         propertyName={propertyName}
         propertyLocation={propertyLocation}
+        primaryLeaseId={primaryLease?.id ?? statsQ.data.leases[0]?.leaseId ?? null}
         hasPendingRent={hasOutstandingRent}
       />
 
       <RenterFinancialSummarySection data={statsQ.data} />
       <RenterRecentPaymentActivityCard payments={statsQ.data.recentPayments} />
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        <RenterMaintenanceSummaryCard count={0} />
-        <RenterRecentUpdatesCard
-          notifications={[]}
-          actionableIssuesCount={actionableIssuesCount}
-          isLoadingStanding={debtReportsQ.isLoading}
-          hasStandingError={debtReportsQ.isError}
-        />
-      </div>
+      <RenterRecentUpdatesCard
+        notifications={recentNotifications}
+        actionableIssuesCount={actionableIssuesCount}
+        isLoadingStanding={debtReportsQ.isLoading}
+        hasStandingError={debtReportsQ.isError}
+      />
 
       <RenterQuickActionsCard />
     </div>

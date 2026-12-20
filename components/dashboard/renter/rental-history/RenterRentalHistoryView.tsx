@@ -51,19 +51,19 @@ export function RenterRentalHistoryView() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="border border-line bg-white p-4 shadow-2xs">
-          <span className="text-xs font-semibold uppercase tracking-wider text-faint">{t("stats.activeRestrictions")}</span>
+          <span className="text-[13px] font-semibold uppercase tracking-wider text-faint">{t("stats.activeRestrictions")}</span>
           <p className={`mt-2 font-ibm text-xl font-bold ${activeRestrictingCount > 0 ? "text-rose-700" : "text-success"}`}>{activeRestrictingCount}</p>
-          <p className="mt-1 text-xs text-body">{t("stats.activeRestrictionsHint")}</p>
+          <p className="mt-1 text-sm text-body">{t("stats.activeRestrictionsHint")}</p>
         </div>
         <div className="border border-line bg-white p-4 shadow-2xs">
-          <span className="text-xs font-semibold uppercase tracking-wider text-faint">{t("stats.suspended")}</span>
+          <span className="text-[13px] font-semibold uppercase tracking-wider text-faint">{t("stats.suspended")}</span>
           <p className="mt-2 font-ibm text-xl font-bold text-amber-700">{suspendedCount}</p>
-          <p className="mt-1 text-xs text-body">{t("stats.suspendedHint")}</p>
+          <p className="mt-1 text-sm text-body">{t("stats.suspendedHint")}</p>
         </div>
         <div className="border border-line bg-white p-4 shadow-2xs">
-          <span className="text-xs font-semibold uppercase tracking-wider text-faint">{t("stats.resolved")}</span>
+          <span className="text-[13px] font-semibold uppercase tracking-wider text-faint">{t("stats.resolved")}</span>
           <p className="mt-2 font-ibm text-xl font-bold text-ink">{resolvedCount}</p>
-          <p className="mt-1 text-xs text-body">{t("stats.resolvedHint")}</p>
+          <p className="mt-1 text-sm text-body">{t("stats.resolvedHint")}</p>
         </div>
       </div>
 
@@ -93,11 +93,11 @@ export function RenterRentalHistoryView() {
       )}
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-between border-t border-line pt-4 text-xs text-body">
+        <div className="flex items-center justify-between border-t border-line pt-4 text-sm text-body">
           <span>{t("pageLabel", { page, total: totalPages })}</span>
           <div className="flex gap-2">
-            <Button type="button" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="h-8 rounded-none px-3 text-xs">{t("prevPage")}</Button>
-            <Button type="button" variant="outline" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="h-8 rounded-none px-3 text-xs">{t("nextPage")}</Button>
+            <Button type="button" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="h-8 rounded-none px-3 text-[13px]">{t("prevPage")}</Button>
+            <Button type="button" variant="outline" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="h-8 rounded-none px-3 text-[13px]">{t("nextPage")}</Button>
           </div>
         </div>
       )}

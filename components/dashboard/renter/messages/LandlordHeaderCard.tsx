@@ -29,7 +29,7 @@ export function LandlordHeaderCard({
         )}
       </div>
       <h3 className="text-base font-bold text-ink">{contact.name}</h3>
-      <span className="mt-1 inline-block text-xs font-semibold text-brand">
+      <span className="mt-1 inline-block text-sm font-semibold text-brand">
         {roleLabel}
       </span>
     </div>

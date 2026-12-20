@@ -45,7 +45,7 @@ export function RenterReceiptCard({ payment }: { payment: RenterPaymentDto }) {
           <h4 className="truncate text-sm font-semibold text-ink">
             {t("categories.paymentReceipt")}
           </h4>
-          <p className="text-xs text-faint">
+          <p className="text-sm text-faint">
             {formatRwfLocalized(payment.amount, locale)} ·{" "}
             {formatDateLocalized(payment.paidDate ?? payment.createdAt, locale)}
           </p>
@@ -55,7 +55,7 @@ export function RenterReceiptCard({ payment }: { payment: RenterPaymentDto }) {
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex h-8 items-center gap-1.5 border border-line px-3 text-xs font-semibold text-ink hover:bg-surface"
+        className="inline-flex h-8 items-center gap-1.5 border border-line px-3 text-sm font-semibold text-ink hover:bg-surface"
       >
         <Download aria-hidden="true" className="size-3.5" />
         {tp("history.viewReceipt")}

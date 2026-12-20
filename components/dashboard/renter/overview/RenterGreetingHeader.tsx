@@ -10,6 +10,7 @@ interface RenterGreetingHeaderProps {
   avatar?: string | null;
   propertyName?: string | null;
   propertyLocation?: string | null;
+  primaryLeaseId?: string | null;
   hasPendingRent: boolean;
 }
 
@@ -18,6 +19,7 @@ export function RenterGreetingHeader({
   avatar,
   propertyName,
   propertyLocation,
+  primaryLeaseId,
   hasPendingRent,
 }: RenterGreetingHeaderProps) {
   const t = useTranslations("renter.overview");
@@ -26,6 +28,13 @@ export function RenterGreetingHeader({
   const hour = new Date().getHours();
   const greetingKey =
     hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
+
+  const leaseQuery = primaryLeaseId
+    ? `?leaseId=${encodeURIComponent(primaryLeaseId)}`
+    : "";
+  const paymentHref = hasPendingRent
+    ? `/renter/payments/pay-rent${leaseQuery}`
+    : `/renter/payments${leaseQuery}`;
 
   return (
     <div className="mb-6 flex flex-col justify-between gap-4 border border-line bg-white p-5 shadow-2xs sm:flex-row sm:items-center sm:p-6">
@@ -53,18 +62,16 @@ export function RenterGreetingHeader({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        {hasPendingRent && (
-          <Link
-            href="/renter/payments/pay-rent"
-            className={cn(
-              buttonVariants({ variant: "default" }),
-              "h-9 rounded-none px-4 text-xs font-semibold",
-            )}
-          >
-            <CreditCard aria-hidden="true" className="size-4" />
-            {t("payRentNow")}
-          </Link>
-        )}
+        <Link
+          href={paymentHref}
+          className={cn(
+            buttonVariants({ variant: hasPendingRent ? "default" : "outline" }),
+            "h-9 rounded-none px-4 text-sm font-semibold",
+          )}
+        >
+          <CreditCard aria-hidden="true" className="size-4" />
+          {hasPendingRent ? t("makeAPayment") : t("viewPayments")}
+        </Link>
       </div>
     </div>
   );

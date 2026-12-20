@@ -53,7 +53,7 @@ test("Stage A: expiry timestamps and failureReason are wired cleanly on renter a
   assert.match(submittedSrc, /formatDateTimeLocalized/);
 
   const obListSrc = readFileSync(
-    path.join(rootDir, "components/dashboard/renter/payments/ObligationSelectionList.tsx"),
+    path.join(rootDir, "components/dashboard/renter/payments/ObligationMonthCard.tsx"),
     "utf8",
   );
   assert.match(obListSrc, /ob\.pendingPaymentExpiresAt/);

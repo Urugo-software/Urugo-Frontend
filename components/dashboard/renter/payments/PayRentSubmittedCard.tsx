@@ -17,11 +17,11 @@ export function PayRentSubmittedCard({ payment }: Props) {
   return (
     <div className="space-y-4 border border-line bg-white p-5">
       <h3 className="text-base font-bold text-ink">{t("submittedTitle")}</h3>
-      <p className="text-xs text-body">
+      <p className="text-sm text-body">
         {t("submittedDesc", { amount: formatRwfLocalized(payment.amount, locale) })}
       </p>
       {payment.status === "PENDING" && payment.expiresAt ? (
-        <p className="border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+        <p className="border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
           {t("submittedExpires", { date: formatDateTimeLocalized(payment.expiresAt, locale) })}
         </p>
       ) : null}
@@ -35,7 +35,7 @@ export function PayRentSubmittedCard({ payment }: Props) {
       </ul>
       <Link
         href={historyHref}
-        className="inline-block border border-brand bg-brand px-4 py-2 text-xs font-semibold text-white"
+        className="inline-block border border-brand bg-brand px-4 py-2 text-sm font-semibold text-white"
       >
         {t("viewHistoryBtn")}
       </Link>

@@ -43,12 +43,23 @@ export function LandlordPaymentRow({
   const showExpiredAt = payment.status === "EXPIRED" && Boolean(payment.expiredAt);
   const showFailureReason = payment.status === "FAILED" && Boolean(payment.failureReason);
 
+  const isPending = payment.status === "PENDING";
+
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 p-4 text-sm">
+    <div
+      className={
+        isPending
+          ? "flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-amber-400 bg-amber-50/30 p-4 text-sm"
+          : "flex flex-wrap items-center justify-between gap-4 p-4 text-sm"
+      }
+    >
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold text-ink">{payment.renter.name}</span>
           <span className="text-xs text-faint">· {payment.lease.property.title}</span>
+          {isPending ? (
+            <span className="text-xs font-medium text-amber-800">· {t("needsReviewHint")}</span>
+          ) : null}
         </div>
         <p className="font-ibm text-base font-bold text-ink">
           {formatRwfLocalized(payment.amount, locale)}

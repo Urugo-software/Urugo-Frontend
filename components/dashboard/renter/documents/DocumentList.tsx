@@ -25,7 +25,7 @@ export function DocumentList({ docs, onReset }: DocumentListProps) {
             <button
               type="button"
               onClick={onReset}
-              className="cursor-pointer border border-line bg-white px-4 py-2 text-xs font-semibold text-ink hover:bg-surface"
+              className="cursor-pointer border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-surface"
             >
               {t("clearFilters")}
             </button>

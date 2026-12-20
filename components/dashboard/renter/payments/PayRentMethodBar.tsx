@@ -54,13 +54,13 @@ export function PayRentMethodBar({
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border border-line bg-white p-4">
         <div>
-          <p className="text-xs text-faint">
+          <p className="text-sm text-faint">
             {t(selectedCount === 1 ? "selectedTotalSingle" : "selectedTotalPlural", { count: selectedCount })}
           </p>
           <p className="font-ibm text-lg font-bold text-ink">
             {formatRwfLocalized(effectiveAmount, locale)}
           </p>
-          {validationError ? <p className="text-xs text-danger">{t(`validation.${validationError}`)}</p> : null}
+          {validationError ? <p className="text-sm text-danger">{t(`validation.${validationError}`)}</p> : null}
         </div>
         <Button type="button" disabled={Boolean(validationError)} onClick={onReview}>
           {t("reviewPaymentBtn")}

@@ -37,7 +37,7 @@ export function RenterPaymentHistoryRow({ payment, isCancelling, onCancel }: Pro
         <p className="font-ibm font-semibold text-ink">
           {formatRwfLocalized(payment.amount, locale)}
         </p>
-        <p className="text-xs text-body">
+        <p className="text-sm text-body">
           {payment.paidDate
             ? t("paidDate", { date: formatDateLocalized(payment.paidDate, locale) })
             : t("initiatedDate", { date: formatDateLocalized(payment.createdAt, locale) })}
@@ -49,7 +49,7 @@ export function RenterPaymentHistoryRow({ payment, isCancelling, onCancel }: Pro
             : ""}
         </p>
         {payment.coveredMonths.length > 0 ? (
-          <p className="text-xs text-ink">
+          <p className="text-sm text-ink">
             {t("monthsPrefix")}{" "}
             {payment.coveredMonths
               .map(
@@ -60,7 +60,13 @@ export function RenterPaymentHistoryRow({ payment, isCancelling, onCancel }: Pro
           </p>
         ) : null}
         {showFailureReason ? (
-          <p className="text-xs text-danger">{t("failureReason", { reason: payment.failureReason! })}</p>
+          <p className="text-sm text-danger">{t("failureReason", { reason: payment.failureReason! })}</p>
+        ) : null}
+        {payment.status === "PENDING" ? (
+          <p className="text-sm text-amber-800">{t("pendingStatusHint")}</p>
+        ) : null}
+        {payment.status === "EXPIRED" ? (
+          <p className="text-sm text-body">{t("expiredStatusHint")}</p>
         ) : null}
       </div>
 

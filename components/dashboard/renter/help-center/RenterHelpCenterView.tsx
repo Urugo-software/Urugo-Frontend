@@ -122,7 +122,7 @@ export function RenterHelpCenterView() {
                 <h3 className="text-sm font-bold text-ink">
                   {t(`categories.${msgKey}.label`)}
                 </h3>
-                <p className="mt-0.5 text-xs text-body">
+                <p className="mt-0.5 text-sm text-body">
                   {t(`categories.${msgKey}.desc`)}
                 </p>
               </div>
@@ -141,7 +141,7 @@ export function RenterHelpCenterView() {
             <button
               type="button"
               onClick={() => setSelectedCategory(null)}
-              className="cursor-pointer text-xs font-semibold text-brand-blue hover:underline"
+              className="cursor-pointer text-sm font-semibold text-brand-blue hover:underline"
             >
               {t("showAllTopics")}
             </button>
@@ -200,7 +200,7 @@ export function RenterHelpCenterView() {
 
       {supportTickets.length > 0 && (
         <section className="space-y-3 border border-line bg-white p-5 shadow-2xs sm:p-6">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">
+          <h3 className="text-[13px] font-semibold uppercase tracking-wider text-faint">
             {t("recentTicketsHeading", { count: supportTickets.length })}
           </h3>
           <div className="divide-y divide-line">
@@ -218,7 +218,7 @@ export function RenterHelpCenterView() {
                     <span className="font-semibold text-ink">
                       {ticket.subject}
                     </span>
-                    <span className="block text-xs text-faint">
+                    <span className="block text-sm text-faint">
                       {categoryLabel} &middot; {ticket.createdAt}
                     </span>
                   </div>
@@ -244,7 +244,7 @@ export function RenterHelpCenterView() {
         <Button
           type="button"
           onClick={() => setSupportOpen(true)}
-          className="h-10 cursor-pointer rounded-none px-5 text-xs font-semibold"
+          className="h-10 cursor-pointer rounded-none px-5 text-sm font-semibold"
         >
           <Mail aria-hidden="true" className="size-4" />
           {t("contactSupport")}

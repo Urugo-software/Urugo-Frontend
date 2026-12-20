@@ -73,17 +73,6 @@ export const mockRenterNotifications: RenterNotification[] = [
     actionLabel: "Pay Rent",
   },
   {
-    id: "notif-03",
-    title: "Maintenance Status Update",
-    message:
-      "Your request 'Bathroom Tap Leakage' has been marked In Progress.",
-    date: "03 Sep 2026",
-    read: true,
-    category: "maintenance",
-    href: "/renter/maintenance",
-    actionLabel: "Track Request",
-  },
-  {
     id: "notif-04",
     title: "Lease Agreement Ready",
     message:

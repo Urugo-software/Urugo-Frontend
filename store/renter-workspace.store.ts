@@ -193,7 +193,7 @@ export const useRenterWorkspace = create<RenterWorkspaceStore>()(
               date: today,
               read: false,
               category: "maintenance",
-              href: "/renter/maintenance",
+              href: "/renter/notifications",
               actionLabel: "View Request",
             },
             ...s.notifications,

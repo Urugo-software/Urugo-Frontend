@@ -52,7 +52,7 @@ export function RenterAgreementReviewSection() {
     <section className="space-y-4">
       <div>
         <h3 className="text-base font-bold text-ink">{t("heading")}</h3>
-        <p className="text-xs text-body">{t("subtitle")}</p>
+        <p className="text-sm text-body">{t("subtitle")}</p>
       </div>
       <div className="space-y-3">
         {agreements.map((agr) => {
@@ -67,17 +67,17 @@ export function RenterAgreementReviewSection() {
                     <h4 className="text-sm font-bold text-ink">{agr.lease.property.title}</h4>
                     <StatusBadge label={t(`states.${agr.status}`)} tone={STATUS_TONE[agr.status]} />
                   </div>
-                  <p className="text-xs text-body">
+                  <p className="text-sm text-body">
                     <span className="font-mono">{agr.referenceNumber}</span> &middot; {agr.landlord.name} &middot; {formatRwfLocalized(agr.lease.monthlyRent, locale)}
                   </p>
                 </div>
-                <button type="button" onClick={() => setExpandedId(isOpen ? null : agr.id)} className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-ink hover:underline">
+                <button type="button" onClick={() => setExpandedId(isOpen ? null : agr.id)} className="inline-flex cursor-pointer items-center gap-1 text-[13px] font-semibold text-ink hover:underline">
                   <span>{isOpen ? t("hideClauses") : t("viewClauses", { count: agr.articles.length })}</span>
                   {isOpen ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
                 </button>
               </div>
               {isOpen && (
-                <div className="max-h-72 space-y-3 overflow-y-auto border-t border-line pt-3 text-xs">
+                <div className="max-h-72 space-y-3 overflow-y-auto border-t border-line pt-3 text-sm">
                   {agr.articles.map((art) => (
                     <div key={art.id} className="space-y-1 border-b border-line pb-2 last:border-0">
                       <p className="font-bold text-ink">{art.number}. {art.title}</p>
@@ -88,12 +88,12 @@ export function RenterAgreementReviewSection() {
               )}
               {canReview && (
                 <div className="space-y-2.5 border-t border-line pt-3">
-                  <textarea rows={2} value={noteById[agr.id] ?? ""} onChange={(e) => setNoteById((p) => ({ ...p, [agr.id]: e.target.value }))} placeholder={t("notePlaceholder")} className="w-full border border-line bg-surface/30 p-2.5 text-xs text-ink" />
+                  <textarea rows={2} value={noteById[agr.id] ?? ""} onChange={(e) => setNoteById((p) => ({ ...p, [agr.id]: e.target.value }))} placeholder={t("notePlaceholder")} className="w-full border border-line bg-surface/30 p-2.5 text-sm text-ink" />
                   <div className="flex flex-wrap justify-end gap-2">
-                    <Button type="button" variant="outline" disabled={submitReview.isPending} onClick={() => void handleReview(agr.id, "REQUEST_CHANGES")} className="h-8.5 gap-1.5 rounded-none text-xs">
+                    <Button type="button" variant="outline" disabled={submitReview.isPending} onClick={() => void handleReview(agr.id, "REQUEST_CHANGES")} className="h-8.5 gap-1.5 rounded-none text-[13px]">
                       <MessageSquare aria-hidden="true" className="size-3.5" /><span>{t("requestChangesBtn")}</span>
                     </Button>
-                    <Button type="button" disabled={submitReview.isPending} onClick={() => void handleReview(agr.id, "APPROVE")} className="h-8.5 gap-1.5 rounded-none bg-ink text-xs text-white hover:bg-black">
+                    <Button type="button" disabled={submitReview.isPending} onClick={() => void handleReview(agr.id, "APPROVE")} className="h-8.5 gap-1.5 rounded-none bg-ink text-[13px] text-white hover:bg-black">
                       <CheckCircle2 aria-hidden="true" className="size-3.5" /><span>{t("approveBtn")}</span>
                     </Button>
                   </div>

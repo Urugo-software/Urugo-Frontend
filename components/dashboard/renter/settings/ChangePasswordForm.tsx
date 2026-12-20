@@ -98,7 +98,7 @@ export function ChangePasswordForm() {
         </Field>
       </div>
 
-      <p className="text-xs text-faint">{t("newRequirements")}</p>
+      <p className="text-sm text-faint">{t("newRequirements")}</p>
 
       <div>
         <Button type="submit" disabled={busy} className="cursor-pointer rounded-none px-6">

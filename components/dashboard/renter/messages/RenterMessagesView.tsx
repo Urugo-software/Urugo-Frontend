@@ -38,11 +38,13 @@ export function RenterMessagesView() {
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <ChatContactHeader contact={data.contact} />
 
-        <div className="min-h-0 flex-1 overflow-y-auto bg-slate-50/50 p-4 sm:p-6">
-          {messages.map((msg) => (
-            <ChatMessageItem key={msg.id} msg={msg} />
-          ))}
-          <div ref={bottomRef} />
+        <div className="min-h-0 flex-1 overflow-y-auto bg-surface/40 px-4 py-5 sm:px-6 sm:py-6">
+          <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+            {messages.map((msg) => (
+              <ChatMessageItem key={msg.id} msg={msg} />
+            ))}
+            <div ref={bottomRef} />
+          </div>
         </div>
 
         <ChatInputForm />

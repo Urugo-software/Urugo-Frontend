@@ -1,23 +1,17 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
-import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
-import type { AppLocale } from "@/i18n/config";
-import { formatDateTimeLocalized, formatRwfLocalized } from "@/i18n/formatting";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
 import type { RentObligationDto } from "@/lib/api/renter-payments.api";
+import { cn } from "@/lib/utils";
 import {
-  formatBillingMonth,
+  filterObligationsByYear,
+  getAvailableBillingYears,
+  getDefaultBillingYear,
   isObligationSelectable,
 } from "@/utils/rent-month-selection";
-
-const STATUS_TONE: Record<string, StatusTone> = {
-  PAID: "success",
-  SETTLED: "success",
-  WAIVED: "neutral",
-  PARTIALLY_PAID: "warning",
-  OVERDUE: "danger",
-  UNPAID: "neutral",
-};
+import { ObligationMonthCard } from "./ObligationMonthCard";
 
 interface Props {
   obligations: RentObligationDto[];
@@ -27,8 +21,30 @@ interface Props {
 
 export function ObligationSelectionList({ obligations, selectedIds, onToggle }: Props) {
   const t = useTranslations("renter.payments.payRentLive");
-  const locale = useLocale() as AppLocale;
+  const baseId = useId();
+  const tabRefs = useRef<Map<number, HTMLButtonElement | null>>(new Map());
+  const years = getAvailableBillingYears(obligations);
+  const [selectedYear, setSelectedYear] = useState<number | null>(null);
+  const activeYear =
+    selectedYear !== null && years.includes(selectedYear)
+      ? selectedYear
+      : getDefaultBillingYear(obligations);
   const selectedSet = new Set(selectedIds);
+  const yearObligations =
+    activeYear !== null ? filterObligationsByYear(obligations, activeYear) : [];
+
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let nextIndex = -1;
+    if (event.key === "ArrowRight") nextIndex = (index + 1) % years.length;
+    else if (event.key === "ArrowLeft") nextIndex = (index - 1 + years.length) % years.length;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = years.length - 1;
+    if (nextIndex === -1) return;
+    event.preventDefault();
+    const nextYear = years[nextIndex]!;
+    setSelectedYear(nextYear);
+    tabRefs.current.get(nextYear)?.focus();
+  };
 
   if (obligations.length === 0) {
     return (
@@ -39,70 +55,58 @@ export function ObligationSelectionList({ obligations, selectedIds, onToggle }: 
   }
 
   return (
-    <div className="divide-y divide-line border border-line bg-white">
-      {obligations.map((ob) => {
-        const isReserved = Boolean(ob.isReservedByPendingPayment || (ob.pendingReservedAmount ?? 0) > 0);
-        const selectable = isObligationSelectable(ob);
-        const checked = selectedSet.has(ob.id);
-        const statusLabel = ob.effectiveStatus in STATUS_TONE
-          ? t(`obligationStatuses.${ob.effectiveStatus}`)
-          : ob.effectiveStatus;
-        const reservedAmt = formatRwfLocalized(ob.pendingReservedAmount ?? ob.remainingBalance, locale);
-
-        return (
-          <label
-            key={ob.id}
-            className={`flex flex-wrap items-center justify-between gap-3 p-4 text-sm ${
-              selectable ? "cursor-pointer hover:bg-surface/40" : "bg-surface/20 opacity-80"
-            }`}
-          >
-            <div className="flex items-start gap-3">
-              <input
-                type="checkbox"
-                checked={checked}
-                disabled={!selectable}
-                onChange={() => onToggle(ob.id)}
-                className="mt-1 size-4 accent-brand"
-              />
-              <div className="space-y-0.5">
-                <p className="font-semibold text-ink">
-                  {formatBillingMonth(ob.billingYear, ob.billingMonth, locale)}
-                </p>
-                <p className="text-xs text-body">
-                  {t("originalPaid", {
-                    original: formatRwfLocalized(ob.expectedAmount, locale),
-                    paid: formatRwfLocalized(ob.amountPaid, locale),
-                  })}
-                  {ob.suspendedAmount > 0
-                    ? t("suspendedSuffix", { amount: formatRwfLocalized(ob.suspendedAmount, locale) })
-                    : ""}
-                </p>
-                {isReserved ? (
-                  <p className="text-xs text-amber-800">
-                    {ob.pendingPaymentExpiresAt
-                      ? t("reservedWithExpiry", {
-                          amount: reservedAmt,
-                          expiresAt: formatDateTimeLocalized(ob.pendingPaymentExpiresAt, locale),
-                        })
-                      : t("reservedWithoutExpiry", { amount: reservedAmt })}
-                  </p>
+    <div className="space-y-4">
+      {years.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label={t("selectYearLabel")}>
+          <span className="mr-1 text-sm font-semibold text-ink">{t("selectYearLabel")}</span>
+          {years.map((year, index) => {
+            const unpaidCount = obligations.filter(
+              (ob) => ob.billingYear === year && isObligationSelectable(ob),
+            ).length;
+            const isActive = year === activeYear;
+            return (
+              <Button
+                key={year}
+                ref={(el) => { tabRefs.current.set(year, el); }}
+                id={`${baseId}-tab-${year}`}
+                type="button"
+                role="tab"
+                size="sm"
+                tabIndex={isActive ? 0 : -1}
+                aria-selected={isActive}
+                aria-controls={`${baseId}-panel`}
+                variant={isActive ? "default" : "outline"}
+                onClick={() => setSelectedYear(year)}
+                onKeyDown={(e) => handleTabKeyDown(e, index)}
+                className="gap-1.5 rounded-none text-sm focus-visible:ring-2 focus-visible:ring-brand-blue"
+              >
+                <span>{year}</span>
+                {unpaidCount > 0 ? (
+                  <span className={cn("text-[13px]", isActive ? "text-white/80" : "text-faint")}>
+                    ({unpaidCount})
+                  </span>
                 ) : null}
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="text-right">
-                <p className="font-ibm font-semibold text-ink">{formatRwfLocalized(ob.remainingBalance, locale)}</p>
-                <p className="text-[11px] text-faint">{t("remaining")}</p>
-              </div>
-              {isReserved ? (
-                <StatusBadge label={t("awaitingConfirmation")} tone="warning" />
-              ) : (
-                <StatusBadge label={statusLabel} tone={STATUS_TONE[ob.effectiveStatus] ?? "neutral"} />
-              )}
-            </div>
-          </label>
-        );
-      })}
+              </Button>
+            );
+          })}
+        </div>
+      ) : null}
+
+      <div
+        id={`${baseId}-panel`}
+        role="tabpanel"
+        aria-labelledby={activeYear !== null ? `${baseId}-tab-${activeYear}` : undefined}
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+      >
+        {yearObligations.map((ob) => (
+          <ObligationMonthCard
+            key={ob.id}
+            obligation={ob}
+            checked={selectedSet.has(ob.id)}
+            onToggle={onToggle}
+          />
+        ))}
+      </div>
     </div>
   );
 }

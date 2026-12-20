@@ -29,6 +29,65 @@ export function formatBillingMonth(
   }).format(d);
 }
 
+export function formatBillingMonthName(
+  year: number,
+  month: number,
+  locale = "en",
+): string {
+  const d = new Date(Date.UTC(year, month - 1, 1));
+  return new Intl.DateTimeFormat(locale === "rw" ? "rw-RW" : "en-US", {
+    month: "long",
+    timeZone: "UTC",
+  }).format(d);
+}
+
+export function getAvailableBillingYears<T extends SelectableMonthLike>(
+  obligations: T[],
+): number[] {
+  const years = new Set<number>();
+  for (const ob of obligations) {
+    years.add(ob.billingYear);
+  }
+  return Array.from(years).sort((a, b) => a - b);
+}
+
+export function getDefaultBillingYear<T extends SelectableMonthLike>(
+  obligations: T[],
+): number | null {
+  const years = getAvailableBillingYears(obligations);
+  if (years.length === 0) return null;
+  for (const year of years) {
+    if (obligations.some((ob) => ob.billingYear === year && isObligationSelectable(ob))) {
+      return year;
+    }
+  }
+  return years[0] ?? null;
+}
+
+export function filterObligationsByYear<T extends SelectableMonthLike>(
+  obligations: T[],
+  year: number,
+): T[] {
+  return obligations
+    .filter((ob) => ob.billingYear === year)
+    .sort((a, b) => a.billingMonth - b.billingMonth);
+}
+
+export function addUniqueObligationId<T extends SelectableMonthLike>(
+  selectedIds: string[],
+  id: string,
+  obligations: T[],
+): string[] {
+  if (selectedIds.includes(id)) return selectedIds;
+  const target = obligations.find((ob) => ob.id === id);
+  if (!target || !isObligationSelectable(target)) return selectedIds;
+  return [...selectedIds, id];
+}
+
+export function removeObligationId(selectedIds: string[], id: string): string[] {
+  return selectedIds.includes(id) ? selectedIds.filter((x) => x !== id) : selectedIds;
+}
+
 export function isObligationSelectable(ob: SelectableMonthLike): boolean {
   if (ob.remainingBalance <= 0) return false;
   if (ob.isReservedByPendingPayment || (ob.pendingReservedAmount ?? 0) > 0) {

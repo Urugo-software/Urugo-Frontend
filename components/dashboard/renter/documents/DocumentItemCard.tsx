@@ -48,7 +48,7 @@ export function DocumentItemCard({ doc }: { doc: RenterDocument }) {
             <h4 className="truncate text-sm font-semibold text-ink">
               {doc.title}
             </h4>
-            <span className="text-xs text-faint">
+            <span className="text-sm text-faint">
               {categoryLabel} &middot; {doc.size} &middot; {doc.date}
             </span>
           </div>
@@ -60,7 +60,7 @@ export function DocumentItemCard({ doc }: { doc: RenterDocument }) {
             variant="outline"
             size="sm"
             onClick={() => setPreviewOpen(true)}
-            className="h-8 cursor-pointer rounded-none text-xs"
+            className="h-8 cursor-pointer rounded-none text-sm"
           >
             <Eye aria-hidden="true" className="size-3.5" />
             {t("preview")}
@@ -70,7 +70,7 @@ export function DocumentItemCard({ doc }: { doc: RenterDocument }) {
             variant="outline"
             size="sm"
             onClick={handleDownload}
-            className="h-8 cursor-pointer rounded-none text-xs"
+            className="h-8 cursor-pointer rounded-none text-sm"
           >
             <Download aria-hidden="true" className="size-3.5" />
             {t("download")}
@@ -105,7 +105,7 @@ export function DocumentItemCard({ doc }: { doc: RenterDocument }) {
           </>
         }
       >
-        <pre className="whitespace-pre-wrap border border-line bg-surface/50 p-4 font-ibm text-xs leading-relaxed text-ink">
+        <pre className="whitespace-pre-wrap border border-line bg-surface/50 p-4 font-ibm text-sm leading-relaxed text-ink">
           {content}
         </pre>
       </ModalDialog>

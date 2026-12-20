@@ -28,18 +28,18 @@ export function RenterRecentPaymentActivityCard({ payments }: Props) {
   return (
     <section className="space-y-4 border border-line bg-white p-5 shadow-2xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">{t("recentTitle")}</h3>
-        <Link href="/renter/payments" className="text-xs font-semibold text-brand-blue hover:underline">
+        <h3 className="text-[13px] font-semibold uppercase tracking-wider text-faint">{t("recentTitle")}</h3>
+        <Link href="/renter/payments" className="text-sm font-semibold text-brand-blue hover:underline">
           {t("viewAllPayments")}
         </Link>
       </div>
 
       {payments.length === 0 ? (
-        <p className="border border-line bg-surface/40 p-4 text-xs text-body">{t("recentEmpty")}</p>
+        <p className="border border-line bg-surface/40 p-4 text-sm text-body">{t("recentEmpty")}</p>
       ) : (
         <div className="divide-y divide-line border border-line">
           {payments.map((p) => (
-            <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs">
+            <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
               <div className="space-y-0.5">
                 <p className="font-ibm text-sm font-bold text-ink">{formatRwfLocalized(p.amount, locale)}</p>
                 <p className="text-body">

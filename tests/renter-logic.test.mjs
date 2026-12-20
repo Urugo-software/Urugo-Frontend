@@ -85,7 +85,6 @@ test("getGreetingByHour and getInitials handle edge cases cleanly", () => {
 test("getRenterNavItems omits Electricity and Saved Properties and sets live badges cleanly", () => {
   const nav = getRenterNavItems({
     pendingPayments: 1,
-    activeMaintenance: 0,
     actionableIssues: 1,
     unreadNotifications: 2,
   });
@@ -99,8 +98,8 @@ test("getRenterNavItems omits Electricity and Saved Properties and sets live bad
     false,
   );
   assert.equal(
-    nav.find((item) => item.href === "/renter/maintenance")?.badge,
-    undefined,
+    nav.some((item) => item.href === "/renter/maintenance"),
+    false,
   );
   assert.equal(
     nav.find((item) => item.href === "/renter/rental-history")?.badge,
@@ -120,4 +119,16 @@ test("getRenterNavItems omits Electricity and Saved Properties and sets live bad
     false,
   );
   assert.equal(isNavItemActive("/renter", "/renter", "/renter"), true);
+  assert.equal(
+    isNavItemActive("/renter/property", "/renter/property?leaseId=lease-2", "/renter"),
+    true,
+  );
+  assert.equal(
+    isNavItemActive("/renter", "/renter?leaseId=lease-2", "/renter"),
+    true,
+  );
+  assert.equal(
+    isNavItemActive("/renter/payments", "/renter?leaseId=lease-2", "/renter"),
+    false,
+  );
 });

@@ -17,6 +17,8 @@
       "evening": "Good evening, {name}"
     },
     "payRentNow": "Pay Rent Now",
+    "makeAPayment": "Make a Payment",
+    "viewPayments": "View Payments",
     "exploreHomes": "Explore Homes",
     "renterFallbackName": "Renter",
     "noActiveLease": "No active lease yet",
@@ -86,10 +88,10 @@
       "expiredOn": "Expired {date}",
       "failureReasonPrefix": "Reason",
       "statuses": {
-        "PENDING": "Pending",
+        "PENDING": "Awaiting Confirmation",
         "CONFIRMED": "Confirmed",
         "PAID": "Paid",
-        "FAILED": "Failed",
+        "FAILED": "Rejected / Failed",
         "CANCELLED": "Cancelled",
         "EXPIRED": "Expired",
         "REFUNDED": "Refunded",
@@ -104,6 +106,12 @@
     "loading": "Loading property details...",
     "loadError": "Unable to load property details.",
     "leaseBadge": "{status} Lease",
+    "list": {
+      "ariaLabel": "Your rented properties",
+      "title": "Your Rented Properties",
+      "count": "{count} properties",
+      "selected": "Selected"
+    },
     "leaseCard": {
       "title": "Lease Information",
       "monthlyRent": "Monthly Rent",
@@ -114,6 +122,8 @@
     },
     "landlordCard": {
       "title": "Landlord Contact",
+      "pendingName": "Landlord",
+      "contactViaMessages": "Reach your landlord directly through Urugo messages.",
       "messageLandlord": "Message Landlord"
     },
     "specsCard": {
@@ -325,11 +335,13 @@
       "expiredAt": "Expired {date}",
       "monthsPrefix": "Months:",
       "failureReason": "Reason: {reason}",
+      "pendingStatusHint": "Waiting for your landlord to verify and confirm this payment claim.",
+      "expiredStatusHint": "This payment claim expired before confirmation. Submit a new claim if you still need to pay.",
       "statuses": {
         "CONFIRMED": "Confirmed",
         "PAID": "Paid",
-        "PENDING": "Pending",
-        "FAILED": "Failed",
+        "PENDING": "Awaiting Confirmation",
+        "FAILED": "Rejected / Failed",
         "CANCELLED": "Cancelled",
         "EXPIRED": "Expired",
         "REFUNDED": "Refunded",
@@ -355,6 +367,11 @@
       "reservedWithoutExpiry": "Awaiting confirmation ({amount} pending) — reserved by an active payment claim. Cancel it or wait for expiry before selecting again.",
       "remaining": "Remaining",
       "awaitingConfirmation": "Awaiting Confirmation",
+      "selectYearLabel": "Select Year",
+      "selectedMonthsTitle": "Selected Months ({count})",
+      "noMonthsSelected": "Select one or more eligible months above to continue.",
+      "removeMonthAria": "Remove {month}",
+      "monthCardSelected": "Selected",
       "obligationStatuses": {
         "PAID": "Paid",
         "SETTLED": "Settled",
@@ -378,7 +395,7 @@
       "referencePlaceholder": "Payment reference (optional)",
       "selectedTotalSingle": "Selected Total ({count} month)",
       "selectedTotalPlural": "Selected Total ({count} months)",
-      "reviewPaymentBtn": "Review Payment",
+      "reviewPaymentBtn": "Continue to Payment",
       "reviewTitle": "Review Rent Payment",
       "reviewSubtitle": "Confirm the exact rent months and total amount below before submitting.",
       "installmentTag": " (Installment)",

@@ -75,8 +75,8 @@ export function DisputeIssueModal({ report, onClose }: DisputeIssueModalProps) {
         </>
       }
     >
-      <form id="renter-dispute-form" noValidate onSubmit={(e) => void handleSubmit(e)} className="space-y-4 text-xs">
-        <p className="border-l-2 border-amber-500 bg-amber-50/60 px-3 py-2 text-xs leading-relaxed text-body">
+      <form id="renter-dispute-form" noValidate onSubmit={(e) => void handleSubmit(e)} className="space-y-4 text-sm">
+        <p className="border-l-2 border-amber-500 bg-amber-50/60 px-3 py-2 text-sm leading-relaxed text-body">
           {t("infoNotice")}
         </p>
         <Field>

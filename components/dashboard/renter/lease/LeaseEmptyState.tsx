@@ -10,7 +10,7 @@ export function LeaseEmptyState() {
     <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-line bg-surface p-8 text-center">
       <ScrollText className="mb-2 size-8 text-faint" />
       <p className="text-sm font-semibold text-ink">{t("emptyTitle")}</p>
-      <p className="mt-0.5 text-xs text-body">{t("emptyDescription")}</p>
+      <p className="mt-0.5 text-sm text-body">{t("emptyDescription")}</p>
     </div>
   );
 }

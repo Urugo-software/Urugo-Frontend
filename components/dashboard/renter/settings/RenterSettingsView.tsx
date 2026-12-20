@@ -38,7 +38,7 @@ export function RenterSettingsView() {
           >
             <div className="space-y-3 border border-line bg-white p-4">
               <LanguageSwitcher variant="full" shape="square" />
-              <p className="text-xs text-body">
+              <p className="text-sm text-body">
                 {tCommon("language.savedNote")}
               </p>
             </div>

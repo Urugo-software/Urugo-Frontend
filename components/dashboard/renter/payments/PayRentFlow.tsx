@@ -12,13 +12,19 @@ import {
 import type { AppLocale } from "@/i18n/config";
 import { formatRwfLocalized } from "@/i18n/formatting";
 import type { InitiateRenterPaymentResultDto, RenterLeaseSummaryDto } from "@/lib/api/renter-payments.api";
-import { evaluateRentMonthSelection, generatePaymentIdempotencyKey } from "@/utils/rent-month-selection";
+import {
+  addUniqueObligationId,
+  evaluateRentMonthSelection,
+  generatePaymentIdempotencyKey,
+  removeObligationId,
+} from "@/utils/rent-month-selection";
 import { LeaseSelect } from "./LeaseSelect";
 import { ObligationSelectionList } from "./ObligationSelectionList";
 import { PayRentHeader } from "./PayRentHeader";
 import { PayRentMethodBar, type RentPaymentMethod } from "./PayRentMethodBar";
 import { PayRentReviewCard } from "./PayRentReviewCard";
 import { PayRentSubmittedCard } from "./PayRentSubmittedCard";
+import { SelectedMonthsSummary } from "./SelectedMonthsSummary";
 
 interface Props {
   leases: RenterLeaseSummaryDto[];
@@ -48,12 +54,18 @@ export function PayRentFlow({ leases, activeLeaseId, onLeaseChange }: Props) {
   );
 
   const rotateKey = () => setIdempotencyKey(generatePaymentIdempotencyKey());
-  const toggleMonth = (id: string) => {
-    const next = selectedIds.includes(id) ? selectedIds.filter((x) => x !== id) : [...selectedIds, id];
+  const applySelection = (next: string[]) => {
     setSelectedIds(next);
     if (next.length !== 1) setCustomAmount("");
     rotateKey();
   };
+  const toggleMonth = (id: string) => {
+    const next = selectedIds.includes(id)
+      ? removeObligationId(selectedIds, id)
+      : addUniqueObligationId(selectedIds, id, obligations);
+    if (next !== selectedIds) applySelection(next);
+  };
+  const removeMonth = (id: string) => applySelection(removeObligationId(selectedIds, id));
 
   const handleSubmit = () => {
     if (evaluation.validationError) return;
@@ -88,13 +100,14 @@ export function PayRentFlow({ leases, activeLeaseId, onLeaseChange }: Props) {
         <PayRentReviewCard selected={evaluation.selected} effectiveAmount={evaluation.effectiveAmount} paymentMethod={paymentMethod} referenceNumber={referenceNumber} verifiedDestination={obligationsQ.data?.verifiedDestination ?? null} isSubmitting={initiateMutation.isPending} onBack={() => setStep("select")} onConfirm={handleSubmit} />
       ) : (
         <div className="space-y-4">
-          <div className="border border-line bg-surface/50 p-3 text-xs text-body">
+          <div className="border border-line bg-surface/50 p-3 text-sm text-body">
             {t("instructionsPrefix")} <strong>{t("instructionsStrong")}</strong> {allowInstallments ? t("installmentsEnabled") : t("installmentsDisabled")}
           </div>
           <ObligationSelectionList obligations={obligations} selectedIds={selectedIds} onToggle={toggleMonth} />
+          <SelectedMonthsSummary selected={evaluation.selected} effectiveAmount={evaluation.effectiveAmount} validationError={evaluation.validationError} onRemove={removeMonth} />
           {evaluation.canUsePartial ? (
             <div className="space-y-1 border border-line bg-white p-4">
-              <label className="text-xs font-semibold text-ink">{t("partialLabel", { max: formatRwfLocalized(evaluation.requiredFullTotal, locale) })}</label>
+              <label className="text-sm font-semibold text-ink">{t("partialLabel", { max: formatRwfLocalized(evaluation.requiredFullTotal, locale) })}</label>
               <input type="text" inputMode="numeric" placeholder={String(evaluation.requiredFullTotal)} value={customAmount} onChange={(e) => { setCustomAmount(e.target.value); rotateKey(); }} className="w-full max-w-xs border border-line px-3 py-2 text-sm" />
             </div>
           ) : null}

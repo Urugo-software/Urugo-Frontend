@@ -37,7 +37,7 @@ export function RenterIssueCard({ report, onDispute }: RenterIssueCardProps) {
             </h3>
             <StatusBadge label={t(`states.${report.policy.effectiveState}`)} tone={meta.tone} />
           </div>
-          <p className="text-xs text-body">
+          <p className="text-sm text-body">
             {t("card.periodRange", {
               start: formatDateLocalized(report.periodStart, locale),
               end: formatDateLocalized(report.periodEnd, locale),
@@ -48,13 +48,13 @@ export function RenterIssueCard({ report, onDispute }: RenterIssueCardProps) {
         </div>
         <div className="text-left sm:text-right">
           <span className="block font-ibm text-lg font-bold text-ink">{formatRwfLocalized(report.claimedAmount, locale)}</span>
-          <span className="text-xs font-medium text-faint">{restrictionText}</span>
+          <span className="text-sm font-medium text-faint">{restrictionText}</span>
         </div>
       </div>
 
-      <p className="text-xs leading-relaxed text-body">{t(`stateHints.${report.policy.effectiveState}`)}</p>
+      <p className="text-sm leading-relaxed text-body">{t(`stateHints.${report.policy.effectiveState}`)}</p>
 
-      <div className="space-y-2 text-xs">
+      <div className="space-y-2 text-sm">
         <div className="border-l-2 border-line bg-surface/50 px-3.5 py-2.5">
           <span className="block font-semibold uppercase tracking-wider text-faint">
             {t("card.reportedOn", { date: formatDateLocalized(report.createdAt, locale) })}
@@ -75,7 +75,7 @@ export function RenterIssueCard({ report, onDispute }: RenterIssueCardProps) {
             {report.disputeEvidenceUrls.length > 0 && (
               <div className="flex flex-wrap gap-2 pt-1">
                 {report.disputeEvidenceUrls.map((url, idx) => (
-                  <a key={url} href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 border border-amber-200 bg-white px-2.5 py-1 text-xs font-medium text-brand-blue hover:underline">
+                  <a key={url} href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 border border-amber-200 bg-white px-2.5 py-1 text-[13px] font-medium text-brand-blue hover:underline">
                     <ExternalLink aria-hidden="true" className="size-3" />
                     <span>{t("card.disputeEvidenceLink", { index: idx + 1 })}</span>
                   </a>
@@ -90,7 +90,7 @@ export function RenterIssueCard({ report, onDispute }: RenterIssueCardProps) {
         {report.evidenceUrls.length > 0 && (
           <div className="flex flex-wrap gap-2 pt-1">
             {report.evidenceUrls.map((url, idx) => (
-              <a key={url} href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 border border-line bg-surface/40 px-2.5 py-1 text-xs font-medium text-brand-blue hover:underline">
+              <a key={url} href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 border border-line bg-surface/40 px-2.5 py-1 text-[13px] font-medium text-brand-blue hover:underline">
                 <ExternalLink aria-hidden="true" className="size-3" />
                 <span>{t("card.evidenceLink", { index: idx + 1 })}</span>
               </a>
@@ -101,7 +101,7 @@ export function RenterIssueCard({ report, onDispute }: RenterIssueCardProps) {
 
       {report.policy.canDispute && (
         <div className="flex items-center justify-end border-t border-line pt-4">
-          <Button type="button" variant="outline" onClick={() => onDispute(report)} className="h-9 cursor-pointer rounded-none text-xs font-semibold">
+          <Button type="button" variant="outline" onClick={() => onDispute(report)} className="h-9 cursor-pointer rounded-none text-[13px] font-semibold">
             <ShieldAlert aria-hidden="true" className="size-4" />
             <span>{t("card.disputeBtn")}</span>
           </Button>

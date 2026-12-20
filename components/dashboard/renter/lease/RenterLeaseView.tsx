@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "next-intl";
 import SectionError from "@/components/shared/SectionError";
 import SectionLoading from "@/components/shared/SectionLoading";
@@ -9,11 +8,9 @@ import {
   useRenterLeaseDetail,
   useRenterLeaseDetails,
 } from "@/hooks/query/renter.hooks";
+import { useRenterLeaseParam } from "@/hooks/useRenterLeaseParam";
 import { getStatusTranslationKey } from "@/i18n/status-map";
-import {
-  mapBackendLeaseStatusToLabel,
-  selectPrimaryRenterLease,
-} from "@/utils/renter-core";
+import { mapBackendLeaseStatusToLabel } from "@/utils/renter-core";
 import { LeaseAgreementSection } from "./LeaseAgreementSection";
 import { LeaseDetailsGrid } from "./LeaseDetailsGrid";
 import { LeaseEmptyState } from "./LeaseEmptyState";
@@ -22,13 +19,12 @@ import { LeasePageHeader } from "./LeasePageHeader";
 export function RenterLeaseView() {
   const t = useTranslations("renter.lease");
   const tStatuses = useTranslations("common.statuses");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const leasesQ = useRenterLeaseDetails();
   const agreementsQ = useRenterLeaseAgreements();
 
   const leases = leasesQ.data ?? [];
-  const selectedFromList = selectPrimaryRenterLease(leases, selectedId);
-  const activeLeaseId = selectedFromList?.id ?? null;
+  const { activeLeaseId, setLeaseId } = useRenterLeaseParam(leases);
+  const selectedFromList = leases.find((item) => item.id === activeLeaseId) ?? null;
   const leaseDetailQ = useRenterLeaseDetail(activeLeaseId);
 
   if (leasesQ.isLoading) return <SectionLoading message={t("loading")} />;
@@ -53,15 +49,15 @@ export function RenterLeaseView() {
         <div className="mb-5 flex flex-wrap items-center gap-2">
           <label
             htmlFor="renter-lease-selector"
-            className="text-xs font-semibold text-ink"
+            className="text-sm font-semibold text-ink"
           >
             {t("selectLeaseLabel")}
           </label>
           <select
             id="renter-lease-selector"
             value={lease.id}
-            onChange={(e) => setSelectedId(e.target.value)}
-            className="h-9 border border-line bg-white px-3 text-xs font-medium text-ink"
+            onChange={(e) => setLeaseId(e.target.value)}
+            className="h-9 border border-line bg-white px-3 text-sm font-medium text-ink"
           >
             {leases.map((item) => {
               const label = mapBackendLeaseStatusToLabel(item.status);

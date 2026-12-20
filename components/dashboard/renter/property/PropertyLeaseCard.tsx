@@ -45,7 +45,7 @@ export function PropertyLeaseCard({ property }: { property: RenterProperty }) {
 
       <Link
         href="/renter/lease"
-        className="mt-5 flex items-center justify-between border-t border-line pt-3 text-xs font-semibold text-brand-blue hover:underline"
+        className="mt-5 flex items-center justify-between border-t border-line pt-3 text-sm font-semibold text-brand-blue hover:underline"
       >
         <span>{t("viewFullLease")}</span>
         <ArrowRight aria-hidden="true" className="size-4" />

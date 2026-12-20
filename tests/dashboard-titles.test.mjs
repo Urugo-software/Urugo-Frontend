@@ -53,7 +53,6 @@ test("resolves all renter dashboard and nested page titles", () => {
     ["/renter/lease", "Lease"],
     ["/renter/payments", "Payments"],
     ["/renter/payments/pay-rent", "Pay Rent"],
-    ["/renter/maintenance", "Maintenance"],
     ["/renter/rental-history", "Rental History"],
     ["/renter/messages", "Messages"],
     ["/renter/documents", "Documents"],

@@ -63,7 +63,7 @@ export function LeaseDetailsGrid({ lease, agreement }: Props) {
             <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-faint" />
             <span>{address || lease.property.address}</span>
           </div>
-          {lease.property.property_type ? <p className="text-xs text-faint">{lease.property.property_type}</p> : null}
+          {lease.property.property_type ? <p className="text-sm text-faint">{lease.property.property_type}</p> : null}
         </div>
 
         <div className="border-t border-line pt-4">
@@ -85,7 +85,7 @@ export function LeaseDetailsGrid({ lease, agreement }: Props) {
               </div>
             </div>
           ) : (
-            <p className="text-xs leading-relaxed text-body">{t("landlordContactPending")}</p>
+            <p className="text-sm leading-relaxed text-body">{t("landlordContactPending")}</p>
           )}
         </div>
       </div>
