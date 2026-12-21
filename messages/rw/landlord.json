@@ -2734,6 +2734,8 @@
         "editClauses": "Hindura",
         "renewAgreement": "Vugurura",
         "simulateRenter": "Gerageza",
+        "resendLink": "Ongera wohereze ihuza",
+        "resendingLink": "Birimo koherezwa...",
         "simulateRenterTitle": "Igerageza gusa: suzuma uburyo umupangayi areba cyangwa asinya"
       },
       "cancelModal": {
@@ -2752,18 +2754,20 @@
         "renterExplanation": "Ibisobanuro by'umupangayi:"
       },
       "signModal": {
-        "title": "Shyira umukono ku masezerano y'ubukode",
+        "title": "Emeza kandi wohereze amasezerano",
         "description": "Nimero: {ref}",
-        "signedToast": "Amasezerano yasinywe mu ikoranabuhanga nka Nyir'inzu.",
-        "legalNoticeTitle": "Kwemeza mu ikoranabuhanga kwa Nyir'inzu",
-        "legalNoticeBody": "Niba wemeje hasi, ushyize mu bikorwa byemewe n'amategeko Amasezerano y'ubukode <strong>{ref}</strong> hamwe na <strong>{renter}</strong> ku nzu <strong>{property} (Umuryango {unit})</strong>.",
-        "fullLegalName": "Amazina yose yemewe n'amategeko",
-        "nameRequired": "Nyamuneka andika amazina yawe yemewe kugira ngo usinye.",
-        "nameNonEmpty": "Nyamuneka andika amazina yawe yemewe.",
+        "signedToast": "Amasezerano yemejwe kandi yoherejwe umupangayi.",
+        "legalNoticeTitle": "Kwemeza kwa Nyir'inzu",
+        "legalNoticeBody": "Niba wemeje hasi, urasangiza Amasezerano y'ubukode <strong>{ref}</strong> na <strong>{renter}</strong> ku nzu <strong>{property} (Umuryango {unit})</strong>.",
+        "fullLegalName": "Amazina yawe yemewe abitse",
+        "nameRequired": "Amazina yawe yemewe arakenewe.",
+        "nameNonEmpty": "Amazina yawe yemewe arakenewe.",
         "nationalId": "Indangamuntu: {id}",
-        "ackRequired": "Emeza ko usobanukiwe kugira ngo usinye.",
-        "attestation": "Ndemeza ko ingingo n'amabwiriza bikubiye muri aya masezerano y'ubukode bigaragaza neza ibyo twumvikanyeho hakurikijwe amategeko agenga ubukode bw'amazu yo guturamo mu Rwanda.",
-        "submit": "Sinya & Emeza"
+        "ackRequired": "Emeza ko ubyemeye mbere yo kohereza.",
+        "attestation": "Nasuzumye aya masezerano yose y'ubukode kandi nemeye kuyemeza no kuyohereza umupangayi.",
+        "demoDisclaimer": "Igerageza gusa. Aya si amasezerano yasinywe mu buryo bwemewe n'amategeko.",
+        "submitting": "Birimo koherezwa...",
+        "submit": "Emeza kandi wohereze"
       },
       "simulator": {
         "title": "Igerageza ry'isuzuma ry'umupangayi (Dev)",

@@ -2734,6 +2734,8 @@
         "editClauses": "Edit Clauses",
         "renewAgreement": "Renew Agreement",
         "simulateRenter": "Simulate Renter",
+        "resendLink": "Resend Link",
+        "resendingLink": "Sending...",
         "simulateRenterTitle": "Development only: test renter review or signing"
       },
       "cancelModal": {
@@ -2752,18 +2754,20 @@
         "renterExplanation": "Renter Explanation:"
       },
       "signModal": {
-        "title": "Sign Lease Agreement",
+        "title": "Confirm & Send Agreement",
         "description": "Ref: {ref}",
-        "signedToast": "Agreement digitally signed as Landlord.",
-        "legalNoticeTitle": "Landlord Electronic Endorsement",
-        "legalNoticeBody": "By confirming below, you legally execute Residential Tenancy Agreement <strong>{ref}</strong> with <strong>{renter}</strong> for <strong>{property} (Unit {unit})</strong>.",
-        "fullLegalName": "Full Legal Name",
-        "nameRequired": "Please enter your legal name to endorse.",
-        "nameNonEmpty": "Please enter your legal name.",
+        "signedToast": "Agreement confirmed and sent to renter.",
+        "legalNoticeTitle": "Landlord Confirmation",
+        "legalNoticeBody": "By confirming below, you share Residential Tenancy Agreement <strong>{ref}</strong> with <strong>{renter}</strong> for <strong>{property} (Unit {unit})</strong>.",
+        "fullLegalName": "Your Stored Legal Name",
+        "nameRequired": "Your stored legal name is required.",
+        "nameNonEmpty": "Your stored legal name is required.",
         "nationalId": "National ID: {id}",
-        "ackRequired": "Confirm your acknowledgment to sign.",
-        "attestation": "I attest that the terms and covenants contained in this lease agreement accurately represent the agreed terms under Rwandan residential tenancy law.",
-        "submit": "Sign & Finalize Agreement"
+        "ackRequired": "Confirm your consent before sending.",
+        "attestation": "I have reviewed this complete rental agreement and consent to confirm and send it to the renter.",
+        "demoDisclaimer": "Demonstration only. Not a legally executed agreement.",
+        "submitting": "Sending...",
+        "submit": "Confirm & Send"
       },
       "simulator": {
         "title": "Renter Review Simulator (Dev)",

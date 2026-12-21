@@ -1,139 +1,89 @@
 "use client";
 
-import { useEffect } from "react";
-import { useForm, useWatch } from "react-hook-form";
-import toast from "react-hot-toast";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
 import { ModalDialog } from "@/components/shared/ModalDialog";
-import { Agreement } from "@/types/agreement.types";
-import { SignModalLegalNotice } from "./modal/SignModalLegalNotice";
+import { Button } from "@/components/ui/button";
+import type { Agreement } from "@/types/agreement.types";
 
 interface Props {
   agreement: Agreement;
   isOpen: boolean;
+  isSubmitting?: boolean;
   onClose: () => void;
-  onSign: (signerName: string) => void;
-}
-
-interface SignFormValues {
-  signerName: string;
-  hasAgreed: boolean;
+  onConfirmAndSend: () => void;
 }
 
 export function LandlordSignModal({
   agreement,
   isOpen,
+  isSubmitting = false,
   onClose,
-  onSign,
+  onConfirmAndSend,
 }: Props) {
   const t = useTranslations("landlord.agreements.preview.signModal");
   const tCommon = useTranslations("common");
-  const {
-    register,
-    handleSubmit,
-    reset,
-    control,
-    formState: { errors },
-  } = useForm<SignFormValues>({
-    defaultValues: {
-      signerName: agreement.landlord.name,
-      hasAgreed: false,
-    },
-  });
+  const [hasAgreed, setHasAgreed] = useState(false);
 
-  useEffect(() => {
-    if (isOpen) {
-      reset({ signerName: agreement.landlord.name, hasAgreed: false });
-    }
-  }, [isOpen, agreement.landlord.name, reset]);
-
-  const signerNameValue = useWatch({ control, name: "signerName" });
-  const hasAgreedValue = useWatch({ control, name: "hasAgreed" });
-  const canSubmit = Boolean(signerNameValue?.trim() && hasAgreedValue);
-
-  function onSubmit(values: SignFormValues) {
-    onSign(values.signerName.trim());
-    toast.success(t("signedToast"));
+  const handleClose = () => {
+    if (isSubmitting) return;
+    setHasAgreed(false);
     onClose();
-  }
+  };
 
   return (
     <ModalDialog
       open={isOpen}
-      onClose={onClose}
+      onClose={handleClose}
       title={t("title")}
       description={t("description", { ref: agreement.referenceNumber })}
       maxWidthClassName="max-w-lg"
     >
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="space-y-5 text-[12.5px]"
-      >
-        <SignModalLegalNotice
-          referenceNumber={agreement.referenceNumber}
-          renterName={agreement.renter.name}
-          propertyName={agreement.property.name}
-          unitNumber={agreement.property.unitNumber}
-        />
-
-        <div>
-          <label
-            htmlFor="landlord-signer-name"
-            className="mb-1.5 block text-[12.5px] font-semibold uppercase tracking-wider text-faint"
-          >
+      <div className="space-y-5">
+        <div className="space-y-1 border-b border-line pb-4">
+          <p className="text-[13px] font-semibold uppercase tracking-wide text-faint">
             {t("fullLegalName")}
-          </label>
-          <input
-            id="landlord-signer-name"
-            type="text"
-            {...register("signerName", {
-              required: t("nameRequired"),
-              validate: (v) => v.trim().length > 0 || t("nameNonEmpty"),
-            })}
-            className="h-10 w-full border border-line bg-white px-3 text-sm font-semibold text-ink focus:border-ink focus:outline-none"
-          />
-          {errors.signerName && (
-            <p className="mt-1 text-xs text-red-600">
-              {errors.signerName.message}
-            </p>
-          )}
-          <p className="mt-1 font-mono text-[12.5px] text-faint">
-            {t("nationalId", { id: agreement.landlord.nationalId })}
           </p>
+          <p className="text-base font-bold text-ink">{agreement.landlord.name}</p>
         </div>
 
-        <label className="flex cursor-pointer select-none items-start gap-2.5">
+        <label className="flex cursor-pointer select-none items-start gap-3">
           <input
             type="checkbox"
-            {...register("hasAgreed", {
-              required: t("ackRequired"),
-            })}
-            className="mt-1 rounded-none border-line text-ink focus:ring-ink"
+            checked={hasAgreed}
+            disabled={isSubmitting}
+            onChange={(e) => setHasAgreed(e.target.checked)}
+            className="mt-1 size-4 shrink-0 rounded-none border-line accent-[#1D4ED8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
           />
-          <span className="text-[12.5px] leading-relaxed text-body">
+          <span className="text-sm leading-relaxed text-body">
             {t("attestation")}
           </span>
         </label>
 
-        <div className="flex justify-end gap-2 border-t border-line pt-3">
+        <p className="border-l-2 border-line pl-3 text-[13px] text-faint">
+          {t("demoDisclaimer")}
+        </p>
+
+        <div className="flex justify-end gap-2 border-t border-line pt-4">
           <Button
             type="button"
             variant="outline"
-            onClick={onClose}
-            className="h-9 cursor-pointer rounded-none border-line px-4 text-[12.5px] font-medium"
+            disabled={isSubmitting}
+            onClick={handleClose}
+            className="h-10 cursor-pointer rounded-none border-line px-4 text-sm font-medium"
           >
             {tCommon("actions.cancel")}
           </Button>
           <Button
-            type="submit"
-            disabled={!canSubmit}
-            className="h-9 cursor-pointer rounded-none bg-ink px-5 text-[12.5px] font-semibold text-white hover:bg-black disabled:cursor-not-allowed disabled:opacity-50"
+            type="button"
+            disabled={!hasAgreed || isSubmitting}
+            onClick={onConfirmAndSend}
+            className="h-10 cursor-pointer rounded-none bg-[#1D4ED8] px-5 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {t("submit")}
+            {isSubmitting ? t("submitting") : t("submit")}
           </Button>
         </div>
-      </form>
+      </div>
     </ModalDialog>
   );
 }

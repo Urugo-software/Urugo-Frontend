@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  confirmAndSendLandlordLeaseAgreement,
   getLandlordLeaseAgreement,
   getRenterLeaseAgreement,
   listLandlordLeaseAgreements,
   listRenterLeaseAgreements,
+  resendLandlordAgreementInvitation,
   sendLandlordLeaseAgreementForReview,
   submitRenterAgreementReview,
   updateLandlordLeaseAgreement,
@@ -69,6 +71,29 @@ export function useSendLandlordLeaseAgreementForReview() {
         client.invalidateQueries({ queryKey: leaseAgreementKeys.all }),
         client.invalidateQueries({ queryKey: leaseAgreementKeys.landlordDetail(id) }),
       ]);
+    },
+  });
+}
+
+export function useConfirmAndSendLandlordLeaseAgreement() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => confirmAndSendLandlordLeaseAgreement(id),
+    onSuccess: async (_, id) => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: leaseAgreementKeys.all }),
+        client.invalidateQueries({ queryKey: leaseAgreementKeys.landlordDetail(id) }),
+      ]);
+    },
+  });
+}
+
+export function useResendLandlordAgreementInvitation() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => resendLandlordAgreementInvitation(id),
+    onSuccess: async (_, id) => {
+      await client.invalidateQueries({ queryKey: leaseAgreementKeys.landlordDetail(id) });
     },
   });
 }

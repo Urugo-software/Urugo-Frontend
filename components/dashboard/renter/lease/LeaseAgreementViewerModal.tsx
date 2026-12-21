@@ -19,6 +19,7 @@ const STATUS_TONE: Record<LeaseAgreementDto["status"], StatusTone> = {
   SENT_FOR_REVIEW: "warning",
   CHANGES_REQUESTED: "danger",
   APPROVED: "success",
+  CONFIRMED_BY_BOTH: "success",
 };
 
 interface Props {
