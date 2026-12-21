@@ -58,7 +58,7 @@ export function LeaseAgreementReviewActions({ agreement, onReviewed }: Props) {
         value={note}
         onChange={(e) => setNote(e.target.value)}
         placeholder={t("notePlaceholder")}
-        className="w-full border border-line bg-surface/30 p-2.5 text-xs text-ink"
+        className="w-full border border-line bg-surface/30 p-2.5 text-sm text-ink"
       />
       <div className="flex flex-wrap justify-end gap-2">
         <Button
@@ -66,7 +66,7 @@ export function LeaseAgreementReviewActions({ agreement, onReviewed }: Props) {
           variant="outline"
           disabled={submitReview.isPending}
           onClick={() => void handleReview("REQUEST_CHANGES")}
-          className="h-8.5 cursor-pointer gap-1.5 rounded-none text-xs"
+          className="h-8.5 cursor-pointer gap-1.5 rounded-none text-sm"
         >
           <MessageSquare aria-hidden="true" className="size-3.5" />
           <span>{t("requestChangesBtn")}</span>
@@ -75,7 +75,7 @@ export function LeaseAgreementReviewActions({ agreement, onReviewed }: Props) {
           type="button"
           disabled={submitReview.isPending}
           onClick={() => void handleReview("APPROVE")}
-          className="h-8.5 cursor-pointer gap-1.5 rounded-none bg-ink text-xs text-white hover:bg-black"
+          className="h-8.5 cursor-pointer gap-1.5 rounded-none bg-ink text-sm text-white hover:bg-black"
         >
           <CheckCircle2 aria-hidden="true" className="size-3.5" />
           <span>{t("approveBtn")}</span>

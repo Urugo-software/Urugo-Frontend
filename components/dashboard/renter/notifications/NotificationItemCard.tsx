@@ -65,7 +65,7 @@ export function NotificationItemCard({
         </div>
 
         <div className="min-w-0 space-y-1.5">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-sm">
             <span className={cn("font-semibold", meta.tone)}>
               {t(`categories.${meta.key}`)}
             </span>
@@ -91,7 +91,7 @@ export function NotificationItemCard({
               <Link
                 href={notif.href}
                 onClick={() => onMarkRead(notif.id)}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-blue hover:underline"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-blue hover:underline"
               >
                 <span>{notif.actionLabel || t("openAction")}</span>
                 <ArrowRight aria-hidden="true" className="size-3.5" />

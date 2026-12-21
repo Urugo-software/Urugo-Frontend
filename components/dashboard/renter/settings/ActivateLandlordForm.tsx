@@ -67,33 +67,33 @@ export function ActivateLandlordForm({ user, variant = "settings" }: ActivateLan
 
   return (
     <form noValidate onSubmit={handleSubmit} className="space-y-5" aria-busy={activateMutation.isPending}>
-      <p className={`border border-line bg-surface px-3.5 py-2.5 text-xs leading-relaxed text-body ${boxRadius}`}>
+      <p className={`border border-line bg-surface px-3.5 py-2.5 text-sm leading-relaxed text-body ${boxRadius}`}>
         {t("reusesAccountNote", { email: user.email })}
       </p>
       <div className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-wider text-faint">{tPlan("label")}</p>
-        <p className="text-xs text-body">{tPlan("description")}</p>
+        <p className="text-[13px] font-semibold uppercase tracking-wider text-faint">{tPlan("label")}</p>
+        <p className="text-sm text-body">{tPlan("description")}</p>
         <LandlordPlanSelector selectedPlan={selectedPlan} onSelectPlan={setSelectedPlan} disabled={activateMutation.isPending} shape={isSquare ? "square" : "rounded"} />
       </div>
       {missingHint && (
-        <p role="status" className={`border border-brand/30 bg-brand-tint/60 px-3.5 py-2.5 text-xs leading-relaxed text-brand-deep ${boxRadius}`}>
+        <p role="status" className={`border border-brand/30 bg-brand-tint/60 px-3.5 py-2.5 text-sm leading-relaxed text-brand-deep ${boxRadius}`}>
           {t("missingFieldsHint")}
         </p>
       )}
       {needsPhone && (
         <div className="space-y-1.5">
-          <label htmlFor="activate-landlord-phone" className="block text-xs font-semibold uppercase tracking-wider text-faint">{t("phoneLabel")}</label>
+          <label htmlFor="activate-landlord-phone" className="block text-[13px] font-semibold uppercase tracking-wider text-faint">{t("phoneLabel")}</label>
           <input id="activate-landlord-phone" type="tel" autoComplete="tel" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} placeholder={t("phonePlaceholder")} disabled={activateMutation.isPending} className={inputClass} />
         </div>
       )}
       {needsNationalId && (
         <div className="space-y-1.5">
-          <label htmlFor="activate-landlord-nid" className="block text-xs font-semibold uppercase tracking-wider text-faint">{t("nationalIdLabel")}</label>
+          <label htmlFor="activate-landlord-nid" className="block text-[13px] font-semibold uppercase tracking-wider text-faint">{t("nationalIdLabel")}</label>
           <input id="activate-landlord-nid" type="text" inputMode="numeric" autoComplete="off" value={nationalId} onChange={(e) => setNationalId(e.target.value)} placeholder={t("nationalIdPlaceholder")} disabled={activateMutation.isPending} className={inputClass} />
         </div>
       )}
       {errorMessage && (
-        <p role="alert" className={`border border-destructive/25 bg-destructive/5 px-3.5 py-2.5 text-xs leading-relaxed text-destructive ${boxRadius}`}>
+        <p role="alert" className={`border border-destructive/25 bg-destructive/5 px-3.5 py-2.5 text-sm leading-relaxed text-destructive ${boxRadius}`}>
           {errorMessage}
         </p>
       )}

@@ -29,13 +29,13 @@ export function ChatInputForm() {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="flex items-center gap-2 border-t border-line bg-white p-3 sm:px-5 sm:py-4"
+      className="flex items-center gap-2.5 border-t border-line bg-white px-4 py-3.5 sm:px-6 sm:py-4"
     >
       <Input
         type="text"
         aria-label={t("inputAria")}
         placeholder={t("inputPlaceholder")}
-        className="h-10 flex-1 rounded-none border-line bg-surface text-sm text-ink focus:bg-white"
+        className="h-11 flex-1 rounded-none border-line bg-surface/60 px-3.5 text-sm text-ink placeholder:text-faint focus:bg-white focus-visible:ring-2 focus-visible:ring-brand-blue"
         {...register("messageText", { required: true })}
       />
       <Button
@@ -43,7 +43,7 @@ export function ChatInputForm() {
         size="icon"
         aria-label={t("sendAria")}
         disabled={sendMutation.isPending}
-        className="size-10 shrink-0 cursor-pointer rounded-none"
+        className="size-11 shrink-0 cursor-pointer rounded-none"
       >
         <Send aria-hidden="true" className="size-4" />
       </Button>

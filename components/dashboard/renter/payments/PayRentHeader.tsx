@@ -18,7 +18,7 @@ export function PayRentHeader({ leaseId }: Props) {
     <div>
       <Link
         href={backHref}
-        className="mb-3 inline-flex items-center gap-2 text-xs font-semibold text-body transition-colors hover:text-brand"
+        className="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-body transition-colors hover:text-brand"
       >
         <ArrowLeft className="size-4" />
         {t("backToPayments")}

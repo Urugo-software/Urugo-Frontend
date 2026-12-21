@@ -49,7 +49,7 @@ export function PayRentReviewCard({
     <div className="space-y-4 border border-line bg-white p-5 shadow-2xs">
       <div>
         <h3 className="text-base font-bold text-ink">{t("reviewTitle")}</h3>
-        <p className="mt-1 text-xs text-body">{t("reviewSubtitle")}</p>
+        <p className="mt-1 text-sm text-body">{t("reviewSubtitle")}</p>
       </div>
 
       <div className="divide-y divide-line border border-line">
@@ -71,26 +71,26 @@ export function PayRentReviewCard({
         </div>
       </div>
 
-      <div className="space-y-1 text-xs text-body">
+      <div className="space-y-1 text-sm text-body">
         <p>{t("methodLabel")} <span className="font-medium text-ink">{methodLabel}</span></p>
         {referenceNumber ? <p>{t("referenceLabel")} <span className="font-medium text-ink">{referenceNumber}</span></p> : null}
       </div>
 
       {verifiedDestination ? (
-        <div className="border border-line bg-surface/50 p-3 text-xs text-body">
+        <div className="border border-line bg-surface/50 p-3 text-sm text-body">
           <p className="font-semibold text-ink">{t("verifiedDestinationTitle")}</p>
           <p className="mt-0.5">
             {networkLabel} · {verifiedDestination.maskedPhone} · {verifiedDestination.accountHolderName}
           </p>
-          <p className="mt-1 text-[11px] text-faint">{t("verifiedDestinationNote")}</p>
+          <p className="mt-1 text-[13px] text-faint">{t("verifiedDestinationNote")}</p>
         </div>
       ) : (
-        <div className="border border-line bg-surface/50 p-3 text-xs text-body">
+        <div className="border border-line bg-surface/50 p-3 text-sm text-body">
           {t("noVerifiedDestination")}
         </div>
       )}
 
-      <div className="border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+      <div className="border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
         {t("manualClaimNotice")}
       </div>
 

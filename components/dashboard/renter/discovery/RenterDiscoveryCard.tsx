@@ -99,7 +99,7 @@ export function RenterDiscoveryCard({
             >
               {item.headline}
             </Link>
-            <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-body">
+            <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-body">
               <MapPin
                 aria-hidden="true"
                 className="size-3.5 shrink-0 text-faint"
@@ -108,7 +108,7 @@ export function RenterDiscoveryCard({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-body">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-body">
             <span className="inline-flex items-center gap-1">
               <BedDouble aria-hidden="true" className="size-3.5 text-faint" />
               {t("bed", { count: item.beds })}
@@ -127,7 +127,7 @@ export function RenterDiscoveryCard({
 
           <div className="pt-1 font-ibm text-base font-bold text-ink">
             {formatRwfLocalized(numericPrice, locale)}{" "}
-            <span className="font-sans text-xs font-normal text-faint">
+            <span className="font-sans text-sm font-normal text-faint">
               {t("perMonth")}
             </span>
           </div>
@@ -138,7 +138,7 @@ export function RenterDiscoveryCard({
             type="button"
             size="sm"
             onClick={() => onRequestViewing(item)}
-            className="h-8 flex-1 cursor-pointer rounded-none text-xs"
+            className="h-8 flex-1 cursor-pointer rounded-none text-sm"
           >
             <Calendar aria-hidden="true" className="size-3.5" />
             {t("requestVisit")}
@@ -148,7 +148,7 @@ export function RenterDiscoveryCard({
             size="sm"
             variant="outline"
             onClick={() => onInquire(item)}
-            className="h-8 flex-1 cursor-pointer rounded-none text-xs"
+            className="h-8 flex-1 cursor-pointer rounded-none text-sm"
           >
             <MessageSquare aria-hidden="true" className="size-3.5" />
             {t("inquire")}

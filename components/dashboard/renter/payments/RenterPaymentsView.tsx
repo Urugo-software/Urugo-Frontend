@@ -61,29 +61,29 @@ export function RenterPaymentsView() {
           <h2 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">{t("title")}</h2>
           <p className="mt-1 text-sm text-body">{t("subtitle")}</p>
         </div>
-        <Link href={payRentHref} className="border border-brand bg-brand px-4 py-2 text-xs font-semibold text-white">
+        <Link href={payRentHref} className="border border-brand bg-brand px-4 py-2 text-sm font-semibold text-white">
           {t("selectMonthsCta")}
         </Link>
       </div>
 
       {leases.length > 1 ? (
         <div className="flex flex-wrap items-center gap-2">
-          <label htmlFor="renter-payments-lease" className="text-xs font-semibold text-ink">{t("leaseLabel")}</label>
+          <label htmlFor="renter-payments-lease" className="text-sm font-semibold text-ink">{t("leaseLabel")}</label>
           <LeaseSelect id="renter-payments-lease" label={t("leaseLabel")} leases={leases} value={activeLeaseId} onChange={setLeaseId} />
         </div>
       ) : null}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="border border-line bg-white p-4">
-          <span className="text-xs font-semibold uppercase text-faint">{t("outstandingBalance")}</span>
+          <span className="text-[13px] font-semibold uppercase text-faint">{t("outstandingBalance")}</span>
           <p className="mt-2 font-ibm text-xl font-bold text-ink">{isObligationsPending ? t("loadingAmount") : formatRwfLocalized(summary?.totalRemainingBalance ?? 0, locale)}</p>
         </div>
         <div className="border border-line bg-white p-4">
-          <span className="text-xs font-semibold uppercase text-faint">{t("totalPaid")}</span>
+          <span className="text-[13px] font-semibold uppercase text-faint">{t("totalPaid")}</span>
           <p className="mt-2 font-ibm text-xl font-bold text-success">{isObligationsPending ? t("loadingAmount") : formatRwfLocalized(summary?.totalAmountPaid ?? 0, locale)}</p>
         </div>
         <div className="border border-line bg-white p-4">
-          <span className="text-xs font-semibold uppercase text-faint">{t("overdueAmount")}</span>
+          <span className="text-[13px] font-semibold uppercase text-faint">{t("overdueAmount")}</span>
           <p className="mt-2 font-ibm text-xl font-bold text-danger">{isObligationsPending ? t("loadingAmount") : formatRwfLocalized(summary?.overdueAmount ?? 0, locale)}</p>
         </div>
       </div>
@@ -99,7 +99,7 @@ export function RenterPaymentsView() {
       {pagination && pagination.pages > 1 ? (
         <div className="flex items-center justify-end gap-2">
           <Button type="button" size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>{t("previousPage")}</Button>
-          <span className="text-xs text-body">{t("pageOf", { page: pagination.page, pages: pagination.pages })}</span>
+          <span className="text-sm text-body">{t("pageOf", { page: pagination.page, pages: pagination.pages })}</span>
           <Button type="button" size="sm" variant="outline" disabled={page >= pagination.pages} onClick={() => setPage((p) => p + 1)}>{t("nextPage")}</Button>
         </div>
       ) : null}

@@ -26,7 +26,7 @@ interface DiscoveryFiltersBarProps {
 }
 
 const SELECT_CLS =
-  "h-10 rounded-none border border-line bg-white px-3 text-xs font-medium text-ink focus:border-ink focus:outline-none";
+  "h-10 rounded-none border border-line bg-white px-3 text-sm font-medium text-ink focus:border-ink focus:outline-none";
 
 export function DiscoveryFiltersBar({
   search,

@@ -5,6 +5,7 @@ import type { RenterLeaseDetailDto } from "@/lib/api/renter.api";
 import type { AppLocale } from "@/i18n/config";
 import { formatDateLocalized, formatRwfLocalized } from "@/i18n/formatting";
 import CardHeader from "./CardHeader";
+import { LandlordContactCard } from "./LandlordContactCard";
 
 interface RenterPropertySummaryCardsProps {
   lease: RenterLeaseDetailDto;
@@ -47,19 +48,14 @@ export function RenterPropertySummaryCards({
           </dl>
         </div>
         <Link
-          href="/renter/lease"
-          className="mt-5 flex items-center justify-between border-t border-line pt-3 text-xs font-semibold text-brand-blue hover:underline"
+          href={`/renter/lease?leaseId=${encodeURIComponent(lease.id)}`}
+          className="mt-5 flex items-center justify-between border-t border-line pt-3 text-sm font-semibold text-brand-blue hover:underline"
         >
           <span>{t("leaseCard.viewFullLease")}</span>
           <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       </section>
-      <section className="border border-line bg-white p-5 shadow-2xs">
-        <CardHeader title={t("landlordCard.title")} />
-        <p className="text-base font-bold text-ink">
-          {landlordName || t("landlordContactPending")}
-        </p>
-      </section>
+      <LandlordContactCard name={landlordName} />
     </div>
   );
 }

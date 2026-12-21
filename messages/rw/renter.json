@@ -17,6 +17,8 @@
       "evening": "Mwiriwe, {name}"
     },
     "payRentNow": "Ishyura ubukode ubu",
+    "makeAPayment": "Kwishyura",
+    "viewPayments": "Reba ubwishyu",
     "exploreHomes": "Shakisha inzu",
     "renterFallbackName": "Umupangayi",
     "noActiveLease": "Nta masezerano y'ubukode akora arahari",
@@ -86,10 +88,10 @@
       "expiredOn": "Byarangiye {date}",
       "failureReasonPrefix": "Impamvu",
       "statuses": {
-        "PENDING": "Bitegereje",
+        "PENDING": "Bitegereje kwemezwa",
         "CONFIRMED": "Byemejwe",
         "PAID": "Byishyuwe",
-        "FAILED": "Byanze",
+        "FAILED": "Byanzwe / Ntibyakunze",
         "CANCELLED": "Byahagaritswe",
         "EXPIRED": "Byarangiye",
         "REFUNDED": "Byasubijwe",
@@ -104,6 +106,12 @@
     "loading": "Birimo gufungura amakuru y'inzu...",
     "loadError": "Ntibyashobotse gufungura amakuru y'inzu.",
     "leaseBadge": "Amasezerano: {status}",
+    "list": {
+      "ariaLabel": "Amazu ukodesha",
+      "title": "Amazu ukodesha",
+      "count": "Amazu {count}",
+      "selected": "Yahiswemo"
+    },
     "leaseCard": {
       "title": "Amakuru y'amasezerano",
       "monthlyRent": "Ubukode bw'ukwezi",
@@ -114,6 +122,8 @@
     },
     "landlordCard": {
       "title": "Amakuru ya nyir'inzu",
+      "pendingName": "Nyir'inzu",
+      "contactViaMessages": "Vugisha nyir'inzu ukoresheje ubutumwa bwa Urugo.",
       "messageLandlord": "Andikira nyir'inzu"
     },
     "specsCard": {
@@ -325,11 +335,13 @@
       "expiredAt": "Byarangiye ku wa {date}",
       "monthsPrefix": "Amezi:",
       "failureReason": "Impamvu: {reason}",
+      "pendingStatusHint": "Bitegereje ko nyir'inzu agenzura kandi akemeza ubu bwishyu.",
+      "expiredStatusHint": "Ubu busabe bw'ubwishyu bwarangiye butaremezwa. Ongera wohereze ubundi niba ukeneye kwishyura.",
       "statuses": {
         "CONFIRMED": "Byemejwe",
         "PAID": "Byishyuwe",
-        "PENDING": "Bitegereje",
-        "FAILED": "Byanze",
+        "PENDING": "Bitegereje kwemezwa",
+        "FAILED": "Byanzwe / Ntibyakunze",
         "CANCELLED": "Byahagaritswe",
         "EXPIRED": "Byarangiye",
         "REFUNDED": "Byasubijwe",
@@ -355,6 +367,11 @@
       "reservedWithoutExpiry": "Bitegereje kwemezwa ({amount} itegereje) — bifashwe n'ubusabe bukora. Bihagarike cyangwa utegereze birangire mbere yo kongera kubihitamo.",
       "remaining": "Asigaye",
       "awaitingConfirmation": "Bitegereje kwemezwa",
+      "selectYearLabel": "Hitamo umwaka",
+      "selectedMonthsTitle": "Amezi yahiswemo ({count})",
+      "noMonthsSelected": "Hitamo ukwezi kumwe cyangwa menshi hejuru kugira ngo ukomeze.",
+      "removeMonthAria": "Kura {month}",
+      "monthCardSelected": "Yahiswemo",
       "obligationStatuses": {
         "PAID": "Byishyuwe",
         "SETTLED": "Byarangiye",
@@ -378,7 +395,7 @@
       "referencePlaceholder": "Nimero y'ubwishyu (si itegeko)",
       "selectedTotalSingle": "Igiteranyo cyahiswemo (ukwezi {count})",
       "selectedTotalPlural": "Igiteranyo cyahiswemo (amezi {count})",
-      "reviewPaymentBtn": "Suzuma ubwishyu",
+      "reviewPaymentBtn": "Komeza kwishyura",
       "reviewTitle": "Suzuma ubwishyu bw'ubukode",
       "reviewSubtitle": "Emeza amezi nyayo y'ubukode n'igiteranyo cyose hasi mbere yo kohereza.",
       "installmentTag": " (Igice)",
@@ -655,16 +672,47 @@
       "notePlaceholder": "Icyifuzo cyangwa ingingo wifuza ko zahindurwa...",
       "noteRequired": "Nyamuneka sobanura impinduka usaba (nibura inyuguti 5).",
       "requestChangesBtn": "Saba Impinduka",
-      "approveBtn": "Emeza Inyandiko",
-      "toastApproved": "Inyandiko y'amasezerano yemejwe.",
+      "approveBtn": "Emeza Amasezerano",
+      "printBtn": "Capisha",
+      "legalNameLabel": "Amazina yemewe",
+      "consentStatement": "Nasomye amasezerano yose y'ubukode kandi nemeye kuyemeza.",
+      "consentRequired": "Nyamuneka emeza ko wabyemeye mbere yo gukomeza.",
+      "demoDisclaimer": "Igerageza gusa. Aya si amasezerano yasinywe mu buryo bwemewe n'amategeko.",
+      "toastApproved": "Amasezerano yemejwe.",
       "toastChangesRequested": "Icyifuzo cy'impinduka cyoherejwe nyir'inzu.",
       "reviewFailed": "Ntibishobotse kohereza igisubizo cyawe.",
       "states": {
         "DRAFT": "Inyandiko y'ibanze",
         "SENT_FOR_REVIEW": "Itegereje Gusuzumwa",
         "CHANGES_REQUESTED": "Hasabwe Impinduka",
-        "APPROVED": "Yemejwe"
+        "APPROVED": "Yemejwe (kera)",
+        "CONFIRMED_BY_BOTH": "Yemejwe n'impande zombi"
       }
+    },
+    "publicReview": {
+      "metaTitle": "Suzuma Amasezerano y'Ubukode — Urugo",
+      "loading": "Birimo gufungura amasezerano...",
+      "heading": "Gusuzuma Amasezerano y'Ubukode",
+      "printBtn": "Capisha / Bika PDF",
+      "legalNameLabel": "Amazina Yawe Yemewe",
+      "consentStatement": "Nasomye aya masezerano yose y'ubukode kandi nemeye kuyemeza.",
+      "demoDisclaimer": "Igerageza gusa. Aya si amasezerano yasinywe mu buryo bwemewe n'amategeko.",
+      "confirmAgreementBtn": "Emeza Amasezerano",
+      "submittingBtn": "Birimo koherezwa...",
+      "requestChangesBtn": "Saba Impinduka",
+      "changeNoteLabel": "Ni izihe mpinduka wifuza gusaba?",
+      "changeNotePlaceholder": "Sobanura ingingo cyangwa amabwiriza wifuza ko avugururwa...",
+      "noteRequired": "Nyamuneka sobanura impinduka usaba (nibura inyuguti 5).",
+      "cancelChangesBtn": "Hagarika",
+      "submitChangesBtn": "Ohereza Icyifuzo cy'Impinduka",
+      "errorTitle": "Ihuza ryo Gusuzuma Ntiboneka",
+      "invalidLink": "Iri huza ryo gusuzuma ntiryemewe cyangwa ntiryuzuye.",
+      "unavailableLink": "Iri huza ryo gusuzuma ntirigikora.",
+      "submitError": "Ntibyashobotse kohereza igisubizo cyawe. Ongera ugerageze.",
+      "confirmedTitle": "Amasezerano Yemejwe",
+      "confirmedDesc": "Wowe na nyir'inzu mwemeye amasezerano {ref}. Ubu ushobora gukomeza ibindi byiciro byo kwiyandikisha.",
+      "changesRequestedTitle": "Icyifuzo cy'Impinduka Cyoherejwe",
+      "changesRequestedDesc": "Ibitekerezo byawe ku masezerano {ref} byoherejwe nyir'inzu kugira ngo abisuzume."
     }
   },
   "discovery": {

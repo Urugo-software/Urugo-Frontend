@@ -6,18 +6,18 @@ export function ChatMessageItem({ msg }: { msg: ChatMessage }) {
 
   return (
     <div
-      className={`flex flex-col ${isRenter ? "items-end" : "items-start"} mb-3`}
+      className={`flex flex-col gap-1.5 ${isRenter ? "items-end" : "items-start"}`}
     >
-      <div className="flex items-center gap-1.5 mb-1 text-[12.5px] text-faint">
+      <div className="flex items-center gap-1.5 px-1 text-[13px] text-faint">
         <span className="font-semibold text-ink">{msg.senderName}</span>
-        <span>·</span>
+        <span aria-hidden="true">·</span>
         <span>{msg.timestamp}</span>
       </div>
       <div
-        className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-[13.5px] leading-relaxed ${
+        className={`max-w-[85%] break-words rounded-xl px-4 py-3 text-sm leading-relaxed sm:max-w-[75%] ${
           isRenter
-            ? "bg-brand text-white rounded-tr-none shadow-xs"
-            : "bg-surface border border-line text-ink rounded-tl-none shadow-2xs"
+            ? "rounded-tr-sm bg-brand text-white shadow-xs"
+            : "rounded-tl-sm border border-line bg-white text-ink shadow-2xs"
         }`}
       >
         {msg.text}

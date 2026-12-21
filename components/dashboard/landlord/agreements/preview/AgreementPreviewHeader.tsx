@@ -14,6 +14,8 @@ interface Props {
   onOpenArticlePicker?: () => void;
   onOpenLandlordSign?: () => void;
   onSendDraft?: () => void;
+  onResendInvitation?: () => void;
+  isResending?: boolean;
   onCancelAgreement?: () => void;
   onCreateRenewalDraft?: () => void;
   onOpenRenterSimulator?: () => void;
@@ -26,6 +28,8 @@ export function AgreementPreviewHeader({
   onOpenArticlePicker,
   onOpenLandlordSign,
   onSendDraft,
+  onResendInvitation,
+  isResending,
   onCancelAgreement,
   onCreateRenewalDraft,
   onOpenRenterSimulator,
@@ -92,6 +96,8 @@ export function AgreementPreviewHeader({
           onOpenArticlePicker={onOpenArticlePicker}
           onOpenLandlordSign={onOpenLandlordSign}
           onSendDraft={onSendDraft}
+          onResendInvitation={onResendInvitation}
+          isResending={isResending}
           onCancelAgreement={onCancelAgreement}
           onCreateRenewalDraft={onCreateRenewalDraft}
           onOpenRenterSimulator={onOpenRenterSimulator}

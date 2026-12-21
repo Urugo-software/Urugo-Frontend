@@ -83,7 +83,7 @@ export function NotificationCategoryTabs({
           >
             <span>{t(`categories.${tabId}`)}</span>
             {count > 0 && (
-              <span className="font-ibm text-xs text-faint">{count}</span>
+              <span className="font-ibm text-sm text-faint">{count}</span>
             )}
           </button>
         );

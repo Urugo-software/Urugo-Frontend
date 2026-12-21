@@ -49,20 +49,20 @@ export function RenterRecentUpdatesCard({
         <div className="mb-4 flex items-center justify-between gap-2 border-b border-line pb-3">
           <div className="flex items-center gap-2">
             <Bell aria-hidden="true" className="size-4 text-faint" />
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">
+            <h3 className="text-[13px] font-semibold uppercase tracking-wider text-faint">
               {t("title")}
             </h3>
           </div>
           <Link
             href="/renter/notifications"
-            className="text-xs font-semibold text-brand-blue hover:underline"
+            className="text-sm font-semibold text-brand-blue hover:underline"
           >
             {t("viewAll")}
           </Link>
         </div>
 
         {recent.length === 0 ? (
-          <p className="py-6 text-center text-xs text-faint">{t("empty")}</p>
+          <p className="py-6 text-center text-sm text-faint">{t("empty")}</p>
         ) : (
           <div className="divide-y divide-line">
             {recent.map((item) => (
@@ -80,11 +80,11 @@ export function RenterRecentUpdatesCard({
                       <StatusBadge label={tWorkspace("unread")} tone="info" />
                     )}
                   </div>
-                  <p className="mt-0.5 line-clamp-1 text-xs text-body">
+                  <p className="mt-0.5 line-clamp-1 text-sm text-body">
                     {item.message}
                   </p>
                 </div>
-                <span className="shrink-0 text-xs text-faint">{item.date}</span>
+                <span className="shrink-0 text-sm text-faint">{item.date}</span>
               </Link>
             ))}
           </div>
@@ -94,20 +94,20 @@ export function RenterRecentUpdatesCard({
       <section className="flex flex-col justify-between border border-line bg-white p-5 shadow-2xs">
         <div>
           <div className="mb-3 flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-faint">
+            <span className="text-[13px] font-semibold uppercase tracking-wider text-faint">
               {t("rentalStanding")}
             </span>
             <ShieldCheck aria-hidden="true" className="size-4 text-success" />
           </div>
           <StatusBadge label={standingLabel} tone={standingTone} className="text-sm" />
-          <p className="mt-2 text-xs leading-relaxed text-body">
+          <p className="mt-2 text-sm leading-relaxed text-body">
             {standingDescription}
           </p>
         </div>
 
         <Link
           href="/renter/rental-history"
-          className="mt-4 flex items-center justify-between border-t border-line pt-3 text-xs font-semibold text-brand-blue hover:underline"
+          className="mt-4 flex items-center justify-between border-t border-line pt-3 text-sm font-semibold text-brand-blue hover:underline"
         >
           <span>{t("viewRentalHistory")}</span>
           <ArrowRight aria-hidden="true" className="size-4" />

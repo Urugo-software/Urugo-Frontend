@@ -39,7 +39,7 @@ export function RenterViewingCard({ viewing }: { viewing: ViewingRequest }) {
           >
             {viewing.propertyName}
           </Link>
-          <div className="mt-1 flex flex-wrap items-center gap-4 text-xs text-body">
+          <div className="mt-1 flex flex-wrap items-center gap-4 text-sm text-body">
             <span className="inline-flex items-center gap-1">
               <Calendar aria-hidden="true" className="size-3.5 text-faint" />
               {viewing.preferredDate}
@@ -63,12 +63,12 @@ export function RenterViewingCard({ viewing }: { viewing: ViewingRequest }) {
       )}
 
       {viewing.rejectionReason && (
-        <p className="border-l-2 border-rose-500 bg-rose-50/50 px-3 py-2 text-xs text-rose-700">
+        <p className="border-l-2 border-rose-500 bg-rose-50/50 px-3 py-2 text-sm text-rose-700">
           {t("landlordNotePrefix")} {viewing.rejectionReason}
         </p>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-faint">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-sm text-faint">
         <span>{t("requestedDate", { date: viewing.createdAt })}</span>
         {viewing.status === "Pending" && (
           <Button
@@ -79,7 +79,7 @@ export function RenterViewingCard({ viewing }: { viewing: ViewingRequest }) {
               cancelViewing(viewing.id);
               toast.success(t("cancelViewingSuccess"));
             }}
-            className="h-8 cursor-pointer rounded-none text-xs text-rose-700 hover:bg-rose-50"
+            className="h-8 cursor-pointer rounded-none text-sm text-rose-700 hover:bg-rose-50"
           >
             <Trash2 aria-hidden="true" className="size-3.5" />
             {t("cancelRequest")}
@@ -115,7 +115,7 @@ export function RenterInquiryCard({ inquiry }: { inquiry: LandlordInquiry }) {
           >
             {inquiry.propertyName}
           </Link>
-          <p className="mt-0.5 text-xs text-faint">
+          <p className="mt-0.5 text-sm text-faint">
             {t("sentDate", { date: inquiry.createdAt })}
           </p>
         </div>
@@ -132,7 +132,7 @@ export function RenterInquiryCard({ inquiry }: { inquiry: LandlordInquiry }) {
           {inquiry.replies.map((reply) => (
             <div
               key={reply.id}
-              className={`border-l-2 px-3 py-2 text-xs ${
+              className={`border-l-2 px-3 py-2 text-sm ${
                 reply.sender === "landlord"
                   ? "border-brand-blue bg-brand-tint/30 text-ink"
                   : "border-line bg-surface/60 text-body"
@@ -166,7 +166,7 @@ export function RenterInquiryCard({ inquiry }: { inquiry: LandlordInquiry }) {
           <Button
             type="submit"
             size="sm"
-            className="h-9 cursor-pointer rounded-none px-3.5 text-xs"
+            className="h-9 cursor-pointer rounded-none px-3.5 text-sm"
           >
             <Send aria-hidden="true" className="size-3.5" />
             {t("replyButton")}

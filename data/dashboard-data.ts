@@ -101,7 +101,6 @@ export function getLandlordNavItems(
 
 export interface RenterNavOptions {
   pendingPayments?: number;
-  activeMaintenance?: number;
   actionableIssues?: number;
   unreadNotifications?: number;
 }
@@ -121,13 +120,6 @@ export function getRenterNavItems(
       href: "/renter/payments",
       icon: DollarSign,
       badge: badge(options.pendingPayments),
-    },
-    {
-      label: "Maintenance",
-      labelKey: "maintenance",
-      href: "/renter/maintenance",
-      icon: Wrench,
-      badge: badge(options.activeMaintenance),
     },
     {
       label: "Rental History",
@@ -154,8 +146,9 @@ export function isNavItemActive(
   rootHref: string,
 ): boolean {
   if (href === "#") return false;
-  if (href === rootHref) return pathname === rootHref;
-  return pathname === href || pathname.startsWith(`${href}/`);
+  const cleanHref = href.split(/[?#]/)[0] ?? href;
+  if (cleanHref === rootHref) return pathname === rootHref;
+  return pathname === cleanHref || pathname.startsWith(`${cleanHref}/`);
 }
 
 export const roleNavItems: Record<RoleType, NavItemConfig[]> = {
@@ -202,11 +195,6 @@ export const roleNavItems: Record<RoleType, NavItemConfig[]> = {
     { label: "My Property", href: "/renter/property", icon: Building2 },
     { label: "Lease", href: "/renter/lease", icon: ScrollText },
     { label: "Payments", href: "/renter/payments", icon: DollarSign },
-    {
-      label: "Maintenance",
-      href: "/renter/maintenance",
-      icon: Wrench,
-    },
     {
       label: "Messages",
       href: "/renter/messages",

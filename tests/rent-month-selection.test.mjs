@@ -3,9 +3,15 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import {
+  addUniqueObligationId,
   evaluateRentMonthSelection,
+  filterObligationsByYear,
   formatBillingMonth,
+  formatBillingMonthName,
+  getAvailableBillingYears,
+  getDefaultBillingYear,
   isObligationSelectable,
+  removeObligationId,
 } from "../utils/rent-month-selection.ts";
 
 const rootDir = process.cwd();
@@ -101,11 +107,73 @@ test("single-month selection supports partial installment only when allowInstall
 test("formatBillingMonth formats deterministic UTC month labels", () => {
   assert.equal(formatBillingMonth(2027, 1, "en"), "January 2027");
   assert.equal(formatBillingMonth(2027, 3, "en"), "March 2027");
+  assert.equal(formatBillingMonthName(2027, 1, "en"), "January");
 });
 
-test("Phase 2B payment components stay <= 120 lines and contain zero mock payment store usage", () => {
+test("year helpers list sorted years, choose earliest selectable year, and filter by year", () => {
+  const multiYear = [
+    ...sampleObligations,
+    {
+      id: "ob-nov-2026",
+      billingYear: 2026,
+      billingMonth: 11,
+      expectedAmount: 150000,
+      amountPaid: 0,
+      remainingBalance: 150000,
+      effectiveStatus: "OVERDUE",
+    },
+  ];
+  assert.deepEqual(getAvailableBillingYears(multiYear), [2026, 2027]);
+  assert.equal(getDefaultBillingYear(sampleObligations), 2027);
+  assert.equal(getDefaultBillingYear(multiYear), 2026);
+  assert.deepEqual(
+    filterObligationsByYear(multiYear, 2026).map((o) => o.id),
+    ["ob-nov-2026", "ob-dec"],
+  );
+  assert.deepEqual(
+    filterObligationsByYear(multiYear, 2027).map((o) => o.id),
+    ["ob-jan", "ob-feb", "ob-mar"],
+  );
+});
+
+test("addUniqueObligationId prevents duplicates and rejects ineligible months while preserving cross-year selections", () => {
+  let selected = [];
+  selected = addUniqueObligationId(selected, "ob-jan", sampleObligations);
+  selected = addUniqueObligationId(selected, "ob-jan", sampleObligations);
+  assert.deepEqual(selected, ["ob-jan"]);
+
+  selected = addUniqueObligationId(selected, "ob-dec", sampleObligations);
+  assert.deepEqual(selected, ["ob-jan"]);
+
+  const reserved = [
+    ...sampleObligations,
+    {
+      id: "ob-apr",
+      billingYear: 2027,
+      billingMonth: 4,
+      expectedAmount: 150000,
+      amountPaid: 0,
+      remainingBalance: 150000,
+      effectiveStatus: "UNPAID",
+      isReservedByPendingPayment: true,
+    },
+  ];
+  selected = addUniqueObligationId(selected, "ob-apr", reserved);
+  assert.deepEqual(selected, ["ob-jan"]);
+
+  selected = addUniqueObligationId(selected, "ob-feb", sampleObligations);
+  assert.deepEqual(selected, ["ob-jan", "ob-feb"]);
+
+  const afterRemove = removeObligationId(selected, "ob-jan");
+  assert.deepEqual(afterRemove, ["ob-feb"]);
+});
+
+test("Phase 2B and Phase 3 payment components stay <= 120 lines and contain zero mock payment store usage", () => {
   const files = [
+    "components/dashboard/renter/payments/ObligationMonthCard.tsx",
     "components/dashboard/renter/payments/ObligationSelectionList.tsx",
+    "components/dashboard/renter/payments/SelectedMonthsSummary.tsx",
+    "components/dashboard/renter/payments/PayRentFlow.tsx",
     "components/dashboard/renter/payments/PayRentMethodBar.tsx",
     "components/dashboard/renter/payments/PayRentReviewCard.tsx",
     "components/dashboard/renter/payments/PayRentSubmittedCard.tsx",

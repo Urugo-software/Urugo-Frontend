@@ -19,6 +19,7 @@ const STATUS_TONE: Record<LeaseAgreementDto["status"], StatusTone> = {
   SENT_FOR_REVIEW: "warning",
   CHANGES_REQUESTED: "danger",
   APPROVED: "success",
+  CONFIRMED_BY_BOTH: "success",
 };
 
 interface Props {
@@ -50,9 +51,9 @@ export function LeaseAgreementSection({ agreement, isLoading = false, isError = 
       <h3 className="mb-4 text-base font-bold text-ink">{t("title")}</h3>
 
       {isLoading ? (
-        <p className="py-4 text-xs text-body">{t("loading")}</p>
+        <p className="py-4 text-sm text-body">{t("loading")}</p>
       ) : isError ? (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
           <span>{t("loadError")}</span>
           {onRetry && (
             <Button type="button" variant="outline" size="sm" onClick={onRetry} className="cursor-pointer rounded-none">
@@ -71,18 +72,18 @@ export function LeaseAgreementSection({ agreement, isLoading = false, isError = 
                 <h4 className="truncate text-sm font-bold text-ink">{agreement.lease.property.title}</h4>
                 <StatusBadge label={tAgreements(`states.${agreement.status}`)} tone={STATUS_TONE[agreement.status]} />
               </div>
-              <span className="text-xs text-faint">
+              <span className="text-sm text-faint">
                 {agreement.referenceNumber} &middot; v{agreement.version} &middot; {formatDateLocalized(agreement.updatedAt, locale)}
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <Button type="button" variant="outline" onClick={() => setViewerOpen(true)} className="h-9 cursor-pointer rounded-none text-xs font-semibold">
+            <Button type="button" variant="outline" onClick={() => setViewerOpen(true)} className="h-9 cursor-pointer rounded-none text-[13px] font-semibold">
               <Eye aria-hidden="true" className="size-4" />
               {t("viewAgreement")}
             </Button>
-            <Button type="button" variant="outline" onClick={handleDownload} className="h-9 cursor-pointer rounded-none text-xs font-semibold">
+            <Button type="button" variant="outline" onClick={handleDownload} className="h-9 cursor-pointer rounded-none text-[13px] font-semibold">
               <Download aria-hidden="true" className="size-4" />
               {t("download")}
             </Button>

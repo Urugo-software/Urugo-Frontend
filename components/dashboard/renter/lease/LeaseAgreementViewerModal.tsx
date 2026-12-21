@@ -19,6 +19,7 @@ const STATUS_TONE: Record<LeaseAgreementDto["status"], StatusTone> = {
   SENT_FOR_REVIEW: "warning",
   CHANGES_REQUESTED: "danger",
   APPROVED: "success",
+  CONFIRMED_BY_BOTH: "success",
 };
 
 interface Props {
@@ -83,7 +84,7 @@ export function LeaseAgreementViewerModal({ open, onClose, agreement }: Props) {
       }
     >
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 border border-line bg-surface/50 p-3.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 border border-line bg-surface/50 p-3.5 text-sm">
           <div>
             <span className="text-faint">{t("monthlyRentLabel")}</span>{" "}
             <strong className="font-ibm text-ink">{monthlyRentFormatted}</strong>{" "}
@@ -99,7 +100,7 @@ export function LeaseAgreementViewerModal({ open, onClose, agreement }: Props) {
         <div className="space-y-4 font-contract text-sm leading-relaxed text-ink">
           {current.articles.map((article) => (
             <div key={article.id} className="border-b border-line pb-3 last:border-b-0">
-              <h4 className="font-sans text-xs font-bold uppercase tracking-wider text-ink">
+              <h4 className="font-sans text-[13px] font-bold uppercase tracking-wider text-ink">
                 {t("articleHeading", { number: article.number, title: article.title })}
               </h4>
               <p className="mt-1.5 whitespace-pre-line text-body">{article.content}</p>

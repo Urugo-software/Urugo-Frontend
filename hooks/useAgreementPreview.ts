@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
 import { useUpdateLandlordLeaseStatus } from "@/hooks/query/landlord-leases.hooks";
 import {
+  useConfirmAndSendLandlordLeaseAgreement,
+  useResendLandlordAgreementInvitation,
   useSendLandlordLeaseAgreementForReview,
   useUpdateLandlordLeaseAgreement,
 } from "@/hooks/query/lease-agreements.hooks";
@@ -39,12 +41,15 @@ export function useAgreementPreview(
   const tToast = useTranslations("landlord.hookFeedback.agreement");
   const updateAgreement = useUpdateLandlordLeaseAgreement();
   const sendForReview = useSendLandlordLeaseAgreementForReview();
+  const confirmAndSend = useConfirmAndSendLandlordLeaseAgreement();
+  const resendInvitation = useResendLandlordAgreementInvitation();
   const updateLeaseStatus = useUpdateLandlordLeaseStatus();
 
   const [activeLanguage, setActiveLanguage] = useState<AgreementLanguage>(
     agreement.language,
   );
   const [isCancelConfirmOpen, setIsCancelConfirmOpen] = useState(false);
+  const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [isArticlePickerOpen, setIsArticlePickerOpen] = useState(false);
   const [showValidationBanner, setShowValidationBanner] = useState(false);
   const [pendingReview, setPendingReview] =
@@ -140,8 +145,27 @@ export function useAgreementPreview(
       toast.error(tToast("validationErrorSend"));
       return;
     }
-    setPendingReview({ nextArticles: visibleArticles, action: "send" });
-  }, [agreement.status, validation.isValid, visibleArticles, tToast]);
+    setIsConfirmModalOpen(true);
+  }, [agreement.status, validation.isValid, tToast]);
+
+  const handleConfirmAndSend = useCallback(async () => {
+    try {
+      await confirmAndSend.mutateAsync(agreement.id);
+      setIsConfirmModalOpen(false);
+      toast.success(tToast("sentForReview", { name: agreement.renter.name }));
+    } catch (error) {
+      toast.error(extractApiErrorMessage(error, tToast("validationErrorSend")));
+    }
+  }, [confirmAndSend, agreement.id, agreement.renter.name, tToast]);
+
+  const handleResendInvitation = useCallback(async () => {
+    try {
+      await resendInvitation.mutateAsync(agreement.id);
+      toast.success(tToast("sentForReview", { name: agreement.renter.name }));
+    } catch (error) {
+      toast.error(extractApiErrorMessage(error, tToast("validationErrorSend")));
+    }
+  }, [resendInvitation, agreement.id, agreement.renter.name, tToast]);
 
   const leaseId = leaseMeta?.leaseId;
   const leaseStatus = leaseMeta?.leaseStatus;
@@ -182,7 +206,10 @@ export function useAgreementPreview(
     showValidationBanner,
     canCancelPendingLease,
     isCancelling: updateLeaseStatus.isPending,
+    isConfirming: confirmAndSend.isPending,
+    isResending: resendInvitation.isPending,
     isCancelConfirmOpen,
+    isConfirmModalOpen,
     isArticlePickerOpen,
     inlineEditor,
     placeholderWarning,
@@ -190,6 +217,7 @@ export function useAgreementPreview(
     reviewChanges,
     setActiveLanguage,
     setIsCancelConfirmOpen,
+    setIsConfirmModalOpen,
     setIsArticlePickerOpen,
     handleApprovePlaceholderWarning,
     handleDeclinePlaceholderWarning,
@@ -198,6 +226,8 @@ export function useAgreementPreview(
     handleConfirmReview,
     handleCancelReview: () => setPendingReview(null),
     handleSendDraft,
+    handleConfirmAndSend,
+    handleResendInvitation,
     handleCancelAgreement,
   };
 }

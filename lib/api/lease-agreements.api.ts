@@ -10,7 +10,46 @@ export type BackendLeaseAgreementStatus =
   | "DRAFT"
   | "SENT_FOR_REVIEW"
   | "CHANGES_REQUESTED"
-  | "APPROVED";
+  | "APPROVED"
+  | "CONFIRMED_BY_BOTH";
+
+export interface PublicAgreementReviewDto {
+  referenceNumber: string;
+  language: AgreementLanguage;
+  status: "SENT_FOR_REVIEW" | "CHANGES_REQUESTED" | "CONFIRMED_BY_BOTH";
+  landlordConfirmed: boolean;
+  landlordConfirmedAt: string | null;
+  renterLegalName: string;
+  landlordName: string;
+  property: {
+    title: string;
+    address: string;
+    city: string;
+    district: string;
+    propertyType: string;
+    unitDisplayName: string | null;
+  };
+  terms: {
+    startDateIso: string;
+    endDateIso: string | null;
+    billingStartDate: string | null;
+    billingEndDate: string | null;
+    monthlyRentRwf: number;
+    initialPaymentRwf: number;
+    initialPaymentMonths: number | null;
+    securityDepositRwf: number;
+    paymentFrequency: string;
+    paymentDueDay: number | null;
+    allowInstallments: boolean;
+    earlyTerminationRentPolicy: string;
+    prepaidRentTerminationPolicy: string;
+    currency: "RWF";
+    includesWater: boolean;
+    includesElectricity: boolean;
+  };
+  articles: AgreementArticle[];
+  confirmationMethod: "DEMO_TYPED_CONSENT";
+}
 
 export interface LeaseAgreementDto {
   id: string;
@@ -67,6 +106,8 @@ function mapStatus(status: BackendLeaseAgreementStatus, leaseStatus?: string): A
       return "Sent";
     case "CHANGES_REQUESTED":
       return "Changes Requested";
+    case "CONFIRMED_BY_BOTH":
+      return "Signed";
     case "APPROVED":
       return "Ready for Review";
     default:
@@ -226,6 +267,70 @@ export async function submitRenterAgreementReview(
     const res = await api.post<DataEnvelope<LeaseAgreementDto>>(
       `/api/renter/agreements/${encodeURIComponent(id)}/review`,
       payload,
+    );
+    return res.data.data;
+  } catch (error) {
+    throw AxiosErrorHandler(error);
+  }
+}
+
+export async function confirmAndSendLandlordLeaseAgreement(
+  id: string,
+): Promise<{ referenceNumber: string; status: BackendLeaseAgreementStatus; expiresAt: string }> {
+  try {
+    const res = await api.post<
+      DataEnvelope<{ referenceNumber: string; status: BackendLeaseAgreementStatus; expiresAt: string }>
+    >(`/api/landlord/agreements/${encodeURIComponent(id)}/confirm-and-send`, {
+      consentAccepted: true,
+    });
+    return res.data.data;
+  } catch (error) {
+    throw AxiosErrorHandler(error);
+  }
+}
+
+export async function resendLandlordAgreementInvitation(
+  id: string,
+): Promise<{ referenceNumber: string; expiresAt: string }> {
+  try {
+    const res = await api.post<DataEnvelope<{ referenceNumber: string; expiresAt: string }>>(
+      `/api/landlord/agreements/${encodeURIComponent(id)}/resend-invitation`,
+    );
+    return res.data.data;
+  } catch (error) {
+    throw AxiosErrorHandler(error);
+  }
+}
+
+export async function getPublicAgreementReview(
+  agreementId: string,
+  token: string,
+): Promise<PublicAgreementReviewDto> {
+  try {
+    const res = await api.get<DataEnvelope<PublicAgreementReviewDto>>(
+      `/api/agreements/review/${encodeURIComponent(agreementId)}`,
+      { headers: { "x-agreement-review-token": token } },
+    );
+    return res.data.data;
+  } catch (error) {
+    throw AxiosErrorHandler(error);
+  }
+}
+
+export async function respondPublicAgreementReview(
+  agreementId: string,
+  token: string,
+  payload:
+    | { decision: "CONFIRM"; consentAccepted: true }
+    | { decision: "REQUEST_CHANGES"; note: string },
+): Promise<{ status: "CONFIRMED_BY_BOTH" | "CHANGES_REQUESTED"; referenceNumber: string }> {
+  try {
+    const res = await api.post<
+      DataEnvelope<{ status: "CONFIRMED_BY_BOTH" | "CHANGES_REQUESTED"; referenceNumber: string }>
+    >(
+      `/api/agreements/review/${encodeURIComponent(agreementId)}/respond`,
+      payload,
+      { headers: { "x-agreement-review-token": token } },
     );
     return res.data.data;
   } catch (error) {

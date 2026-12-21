@@ -58,7 +58,7 @@ export function ProfileInfoForm() {
             <div className="truncate text-sm font-bold text-ink">
               {profile.name}
             </div>
-            <p className="truncate text-xs text-body">{profile.email}</p>
+            <p className="truncate text-sm text-body">{profile.email}</p>
           </div>
         </div>
         <StatusBadge label={t("readOnlyBadge")} tone="neutral" />
@@ -70,7 +70,7 @@ export function ProfileInfoForm() {
             key={field.key}
             className={`border border-line bg-white p-3.5${field.fullWidth ? " sm:col-span-2" : ""}`}
           >
-            <dt className="text-xs font-semibold uppercase tracking-wider text-faint">
+            <dt className="text-[13px] font-semibold uppercase tracking-wider text-faint">
               {field.label}
             </dt>
             <dd className="mt-1 break-words text-sm font-medium text-ink">
@@ -80,7 +80,7 @@ export function ProfileInfoForm() {
         ))}
       </dl>
 
-      <p className="border border-line bg-surface px-3.5 py-2.5 text-xs text-body">
+      <p className="border border-line bg-surface px-3.5 py-2.5 text-sm text-body">
         {t("readOnlyNotice")}
       </p>
     </div>

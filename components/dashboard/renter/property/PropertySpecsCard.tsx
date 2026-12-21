@@ -40,7 +40,7 @@ export function PropertySpecsCard({ property }: { property: RenterProperty }) {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {specs.map(({ key, label, value, icon: Icon }) => (
           <div key={key} className="border border-line bg-surface/40 p-3.5">
-            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-faint">
+            <div className="flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wider text-faint">
               <Icon aria-hidden="true" className="size-3.5" />
               <span>{label}</span>
             </div>
@@ -51,7 +51,7 @@ export function PropertySpecsCard({ property }: { property: RenterProperty }) {
 
       {property.amenities && property.amenities.length > 0 && (
         <div className="mt-4 border-t border-line pt-4">
-          <h4 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-faint">
+          <h4 className="mb-2.5 text-[13px] font-semibold uppercase tracking-wider text-faint">
             {t("includedAmenities")}
           </h4>
           <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">

@@ -72,7 +72,7 @@ export function RenterInquiriesView() {
           href="/properties"
           className={cn(
             buttonVariants({ variant: "default" }),
-            "h-9 rounded-none px-4 text-xs font-semibold",
+            "h-9 rounded-none px-4 text-sm font-semibold",
           )}
         >
           <Compass aria-hidden="true" className="size-4" />
@@ -100,7 +100,7 @@ export function RenterInquiriesView() {
             )}
           >
             <span>{item.label}</span>
-            <span className="font-ibm text-xs text-faint">{item.count}</span>
+            <span className="font-ibm text-sm text-faint">{item.count}</span>
           </button>
         ))}
       </div>
@@ -123,7 +123,7 @@ export function RenterInquiriesView() {
         <div className="space-y-6">
           {showViewings && myViewings.length > 0 && (
             <section className="space-y-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">
+              <h3 className="text-[13px] font-semibold uppercase tracking-wider text-faint">
                 {t("viewingsSection", { count: myViewings.length })}
               </h3>
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -136,7 +136,7 @@ export function RenterInquiriesView() {
 
           {showInquiries && myInquiries.length > 0 && (
             <section className="space-y-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">
+              <h3 className="text-[13px] font-semibold uppercase tracking-wider text-faint">
                 {t("inquiriesSection", { count: myInquiries.length })}
               </h3>
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

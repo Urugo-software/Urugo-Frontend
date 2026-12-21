@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   getAdminNavItems,
@@ -26,9 +27,11 @@ export function useDashboardNavigation(
   fallbackRole: RoleType = "home_seeker",
 ) {
   const tNav = useTranslations("common.navigation");
+  const searchParams = useSearchParams();
   const isAdmin = pathname.startsWith("/admin");
   const isLandlord = pathname.startsWith("/landlord");
   const isRenter = pathname.startsWith("/renter");
+  const renterLeaseId = isRenter ? searchParams.get("leaseId") : null;
 
   const { data: sessionUser } = useAuthSession();
   const storeServiceMode = useLandlordWorkspace((s) => s.serviceMode);
@@ -140,14 +143,22 @@ export function useDashboardNavigation(
     unreadLandlordNotificationsCount,
   ]);
 
-  const navList: NavItemConfig[] = useMemo(
-    () =>
-      rawNavList.map((item) => ({
-        ...item,
-        label: item.labelKey ? tNav(item.labelKey) : item.label,
-      })),
-    [rawNavList, tNav],
-  );
+  const navList: NavItemConfig[] = useMemo(() => {
+    const leaseScoped = new Set([
+      "/renter",
+      "/renter/property",
+      "/renter/lease",
+      "/renter/payments",
+    ]);
+    return rawNavList.map((item) => ({
+      ...item,
+      href:
+        renterLeaseId && leaseScoped.has(item.href)
+          ? `${item.href}?leaseId=${encodeURIComponent(renterLeaseId)}`
+          : item.href,
+      label: item.labelKey ? tNav(item.labelKey) : item.label,
+    }));
+  }, [rawNavList, renterLeaseId, tNav]);
 
   const activeWorkspaceRole: "renter" | "landlord" | "home_seeker" | "admin" =
     isAdmin ? "admin" : derivedRole;

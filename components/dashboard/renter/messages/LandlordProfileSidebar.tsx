@@ -21,8 +21,8 @@ export function LandlordProfileSidebar({
       <LandlordHeaderCard contact={contact} />
 
       <div className="flex-1 space-y-6 p-6">
-        <div className="space-y-3">
-          <div className="text-xs font-bold uppercase tracking-wider text-faint">
+        <div className="space-y-3 border-t border-line pt-5">
+          <div className="text-[13px] font-bold uppercase tracking-wider text-faint">
             {t("directContact")}
           </div>
           <LandlordContactItem

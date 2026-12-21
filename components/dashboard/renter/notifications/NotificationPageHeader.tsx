@@ -40,7 +40,7 @@ export function NotificationPageHeader({
           variant={unreadOnly ? "default" : "outline"}
           aria-pressed={unreadOnly}
           onClick={onToggleUnreadOnly}
-          className="h-9 cursor-pointer rounded-none px-3.5 text-xs font-semibold"
+          className="h-9 cursor-pointer rounded-none px-3.5 text-sm font-semibold"
         >
           {t("unreadOnly")}
         </Button>
@@ -49,7 +49,7 @@ export function NotificationPageHeader({
             type="button"
             variant="outline"
             onClick={onMarkAllRead}
-            className="h-9 cursor-pointer rounded-none px-3.5 text-xs font-semibold"
+            className="h-9 cursor-pointer rounded-none px-3.5 text-sm font-semibold"
           >
             <CheckCheck aria-hidden="true" className="size-4" />
             {t("markAllRead")}
