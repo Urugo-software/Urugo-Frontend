@@ -4,8 +4,6 @@ import { useState } from "react";
 import { CheckCircle2, ChevronDown, ChevronUp, FileText, MessageSquare, Printer } from "lucide-react";
 import toast from "react-hot-toast";
 import { useLocale, useTranslations } from "next-intl";
-import SectionError from "@/components/shared/SectionError";
-import SectionLoading from "@/components/shared/SectionLoading";
 import type { LeaseAgreementDto } from "@/api/lease-agreements.api";
 import SectionError from "@/components/shared/SectionError";
 import SectionLoading from "@/components/shared/SectionLoading";
