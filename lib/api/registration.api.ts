@@ -185,7 +185,7 @@ export const getRenterInvitationContextRequest = (
 
 export interface ConfirmRenterEmailLinkPayload {
   confirmed: true;
-  identity?: RenterInvitationIdentity;
+  identity?: Omit<RenterInvitationIdentity, "nationalId"> & { nationalId?: string };
   password?: string;
   confirmation?: string;
 }

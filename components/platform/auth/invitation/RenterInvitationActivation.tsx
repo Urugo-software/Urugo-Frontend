@@ -25,15 +25,22 @@ export function RenterInvitationActivation() {
         </div>
       </header>
       {context && state.stage === "confirm" && <div className="mb-5 border border-line bg-surface/40 p-3 text-sm">
-        <p className="font-semibold text-ink">{context.applicant.name} · {context.applicant.email}</p>
+        <p className="font-semibold text-ink">
+          {context.applicant.name.trim()
+            ? `${context.applicant.name} · ${context.applicant.email}`
+            : context.applicant.email}
+        </p>
         <p className="mt-1 text-xs text-body">{t("landlordContext", { landlord: context.landlordName })}</p>
       </div>}
       {(state.stage === "invalid" || state.stage === "resent") && <InvitationLinkNotice mode={state.stage} />}
       {state.stage === "confirm" && context && <RenterEmailLinkConfirmationForm
-        identity={state.identity} accountMode={context.accountMode} password={state.password}
+        identity={state.identity} accountMode={context.accountMode}
+        maskedNationalId={context.maskedNationalId} editingNationalId={state.editingNationalId}
+        password={state.password}
         confirmation={state.confirmation} consentChecked={state.consentChecked}
         isBusy={state.isBusy} isConfirming={state.isConfirming} resendSeconds={state.resendSeconds}
-        onIdentityChange={state.setIdentity} onPasswordChange={state.setPassword}
+        onIdentityChange={state.setIdentity} onEditingNationalIdChange={state.setEditingNationalId}
+        onPasswordChange={state.setPassword}
         onConfirmationChange={state.setConfirmation} onConsentChange={state.setConsentChecked}
         onSubmit={state.submit} onResend={state.resendLink}
       />}

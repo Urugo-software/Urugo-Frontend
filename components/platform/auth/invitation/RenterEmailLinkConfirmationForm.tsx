@@ -7,6 +7,8 @@ import type { RenterIdentityForm } from "@/hooks/useRenterInvitationActivation";
 interface Props {
   identity: RenterIdentityForm;
   accountMode: "NEW_ACCOUNT" | "EXISTING_ACCOUNT";
+  maskedNationalId?: string;
+  editingNationalId: boolean;
   password: string;
   confirmation: string;
   consentChecked: boolean;
@@ -14,6 +16,7 @@ interface Props {
   isConfirming: boolean;
   resendSeconds: number;
   onIdentityChange: (identity: RenterIdentityForm) => void;
+  onEditingNationalIdChange: (editing: boolean) => void;
   onPasswordChange: (value: string) => void;
   onConfirmationChange: (value: string) => void;
   onConsentChange: (value: boolean) => void;
@@ -25,6 +28,8 @@ export function RenterEmailLinkConfirmationForm(props: Props) {
   const t = useTranslations("auth.invitationActivation");
   const update = (field: keyof RenterIdentityForm, value: string) =>
     props.onIdentityChange({ ...props.identity, [field]: value });
+  const showMaskedId = Boolean(props.maskedNationalId) && !props.editingNationalId;
+
   return (
     <form onSubmit={props.onSubmit} className="space-y-4">
       {props.accountMode === "NEW_ACCOUNT" && <div className="space-y-3">
@@ -37,9 +42,30 @@ export function RenterEmailLinkConfirmationForm(props: Props) {
         <label className="block space-y-1 text-sm font-medium">{t("phoneLabel")}
           <Input type="tel" autoComplete="tel" value={props.identity.phoneNumber} disabled={props.isBusy} onChange={(e) => update("phoneNumber", e.target.value)} required />
         </label>
-        <label className="block space-y-1 text-sm font-medium">{t("nationalIdLabel")}
-          <Input inputMode="numeric" autoComplete="off" value={props.identity.nationalId} disabled={props.isBusy} onChange={(e) => update("nationalId", e.target.value)} required />
-        </label>
+        {showMaskedId ? (
+          <div className="space-y-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm font-medium text-ink">{t("nationalIdLabel")}</span>
+              <button type="button" disabled={props.isBusy} onClick={() => props.onEditingNationalIdChange(true)} className="cursor-pointer text-xs font-medium text-brand-blue hover:underline disabled:opacity-50">
+                {t("correctNationalId")}
+              </button>
+            </div>
+            <Input type="text" readOnly value={props.maskedNationalId} aria-label={t("nationalIdLabel")} className="bg-surface font-mono tracking-wider text-ink" />
+            <p className="text-xs text-body">{t("nationalIdInvitedNote")}</p>
+          </div>
+        ) : (
+          <div className="space-y-1">
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="renter-confirm-national-id" className="text-sm font-medium text-ink">{t("nationalIdLabel")}</label>
+              {props.maskedNationalId && (
+                <button type="button" disabled={props.isBusy} onClick={() => { update("nationalId", ""); props.onEditingNationalIdChange(false); }} className="cursor-pointer text-xs font-medium text-brand-blue hover:underline disabled:opacity-50">
+                  {t("keepInvitedNationalId")}
+                </button>
+              )}
+            </div>
+            <Input id="renter-confirm-national-id" inputMode="numeric" autoComplete="off" value={props.identity.nationalId} disabled={props.isBusy} onChange={(e) => update("nationalId", e.target.value)} required />
+          </div>
+        )}
         <label className="block space-y-1 text-sm font-medium">{t("passwordLabel")}
           <Input type="password" autoComplete="new-password" value={props.password} disabled={props.isBusy} onChange={(e) => props.onPasswordChange(e.target.value)} required />
         </label>

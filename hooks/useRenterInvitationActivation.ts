@@ -33,6 +33,7 @@ export function useRenterInvitationActivation() {
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [consentChecked, setConsentChecked] = useState(false);
+  const [editingNationalId, setEditingNationalId] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resendSeconds, setResendSeconds] = useState(0);
   const pendingTargetRef = useRef<{ requestId: string; capability: string } | null>(null);
@@ -46,7 +47,7 @@ export function useRenterInvitationActivation() {
     contextPromiseRef.current = null;
     setRequestId(""); setCapability(""); setContext(null);
     setIdentity(EMPTY_IDENTITY); setPassword(""); setConfirmation("");
-    setConsentChecked(false); setError(null); setStage(next);
+    setConsentChecked(false); setEditingNationalId(false); setError(null); setStage(next);
   }, []);
 
   useEffect(() => {
@@ -80,6 +81,7 @@ export function useRenterInvitationActivation() {
       if (value.status !== "PENDING_CONSENT") throw new RegistrationInvitationRejectedError();
       setContext(value); setRequestId(target.requestId); setCapability(target.capability);
       setIdentity({ ...EMPTY_IDENTITY, name: value.applicant.name, email: value.applicant.email });
+      setEditingNationalId(!value.maskedNationalId);
       setStage("confirm"); setError(null);
     }).catch((cause: unknown) => {
       if (!active) return;
@@ -108,8 +110,13 @@ export function useRenterInvitationActivation() {
     if (submissionInFlightRef.current) return;
     if (!context || !consentChecked) { setError(t("consentRequired")); return; }
     const nationalId = identity.nationalId.trim();
+    const needsNationalIdInput = !context.maskedNationalId || editingNationalId;
     if (context.accountMode === "NEW_ACCOUNT") {
-      if (!identity.name.trim() || !/^\+?\d{7,15}$/.test(identity.phoneNumber.replace(/[\s().-]/g, "")) || !/^\d{16}$/.test(nationalId)) {
+      if (
+        !identity.name.trim() ||
+        !/^\+?\d{7,15}$/.test(identity.phoneNumber.replace(/[\s().-]/g, "")) ||
+        (needsNationalIdInput && !/^\d{16}$/.test(nationalId))
+      ) {
         setError(t("identityRequired")); return;
       }
       if (!isValidRenterActivationPassword(password) || password !== confirmation) {
@@ -121,7 +128,18 @@ export function useRenterInvitationActivation() {
     try {
       await confirm.mutateAsync({
         requestId, capabilityToken: capability, accountMode: context.accountMode, confirmed: true,
-        ...(context.accountMode === "NEW_ACCOUNT" ? { identity: { ...identity, nationalId }, password, confirmation } : {}),
+        ...(context.accountMode === "NEW_ACCOUNT"
+          ? {
+              identity: {
+                name: identity.name,
+                email: identity.email,
+                phoneNumber: identity.phoneNumber,
+                ...(needsNationalIdInput ? { nationalId } : {}),
+              },
+              password,
+              confirmation,
+            }
+          : {}),
       });
       confirm.reset();
       pendingTargetRef.current = null;
@@ -164,7 +182,8 @@ export function useRenterInvitationActivation() {
 
   return {
     stage, context, identity, setIdentity, password, setPassword, confirmation, setConfirmation,
-    consentChecked, setConsentChecked, error, resendSeconds, isBusy: confirm.isPending || resend.isPending,
+    consentChecked, setConsentChecked, editingNationalId, setEditingNationalId, error, resendSeconds,
+    isBusy: confirm.isPending || resend.isPending,
     isConfirming: confirm.isPending, isResending: resend.isPending, submit, resendLink,
   };
 }

@@ -73,7 +73,7 @@ export function useConfirmRenterEmailLink() {
     capabilityToken: string;
     accountMode: "NEW_ACCOUNT" | "EXISTING_ACCOUNT";
     confirmed: true;
-    identity?: { name: string; email: string; phoneNumber: string; nationalId: string };
+    identity?: { name: string; email: string; phoneNumber: string; nationalId?: string };
     password?: string;
     confirmation?: string;
   }>({ mutationFn: confirmRenterEmailLink, gcTime: 0 });
