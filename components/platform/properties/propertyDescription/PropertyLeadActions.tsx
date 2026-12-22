@@ -96,7 +96,7 @@ export function PropertyLeadActions({
             rel="noopener noreferrer"
             aria-label={t("whatsappLink")}
             title={t("whatsappLink")}
-            className="inline-flex size-10 items-center justify-center rounded-full bg-[#25D366] text-white shadow-sm transition-transform hover:scale-105 hover:bg-[#1EBE5D]"
+            className="inline-flex size-10 items-center justify-center rounded-full hover:text-white duration-300 text-brand shadow-sm transition-transform hover:scale-105 hover:bg-brand"
           >
             <FaWhatsapp aria-hidden="true" className="size-5" />
           </a>
