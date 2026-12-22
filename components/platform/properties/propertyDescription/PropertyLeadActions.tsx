@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
+import { FaWhatsapp } from "react-icons/fa";
 import toast from "react-hot-toast";
 
 import CustomButton from "@/components/shared/CustomButton";
@@ -88,14 +89,18 @@ export function PropertyLeadActions({
       />
 
       {whatsappHref && (
-        <a
-          href={whatsappHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mb-2 block text-center text-xs font-semibold text-brand-blue hover:underline"
-        >
-          {t("whatsappLink")}
-        </a>
+        <div className="mb-2 flex justify-center">
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t("whatsappLink")}
+            title={t("whatsappLink")}
+            className="inline-flex size-10 items-center justify-center rounded-full bg-[#25D366] text-white shadow-sm transition-transform hover:scale-105 hover:bg-[#1EBE5D]"
+          >
+            <FaWhatsapp aria-hidden="true" className="size-5" />
+          </a>
+        </div>
       )}
 
       <ModalDialog
