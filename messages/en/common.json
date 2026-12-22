@@ -126,14 +126,6 @@
     "adminSectionGovernance": "Governance & Control"
   },
   "dashboardTitles": {
-    "homeSeekerDashboard": "Dashboard",
-    "homeSeekerSaved": "Saved Properties",
-    "homeSeekerVisits": "Visits",
-    "homeSeekerWaitingList": "Waiting List",
-    "homeSeekerNotifications": "Notifications",
-    "homeSeekerProfile": "Profile",
-    "homeSeekerSettings": "Settings",
-    "homeSeekerHelp": "Help Center",
     "landlordDashboard": "Dashboard",
     "landlordProperties": "My Properties",
     "landlordNewProperty": "Add Property",

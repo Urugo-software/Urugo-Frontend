@@ -3,12 +3,10 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   changeLandlordPassword,
-  getLandlordContactVisibility,
   getLandlordProfile,
   listLandlordNotifications,
   markAllLandlordNotificationsRead,
   markLandlordNotificationRead,
-  updateLandlordContactVisibility,
   updateLandlordProfile,
   type ChangeLandlordPasswordPayload,
   type LandlordNotificationListParams,
@@ -21,7 +19,6 @@ export const landlordAccountKeys = {
   notificationsList: (params: LandlordNotificationListParams) =>
     ["landlord-notifications", "list", params] as const,
   profile: ["landlord-profile"] as const,
-  contactVisibility: ["landlord-contact-visibility"] as const,
 };
 
 export function useLandlordNotifications(
@@ -79,26 +76,6 @@ export function useUpdateLandlordProfile() {
     onSuccess: (updated) => {
       queryClient.setQueryData(landlordAccountKeys.profile, updated);
       void queryClient.invalidateQueries({ queryKey: AUTH_SESSION_QUERY_KEY });
-    },
-  });
-}
-
-export function useLandlordContactVisibility(enabled = true) {
-  return useQuery({
-    queryKey: landlordAccountKeys.contactVisibility,
-    queryFn: getLandlordContactVisibility,
-    enabled,
-    staleTime: 30_000,
-  });
-}
-
-export function useUpdateLandlordContactVisibility() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (showPublicContact: boolean) =>
-      updateLandlordContactVisibility(showPublicContact),
-    onSuccess: (updated) => {
-      queryClient.setQueryData(landlordAccountKeys.contactVisibility, updated);
     },
   });
 }

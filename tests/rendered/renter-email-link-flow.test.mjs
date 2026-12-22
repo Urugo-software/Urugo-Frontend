@@ -38,7 +38,7 @@ async function mountInvitation({ accountMode = "EXISTING_ACCOUNT", contextStatus
   const { createRoot } = require("react-dom/client");
   const { IntlProvider } = require("use-intl");
   const { QueryClient, QueryClientProvider } = require("@tanstack/react-query");
-  const api = require("../lib/axios.ts").default;
+  const api = require("../../lib/axios.ts").default;
   api.defaults.timeout = 1000;
   const { AxiosError } = await import("axios");
   const { RenterInvitationActivation } = await import("@/components/platform/auth/invitation/RenterInvitationActivation");
@@ -53,7 +53,9 @@ async function mountInvitation({ accountMode = "EXISTING_ACCOUNT", contextStatus
     calls.push(call);
     let data;
     let status = 200;
-    if (config.url.endsWith("/api/landlord/renters/manual")) {
+    if (config.url.endsWith("/api/landlord/renters/identify")) {
+      data = { success: true, message: "No existing account found", data: { accountFound: false } };
+    } else if (config.url.endsWith("/api/landlord/renters/manual")) {
       data = { success: true, data: { requestId, outcome: "CREATED", replayed: false,
         associationStatus: "PENDING_CONSENT", accountStatus: "PENDING_ACTIVATION", emailStatus: "QUEUED" } };
     } else if (config.url.endsWith("/invitation-context")) {
@@ -97,6 +99,7 @@ async function mountInvitation({ accountMode = "EXISTING_ACCOUNT", contextStatus
           register: state.form.register,
           errors: state.form.formState.errors,
           disabled: state.isSubmitting,
+          showRegistrationDetails: state.detailsVisible,
         }),
         React.createElement("button", { type: "submit", disabled: state.isSubmitting }, "Register renter manually"),
       ),
@@ -205,7 +208,7 @@ test("existing renter reviews the link, then explicitly confirms with capability
 test("failed confirmation keeps retry state; a successful retry clears its capability from mutation cache", async () => {
   const app = await mountInvitation();
   try {
-    const api = require("../lib/axios.ts").default;
+    const api = require("../../lib/axios.ts").default;
     const baseAdapter = api.defaults.adapter;
     const attempts = [];
     api.defaults.adapter = async (config) => {
@@ -265,11 +268,21 @@ test("Manual registration accepts PENDING_CONSENT and reaches explicit email-lin
     assert.equal(manualMethod.getAttribute("aria-pressed"), "true");
 
     const values = ["Jordan Renter", "jordan@example.com", "+250788123456", "1234567890123456"];
-    const ids = ["renter-invitation-name", "renter-invitation-email", "renter-invitation-phone", "renter-invitation-national-id"];
-    for (const [index, id] of ids.entries()) await setInput(app.host.querySelector(`#${id}`), values[index]);
+    assert.equal(app.host.querySelector("#renter-invitation-name"), null, "details stay hidden before ID lookup");
+    await setInput(app.host.querySelector("#renter-invitation-national-id"), values[3]);
     const manualSubmit = [...app.host.querySelectorAll('form button[type="submit"]')]
       .find((button) => /Register renter manually/.test(button.textContent));
     assert.ok(manualSubmit, "manual registration submit action is rendered");
+    await require("react").act(async () => manualSubmit.click());
+
+    await waitFor(() => app.host.querySelector("#renter-invitation-name"));
+    const identifyCall = app.calls.find((call) => call.url.endsWith("/api/landlord/renters/identify"));
+    assert.ok(identifyCall, "ID lookup request reached the API boundary");
+    assert.deepEqual(identifyCall.data, { nationalId: values[3] });
+    assert.ok(identifyCall.idempotencyKey);
+
+    const detailIds = ["renter-invitation-name", "renter-invitation-email", "renter-invitation-phone"];
+    for (const [index, id] of detailIds.entries()) await setInput(app.host.querySelector(`#${id}`), values[index]);
     await require("react").act(async () => manualSubmit.click());
 
     await waitFor(() => app.host.textContent.includes("Renter Registration Link Sent") ||
@@ -334,7 +347,7 @@ for (const [locale, expected] of [
   test(`confirmation IDENTITY_CONFLICT uses ${locale.toUpperCase()} UI copy`, async () => {
     const app = await mountInvitation({ locale });
     try {
-      const api = require("../lib/axios.ts").default;
+      const api = require("../../lib/axios.ts").default;
       const baseAdapter = api.defaults.adapter;
       api.defaults.adapter = async (config) => {
         if (config.url.endsWith("/confirm")) {

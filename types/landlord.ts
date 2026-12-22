@@ -1,4 +1,5 @@
 import type { PropertyStatus, PropertyMode } from "@/api/landlord-properties.api";
+import type { PropertyCostResponsibilities } from "@/types/properties";
 
 export type LandlordPropertyStatus = PropertyStatus;
 
@@ -295,6 +296,7 @@ export interface LandlordPropertyItem {
   amenities?: string[];
   securityDepositRwf?: number;
   initialPaymentMonths?: number;
+  costResponsibilities?: PropertyCostResponsibilities | null;
   mode?: PropertyMode | null;
   unitListingMode?: "SIMILAR" | "DIFFERENT" | null;
   declaredUnitCount?: number | null;

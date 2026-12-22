@@ -8,9 +8,6 @@ export function getPostLoginRoute(role?: string | null): string {
   if (normalized === "RENTER") {
     return "/renter";
   }
-  if (normalized === "HOME_SEEKER") {
-    return "/home-seeker";
-  }
   return "/landlord";
 }
 

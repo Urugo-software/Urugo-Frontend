@@ -8,7 +8,6 @@ import {
   getClampedInquiryPage,
   mapLandlordInquiry,
   mapLandlordInquiryReply,
-  resolveInquiryContactVisibility,
   resolveInquiryPage,
 } from "../utils/landlord-inquiries.ts";
 
@@ -95,7 +94,6 @@ test("status-map and EN/RW translations cover all inquiry and delivery statuses"
 
 test("inquiry components stay <= 120 lines, use real Stage B hooks, server-side search, delivery status, and no mock store", () => {
   const files = [
-    "components/dashboard/landlord/inquiries/InquiryContactMethods.tsx",
     "components/dashboard/landlord/inquiries/InquiryDetailHeader.tsx",
     "components/dashboard/landlord/inquiries/InquiryDetailPanel.tsx",
     "components/dashboard/landlord/inquiries/InquiryFilters.tsx",
@@ -124,9 +122,8 @@ test("inquiry components stay <= 120 lines, use real Stage B hooks, server-side 
   assert.match(viewSrc, /!inquiriesQuery\.isFetching && !inquiriesQuery\.isPlaceholderData/);
 
   const headerSrc = read("components/dashboard/landlord/inquiries/InquiryPageHeader.tsx");
-  assert.match(headerSrc, /useLandlordProfile/);
-  assert.match(headerSrc, /useLandlordContactVisibility/);
-  assert.match(headerSrc, /resolveInquiryContactVisibility/);
+  assert.equal(headerSrc.includes("useLandlordContactVisibility"), false);
+  assert.equal(headerSrc.includes("resolveInquiryContactVisibility"), false);
   assert.equal(headerSrc.includes("?? false"), false);
 
   const detailHeaderSrc = read("components/dashboard/landlord/inquiries/InquiryDetailHeader.tsx");
@@ -177,54 +174,6 @@ test("resolveInquiryPage coordinates debounced search with page reset without du
   // Clearing search settles to "" -> single transition directly to page 1 with ""
   assert.equal(recordIfChanged(pageState, ""), 1);
   assert.deepEqual(requests, ["2|", "1|kim", "2|kim", "1|"]);
-});
-
-test("resolveInquiryContactVisibility hides badge on loading, error, or missing data and preserves real boolean values", () => {
-  // Loading states -> null (never silently falls back to showPublicContact: false)
-  assert.equal(
-    resolveInquiryContactVisibility({ isSuccess: false, data: undefined }, { isSuccess: false, data: undefined }),
-    null,
-  );
-  // Failed visibility query even when profile succeeded -> null
-  assert.equal(
-    resolveInquiryContactVisibility(
-      { isSuccess: true, data: { phoneNumber: "+250788000000", email: "ll@example.com" } },
-      { isSuccess: false, data: undefined },
-    ),
-    null,
-  );
-  // Failed profile query even when visibility succeeded -> null
-  assert.equal(
-    resolveInquiryContactVisibility(
-      { isSuccess: false, data: undefined },
-      { isSuccess: true, data: { showPublicContact: true } },
-    ),
-    null,
-  );
-  // Missing showPublicContact boolean -> null
-  assert.equal(
-    resolveInquiryContactVisibility(
-      { isSuccess: true, data: { phoneNumber: null, email: "ll@example.com" } },
-      { isSuccess: true, data: {} },
-    ),
-    null,
-  );
-  // Both succeeded with true
-  assert.deepEqual(
-    resolveInquiryContactVisibility(
-      { isSuccess: true, data: { phoneNumber: "+250788000000", email: "ll@example.com" } },
-      { isSuccess: true, data: { showPublicContact: true } },
-    ),
-    { showPublicContact: true, phoneNumber: "+250788000000", email: "ll@example.com" },
-  );
-  // Both succeeded with explicit false
-  assert.deepEqual(
-    resolveInquiryContactVisibility(
-      { isSuccess: true, data: { phoneNumber: null, email: "ll@example.com" } },
-      { isSuccess: true, data: { showPublicContact: false } },
-    ),
-    { showPublicContact: false, phoneNumber: null, email: "ll@example.com" },
-  );
 });
 
 test("getClampedInquiryPage clamps emptied pages to the last valid page and never drops below 1", () => {

@@ -1,5 +1,6 @@
 import api, { AxiosErrorHandler } from "@/lib/axios";
 import { normalizeApiBaseUrl } from "@/lib/api-url";
+import type { PropertyCostResponsibilities } from "@/types/properties";
 
 export interface PublicPropertyListParams {
   page?: number;
@@ -39,9 +40,11 @@ export interface BackendPublicProperty {
   securityIncluded?: boolean;
   includesWater?: boolean;
   includesElectricity?: boolean;
+  costResponsibilities?: PropertyCostResponsibilities | null;
   monthlyRent: number;
-  initialPaymentMonths?: number;
-  initialPaymentPrice?: number;
+  securityDeposit?: number | null;
+  initialPaymentMonths?: number | null;
+  initialPaymentPrice?: number | null;
   property_type: string;
   property_photos: string[];
   amenities?: string[];
@@ -104,6 +107,7 @@ export interface BackendPublicListing {
   securityIncluded: boolean;
   includesWater: boolean;
   includesElectricity: boolean;
+  costResponsibilities?: PropertyCostResponsibilities | null;
   propertyType: string;
   photos: string[];
   amenities: string[];

@@ -5,6 +5,7 @@ import type { LandlordPropertyItem } from "@/types/landlord";
 import { CreateGroupDialog } from "./CreateGroupDialog";
 import { PropertyAmenitiesField } from "./PropertyAmenitiesField";
 import { PropertyBasicFields } from "./PropertyBasicFields";
+import { PropertyCostResponsibilitiesField } from "./PropertyCostResponsibilitiesField";
 import { PropertyFormActions } from "./PropertyFormActions";
 import { PropertyGallerySection } from "./PropertyGallerySection";
 import { PropertyPreviewDialog } from "./PropertyPreviewDialog";
@@ -91,6 +92,7 @@ export function PropertyForm({ property }: { property?: LandlordPropertyItem }) 
         />
 
         {!isDifferentBuilding && <PropertyAmenitiesField form={form} />}
+        {!isDifferentBuilding && <PropertyCostResponsibilitiesField form={form} />}
 
         <PropertyGallerySection
           form={form}

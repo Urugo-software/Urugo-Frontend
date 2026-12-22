@@ -463,6 +463,25 @@
       "toastUpdated": "\"{name}\" updated.",
       "toastSaved": "\"{name}\" saved ({status})."
     },
+    "costResponsibilities": {
+      "legend": "Cost Responsibilities",
+      "helper": "Set who pays for each applicable expense. Leave blank if not specified. An available amenity does not automatically mean it is included in rent.",
+      "notSpecified": "Not specified",
+      "expenses": {
+        "water": "Water",
+        "electricity": "Electricity",
+        "wifi": "WiFi / Internet",
+        "security": "Compound security",
+        "garbageCollection": "Garbage collection",
+        "parking": "Parking",
+        "compoundMaintenance": "Compound maintenance"
+      },
+      "values": {
+        "includedInRent": "Included in rent",
+        "paidSeparately": "Paid separately by renter",
+        "coveredByLandlord": "Covered by landlord"
+      }
+    },
     "gallery": {
       "heading": "Property Photos ({count}/{max})",
       "uploading": "Uploading...",
@@ -599,7 +618,6 @@
   "inquiries": {
     "title": "Property Inquiries",
     "subtitle": "Respond directly to prospective tenants asking about your listings.",
-    "contactVisibilityLabel": "Contact visibility:",
     "channelPhone": "Phone",
     "channelWhatsApp": "WhatsApp",
     "channelEmail": "Email",
@@ -2209,7 +2227,6 @@
       "emailInvalid": "Enter a valid email address.",
       "phoneLabel": "Phone number",
       "phoneInvalid": "Enter a valid phone number.",
-      "visibilityLegend": "Public Listing Contact Visibility",
       "showPhoneTitle": "Show phone number on listings",
       "showPhoneDesc": "Allow prospective tenants to call you directly from property pages.",
       "showWhatsAppTitle": "Enable WhatsApp contact button",
@@ -2221,12 +2238,8 @@
       "loading": "Loading profile settings...",
       "loadError": "Could not load your profile settings. Please try again.",
       "saveError": "Could not save your profile changes. Please try again.",
-      "partialVisibilityFailed": "Your profile details were saved, but the contact visibility setting could not be updated. Please try again.",
-      "partialProfileFailed": "Your contact visibility was saved, but the profile details could not be updated. Please try again.",
       "emailImmutableNote": "Your account email cannot be changed here.",
-      "showPublicContactTitle": "Show contact details on public listings",
-      "showPublicContactDesc": "Allow prospective tenants to view your contact details directly on your published property pages.",
-      "toastSaved": "Profile and contact visibility saved."
+      "toastSaved": "Profile saved."
     },
     "payouts": {
       "title": "Verified Payment Destinations",

@@ -8,7 +8,6 @@ import type { RelatedPublicProperty } from "@/mappers/public-property.mapper";
 import type { Property } from "@/types/properties";
 import { buildPropertyBreadcrumbs } from "@/utils/public-properties";
 import PaymentCostBreakdown from "./PaymentCostBreakdowns";
-import PropertyAmenities from "./PropertyAmenities";
 import PropertyGallery from "./PropertyGallery";
 import PropertyHeader from "./PropertyHeader";
 import PropertySidebar from "./PropertySidebar";
@@ -80,13 +79,10 @@ export default async function PropertyDetails({
 
           <div className="my-7 h-px bg-line" />
 
-          <PropertyAmenities amenities={property.amenities} />
-
-          <div className="my-7 h-px bg-line" />
-
           <PaymentCostBreakdown
             moveInCosts={property.moveInCosts}
             recurringCosts={property.recurringCosts}
+            costSummary={property.costSummary}
           />
         </div>
 

@@ -60,10 +60,6 @@ export interface UpdateLandlordProfilePayload {
   phoneNumber?: string;
 }
 
-export interface LandlordContactVisibilityDto {
-  showPublicContact: boolean;
-}
-
 export interface ChangeLandlordPasswordPayload {
   currentPassword: string;
   newPassword: string;
@@ -130,23 +126,6 @@ export async function updateLandlordProfile(
   const response = await api.patch<{ data: LandlordProfileDto }>(
     "/api/landlord/me",
     body,
-  );
-  return response.data.data;
-}
-
-export async function getLandlordContactVisibility(): Promise<LandlordContactVisibilityDto> {
-  const response = await api.get<{ data: LandlordContactVisibilityDto }>(
-    "/api/landlord/settings/contact-visibility",
-  );
-  return response.data.data;
-}
-
-export async function updateLandlordContactVisibility(
-  showPublicContact: boolean,
-): Promise<LandlordContactVisibilityDto> {
-  const response = await api.patch<{ data: LandlordContactVisibilityDto }>(
-    "/api/landlord/settings/contact-visibility",
-    { showPublicContact },
   );
   return response.data.data;
 }

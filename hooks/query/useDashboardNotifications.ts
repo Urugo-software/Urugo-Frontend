@@ -2,7 +2,6 @@
 
 import { useMemo } from "react";
 import { useLocale } from "next-intl";
-import { notificationsData } from "@/data/home-seeker-data";
 import {
   useLandlordNotifications,
   useMarkAllLandlordNotificationsRead,
@@ -37,7 +36,7 @@ export function useDashboardNotifications(pathname: string) {
   const markAllRenterRead = useRenterWorkspace((s) => s.markAllNotificationsRead);
 
   return useMemo(() => {
-    let viewAllHref = "/home-seeker/notifications";
+    let viewAllHref = "/renter/notifications";
     let items: HeaderNotificationPreviewItem[] = [];
     let unreadCount = 0;
 
@@ -77,18 +76,6 @@ export function useDashboardNotifications(pathname: string) {
         isUnread: n.isUnread,
         categoryLabel: n.audience,
         href: n.href,
-      }));
-    } else {
-      viewAllHref = "/home-seeker/notifications";
-      unreadCount = notificationsData.filter((n) => n.unread).length;
-      items = notificationsData.slice(0, 4).map((n, idx) => ({
-        id: `seeker-notif-${idx}`,
-        title: n.title,
-        message: n.detail,
-        timestamp: n.time,
-        isUnread: !!n.unread,
-        categoryLabel: "Visit",
-        href: "/home-seeker/notifications",
       }));
     }
 

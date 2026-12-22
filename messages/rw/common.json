@@ -126,14 +126,6 @@
     "adminSectionGovernance": "Ubuyobozi n'Igenamiterere"
   },
   "dashboardTitles": {
-    "homeSeekerDashboard": "Imbonerahamwe",
-    "homeSeekerSaved": "Inzu zabitswe",
-    "homeSeekerVisits": "Amasura",
-    "homeSeekerWaitingList": "Urutonde",
-    "homeSeekerNotifications": "Amamenyesha",
-    "homeSeekerProfile": "Umwirondoro",
-    "homeSeekerSettings": "Igenamiterere",
-    "homeSeekerHelp": "Ubufasha",
     "landlordDashboard": "Imbonerahamwe",
     "landlordProperties": "Inzu zanjye",
     "landlordNewProperty": "Inzu nshya",

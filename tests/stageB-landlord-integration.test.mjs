@@ -61,11 +61,9 @@ test("Stage B: landlord ProfileTab and SecurityTab wire real endpoints with stri
   assert.equal(profileSrc.includes("showWhatsApp"), false);
   assert.equal(profileSrc.includes("showEmail"), false);
   assert.match(profileSrc, /useLandlordProfile/);
-  assert.match(profileSrc, /useLandlordContactVisibility/);
   assert.match(profileSrc, /useUpdateLandlordProfile/);
-  assert.match(profileSrc, /useUpdateLandlordContactVisibility/);
   assert.match(profileSrc, /readOnly disabled/);
-  assert.match(profileSrc, /showPublicContact/);
+  assert.equal(profileSrc.includes("showPublicContact"), false);
 
   const securitySrc = readFileSync(
     path.join(rootDir, "components/dashboard/landlord/settings/tabs/SecurityTab.tsx"),
@@ -78,7 +76,7 @@ test("Stage B: landlord ProfileTab and SecurityTab wire real endpoints with stri
   const apiSrc = readFileSync(path.join(rootDir, "lib/api/landlord-account.api.ts"), "utf8");
   assert.match(apiSrc, /\/api\/landlord\/notifications/);
   assert.match(apiSrc, /\/api\/landlord\/me/);
-  assert.match(apiSrc, /\/api\/landlord\/settings\/contact-visibility/);
+  assert.equal(apiSrc.includes("contact-visibility"), false);
   assert.match(apiSrc, /\/api\/landlord\/auth\/change-password/);
   assert.equal(apiSrc.includes("showPhone"), false);
 });

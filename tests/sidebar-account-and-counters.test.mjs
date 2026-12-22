@@ -159,7 +159,7 @@ test("Desktop and mobile sidebars mount SidebarAccountMenu and coordinate Escape
   assert.equal(desktop.includes("WorkspaceRoleSwitcher"), false);
   assert.equal(desktop.includes("persona."), false);
 
-  const mobile = read("components/dashboard/home-seeker/mobile-nav/mobile-sidebar.tsx");
+  const mobile = read("components/dashboard/mobile-nav/mobile-sidebar.tsx");
   assert.match(mobile, /<SidebarAccountMenu/);
   assert.match(mobile, /onOpenChange=\{setAccountMenuOpen\}/);
   assert.match(mobile, /onAfterLogout=\{\(\) => setMobileSidebarOpen\(false\)\}/);

@@ -7,8 +7,8 @@ import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 
 import { useDashboardNavigation } from "@/hooks/useDashboardNavigation";
-import { SidebarAccountMenu } from "../../SidebarAccountMenu";
-import { SidebarItem } from "../../SidebarItem";
+import { SidebarAccountMenu } from "../SidebarAccountMenu";
+import { SidebarItem } from "../SidebarItem";
 
 function MobileSidebar({
   setMobileSidebarOpen,

@@ -15,7 +15,6 @@ test("getPostLoginRoute maps backend account roles to their dashboards", () => {
   assert.equal(getPostLoginRoute("super_admin"), "/admin");
   assert.equal(getPostLoginRoute("RENTER"), "/renter");
   assert.equal(getPostLoginRoute("LANDLORD"), "/landlord");
-  assert.equal(getPostLoginRoute("HOME_SEEKER"), "/home-seeker");
   assert.equal(getPostLoginRoute(undefined), "/landlord");
   assert.equal(getPostLoginRoute(""), "/landlord");
 });

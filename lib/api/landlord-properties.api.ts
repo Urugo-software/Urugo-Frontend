@@ -1,4 +1,5 @@
 import api, { AxiosErrorHandler } from "@/lib/axios";
+import type { PropertyCostResponsibilities } from "@/types/properties";
 
 export interface ApiEnvelope<T> {
   data: T;
@@ -36,6 +37,7 @@ export interface PropertyDto {
   securityDeposit?: number | null;
   availableFrom?: string | null;
   initialPaymentMonths?: number | null;
+  costResponsibilities?: PropertyCostResponsibilities | null;
   property_type: "HOUSE" | "APARTMENT" | "COMMERCIAL" | "STUDIO" | "ROOM";
   status: PropertyStatus;
   isActive: boolean;

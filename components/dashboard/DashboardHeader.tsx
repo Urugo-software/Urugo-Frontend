@@ -14,7 +14,7 @@ import {
 } from "@/utils/dashboard-titles";
 import { DashboardNotificationsDropdown } from "./DashboardNotificationsDropdown";
 import { DashboardProfileMenu } from "./DashboardProfileMenu";
-import MobileNavWrapper from "./home-seeker/mobile-nav/mobile-nav-wrapper";
+import MobileNavWrapper from "./mobile-nav/mobile-nav-wrapper";
 import { useLogout } from "@/hooks/mutate/useLogout";
 
 interface DashboardHeaderProps {

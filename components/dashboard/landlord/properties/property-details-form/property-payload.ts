@@ -68,6 +68,7 @@ export function buildPropertyPayload({
       ? undefined
       : values.description.trim() || undefined,
     amenities: isDifferentBuilding ? [] : values.amenities,
+    costResponsibilities: isDifferentBuilding ? null : values.costResponsibilities,
     groupId: serviceMode === "managed" ? values.groupId || null : null,
     hasUnits,
     mode: hasUnits ? "MULTI_UNIT" : "STANDALONE",
@@ -106,6 +107,13 @@ export function buildPropertyPayload({
         amenityFlags.securityIncluded !== initialAmenityFlags.securityIncluded
           ? amenityFlags.securityIncluded
           : undefined,
+      costResponsibilities: isDifferentBuilding
+        ? undefined
+        : Object.keys(values.costResponsibilities ?? {}).length > 0
+          ? values.costResponsibilities
+          : isNew
+            ? undefined
+            : null,
     },
     { includeMode: isNew },
   );

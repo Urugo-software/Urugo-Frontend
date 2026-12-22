@@ -1,5 +1,6 @@
 import type { UseFormReturn } from "react-hook-form";
 import type { LandlordPropertyItem, ListingStatus } from "@/types/landlord";
+import type { PropertyCostResponsibilities } from "@/types/properties";
 import type { PropertyGalleryItem } from "@/utils/property-gallery";
 
 export interface PropertyFields {
@@ -17,6 +18,7 @@ export interface PropertyFields {
   availableFrom: string;
   description: string;
   amenities: string[];
+  costResponsibilities: PropertyCostResponsibilities;
   listingStatus: ListingStatus;
   hasUnits: boolean;
   unitListingMode: "SIMILAR" | "DIFFERENT" | "";

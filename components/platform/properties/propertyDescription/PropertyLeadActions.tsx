@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { getKigaliDateTime, isFutureKigaliDateTime, isWithinKigaliViewingHorizon } from "@/utils/viewing-date";
+import { toWhatsAppHref } from "@/utils/phone";
 import {
   submitPropertyInquiry,
   submitPublicViewingRequest,
@@ -65,11 +66,10 @@ export function PropertyLeadActions({
     defaultValues: { name: "", phone: "", email: "", message: "" },
   });
 
-  const whatsappHref = landlordPhone
-    ? `https://wa.me/${landlordPhone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
-        t("whatsappMessage", { propertyTitle }),
-      )}`
-    : null;
+  const whatsappHref = toWhatsAppHref(
+    landlordPhone,
+    t("whatsappMessage", { propertyTitle }),
+  );
 
   return (
     <>

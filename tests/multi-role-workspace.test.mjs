@@ -385,7 +385,7 @@ test("SidebarAccountMenu enforces Logout before Switch Role, hides switch for si
   assert.match(menu, /router\.push\(switchTarget\.href\)/);
   assert.equal(menu.includes("next/link"), false);
 
-  const mobileSidebar = read("components/dashboard/home-seeker/mobile-nav/mobile-sidebar.tsx");
+  const mobileSidebar = read("components/dashboard/mobile-nav/mobile-sidebar.tsx");
   assert.match(mobileSidebar, /onAfterNavigate=\{\(\) => setMobileSidebarOpen\(false\)\}/);
 });
 

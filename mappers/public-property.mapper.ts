@@ -29,9 +29,14 @@ export function toPublicPropertyDto(raw: BackendPublicListing): BackendPublicPro
     securityIncluded: raw.securityIncluded,
     includesWater: raw.includesWater,
     includesElectricity: raw.includesElectricity,
+    costResponsibilities: raw.costResponsibilities ?? null,
     monthlyRent: rent,
-    initialPaymentMonths: raw.initialPaymentMonths ?? undefined,
-    initialPaymentPrice: raw.initialPaymentPrice ?? (raw.listingType === "SIMILAR_BUILDING" ? undefined : rent * (raw.initialPaymentMonths ?? 1)),
+    securityDeposit: raw.securityDeposit ?? null,
+    initialPaymentMonths: raw.initialPaymentMonths ?? null,
+    initialPaymentPrice:
+      raw.listingType === "SIMILAR_BUILDING"
+        ? null
+        : (raw.initialPaymentPrice ?? null),
     property_type: raw.propertyType,
     property_photos: raw.photos,
     amenities: raw.amenities,
@@ -58,19 +63,51 @@ export function toPropertyDetailsModel(raw: BackendPublicProperty): Property {
   const headline = getHeadline(raw);
   const landlordName = raw.contact?.landlord?.name || "Property owner";
   const landlordPhone = raw.contact?.landlord?.phoneNumber || "";
-  const initialMonths = raw.initialPaymentMonths ?? 1;
-  const initialPrice =
-    raw.initialPaymentPrice && raw.initialPaymentPrice > 0
-      ? raw.initialPaymentPrice
-      : raw.monthlyRent * initialMonths;
+  const isSimilarBuilding = raw.listingType === "SIMILAR_BUILDING";
+  const rentAmount = raw.minRent ?? raw.monthlyRent;
+  const moveInCosts: Property["moveInCosts"] = [];
+  let canCalculateMoveInTotal = true;
+  if (!isSimilarBuilding) {
+    const hasAdvanceMonths =
+      typeof raw.initialPaymentMonths === "number" &&
+      raw.initialPaymentMonths > 0;
+    const hasAdvancePrice =
+      typeof raw.initialPaymentPrice === "number" &&
+      raw.initialPaymentPrice > 0;
+    if (hasAdvanceMonths && hasAdvancePrice) {
+      moveInCosts.push({
+        label: `Initial rent (${raw.initialPaymentMonths} mo)`,
+        amount: raw.initialPaymentPrice as number,
+      });
+    } else if (hasAdvanceMonths && !hasAdvancePrice) {
+      // Cannot reliably compute move-in total if advance rent months are set without an amount.
+      canCalculateMoveInTotal = false;
+    }
+    if (typeof raw.securityDeposit === "number" && raw.securityDeposit > 0) {
+      moveInCosts.push({
+        label: "Security deposit",
+        amount: raw.securityDeposit,
+      });
+    }
+  }
+
+  // Only expenses explicitly configured as included, paid separately, or covered by landlord are listed.
+  // Amenity availability (e.g. WiFi, parking) never implies cost inclusion.
+  const includedInRent: string[] = [];
+  const paidSeparately: string[] = [];
+  const coveredByLandlord: string[] = [];
+  const responsibilities = raw.costResponsibilities ?? {};
+  const configuredKeys = new Set<string>(Object.keys(responsibilities));
+  for (const [key, value] of Object.entries(responsibilities)) {
+    if (value === "INCLUDED_IN_RENT") includedInRent.push(key);
+    else if (value === "PAID_SEPARATELY") paidSeparately.push(key);
+    else if (value === "COVERED_BY_LANDLORD") coveredByLandlord.push(key);
+  }
+  // Legacy boolean fallback only for keys not explicitly configured in costResponsibilities.
+  if (!configuredKeys.has("water") && raw.includesWater) includedInRent.push("water");
+  if (!configuredKeys.has("electricity") && raw.includesElectricity) includedInRent.push("electricity");
+
   const amenityNames = new Set<string>(raw.amenities ?? []);
-
-  if (raw.hasWifi) amenityNames.add("WiFi");
-  if (raw.hasParking) amenityNames.add("Private Parking");
-  if (raw.includesWater) amenityNames.add("Water Included");
-  if (raw.includesElectricity) amenityNames.add("Electricity Included");
-  if (raw.securityIncluded) amenityNames.add("24/7 Security");
-
   const photos = raw.property_photos?.length
     ? raw.property_photos
     : ["/assets/home/im1.webp"];
@@ -113,17 +150,26 @@ export function toPropertyDetailsModel(raw: BackendPublicProperty): Property {
       name,
       icon: "check",
     })),
-    moveInCosts: raw.listingType === "SIMILAR_BUILDING" ? [] : [
-      { label: `Initial rent (${initialMonths} mo)`, amount: initialPrice },
-    ],
-    recurringCosts: raw.listingType === "SIMILAR_BUILDING" ? [] : [
-      {
-        label: "Monthly rent",
-        amount: raw.minRent ?? raw.monthlyRent,
-        payer: "TENANT",
-        isEstimated: false,
-      },
-    ],
+    moveInCosts,
+    recurringCosts: isSimilarBuilding || !(rentAmount > 0)
+      ? []
+      : [
+          {
+            label: "Monthly rent",
+            amount: rentAmount,
+            payer: "TENANT",
+            isEstimated: false,
+          },
+        ],
+    costSummary: isSimilarBuilding
+      ? { monthlyRent: null, includedInRent: [], paidSeparately: [], coveredByLandlord: [], canCalculateMoveInTotal: false }
+      : {
+          monthlyRent: rentAmount > 0 ? rentAmount : null,
+          includedInRent,
+          paidSeparately,
+          coveredByLandlord,
+          canCalculateMoveInTotal,
+        },
     landlord: {
       id: raw.id,
       name: landlordName,
