@@ -13,6 +13,7 @@ import {
   LANDLORD_RENTER_INVITATION_FIELD_ERROR_KEYS,
   LandlordRenterInvitationError,
   normalizeLandlordRenterInvitationIdentity,
+  validateLandlordRenterInvitationEmailAndIdInput,
   validateLandlordRenterInvitationInput,
   validateRenterNationalIdInput,
   type LandlordRenterInvitationFieldErrorCode,
@@ -94,12 +95,17 @@ export function useRenterRegistrationStep(onInvitationStarted: (requestId: strin
         return;
       }
 
-      const fieldErrors = validateLandlordRenterInvitationInput(values);
+      const fieldErrors = validateLandlordRenterInvitationEmailAndIdInput(values);
       if (Object.keys(fieldErrors).length) {
         setFieldErrors(fieldErrors);
         return;
       }
-      const identity = normalizeLandlordRenterInvitationIdentity(values);
+      const identity = normalizeLandlordRenterInvitationIdentity({
+        name: "",
+        email: values.email,
+        phoneNumber: "",
+        nationalId: values.nationalId,
+      });
       const signature = `${method}:${buildInvitationIdentitySignature(identity)}`;
       const key = idempotencyKeyRef.current?.signature === signature
         ? idempotencyKeyRef.current.key : crypto.randomUUID();

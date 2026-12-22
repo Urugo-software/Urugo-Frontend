@@ -67,37 +67,15 @@ export function PropertyLeadActions({
     defaultValues: { name: "", phone: "", email: "", message: "" },
   });
 
-  const whatsappHref = toWhatsAppHref(
-    landlordPhone,
-    t("whatsappMessage", { propertyTitle }),
-  );
-
+  const whatsappHref = toWhatsAppHref(landlordPhone, t("whatsappMessage", { propertyTitle }));
   return (
     <>
-      <CustomButton
-        title={t("requestVisit")}
-        variant="colored"
-        onClick={() => setModal("visit")}
-        className="mb-3 w-full rounded-none bg-brand py-6"
-      />
-
-      <CustomButton
-        title={t("sendInquiry")}
-        variant="light"
-        onClick={() => setModal("inquiry")}
-        className="mb-2 w-full rounded-none py-6"
-      />
-
+      <CustomButton title={t("requestVisit")} variant="colored" onClick={() => setModal("visit")} className="mb-3 w-full rounded-none bg-brand py-6" />
+      <CustomButton title={t("sendInquiry")} variant="light" onClick={() => setModal("inquiry")} className="mb-2 w-full rounded-none py-6" />
       {whatsappHref && (
         <div className="mb-2 flex justify-center">
-          <a
-            href={whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t("whatsappLink")}
-            title={t("whatsappLink")}
-            className="inline-flex size-10 items-center justify-center rounded-full hover:text-white duration-300 text-brand shadow-sm transition-transform hover:scale-105 hover:bg-brand"
-          >
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" aria-label={t("whatsappLink")} title={t("whatsappLink")}
+            className="inline-flex size-10 items-center justify-center rounded-full hover:text-white duration-300 text-brand shadow-sm transition-transform hover:scale-105 hover:bg-brand">
             <FaWhatsapp aria-hidden="true" className="size-5" />
           </a>
         </div>

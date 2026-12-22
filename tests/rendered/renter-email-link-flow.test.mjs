@@ -65,7 +65,9 @@ async function mountInvitation({ accountMode = "EXISTING_ACCOUNT", contextStatus
       }
       data = { success: true, data: { requestId, status: "PENDING_CONSENT", accountMode,
         registrationMethod, landlordName: "A landlord",
-        applicant: { name: "Jordan Renter", email: "jordan@example.com" }, requiresAuthentication: false } };
+        applicant: { name: "Jordan Renter", email: "jordan@example.com" },
+        ...(accountMode === "NEW_ACCOUNT" && manualRegistration ? { maskedNationalId: "************3456" } : {}),
+        requiresAuthentication: false } };
     } else if (config.url.endsWith("/confirm")) {
       if (deferredConfirm) await deferredConfirm.promise;
       data = { success: true, message: "Confirmed" };
@@ -268,21 +270,24 @@ test("Manual registration accepts PENDING_CONSENT and reaches explicit email-lin
     assert.equal(manualMethod.getAttribute("aria-pressed"), "true");
 
     const values = ["Jordan Renter", "jordan@example.com", "+250788123456", "1234567890123456"];
-    assert.equal(app.host.querySelector("#renter-invitation-name"), null, "details stay hidden before ID lookup");
+    assert.equal(app.host.querySelector("#renter-invitation-email"), null, "email stays hidden before ID lookup");
+    assert.equal(app.host.querySelector("#renter-invitation-name"), null, "name is not rendered before ID lookup");
+    assert.equal(app.host.querySelector("#renter-invitation-phone"), null, "phone is not rendered before ID lookup");
     await setInput(app.host.querySelector("#renter-invitation-national-id"), values[3]);
     const manualSubmit = [...app.host.querySelectorAll('form button[type="submit"]')]
       .find((button) => /Register renter manually/.test(button.textContent));
     assert.ok(manualSubmit, "manual registration submit action is rendered");
     await require("react").act(async () => manualSubmit.click());
 
-    await waitFor(() => app.host.querySelector("#renter-invitation-name"));
+    await waitFor(() => app.host.querySelector("#renter-invitation-email"));
+    assert.equal(app.host.querySelector("#renter-invitation-name"), null, "name must NOT be collected from landlord");
+    assert.equal(app.host.querySelector("#renter-invitation-phone"), null, "phone must NOT be collected from landlord");
     const identifyCall = app.calls.find((call) => call.url.endsWith("/api/landlord/renters/identify"));
     assert.ok(identifyCall, "ID lookup request reached the API boundary");
     assert.deepEqual(identifyCall.data, { nationalId: values[3] });
     assert.ok(identifyCall.idempotencyKey);
 
-    const detailIds = ["renter-invitation-name", "renter-invitation-email", "renter-invitation-phone"];
-    for (const [index, id] of detailIds.entries()) await setInput(app.host.querySelector(`#${id}`), values[index]);
+    await setInput(app.host.querySelector("#renter-invitation-email"), values[1]);
     await require("react").act(async () => manualSubmit.click());
 
     await waitFor(() => app.host.textContent.includes("Renter Registration Link Sent") ||
@@ -290,7 +295,7 @@ test("Manual registration accepts PENDING_CONSENT and reaches explicit email-lin
     const manualCall = app.calls.find((call) => call.url.endsWith("/api/landlord/renters/manual"));
     assert.ok(manualCall, `manual registration request reached the API boundary: ${app.host.textContent}`);
     assert.deepEqual(manualCall.data, { identity: {
-      name: values[0], email: values[1], phoneNumber: values[2], nationalId: values[3],
+      name: "", email: values[1], phoneNumber: "", nationalId: values[3],
     } });
     assert.ok(manualCall.idempotencyKey);
 
@@ -302,11 +307,15 @@ test("Manual registration accepts PENDING_CONSENT and reaches explicit email-lin
     await waitFor(() => app.host.querySelector("form"));
     assert.match(app.host.textContent, /Jordan Renter/);
     assert.match(app.host.textContent, /A landlord/);
+    assert.equal(app.host.textContent.includes("1234567890123456"), false, "full National ID must never be shown");
+    const maskedField = [...app.host.querySelectorAll("form input")].find((el) => el.value === "************3456");
+    assert.ok(maskedField, "masked National ID is rendered read-only");
+    assert.equal(maskedField.readOnly, true);
     assert.equal(app.calls.filter((call) => call.url.endsWith("/confirm")).length, 0);
 
     const activationInputs = app.host.querySelectorAll("form input");
-    for (const [index, value] of ["Jordan Renter", "jordan@example.com", "+250788123456", "1234567890123456", "Password123!", "Password123!"].entries()) {
-      if (index !== 1) await setInput(activationInputs[index], value);
+    for (const [index, value] of ["Jordan Renter", "jordan@example.com", "+250788123456", "************3456", "Password123!", "Password123!"].entries()) {
+      if (index !== 1 && index !== 3) await setInput(activationInputs[index], value);
     }
     await agree(app.host);
     await confirmForm(app.host);

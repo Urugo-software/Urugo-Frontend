@@ -869,7 +869,7 @@
       "scopeNote": "Start with the renter's National ID. If an eligible Urugo account exists, its owner receives a private confirmation link. Otherwise, enter their details to continue. This step does not assign a property or create a tenancy or lease.",
       "checkNationalId": "Continue with National ID",
       "checkingNationalId": "Checking National ID…",
-      "noAccountFound": "No eligible account matched this ID. Enter the renter's details to continue registration.",
+      "noAccountFound": "No eligible account matched this ID. Enter the renter's email address to send the registration link.",
       "submit": "Send Renter Invitation",
       "submitting": "Submitting invitation…",
       "cancel": "Cancel",

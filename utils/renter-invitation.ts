@@ -133,6 +133,21 @@ export function validateRenterNationalIdInput(value: string): LandlordRenterInvi
   return NATIONAL_ID_PATTERN.test(nationalId) ? {} : { nationalId: "national_id_invalid" };
 }
 
+export function validateLandlordRenterInvitationEmailAndIdInput(
+  input: Pick<LandlordRenterInvitationFormInput, "email" | "nationalId">,
+): LandlordRenterInvitationFieldErrors {
+  const errors: LandlordRenterInvitationFieldErrors = {
+    ...validateRenterNationalIdInput(input.nationalId),
+  };
+  const email = input.email.trim().toLowerCase();
+  if (!email) {
+    errors.email = "email_required";
+  } else if (!EMAIL_PATTERN.test(email)) {
+    errors.email = "email_invalid";
+  }
+  return errors;
+}
+
 export function buildInvitationIdentitySignature(
   input: LandlordRenterInvitationFormInput,
 ): string {

@@ -45,6 +45,7 @@ export interface RenterInvitationContext {
   registrationMethod: "INVITATION" | "MANUAL";
   landlordName: string;
   applicant: { name: string; email: string };
+  maskedNationalId?: string;
   requiresAuthentication: boolean;
   matchesCurrentSession?: boolean;
 }
@@ -70,8 +71,10 @@ export function mapRenterInvitationContext(value: unknown, expectedRequestId: st
     (data.accountMode !== "NEW_ACCOUNT" && data.accountMode !== "EXISTING_ACCOUNT") ||
     (data.registrationMethod !== "INVITATION" && data.registrationMethod !== "MANUAL") ||
     typeof data.landlordName !== "string" || !isRecord(data.applicant) ||
-    typeof data.applicant.name !== "string" || !data.applicant.name.trim() ||
+    typeof data.applicant.name !== "string" ||
+    (data.accountMode === "EXISTING_ACCOUNT" && !data.applicant.name.trim()) ||
     typeof data.applicant.email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.applicant.email) ||
+    (data.maskedNationalId !== undefined && (typeof data.maskedNationalId !== "string" || !/^\*+\d{4}$/.test(data.maskedNationalId))) ||
     typeof data.requiresAuthentication !== "boolean" ||
     (data.matchesCurrentSession !== undefined && typeof data.matchesCurrentSession !== "boolean")
   ) return null;
@@ -82,6 +85,7 @@ export function mapRenterInvitationContext(value: unknown, expectedRequestId: st
     registrationMethod: data.registrationMethod,
     landlordName: data.landlordName,
     applicant: { name: data.applicant.name, email: data.applicant.email },
+    ...(typeof data.maskedNationalId === "string" ? { maskedNationalId: data.maskedNationalId } : {}),
     requiresAuthentication: data.requiresAuthentication,
     ...(typeof data.matchesCurrentSession === "boolean" ? { matchesCurrentSession: data.matchesCurrentSession } : {}),
   };

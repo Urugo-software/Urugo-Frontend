@@ -337,7 +337,7 @@ export async function confirmRenterEmailLink(input: {
   capabilityToken: string;
   accountMode: "NEW_ACCOUNT" | "EXISTING_ACCOUNT";
   confirmed: true;
-  identity?: RenterInvitationIdentity;
+  identity?: Omit<RenterInvitationIdentity, "nationalId"> & { nationalId?: string };
   password?: string;
   confirmation?: string;
 }): Promise<void> {
