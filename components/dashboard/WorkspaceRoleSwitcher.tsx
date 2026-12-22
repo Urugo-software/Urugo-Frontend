@@ -16,7 +16,7 @@ import { useAdminWorkspace } from "@/store/admin-workspace.store";
 import type { SystemRole } from "@/types/admin";
 
 interface WorkspaceRoleSwitcherProps {
-  currentRole: "renter" | "landlord" | "home_seeker" | "admin";
+  currentRole: "renter" | "landlord" | "admin";
   onNavigate?: () => void;
 }
 

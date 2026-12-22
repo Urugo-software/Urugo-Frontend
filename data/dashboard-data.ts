@@ -1,8 +1,6 @@
 import {
   LayoutDashboard,
-  Heart,
   Calendar,
-  Bot,
   Bell,
   User,
   Clock,
@@ -21,7 +19,6 @@ import {
   Globe,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import type { RoleType } from "@/types";
 import type { LandlordServiceMode } from "@/types/landlord";
 
 export interface NavItemConfig {
@@ -151,24 +148,7 @@ export function isNavItemActive(
   return pathname === cleanHref || pathname.startsWith(`${cleanHref}/`);
 }
 
-export const roleNavItems: Record<RoleType, NavItemConfig[]> = {
-  home_seeker: [
-    { label: "Dashboard", href: "/home-seeker", icon: LayoutDashboard },
-    {
-      label: "Saved Properties",
-      href: "/home-seeker/saved-properties",
-      icon: Heart,
-    },
-    { label: "Visits", href: "/home-seeker/visits", icon: Calendar },
-    { label: "Waiting List", href: "/home-seeker/waiting-list", icon: Clock },
-    { label: "AI Assistant", href: "#", icon: Bot },
-    {
-      label: "Notifications",
-      href: "/home-seeker/notifications",
-      icon: Bell,
-    },
-    { label: "Profile", href: "/home-seeker/profile", icon: User },
-  ],
+export const roleNavItems: Record<"landlord" | "renter", NavItemConfig[]> = {
   landlord: [
     { label: "Dashboard", href: "/landlord", icon: LayoutDashboard },
     {
@@ -243,83 +223,3 @@ export function getAdminNavItems(
 }
 
 export const adminNavItems: NavItemConfig[] = getAdminNavItems();
-
-export interface SavedPropertyItem {
-  id: string;
-  image: string;
-  name: string;
-  details: string;
-  status: "Available" | "Occupied";
-}
-
-export const savedPropertiesData: SavedPropertyItem[] = [
-  {
-    id: "sp-1",
-    image: "/assets/home/prop1.jpg",
-    name: "2BR Apartment — Kimironko",
-    details: "150,000 RWF/month · Parking, WiFi",
-    status: "Available",
-  },
-  {
-    id: "sp-2",
-    image: "/assets/home/prop2.jpg",
-    name: "Studio — Kacyiru",
-    details: "80,000 RWF/month · WiFi included",
-    status: "Available",
-  },
-  {
-    id: "sp-3",
-    image: "/assets/home/prop3.jpg",
-    name: "2BR Apartment — Kabeza",
-    details: "180,000 RWF/month · Parking",
-    status: "Occupied",
-  },
-];
-
-export interface WaitingListItem {
-  id: string;
-  image: string;
-  name: string;
-  details: string;
-  queueBadge: string;
-}
-
-export const waitingListData: WaitingListItem[] = [
-  {
-    id: "wl-1",
-    image: "/assets/home/prop3.jpg",
-    name: "2BR Apartment — Kabeza",
-    details: "Currently occupied · joined waiting list Jul 28",
-    queueBadge: "#3 in queue",
-  },
-];
-
-export interface SearchPreferenceItem {
-  label: string;
-  value: string;
-}
-
-export const searchPreferencesData: SearchPreferenceItem[] = [
-  { label: "Location", value: "Remera, Kimironko" },
-  { label: "Budget", value: "Up to 200,000 RWF" },
-  { label: "Bedrooms", value: "2" },
-  { label: "Must-have", value: "Parking" },
-];
-
-export interface NextViewingData {
-  date: string;
-  time: string;
-  agent: string;
-  propertyName: string;
-  propertyImage: string;
-  note: string;
-}
-
-export const nextViewingData: NextViewingData = {
-  date: "Saturday, 22 March",
-  time: "2:00 PM",
-  agent: "Jean Claude M.",
-  propertyName: "2BR Apartment — Kimironko",
-  propertyImage: "/assets/home/prop1.jpg",
-  note: "You'll get an SMS reminder 1 hour before, plus the landlord's contact number.",
-};

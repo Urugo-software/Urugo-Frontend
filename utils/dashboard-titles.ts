@@ -1,16 +1,6 @@
-const DASHBOARD_ROOTS = new Set(["admin", "home-seeker", "landlord", "renter"]);
+const DASHBOARD_ROOTS = new Set(["admin", "landlord", "renter"]);
 
 export const DASHBOARD_EXACT_TITLES: Record<string, string> = {
-  // Home Seeker
-  "/home-seeker": "Dashboard",
-  "/home-seeker/saved-properties": "Saved Properties",
-  "/home-seeker/visits": "Visits",
-  "/home-seeker/waiting-list": "Waiting List",
-  "/home-seeker/notifications": "Notifications",
-  "/home-seeker/profile": "Profile",
-  "/home-seeker/settings": "Settings",
-  "/home-seeker/help-center": "Help Center",
-
   // Landlord
   "/landlord": "Dashboard",
   "/landlord/properties": "My Properties",
@@ -102,14 +92,6 @@ function formatSlug(segment: string): string {
 }
 
 export const DASHBOARD_EXACT_TITLE_KEYS: Record<string, string> = {
-  "/home-seeker": "homeSeekerDashboard",
-  "/home-seeker/saved-properties": "homeSeekerSaved",
-  "/home-seeker/visits": "homeSeekerVisits",
-  "/home-seeker/waiting-list": "homeSeekerWaitingList",
-  "/home-seeker/notifications": "homeSeekerNotifications",
-  "/home-seeker/profile": "homeSeekerProfile",
-  "/home-seeker/settings": "homeSeekerSettings",
-  "/home-seeker/help-center": "homeSeekerHelp",
   "/landlord": "landlordDashboard",
   "/landlord/properties": "landlordProperties",
   "/landlord/properties/new": "landlordNewProperty",

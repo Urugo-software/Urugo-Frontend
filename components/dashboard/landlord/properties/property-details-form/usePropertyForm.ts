@@ -39,6 +39,7 @@ export function usePropertyForm(property?: LandlordPropertyItem) {
       availableFrom: property?.availableFrom ?? "",
       description: property?.description ?? "",
       amenities: property?.amenities ?? [],
+      costResponsibilities: property?.costResponsibilities ?? {},
       listingStatus: property?.listingStatus ?? "Published",
       gallery: initialGallery,
     },

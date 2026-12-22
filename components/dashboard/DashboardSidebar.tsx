@@ -5,14 +5,13 @@ import { usePathname } from "next/navigation";
 import { Settings, HelpCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import type { RoleType } from "@/types";
 import { useDashboardNavigation } from "@/hooks/useDashboardNavigation";
 import { SidebarAccountMenu } from "./SidebarAccountMenu";
 import { SidebarItem } from "./SidebarItem";
 import Logo from "../platform/layout/Logo";
 
 interface DashboardSidebarProps {
-  currentRole?: RoleType;
+  currentRole?: "landlord" | "renter";
 }
 
 export function DashboardSidebar({ currentRole }: DashboardSidebarProps) {

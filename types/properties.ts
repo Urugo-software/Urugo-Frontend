@@ -34,6 +34,38 @@ export interface RecurringCost {
   isEstimated: boolean;
 }
 
+export const COST_EXPENSE_KEYS = [
+  "water",
+  "electricity",
+  "wifi",
+  "security",
+  "garbage_collection",
+  "parking",
+  "compound_maintenance",
+] as const;
+
+export type CostExpenseKey = (typeof COST_EXPENSE_KEYS)[number];
+
+export const COST_RESPONSIBILITY_VALUES = [
+  "INCLUDED_IN_RENT",
+  "PAID_SEPARATELY",
+  "COVERED_BY_LANDLORD",
+] as const;
+
+export type CostResponsibilityValue = (typeof COST_RESPONSIBILITY_VALUES)[number];
+
+export type PropertyCostResponsibilities = Partial<
+  Record<CostExpenseKey, CostResponsibilityValue>
+>;
+
+export interface PropertyCostSummary {
+  monthlyRent: number | null;
+  includedInRent: string[];
+  paidSeparately: string[];
+  coveredByLandlord: string[];
+  canCalculateMoveInTotal?: boolean;
+}
+
 export interface Property {
   id: string;
   listingType?: "STANDALONE_PROPERTY" | "SIMILAR_BUILDING" | "UNIT";
@@ -70,6 +102,7 @@ export interface Property {
 
   moveInCosts: MoveInCost[];
   recurringCosts: RecurringCost[];
+  costSummary?: PropertyCostSummary;
 
   landlord: Landlord;
 

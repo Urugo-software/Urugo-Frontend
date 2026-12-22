@@ -3,6 +3,7 @@ import type {
   ListingStatus,
   PropertyGroup,
 } from "@/types/landlord";
+import type { PropertyCostResponsibilities } from "@/types/properties";
 import type {
   PropertyDto,
   PropertyGroupDto,
@@ -51,6 +52,7 @@ export function mapLandlordProperty(dto: PropertyDto): LandlordPropertyItem {
         : (statusToListing[dto.status] ?? "Draft"),
     expectedMonthlyRentRwf: dto.monthlyRent ?? undefined,
     initialPaymentMonths: dto.initialPaymentMonths ?? undefined,
+    costResponsibilities: dto.costResponsibilities ?? null,
     mode: dto.mode ?? null,
     unitListingMode: dto.unitListingMode ?? null,
     declaredUnitCount: dto.declaredUnitCount ?? null,
@@ -123,6 +125,7 @@ export interface LandlordPropertyWriteFields {
   includesWater?: boolean;
   includesElectricity?: boolean;
   securityIncluded?: boolean;
+  costResponsibilities?: PropertyCostResponsibilities | null;
   photos: string[];
   mediaTokens?: string[];
 }
@@ -168,6 +171,9 @@ export function toPropertyWritePayload(
   }
   if (fields.includesElectricity !== undefined) {
     payload.includesElectricity = fields.includesElectricity;
+  }
+  if (fields.costResponsibilities !== undefined) {
+    payload.costResponsibilities = fields.costResponsibilities;
   }
 
   if (options.includeMode) {

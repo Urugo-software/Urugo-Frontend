@@ -2,23 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { resolveDashboardTitle } from "../utils/dashboard-titles.ts";
 
-test("resolves all home-seeker dashboard page titles", () => {
-  const cases = [
-    ["/home-seeker", "Dashboard"],
-    ["/home-seeker/saved-properties", "Saved Properties"],
-    ["/home-seeker/visits", "Visits"],
-    ["/home-seeker/waiting-list", "Waiting List"],
-    ["/home-seeker/notifications", "Notifications"],
-    ["/home-seeker/profile", "Profile"],
-    ["/home-seeker/settings", "Settings"],
-    ["/home-seeker/help-center", "Help Center"],
-  ];
-
-  for (const [pathname, expected] of cases) {
-    assert.equal(resolveDashboardTitle(pathname), expected);
-  }
-});
-
 test("resolves all landlord dashboard and nested page titles", () => {
   const cases = [
     ["/landlord", "Dashboard"],

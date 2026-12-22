@@ -463,6 +463,25 @@
       "toastUpdated": "\"{name}\" yavuguruwe.",
       "toastSaved": "\"{name}\" yabitswe ({status})."
     },
+    "costResponsibilities": {
+      "legend": "Uburyo bwo kwishyura ibindi bigendanye n'inzu",
+      "helper": "Hitamo uwishyura buri kiguzi kireba iyi nzu. Siga ahatagira amakuru hatarimo ikintu. Kuba serivisi ihari ntibivuze ko yishyurwa mu bukode.",
+      "notSpecified": "Ntibyasobanuwe",
+      "expenses": {
+        "water": "Amazi",
+        "electricity": "Amashanyarazi",
+        "wifi": "WiFi / Interineti",
+        "security": "Umutekano w'inzu",
+        "garbageCollection": "Gukusanya imyanda",
+        "parking": "Parikingi",
+        "compoundMaintenance": "Isuku n'ubusitani"
+      },
+      "values": {
+        "includedInRent": "Biri mu bukode",
+        "paidSeparately": "Yishyurwa ukwayo n'umukodesha",
+        "coveredByLandlord": "Yishyurwa na nyir'inzu"
+      }
+    },
     "gallery": {
       "heading": "Amafoto y'inzu ({count}/{max})",
       "uploading": "Birimo koherezwa...",
@@ -599,7 +618,6 @@
   "inquiries": {
     "title": "Ibibazo ku nzu",
     "subtitle": "Subiza mu buryo butaziguye abashaka gukodesha babaza ku matango yawe.",
-    "contactVisibilityLabel": "Amakuru yo kuvugana agaragara:",
     "channelPhone": "Telefoni",
     "channelWhatsApp": "WhatsApp",
     "channelEmail": "Imeyili",
@@ -2209,7 +2227,6 @@
       "emailInvalid": "Andika aderesi ya imeyili yemewe.",
       "phoneLabel": "Nomero ya telefoni",
       "phoneInvalid": "Andika nomero ya telefoni yemewe.",
-      "visibilityLegend": "Amakuru yo kuvugana agaragara ku matangazo",
       "showPhoneTitle": "Erekana nomero ya telefoni ku matangazo",
       "showPhoneDesc": "Emerera abashaka gukodesha kuguhamagara mu buryo butaziguye bavuye ku mapaji y'inzu.",
       "showWhatsAppTitle": "Fungura buto yo kuvugana kuri WhatsApp",
@@ -2221,12 +2238,8 @@
       "loading": "Birimo gufungura amakuru y'umwirondoro...",
       "loadError": "Ntibyashobotse gufungura amakuru y'umwirondoro wawe. Ongera ugerageze.",
       "saveError": "Ntibyashobotse kubika impinduka z'umwirondoro. Ongera ugerageze.",
-      "partialVisibilityFailed": "Amakuru y'umwirondoro yabitswe, ariko uko amakuru yawe agaragara ntibyashoboye guhindurwa. Ongera ugerageze.",
-      "partialProfileFailed": "Uko amakuru yawe agaragara byabitswe, ariko amakuru y'umwirondoro ntiyashoboye guhindurwa. Ongera ugerageze.",
       "emailImmutableNote": "Imeyili ya konti yawe ntishobora guhindurirwa hano.",
-      "showPublicContactTitle": "Erekana amakuru yo kuvugana ku matangazo rusange",
-      "showPublicContactDesc": "Emerera abashaka gukodesha kubona amakuru yawe yo kuvugana ku mapaji y'amazu watangaje.",
-      "toastSaved": "Umwirondoro n'uko amakuru agaragara byabitswe."
+      "toastSaved": "Umwirondoro wabitswe."
     },
     "payouts": {
       "title": "Konti zo Kwishyurirwaho Zemejwe",

@@ -19,12 +19,11 @@ import { useAuthSession } from "@/hooks/query/useAuthSession";
 import { toLandlordServiceMode } from "@/mappers/landlord-plan.mapper";
 import { useAdminWorkspace } from "@/store/admin-workspace.store";
 import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
-import type { RoleType } from "@/types";
 import { resolveSidebarBadgeCount } from "@/utils/sidebar-account";
 
 export function useDashboardNavigation(
   pathname: string,
-  fallbackRole: RoleType = "home_seeker",
+  fallbackRole: "landlord" | "renter" = "renter",
 ) {
   const tNav = useTranslations("common.navigation");
   const searchParams = useSearchParams();
@@ -74,15 +73,13 @@ export function useDashboardNavigation(
   const adminCases = useAdminWorkspace((s) => s.cases);
   const adminNotifications = useAdminWorkspace((s) => s.notifications);
 
-  const derivedRole: RoleType = isRenter
+  const derivedRole: "landlord" | "renter" = isRenter
     ? "renter"
     : isLandlord
       ? "landlord"
       : fallbackRole;
 
-  const rootHref = isAdmin
-    ? "/admin"
-    : `/${derivedRole === "home_seeker" ? "home-seeker" : derivedRole}`;
+  const rootHref = isAdmin ? "/admin" : `/${derivedRole}`;
 
   const rawNavList: NavItemConfig[] = useMemo(() => {
     if (isAdmin) {
@@ -125,7 +122,7 @@ export function useDashboardNavigation(
       return getRenterNavItems();
     }
 
-    return roleNavItems[derivedRole] || roleNavItems.home_seeker;
+    return roleNavItems[derivedRole] || [];
   }, [
     actionableDebtReportsCount,
     adminApprovals,
@@ -160,7 +157,7 @@ export function useDashboardNavigation(
     }));
   }, [rawNavList, renterLeaseId, tNav]);
 
-  const activeWorkspaceRole: "renter" | "landlord" | "home_seeker" | "admin" =
+  const activeWorkspaceRole: "renter" | "landlord" | "admin" =
     isAdmin ? "admin" : derivedRole;
 
   return {

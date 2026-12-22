@@ -132,39 +132,3 @@ export function getClampedInquiryPage(
   const maxPage = Math.max(1, totalPages);
   return Math.min(Math.max(1, currentPage), maxPage);
 }
-
-export interface InquiryContactVisibilityState {
-  showPublicContact: boolean;
-  phoneNumber: string | null;
-  email: string | null;
-}
-
-/**
- * Resolves contact visibility badge props strictly when both profile and
- * visibility queries have succeeded with real backend data.
- */
-export function resolveInquiryContactVisibility(
-  profileQuery: {
-    isSuccess: boolean;
-    data?: { phoneNumber?: string | null; email?: string | null } | null;
-  },
-  visibilityQuery: {
-    isSuccess: boolean;
-    data?: { showPublicContact?: boolean } | null;
-  },
-): InquiryContactVisibilityState | null {
-  if (
-    !profileQuery.isSuccess ||
-    !visibilityQuery.isSuccess ||
-    !profileQuery.data ||
-    typeof visibilityQuery.data?.showPublicContact !== "boolean"
-  ) {
-    return null;
-  }
-
-  return {
-    showPublicContact: visibilityQuery.data.showPublicContact,
-    phoneNumber: profileQuery.data.phoneNumber ?? null,
-    email: profileQuery.data.email ?? null,
-  };
-}
