@@ -52,7 +52,7 @@ export default function PropertySidebar({ property }: PropertySidebarProps) {
         <div className="mb-5 flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
           <LandlordCard landlord={property.landlord} />
 
-          <div className="text-right">
+          <div className="text-start">
             <div className="font-mono text-xl font-extrabold text-brand">
               {formattedPrice}
             </div>
