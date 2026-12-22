@@ -60,14 +60,12 @@ export default async function PropertyDetails({
             </p>
           </section>
 
-          {property.listingType === "SIMILAR_BUILDING" && (
-            <div className="mt-5 rounded-lg border border-line bg-surface/50 p-4 text-sm text-body">
+          {property.listingType === "SIMILAR_BUILDING" && (property.availableUnits ?? 0) > 0 && (
+            <p className="mt-5 text-[15px] font-semibold tracking-tight text-brand">
               {t("details.unitInventorySummary", {
-                declared: property.declaredUnits ?? 0,
-                configured: property.configuredUnits ?? 0,
                 available: property.availableUnits ?? 0,
               })}
-            </div>
+            </p>
           )}
 
           {property.highlights && property.highlights.length > 0 && (
