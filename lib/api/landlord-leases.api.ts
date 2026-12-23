@@ -12,18 +12,29 @@ export type BackendLeaseAgreementStatus =
   | "DRAFT"
   | "SENT_FOR_REVIEW"
   | "CHANGES_REQUESTED"
-  | "APPROVED";
+  | "APPROVED"
+  | "CONFIRMED_BY_BOTH";
 
 export interface LandlordLeaseAgreementSummaryDto {
   id: string;
   status: BackendLeaseAgreementStatus;
   referenceNumber: string;
   version: number;
+  currentVersionId?: string | null;
   language: string;
   sentForReviewAt: string | null;
   renterReviewedAt: string | null;
   renterReviewNote: string | null;
   updatedAt: string;
+  currentVersion?: {
+    id: string;
+    isLegacyBackfill: boolean;
+    confirmations: Array<{
+      party: "LANDLORD" | "RENTER";
+      userId: string | null;
+      consentAcceptedAt: string;
+    }>;
+  } | null;
 }
 
 export interface LandlordLeaseDto {
@@ -99,6 +110,7 @@ export interface CreateLandlordLeasePayload {
   includesWater?: boolean;
   includesElectricity?: boolean;
   notes?: string | null;
+  registrationRequestId?: string;
   agreement?: {
     templateId?: string | null;
     language: AgreementLanguage;

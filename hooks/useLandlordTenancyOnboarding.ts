@@ -22,9 +22,16 @@ import { landlordRenterKeys } from "@/services/landlord-renters.service";
 import type { Agreement, AgreementLanguage, SavedAgreementTemplate } from "@/types/agreement.types";
 import { extractApiErrorMessage, extractApiErrorStatus } from "@/utils/rental-debt";
 import {
+  confirmAndSendLandlordLeaseAgreement,
+  getLandlordLeaseAgreement,
+  resendLandlordAgreementInvitation,
+} from "@/lib/api/lease-agreements.api";
+import { updateLandlordLeaseStatus } from "@/lib/api/landlord-leases.api";
+import {
   buildLeaseCreatePayload,
   buildLeasePayloadSignature,
   buildOnboardingAgreementDraft,
+  isAgreementConfirmedByBoth,
   isPropertyEligibleForOnboarding,
   isUnitEligibleForOnboarding,
   loadPersistedInvitationSession,
@@ -83,7 +90,11 @@ export function useLandlordTenancyOnboarding() {
   const [agreementLanguage, setAgreementLanguage] = useState<AgreementLanguage>(locale === "rw" ? "rw" : "en");
   const [selectedTemplate, setSelectedTemplate] = useState<SavedAgreementTemplate | null>(null);
   const [finalizedAgreement, setFinalizedAgreement] = useState<Agreement | null>(null);
-  const [sendAgreementForReview, setSendAgreementForReview] = useState(false);
+  const [persistedLeaseId, setPersistedLeaseId] = useState<string | null>(null);
+  const [persistedAgreementId, setPersistedAgreementId] = useState<string | null>(null);
+  const [isSendingAgreement, setIsSendingAgreement] = useState(false);
+  const [isResendingAgreement, setIsResendingAgreement] = useState(false);
+  const [isActivatingLease, setIsActivatingLease] = useState(false);
   const [termsError, setTermsError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [cancellingInvitationId, setCancellingInvitationId] = useState<string | null>(null);
@@ -156,9 +167,28 @@ export function useLandlordTenancyOnboarding() {
   const pendingInvitationsQuery = useQuery({
     queryKey: ["landlord-pending-invitations"],
     queryFn: async () => (await listPendingLandlordRenterInvitationsRequest()).data.data.invitations,
-    enabled: step === "renter",
+    enabled: step === "renter" || Boolean(resumeRequestId),
     staleTime: 15_000,
   });
+
+  const resumedPendingItem = useMemo(() => {
+    const reqId = invitationSession?.requestId;
+    if (!reqId) return null;
+    return (pendingInvitationsQuery.data ?? []).find((item) => item.requestId === reqId) ?? null;
+  }, [invitationSession?.requestId, pendingInvitationsQuery.data]);
+
+  const activeAgreementId = persistedAgreementId ?? resumedPendingItem?.agreementId ?? null;
+
+  const persistedAgreementQuery = useQuery({
+    queryKey: ["landlord-lease-agreement", activeAgreementId],
+    queryFn: () => getLandlordLeaseAgreement(activeAgreementId!),
+    enabled: Boolean(activeAgreementId),
+    refetchInterval: (query) => (query.state.data?.status === "SENT_FOR_REVIEW" ? 15_000 : false),
+  });
+
+  const persistedAgreement = persistedAgreementQuery.data ?? null;
+  const activeLeaseId = persistedLeaseId ?? persistedAgreement?.leaseId ?? null;
+  const isAgreementReady = isAgreementConfirmedByBoth(persistedAgreement);
 
   const handleSelectRenter = useCallback((renterId: string) => {
     setSelectedRenterId(renterId);
@@ -274,61 +304,129 @@ export function useLandlordTenancyOnboarding() {
     if (template) setAgreementLanguage(template.language);
   }, []);
 
-  const handleAgreementNextStep = useCallback((agreement: Agreement) => {
-    setFinalizedAgreement(agreement);
-    setAgreementLanguage(agreement.language);
-    setStep("confirm");
-  }, [setStep]);
-
-  const handleSendAgreementForReview = useCallback((agreement: Agreement) => {
-    setFinalizedAgreement(agreement);
-    setAgreementLanguage(agreement.language);
-    setSendAgreementForReview(true);
-    toast.success(t("agreementStep.reviewPreparedToast"));
-    setStep("confirm");
-  }, [setStep, t]);
-
-  const handleSubmitTenancy = useCallback(async () => {
-    if (!selectedRenterId || !selectedProperty || createLease.isPending) return;
+  const handleConfirmAndSendAgreement = useCallback(async (agreement: Agreement) => {
+    if (!selectedRenterId || !selectedProperty || isSendingAgreement) return;
     setSubmitError(null);
-    const built = buildLeaseCreatePayload({ renterId: selectedRenterId, property: selectedProperty, unit: selectedUnit, terms });
-    if (!built.valid) {
-      setSubmitError(t(`terms.errors.${built.code}`));
-      return;
-    }
-    const agreementSnapshot = finalizedAgreement ?? onboardingAgreementDraft;
-    const fullPayload = {
-      ...built.payload,
-      ...(agreementSnapshot
-        ? {
-            agreement: {
-              templateId: selectedTemplate?.id ?? null,
-              language: agreementSnapshot.language,
-              articles: agreementSnapshot.articles,
-              sendForReview: sendAgreementForReview,
-            },
-          }
-        : {}),
-    };
-    const signature = buildLeasePayloadSignature(fullPayload);
-    const idempotencyKey = idempotencyRef.current?.signature === signature ? idempotencyRef.current.key : crypto.randomUUID();
-    idempotencyRef.current = { signature, key: idempotencyKey };
-
+    setIsSendingAgreement(true);
+    let createdAgreementId: string | null = activeAgreementId;
     try {
-      const result = await createLease.mutateAsync({ payload: fullPayload, idempotencyKey });
-      savePersistedInvitationSession(null);
-      setInvitationSession(null);
-      idempotencyRef.current = null;
-      toast.success(result.replayed ? t("confirm.toastReplayed") : t("confirm.toastCreated"));
-      router.push(`/landlord/renters/${encodeURIComponent(selectedRenterId)}`);
+      let targetAgreementId = activeAgreementId;
+      let targetLeaseId = activeLeaseId;
+      if (!targetAgreementId || !targetLeaseId) {
+        const built = buildLeaseCreatePayload({ renterId: selectedRenterId, property: selectedProperty, unit: selectedUnit, terms });
+        if (!built.valid) {
+          setSubmitError(t(`terms.errors.${built.code}`));
+          return;
+        }
+        const fullPayload = {
+          ...built.payload,
+          ...(invitationSession?.requestId ? { registrationRequestId: invitationSession.requestId } : {}),
+          agreement: {
+            templateId: selectedTemplate?.id ?? null,
+            language: agreement.language,
+            articles: agreement.articles,
+            sendForReview: true,
+          },
+        };
+        const signature = buildLeasePayloadSignature(fullPayload);
+        const idempotencyKey = idempotencyRef.current?.signature === signature ? idempotencyRef.current.key : crypto.randomUUID();
+        idempotencyRef.current = { signature, key: idempotencyKey };
+        const result = await createLease.mutateAsync({ payload: fullPayload, idempotencyKey });
+        targetLeaseId = result.lease.id;
+        targetAgreementId = result.lease.agreement?.id ?? null;
+        createdAgreementId = targetAgreementId;
+        if (!targetAgreementId) {
+          setSubmitError(t("confirm.errors.generic"));
+          return;
+        }
+        setPersistedLeaseId(targetLeaseId);
+        setPersistedAgreementId(targetAgreementId);
+      }
+      await confirmAndSendLandlordLeaseAgreement(targetAgreementId);
+      setFinalizedAgreement(agreement);
+      setAgreementLanguage(agreement.language);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["landlord-lease-agreement", targetAgreementId] }),
+        queryClient.invalidateQueries({ queryKey: ["landlord-pending-invitations"] }),
+      ]);
+      toast.success(t("agreementStep.reviewPreparedToast"));
     } catch (error) {
       const status = extractApiErrorStatus(error);
       if (status === 409) idempotencyRef.current = null;
+      if (createdAgreementId) {
+        void queryClient.invalidateQueries({ queryKey: ["landlord-lease-agreement", createdAgreementId] });
+        void queryClient.invalidateQueries({ queryKey: ["landlord-pending-invitations"] });
+      }
+      setSubmitError(extractApiErrorMessage(error, t("confirm.errors.generic")));
+    } finally {
+      setIsSendingAgreement(false);
+    }
+  }, [activeAgreementId, activeLeaseId, createLease, invitationSession, isSendingAgreement, queryClient, selectedProperty, selectedRenterId, selectedTemplate, selectedUnit, t, terms]);
+
+  const handleRefreshAgreement = useCallback(() => {
+    if (activeAgreementId) void persistedAgreementQuery.refetch();
+  }, [activeAgreementId, persistedAgreementQuery]);
+
+  const handleResendAgreementInvitation = useCallback(async () => {
+    if (!activeAgreementId || isResendingAgreement) return;
+    setSubmitError(null);
+    setIsResendingAgreement(true);
+    try {
+      await resendLandlordAgreementInvitation(activeAgreementId);
+      toast.success(t("agreementWaiting.resentToast"));
+    } catch (error) {
+      setSubmitError(extractApiErrorMessage(error, t("confirm.errors.generic")));
+    } finally {
+      setIsResendingAgreement(false);
+    }
+  }, [activeAgreementId, isResendingAgreement, t]);
+
+  const handleContinueToConfirm = useCallback(async () => {
+    if (!activeAgreementId) return;
+    setSubmitError(null);
+    try {
+      const fresh = await getLandlordLeaseAgreement(activeAgreementId);
+      queryClient.setQueryData(["landlord-lease-agreement", activeAgreementId], fresh);
+      if (!isAgreementConfirmedByBoth(fresh)) {
+        setSubmitError(t("confirm.agreementRequired"));
+        return;
+      }
+      setStep("confirm");
+    } catch (error) {
+      setSubmitError(extractApiErrorMessage(error, t("confirm.errors.generic")));
+    }
+  }, [activeAgreementId, queryClient, setStep, t]);
+
+  const handleSubmitTenancy = useCallback(async () => {
+    if (!selectedRenterId || !activeAgreementId || !activeLeaseId || isActivatingLease) return;
+    setSubmitError(null);
+    setIsActivatingLease(true);
+    try {
+      const fresh = await getLandlordLeaseAgreement(activeAgreementId);
+      queryClient.setQueryData(["landlord-lease-agreement", activeAgreementId], fresh);
+      if (!isAgreementConfirmedByBoth(fresh)) {
+        setSubmitError(t("confirm.agreementRequired"));
+        return;
+      }
+      await updateLandlordLeaseStatus(activeLeaseId, { status: "ACTIVE" });
+      savePersistedInvitationSession(null);
+      setInvitationSession(null);
+      idempotencyRef.current = null;
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["landlord-pending-invitations"] }),
+        queryClient.invalidateQueries({ queryKey: landlordRenterKeys.all }),
+      ]);
+      toast.success(t("confirm.toastCreated"));
+      router.push(`/landlord/renters/${encodeURIComponent(selectedRenterId)}`);
+    } catch (error) {
+      const status = extractApiErrorStatus(error);
       if (status === 403) setSubmitError(extractApiErrorMessage(error, t("confirm.errors.restricted")));
       else if (status === 409) setSubmitError(extractApiErrorMessage(error, t("confirm.errors.conflict")));
       else setSubmitError(extractApiErrorMessage(error, t("confirm.errors.generic")));
+    } finally {
+      setIsActivatingLease(false);
     }
-  }, [createLease, finalizedAgreement, onboardingAgreementDraft, router, selectedProperty, selectedRenterId, selectedTemplate?.id, selectedUnit, sendAgreementForReview, t, terms]);
+  }, [activeAgreementId, activeLeaseId, isActivatingLease, queryClient, router, selectedRenterId, t]);
 
   return {
     step,
@@ -347,8 +445,13 @@ export function useLandlordTenancyOnboarding() {
     agreementLanguage,
     selectedTemplate,
     onboardingAgreementDraft,
+    persistedAgreement,
+    isAgreementReady,
+    isSendingAgreement,
+    isRefreshingAgreement: persistedAgreementQuery.isFetching,
+    isResendingAgreement,
     submitError,
-    isSubmitting: createLease.isPending,
+    isSubmitting: isActivatingLease || createLease.isPending,
     handleSelectRenter,
     handleInvitationStarted,
     handleCancelInvitation,
@@ -359,8 +462,10 @@ export function useLandlordTenancyOnboarding() {
     handleUpdateTerms,
     handleContinueFromTerms,
     handleSelectTemplate,
-    handleAgreementNextStep,
-    handleSendAgreementForReview,
+    handleConfirmAndSendAgreement,
+    handleRefreshAgreement,
+    handleResendAgreementInvitation,
+    handleContinueToConfirm,
     handleSubmitTenancy,
   };
 }

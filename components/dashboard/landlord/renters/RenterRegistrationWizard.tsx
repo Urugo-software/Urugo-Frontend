@@ -81,27 +81,10 @@ function TenancyOnboardingWizardInner() {
               <OnboardingTermsStep terms={ob.terms} error={ob.termsError} onChange={ob.handleUpdateTerms} onBack={() => ob.setStep("property")} onContinue={ob.handleContinueFromTerms} />
             )}
             {ob.step === "agreement" && ob.onboardingAgreementDraft && (
-              <OnboardingAgreementStep
-                agreementDraft={ob.onboardingAgreementDraft}
-                selectedTemplate={ob.selectedTemplate}
-                onSelectTemplate={ob.handleSelectTemplate}
-                onBack={() => ob.setStep("terms")}
-                onNextStep={ob.handleAgreementNextStep}
-                onSendForReview={ob.handleSendAgreementForReview}
-              />
+              <OnboardingAgreementStep agreementDraft={ob.onboardingAgreementDraft} persistedAgreement={ob.persistedAgreement} selectedTemplate={ob.selectedTemplate} isSending={ob.isSendingAgreement} isRefreshing={ob.isRefreshingAgreement} isResending={ob.isResendingAgreement} actionError={ob.submitError} onSelectTemplate={ob.handleSelectTemplate} onBack={() => ob.setStep("terms")} onConfirmAndSend={ob.handleConfirmAndSendAgreement} onRefreshAgreement={ob.handleRefreshAgreement} onResendInvitation={ob.handleResendAgreementInvitation} onContinueToConfirm={ob.handleContinueToConfirm} />
             )}
             {ob.step === "confirm" && ob.renterQuery.data && ob.selectedProperty && (
-              <OnboardingConfirmStep
-                renter={ob.renterQuery.data}
-                property={ob.selectedProperty}
-                unit={ob.selectedUnit}
-                terms={ob.terms}
-                agreementLanguage={ob.agreementLanguage}
-                submitError={ob.submitError}
-                isSubmitting={ob.isSubmitting}
-                onBack={() => ob.setStep("agreement")}
-                onSubmit={() => void ob.handleSubmitTenancy()}
-              />
+              <OnboardingConfirmStep renter={ob.renterQuery.data} property={ob.selectedProperty} unit={ob.selectedUnit} terms={ob.terms} agreementLanguage={ob.agreementLanguage} isAgreementReady={ob.isAgreementReady} isCheckingAgreement={ob.isRefreshingAgreement} submitError={ob.submitError} isSubmitting={ob.isSubmitting} onBack={() => ob.setStep("agreement")} onSubmit={() => void ob.handleSubmitTenancy()} />
             )}
           </motion.div>
         </AnimatePresence>

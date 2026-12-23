@@ -1306,6 +1306,26 @@
           "invalidDuration": "Amezi agomba kuba hagati ya 1 na 120, cyangwa agasigwa arimo ubusa."
         }
       },
+      "agreementWaiting": {
+        "titleWaiting": "Hategerejwe kwemeza k'umupangayi",
+        "subtitleWaiting": "Kwemeza kwawe kwabitswe kandi ihuza ryo gusuzuma ryoherejwe ku mupangayi. Ushobora kuva kuri uru rupapuro ukazagaruka igihe icyo ari cyo cyose.",
+        "titleChangesRequested": "Umupangayi yasabye impinduka",
+        "subtitleChangesRequested": "Soma icyifuzo cy'umupangayi hasi, uhindure amasezerano ukore verisiyo nshya, wongere wemeze kandi uyohereze.",
+        "titleConfirmed": "Impande zombi zemeje aya masezerano",
+        "subtitleConfirmed": "Kwemeza kw'umukodesha n'umupangayi kwabitswe kuri verisiyo iriho. Komeza utangize ubukode.",
+        "refreshBtn": "Ongera usuzume",
+        "changeRequestLabel": "Impinduka zasabwe n'umupangayi",
+        "landlordConfirmed": "Umukodesha yemeje",
+        "landlordPending": "Hategerejwe kwemeza k'umukodesha",
+        "renterConfirmed": "Umupangayi yemeje",
+        "renterPending": "Hategerejwe kwemeza k'umupangayi",
+        "returnToDashboard": "Subira ku rubuga nyamukuru",
+        "resendBtn": "Ongera wohereze ihuza",
+        "resendingBtn": "Birimo koherezwa...",
+        "resentToast": "Ihuza rishya ryo gusuzuma amasezerano ryoherejwe ku mupangayi.",
+        "editAgreementBtn": "Hindura amasezerano",
+        "continueToConfirmBtn": "Komeza ku kwemeza kwa nyuma"
+      },
       "agreementStep": {
         "title": "Suzuma Amasezerano y'Ubukode",
         "subtitle": "Suzuma cyangwa uhindure inyandiko y'ibanze mbere yo kwemeza.",
@@ -1342,6 +1362,7 @@
         "submitting": "Turimo kwemeza amasezerano...",
         "toastCreated": "Amasezerano yashyizweho neza.",
         "toastReplayed": "Amasezerano asanzwe yemejwe neza.",
+        "agreementRequired": "Umukodesha n'umupangayi bombi bagomba kwemeza verisiyo iriho y'amasezerano mbere yo gutangiza ubukode.",
         "errors": {
           "restricted": "Uyu mupangayi afite inzitizi ikora y'ubukode butishyuwe cyangwa ntiyemerewe aya masezerano.",
           "conflict": "Iyi nzu cyangwa iki cyumba ntigishobora gukodeshwa ubu cyangwa gifite andi masezerano.",
@@ -1768,7 +1789,8 @@
         "DRAFT": "Ibanze",
         "SENT_FOR_REVIEW": "Yoherejwe Gusuzumwa",
         "CHANGES_REQUESTED": "Hasabwe Impinduka",
-        "APPROVED": "Yemejwe n'Impande Zombi"
+        "APPROVED": "Yemejwe n'Impande Zombi",
+        "CONFIRMED_BY_BOTH": "Yemejwe n'Impande Zombi"
       }
     },
     "extend": {

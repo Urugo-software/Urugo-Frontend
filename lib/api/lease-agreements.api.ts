@@ -61,6 +61,14 @@ export interface LeaseAgreementDto {
   language: AgreementLanguage;
   status: BackendLeaseAgreementStatus;
   version: number;
+  currentVersionId?: string | null;
+  isCurrentVersionLegacy?: boolean;
+  confirmations?: Array<{
+    party: "LANDLORD" | "RENTER";
+    versionId: string;
+    confirmedLegalName: string;
+    consentAcceptedAt: string;
+  }>;
   articles: AgreementArticle[];
   sentForReviewAt: string | null;
   renterReviewedAt: string | null;

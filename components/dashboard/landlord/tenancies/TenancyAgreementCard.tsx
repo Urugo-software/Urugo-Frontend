@@ -37,7 +37,7 @@ export function TenancyAgreementCard({ agreement, renterName }: TenancyAgreement
   }
 
   const tone = getAgreementStatusTone(agreement.status);
-  const canEdit = agreement.status !== "APPROVED";
+  const canEdit = agreement.status !== "APPROVED" && agreement.status !== "CONFIRMED_BY_BOTH";
 
   return (
     <section className="space-y-4 border border-line bg-white p-5 shadow-2xs sm:p-6">
@@ -71,7 +71,7 @@ export function TenancyAgreementCard({ agreement, renterName }: TenancyAgreement
         <div>
           <span className="text-xs text-faint">{t("renterSideLabel")}</span>
           <p className="mt-1 text-sm font-semibold text-ink">
-            {agreement.status === "APPROVED" && agreement.renterReviewedAt
+            {(agreement.status === "APPROVED" || agreement.status === "CONFIRMED_BY_BOTH") && agreement.renterReviewedAt
               ? t("approvedOn", { date: formatDateLocalized(agreement.renterReviewedAt, locale) })
               : agreement.status === "CHANGES_REQUESTED"
                 ? t("changesRequestedState")

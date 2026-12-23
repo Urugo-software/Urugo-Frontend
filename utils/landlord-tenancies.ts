@@ -71,7 +71,8 @@ export type BackendAgreementStatus =
   | "DRAFT"
   | "SENT_FOR_REVIEW"
   | "CHANGES_REQUESTED"
-  | "APPROVED";
+  | "APPROVED"
+  | "CONFIRMED_BY_BOTH";
 
 export const EXTENDABLE_LEASE_STATUSES: readonly BackendLeaseStatus[] = [
   "PENDING",
@@ -87,6 +88,7 @@ export function canExtendLeaseStatus(status: BackendLeaseStatus): boolean {
 export function getAgreementStatusTone(status: BackendAgreementStatus): LeaseBadgeTone {
   switch (status) {
     case "APPROVED":
+    case "CONFIRMED_BY_BOTH":
       return "success";
     case "SENT_FOR_REVIEW":
       return "info";
