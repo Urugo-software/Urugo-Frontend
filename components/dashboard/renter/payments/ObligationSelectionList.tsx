@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Card, CardContent } from "@/components/ui/card";
 import type { RentObligationDto } from "@/lib/api/renter-payments.api";
 import {
   getDueMoveInObligations,
@@ -25,9 +26,11 @@ export function ObligationSelectionList({ obligations, selectedIds, onToggle }: 
 
   if (moveInObligations.length === 0 && regularObligations.length === 0) {
     return (
-      <div className="border border-line bg-white p-6 text-center text-sm text-body">
-        {t("allCaughtUp")}
-      </div>
+      <Card className="rounded-none border-line bg-white py-0 shadow-2xs">
+        <CardContent className="px-5 py-8 text-center text-sm text-body">
+          {t("allCaughtUp")}
+        </CardContent>
+      </Card>
     );
   }
 
@@ -35,7 +38,9 @@ export function ObligationSelectionList({ obligations, selectedIds, onToggle }: 
     <div className="space-y-4">
       {moveInObligations.length > 0 ? (
         <section aria-label={t("moveInSectionTitle")} className="space-y-2">
-          <h3 className="text-sm font-semibold text-ink">{t("moveInSectionTitle")}</h3>
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-faint">
+            {t("moveInSectionTitle")}
+          </h2>
           {moveInObligations.map((ob) => (
             <MoveInPeriodChargeCard
               key={ob.id}

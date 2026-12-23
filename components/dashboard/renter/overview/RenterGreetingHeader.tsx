@@ -37,7 +37,7 @@ export function RenterGreetingHeader({
     : `/renter/payments${leaseQuery}`;
 
   return (
-    <div className="mb-6 flex flex-col justify-between gap-4 border border-line bg-white p-5 shadow-2xs sm:flex-row sm:items-center sm:p-6">
+    <div className="flex flex-col justify-between gap-4 border border-line bg-white p-4 shadow-2xs sm:flex-row sm:items-center sm:p-5">
       <div className="flex min-w-0 items-center gap-4">
         <UserAvatar
           src={avatar ?? undefined}

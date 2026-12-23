@@ -15,16 +15,18 @@ export function PayRentHeader({ leaseId }: Props) {
     : "/renter/payments";
 
   return (
-    <div>
+    <header className="space-y-2 border-b border-line pb-4">
       <Link
         href={backHref}
-        className="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-body transition-colors hover:text-brand"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-body transition-colors hover:text-brand"
       >
-        <ArrowLeft className="size-4" />
+        <ArrowLeft aria-hidden="true" className="size-4" />
         {t("backToPayments")}
       </Link>
-      <h2 className="text-xl font-bold text-ink sm:text-2xl">{t("title")}</h2>
-      <p className="mt-1 text-sm text-body">{t("subtitle")}</p>
-    </div>
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-ink">{t("title")}</h1>
+        <p className="mt-1 text-sm text-body">{t("subtitle")}</p>
+      </div>
+    </header>
   );
 }
