@@ -7,6 +7,7 @@ import { formatRwfLocalized } from "@/i18n/formatting";
 import type { RentObligationDto } from "@/lib/api/renter-payments.api";
 import {
   formatBillingMonth,
+  formatMoveInPeriodRange,
   type RentSelectionErrorKey,
 } from "@/utils/rent-month-selection";
 
@@ -45,11 +46,15 @@ export function SelectedMonthsSummary({
       ) : (
         <ul className="flex flex-wrap gap-2">
           {selected.map((ob) => {
-            const label = formatBillingMonth(ob.billingYear, ob.billingMonth, locale);
+            const label = ob.isMoveInPeriodCharge
+              ? t("moveInPeriodShortLabel", {
+                  range: formatMoveInPeriodRange(ob.periodStart, ob.periodEnd, locale),
+                })
+              : formatBillingMonth(ob.billingYear, ob.billingMonth, locale);
             return (
               <li
                 key={ob.id}
-                className="inline-flex max-w-full flex-wrap items-center gap-2 border border-brand-blue/30 bg-brand-blue/5 px-3 py-1.5 text-[13px] text-ink transition-all duration-150"
+                className="inline-flex max-w-full flex-wrap items-center gap-2 border border-brand/30 bg-brand/5 px-3 py-1.5 text-[13px] text-ink transition-all duration-150"
               >
                 <span className="min-w-0 break-words font-medium">{label}</span>
                 <span className="font-ibm shrink-0 tabular-nums text-body">

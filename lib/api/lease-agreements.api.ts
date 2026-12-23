@@ -35,6 +35,7 @@ export interface PublicAgreementReviewDto {
     billingStartDate: string | null;
     billingEndDate: string | null;
     monthlyRentRwf: number;
+    moveInPeriodAmountRwf?: number | null;
     initialPaymentRwf: number;
     initialPaymentMonths: number | null;
     securityDepositRwf: number;

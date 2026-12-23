@@ -1303,8 +1303,16 @@
           "invalidDeposit": "Security deposit must be 0 or a positive whole number.",
           "invalidDueDay": "Payment due day must be between 1 and 31.",
           "invalidStartDate": "Select a valid tenancy start date.",
+          "invalidFirstPaymentDate": "First regular payment date cannot be earlier than the move-in date.",
+          "invalidMoveInAmount": "Enter a valid positive amount in RWF for the move-in period.",
           "invalidDuration": "Duration must be between 1 and 120 months, or left blank for open-ended."
-        }
+        },
+        "firstPaymentDateLabel": "First regular payment date",
+        "moveInChargeQuestion": "Should the renter pay for the period between the move-in date and the first regular payment date?",
+        "moveInChargeYes": "Yes",
+        "moveInChargeNo": "No",
+        "moveInAmountLabel": "Agreed amount for this period (RWF)",
+        "moveInAmountPlaceholder": "Enter agreed amount"
       },
       "agreementWaiting": {
         "titleWaiting": "Waiting for renter confirmation",

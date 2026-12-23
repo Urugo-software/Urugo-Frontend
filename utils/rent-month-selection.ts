@@ -1,13 +1,140 @@
+export const MAX_SELECTED_OBLIGATIONS = 24;
+
 export interface SelectableMonthLike {
   id: string;
   billingYear: number;
   billingMonth: number;
+  periodStart?: string;
+  periodEnd?: string;
+  dueDate?: string;
   expectedAmount: number;
   amountPaid: number;
   remainingBalance: number;
   effectiveStatus: string;
+  isMoveInPeriodCharge?: boolean;
+  isDueToday?: boolean;
+  isFutureDue?: boolean;
   pendingReservedAmount?: number;
   isReservedByPendingPayment?: boolean;
+}
+
+const KIGALI_OFFSET_MS = 2 * 60 * 60 * 1000;
+
+export function getKigaliTodayIso(now: Date = new Date()): string {
+  const shifted = new Date(now.getTime() + KIGALI_OFFSET_MS);
+  const y = shifted.getUTCFullYear();
+  const m = String(shifted.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(shifted.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export function isObligationDueOrOverdue(
+  ob: SelectableMonthLike,
+  now?: Date,
+): boolean {
+  if (typeof ob.isFutureDue === "boolean") {
+    return !ob.isFutureDue;
+  }
+  if (ob.dueDate && /^\d{4}-\d{2}-\d{2}/.test(ob.dueDate)) {
+    const dueIso = ob.dueDate.slice(0, 10);
+    const todayIso = getKigaliTodayIso(now);
+    return dueIso <= todayIso;
+  }
+  return true;
+}
+
+export function isObligationPayableNow(
+  ob: SelectableMonthLike,
+  now?: Date,
+): boolean {
+  return isObligationSelectable(ob) && isObligationDueOrOverdue(ob, now);
+}
+
+export function formatMoveInPeriodRange(
+  startIso: string | undefined,
+  endIso: string | undefined,
+  locale = "en",
+): string {
+  if (!startIso || !endIso) return "";
+  const s = new Date(`${startIso.slice(0, 10)}T00:00:00.000Z`);
+  // periodEnd is exclusive on the backend; display the last covered inclusive day.
+  const eRaw = new Date(`${endIso.slice(0, 10)}T00:00:00.000Z`);
+  if (Number.isNaN(s.getTime()) || Number.isNaN(eRaw.getTime())) {
+    return `${startIso} – ${endIso}`;
+  }
+  const e = eRaw.getTime() > s.getTime() ? new Date(eRaw.getTime() - 86_400_000) : eRaw;
+  const intlLocale = locale === "rw" ? "rw-RW" : "en-US";
+  if (
+    s.getUTCFullYear() === e.getUTCFullYear() &&
+    s.getUTCMonth() === e.getUTCMonth()
+  ) {
+    const monthYear = new Intl.DateTimeFormat(intlLocale, {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(s);
+    const sDay = s.getUTCDate();
+    const eDay = e.getUTCDate();
+    return sDay === eDay ? `${sDay} ${monthYear}` : `${sDay}–${eDay} ${monthYear}`;
+  }
+  const fmt = new Intl.DateTimeFormat(intlLocale, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  return `${fmt.format(s)} – ${fmt.format(e)}`;
+}
+
+export function getDueMoveInObligations<T extends SelectableMonthLike>(
+  obligations: T[],
+  now?: Date,
+): T[] {
+  return obligations.filter((ob) => {
+    if (!ob.isMoveInPeriodCharge) return false;
+    if (!isObligationDueOrOverdue(ob, now)) return false;
+    const hasBalance = ob.remainingBalance > 0;
+    const isActiveStatus =
+      ob.effectiveStatus !== "PAID" &&
+      ob.effectiveStatus !== "SETTLED" &&
+      ob.effectiveStatus !== "WAIVED";
+    const isReserved = Boolean(ob.isReservedByPendingPayment || (ob.pendingReservedAmount ?? 0) > 0);
+    return (hasBalance && isActiveStatus) || isReserved;
+  });
+}
+
+export function getDueRegularObligations<T extends SelectableMonthLike>(
+  obligations: T[],
+  now?: Date,
+): T[] {
+  return obligations
+    .filter((ob) => !ob.isMoveInPeriodCharge && isObligationPayableNow(ob, now))
+    .sort((a, b) =>
+      a.billingYear !== b.billingYear
+        ? a.billingYear - b.billingYear
+        : a.billingMonth - b.billingMonth,
+    );
+}
+
+export function getEligibleBillingYears<T extends SelectableMonthLike>(
+  obligations: T[],
+  now?: Date,
+): number[] {
+  const years = new Set<number>();
+  for (const ob of getDueRegularObligations(obligations, now)) {
+    years.add(ob.billingYear);
+  }
+  return Array.from(years).sort((a, b) => a - b);
+}
+
+export function getEligibleMonthsForYear<T extends SelectableMonthLike>(
+  obligations: T[],
+  year: number,
+  now?: Date,
+): T[] {
+  return getDueRegularObligations(obligations, now).filter(
+    (ob) => ob.billingYear === year,
+  );
 }
 
 export function formatPaymentNetworkLabel(network: string): string {
@@ -77,10 +204,12 @@ export function addUniqueObligationId<T extends SelectableMonthLike>(
   selectedIds: string[],
   id: string,
   obligations: T[],
+  now?: Date,
 ): string[] {
   if (selectedIds.includes(id)) return selectedIds;
+  if (selectedIds.length >= MAX_SELECTED_OBLIGATIONS) return selectedIds;
   const target = obligations.find((ob) => ob.id === id);
-  if (!target || !isObligationSelectable(target)) return selectedIds;
+  if (!target || !isObligationPayableNow(target, now)) return selectedIds;
   return [...selectedIds, id];
 }
 
@@ -120,14 +249,17 @@ export function evaluateRentMonthSelection<T extends SelectableMonthLike>(
   selectedIds: string[],
   allowInstallments: boolean,
   customAmountInput: string,
+  now?: Date,
 ): RentSelectionEvaluation<T> {
   const idSet = new Set(selectedIds);
   const selected = obligations
-    .filter((o) => idSet.has(o.id) && isObligationSelectable(o))
+    .filter((o) => idSet.has(o.id) && isObligationPayableNow(o, now))
     .sort((a, b) =>
       a.billingYear !== b.billingYear
         ? a.billingYear - b.billingYear
-        : a.billingMonth - b.billingMonth,
+        : a.billingMonth !== b.billingMonth
+          ? a.billingMonth - b.billingMonth
+          : (a.isMoveInPeriodCharge ? 0 : 1) - (b.isMoveInPeriodCharge ? 0 : 1),
     );
 
   const requiredFullTotal = selected.reduce((sum, o) => sum + o.remainingBalance, 0);

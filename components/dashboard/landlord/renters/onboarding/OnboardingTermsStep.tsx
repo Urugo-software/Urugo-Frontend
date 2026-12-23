@@ -3,6 +3,7 @@ import type { LeasePaymentFrequency } from "@/api/landlord-leases.api";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import type { OnboardingTermsDraft } from "@/utils/tenancy-onboarding";
+import { MoveInPeriodChargeField } from "./MoveInPeriodChargeField";
 import { OnboardingNavActions } from "./OnboardingNavActions";
 
 interface OnboardingTermsStepProps {
@@ -62,10 +63,16 @@ export function OnboardingTermsStep({
           <Input id="onb-start" type="date" value={terms.startDate} onChange={(e) => onChange({ startDate: e.target.value })} className="h-10 rounded-none border-line bg-white" />
         </Field>
         <Field>
+          <FieldLabel htmlFor="onb-first-payment" className="text-[12px] font-semibold uppercase tracking-wider text-faint">{t("firstPaymentDateLabel")}</FieldLabel>
+          <Input id="onb-first-payment" type="date" min={terms.startDate || undefined} value={terms.firstPaymentDate} onChange={(e) => onChange({ firstPaymentDate: e.target.value })} className="h-10 rounded-none border-line bg-white" />
+        </Field>
+        <Field>
           <FieldLabel htmlFor="onb-duration" className="text-[12px] font-semibold uppercase tracking-wider text-faint">{t("durationLabel")}</FieldLabel>
           <Input id="onb-duration" type="number" min={1} max={120} placeholder={t("durationPlaceholder")} value={terms.durationMonths} onChange={(e) => onChange({ durationMonths: e.target.value })} className="h-10 rounded-none border-line bg-white" />
         </Field>
       </div>
+
+      <MoveInPeriodChargeField terms={terms} onChange={onChange} />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="flex cursor-pointer items-center gap-3 border border-line bg-white px-4 py-3 font-medium text-ink transition-colors hover:border-ink/40">

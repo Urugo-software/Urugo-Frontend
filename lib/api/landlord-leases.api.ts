@@ -45,6 +45,8 @@ export interface LandlordLeaseDto {
   landlordId: string;
   startDate: string;
   endDate: string | null;
+  billingStartDate?: string | null;
+  moveInPeriodAmount?: number | null;
   graceDays: number;
   graceEndDate: string | null;
   monthlyRent: number;
@@ -101,6 +103,8 @@ export interface CreateLandlordLeasePayload {
   renterId: string;
   startDate: string;
   endDate?: string | null;
+  billingStartDate?: string | null;
+  moveInPeriodAmount?: number | null;
   monthlyRent?: number;
   initialPayment?: number;
   initialPaymentNegotiationReason?: string;

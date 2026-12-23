@@ -1303,8 +1303,16 @@
           "invalidDeposit": "Ingwate igomba kuba 0 cyangwa umubare urenga zeru.",
           "invalidDueDay": "Umunsi wo kwishyura ugomba kuba hagati ya 1 na 31.",
           "invalidStartDate": "Hitamo itariki yo gutangira yemewe.",
+          "invalidFirstPaymentDate": "Itariki y'ubwishyu bwa mbere busanzwe ntishobora kuba mbere y'itariki yo kwimuka.",
+          "invalidMoveInAmount": "Andika umubare wemewe urenga zeru mu mafranga (RWF) kuri iki gihe.",
           "invalidDuration": "Amezi agomba kuba hagati ya 1 na 120, cyangwa agasigwa arimo ubusa."
-        }
+        },
+        "firstPaymentDateLabel": "Itariki y'ubwishyu bwa mbere busanzwe",
+        "moveInChargeQuestion": "Ese umupangayi agomba kwishyura igihe kiri hagati y'itariki yo kwimuka n'itariki y'ubwishyu bwa mbere busanzwe?",
+        "moveInChargeYes": "Yego",
+        "moveInChargeNo": "Oya",
+        "moveInAmountLabel": "Amafaranga mwumvikanyeho kuri iki gihe (RWF)",
+        "moveInAmountPlaceholder": "Andika amafaranga mwumvikanyeho"
       },
       "agreementWaiting": {
         "titleWaiting": "Hategerejwe kwemeza k'umupangayi",
