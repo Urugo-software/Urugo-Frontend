@@ -48,6 +48,9 @@ const INITIAL_TERMS: OnboardingTermsDraft = {
   paymentFrequency: "MONTHLY",
   paymentDueDay: "1",
   startDate: new Date().toISOString().slice(0, 10),
+  firstPaymentDate: "",
+  chargeMoveInPeriod: "",
+  moveInPeriodAmount: "",
   durationMonths: "",
   includesWater: false,
   includesElectricity: false,
@@ -270,7 +273,19 @@ export function useLandlordTenancyOnboarding() {
     setTermsError(null);
     setSubmitError(null);
     setFinalizedAgreement(null);
-    setTermsOverrides((prev) => ({ ...prev, ...patch }));
+    setTermsOverrides((prev) => {
+      const next = { ...prev, ...patch };
+      if (patch.chargeMoveInPeriod === "no") {
+        next.moveInPeriodAmount = "";
+      }
+      const nextStart = next.startDate ?? INITIAL_TERMS.startDate;
+      const nextFirst = next.firstPaymentDate ?? "";
+      if (!nextFirst || nextFirst <= nextStart) {
+        next.chargeMoveInPeriod = "";
+        next.moveInPeriodAmount = "";
+      }
+      return next;
+    });
   }, []);
 
   const handleContinueFromTerms = useCallback(() => {

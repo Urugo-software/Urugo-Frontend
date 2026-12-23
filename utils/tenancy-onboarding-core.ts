@@ -30,6 +30,9 @@ export interface OnboardingTermsDraft {
   paymentFrequency: LeasePaymentFrequency;
   paymentDueDay: string;
   startDate: string;
+  firstPaymentDate: string;
+  chargeMoveInPeriod: "yes" | "no" | "";
+  moveInPeriodAmount: string;
   durationMonths: string;
   includesWater: boolean;
   includesElectricity: boolean;
@@ -175,6 +178,27 @@ export function buildLeaseCreatePayload(input: {
     return { valid: false, field: "startDate", code: "invalidStartDate" };
   }
 
+  const firstPaymentDate = (input.terms.firstPaymentDate ?? "").trim();
+  if (firstPaymentDate !== "") {
+    if (Number.isNaN(Date.parse(firstPaymentDate)) || firstPaymentDate < startDate) {
+      return { valid: false, field: "firstPaymentDate", code: "invalidFirstPaymentDate" };
+    }
+  }
+
+  const hasGap = Boolean(firstPaymentDate && firstPaymentDate > startDate);
+  let moveInPeriodAmount: number | null | undefined = undefined;
+  if (hasGap) {
+    if (input.terms.chargeMoveInPeriod === "yes") {
+      const parsedMoveIn = Number((input.terms.moveInPeriodAmount ?? "").trim());
+      if (!Number.isInteger(parsedMoveIn) || parsedMoveIn <= 0 || parsedMoveIn > 2_000_000_000) {
+        return { valid: false, field: "moveInPeriodAmount", code: "invalidMoveInAmount" };
+      }
+      moveInPeriodAmount = parsedMoveIn;
+    } else {
+      moveInPeriodAmount = null;
+    }
+  }
+
   const durationRaw = input.terms.durationMonths.trim();
   if (durationRaw !== "") {
     const months = Number(durationRaw);
@@ -196,6 +220,8 @@ export function buildLeaseCreatePayload(input: {
       renterId: input.renterId,
       startDate,
       endDate,
+      ...(firstPaymentDate ? { billingStartDate: firstPaymentDate } : {}),
+      ...(moveInPeriodAmount !== undefined ? { moveInPeriodAmount } : {}),
       monthlyRent: rent,
       ...(deposit !== undefined ? { securityDeposit: deposit } : {}),
       paymentFrequency: input.terms.paymentFrequency,

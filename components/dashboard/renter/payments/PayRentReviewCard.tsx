@@ -8,7 +8,10 @@ import type {
   RentObligationDto,
   VerifiedDestinationSummaryDto,
 } from "@/lib/api/renter-payments.api";
-import { formatBillingMonth } from "@/utils/rent-month-selection";
+import {
+  formatBillingMonth,
+  formatMoveInPeriodRange,
+} from "@/utils/rent-month-selection";
 
 interface Props {
   selected: RentObligationDto[];
@@ -58,7 +61,11 @@ export function PayRentReviewCard({
           return (
             <div key={ob.id} className="flex items-center justify-between px-4 py-2.5 text-sm">
               <span className="font-medium text-ink">
-                {formatBillingMonth(ob.billingYear, ob.billingMonth, locale)}
+                {ob.isMoveInPeriodCharge
+                  ? t("moveInPeriodShortLabel", {
+                      range: formatMoveInPeriodRange(ob.periodStart, ob.periodEnd, locale),
+                    })
+                  : formatBillingMonth(ob.billingYear, ob.billingMonth, locale)}
                 {isSinglePartial ? t("installmentTag") : t("fullBalanceTag")}
               </span>
               <span className="font-ibm font-semibold text-ink">{formatRwfLocalized(allocated, locale)}</span>

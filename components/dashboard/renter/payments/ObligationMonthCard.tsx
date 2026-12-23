@@ -56,7 +56,9 @@ export function ObligationMonthCard({ obligation: ob, checked, onToggle }: Props
     >
       <div className="flex w-full min-w-0 flex-wrap items-start justify-between gap-2">
         <span className="min-w-0 break-words text-sm font-bold text-ink">
-          {formatBillingMonthName(ob.billingYear, ob.billingMonth, locale)}
+          {ob.isMoveInPeriodCharge
+            ? t("moveInPeriodLabel", { start: ob.periodStart, end: ob.periodEnd })
+            : formatBillingMonthName(ob.billingYear, ob.billingMonth, locale)}
         </span>
         {checked ? (
           <CheckCircle2 aria-label={t("monthCardSelected")} className="size-4 shrink-0 text-brand-blue" />

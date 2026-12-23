@@ -59,7 +59,8 @@ export function RenterOverviewDashboard() {
   const actionableIssuesCount = countActionableRenterDebtReports(
     debtReportsQ.data?.items ?? [],
   );
-  const hasOutstandingRent = statsQ.data.summary.totalOutstandingBalance > 0;
+  const hasOutstandingRent =
+    (statsQ.data.summary.outstandingDueBalance ?? statsQ.data.summary.overdueBalance) > 0;
 
   const recentNotifications = (notificationsQ.data?.notifications ?? []).map(
     (n) => ({

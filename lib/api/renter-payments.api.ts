@@ -23,6 +23,9 @@ export interface RentObligationDto {
   remainingBalance: number;
   suspendedAmount: number;
   isProrated: boolean;
+  isMoveInPeriodCharge?: boolean;
+  isDueToday?: boolean;
+  isFutureDue?: boolean;
   status: string;
   effectiveStatus: RentObligationEffectiveStatus;
   pendingReservedAmount?: number;
@@ -57,6 +60,10 @@ export interface LeaseObligationsResponseDto {
     totalSuspendedAmount: number;
     overdueCount: number;
     overdueAmount: number;
+    dueNowCount?: number;
+    dueNowAmount?: number;
+    outstandingDueAmount?: number;
+    futureUpcomingAmount?: number;
   };
   verifiedDestination?: VerifiedDestinationSummaryDto | null;
   obligations: RentObligationDto[];
@@ -153,7 +160,10 @@ export interface RenterDashboardLeaseBreakdownDto {
   totalPaid: number;
   outstandingBalance: number;
   overdueBalance: number;
+  dueNowBalance?: number;
+  outstandingDueBalance?: number;
   upcomingBalance: number;
+  futureUpcomingBalance?: number;
   suspendedBalance: number;
   nextDueDate: string | null;
 }
@@ -176,7 +186,10 @@ export interface RenterDashboardStatsDto {
     totalCollected: number;
     totalOutstandingBalance: number;
     overdueBalance: number;
+    dueNowBalance?: number;
+    outstandingDueBalance?: number;
     upcomingBalance: number;
+    futureUpcomingBalance?: number;
     suspendedBalance: number;
     pendingClaimsCount: number;
     pendingClaimsAmount: number;
