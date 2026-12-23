@@ -16,7 +16,6 @@ export async function uploadProfileAvatarRequest(
     "/api/profile/avatar",
     formData,
     {
-      headers: { "Content-Type": "multipart/form-data" },
       onUploadProgress: (event) => {
         if (!onProgress || !event.total) return;
         onProgress(Math.min(100, Math.round((event.loaded * 100) / event.total)));

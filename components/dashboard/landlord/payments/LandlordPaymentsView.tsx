@@ -13,12 +13,9 @@ import {
   useRejectLandlordPaymentMutation,
 } from "@/hooks/query/landlord-payments.hooks";
 import { LandlordPaymentRow } from "./LandlordPaymentRow";
+import { PaymentStatusTabs } from "./PaymentStatusTabs";
 import { RecordOfflinePaymentModal } from "./RecordOfflinePaymentModal";
 import { RejectPaymentModal } from "./RejectPaymentModal";
-
-const STATUS_TABS: Array<"ALL" | LandlordPaymentStatus> = [
-  "ALL", "PENDING", "CONFIRMED", "PAID", "FAILED", "CANCELLED", "EXPIRED", "REFUNDED", "REVERSED",
-];
 
 export function LandlordPaymentsView() {
   const t = useTranslations("landlord.payments.live");
@@ -78,14 +75,15 @@ export function LandlordPaymentsView() {
           <h2 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">{t("title")}</h2>
           <p className="mt-1 text-sm text-body">{t("subtitle")}</p>
         </div>
-        <Button type="button" className="rounded-none text-xs" onClick={() => setIsOfflineOpen(true)}>{t("recordOfflineBtn")}</Button>
+        <Button type="button" className="h-10 cursor-pointer rounded-none bg-[#1D4ED8] px-4 text-sm font-semibold text-white hover:bg-[#1E40AF]" onClick={() => setIsOfflineOpen(true)}>{t("recordOfflineBtn")}</Button>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {STATUS_TABS.map((tab) => (
-          <Button key={tab} type="button" size="sm" variant={statusFilter === tab ? "default" : "outline"} onClick={() => { setStatusFilter(tab); setPage(1); }}>{t(`statuses.${tab}`)}</Button>
-        ))}
-      </div>
+      <PaymentStatusTabs
+        activeTab={statusFilter}
+        ariaLabel={t("title")}
+        getLabel={(tab) => t(`statuses.${tab}`)}
+        onChange={(tab) => { setStatusFilter(tab); setPage(1); }}
+      />
 
       <div className="divide-y divide-line border border-line bg-white">
         {payments.length === 0 ? (
@@ -105,9 +103,9 @@ export function LandlordPaymentsView() {
 
       {pagination && pagination.totalPages > 1 ? (
         <div className="flex items-center justify-end gap-2">
-          <Button type="button" size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>{t("previousPage")}</Button>
-          <span className="text-xs text-body">{t("pageOf", { page: pagination.page, pages: pagination.totalPages })}</span>
-          <Button type="button" size="sm" variant="outline" disabled={page >= pagination.totalPages} onClick={() => setPage((p) => p + 1)}>{t("nextPage")}</Button>
+          <Button type="button" size="sm" variant="outline" className="h-9 cursor-pointer rounded-none px-4 text-xs font-semibold" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>{t("previousPage")}</Button>
+          <span className="text-xs font-medium text-body">{t("pageOf", { page: pagination.page, pages: pagination.totalPages })}</span>
+          <Button type="button" size="sm" variant="outline" className="h-9 cursor-pointer rounded-none px-4 text-xs font-semibold" disabled={page >= pagination.totalPages} onClick={() => setPage((p) => p + 1)}>{t("nextPage")}</Button>
         </div>
       ) : null}
 

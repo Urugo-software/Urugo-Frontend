@@ -81,7 +81,7 @@ export function AgreementListContainer() {
           />
         ) : (
           <>
-            <AgreementFolderGrid agreements={paginated.items} />
+            <AgreementFolderGrid agreements={paginated.items} tabKey={activeTab} />
             <Pagination
               currentPage={paginated.page}
               totalPages={paginated.totalPages}

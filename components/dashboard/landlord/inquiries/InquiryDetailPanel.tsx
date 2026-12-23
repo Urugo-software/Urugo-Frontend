@@ -39,7 +39,7 @@ export function InquiryDetailPanel({
 
   return (
     <>
-      <div className="flex flex-col justify-between border border-line bg-white p-5 shadow-2xs sm:p-6 xl:col-span-3">
+      <div className="flex min-w-0 flex-col justify-between bg-white p-5 sm:p-6">
         <div className="space-y-5">
           <InquiryDetailHeader
             inquiry={displayInquiry}

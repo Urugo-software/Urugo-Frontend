@@ -58,7 +58,29 @@ export function mapLandlordProperty(dto: PropertyDto): LandlordPropertyItem {
     declaredUnitCount: dto.declaredUnitCount ?? null,
     highlights: dto.highlights ?? [],
     totalUnits: dto._count?.units,
+    occupiedUnits:
+      typeof dto.occupiedUnits === "number"
+        ? dto.occupiedUnits
+        : Array.isArray(dto.units)
+          ? dto.units.length
+          : undefined,
     hasUnits: dto.mode === "MULTI_UNIT",
+    occupancyStatus:
+      dto.mode === "MULTI_UNIT"
+        ? (() => {
+            const total = dto._count?.units ?? 0;
+            const occupied =
+              typeof dto.occupiedUnits === "number"
+                ? dto.occupiedUnits
+                : Array.isArray(dto.units)
+                  ? dto.units.length
+                  : 0;
+            if (total <= 0) return undefined;
+            if (occupied >= total) return "Occupied";
+            if (occupied > 0) return "Partial";
+            return "Vacant";
+          })()
+        : undefined,
     status: dto.status as PropertyStatus,
     isActive: dto.isActive,
     viewsCount: typeof dto.viewsCount === "number" ? dto.viewsCount : 0,

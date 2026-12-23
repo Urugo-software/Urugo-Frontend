@@ -126,6 +126,12 @@ function mapStatus(status: BackendLeaseAgreementStatus, leaseStatus?: string): A
 export function mapLeaseAgreementDtoToAgreement(dto: LeaseAgreementDto): Agreement {
   const startDate = dto.lease.startDate.slice(0, 10);
   const endDate = dto.lease.endDate ? dto.lease.endDate.slice(0, 10) : undefined;
+  const currentConfirmations =
+    dto.currentVersionId && !dto.isCurrentVersionLegacy
+      ? (dto.confirmations ?? []).filter((c) => c.versionId === dto.currentVersionId)
+      : [];
+  const landlordConf = currentConfirmations.find((c) => c.party === "LANDLORD");
+  const renterConf = currentConfirmations.find((c) => c.party === "RENTER");
   return {
     id: dto.id,
     referenceNumber: dto.referenceNumber,
@@ -175,6 +181,24 @@ export function mapLeaseAgreementDtoToAgreement(dto: LeaseAgreementDto): Agreeme
     createdAt: dto.createdAt,
     updatedAt: dto.updatedAt,
     articles: dto.articles,
+    ...(landlordConf
+      ? {
+          landlordSignature: {
+            signedBy: landlordConf.confirmedLegalName,
+            signedAt: landlordConf.consentAcceptedAt,
+            signatureType: "Electronic" as const,
+          },
+        }
+      : {}),
+    ...(renterConf
+      ? {
+          renterSignature: {
+            signedBy: renterConf.confirmedLegalName,
+            signedAt: renterConf.consentAcceptedAt,
+            signatureType: "Electronic" as const,
+          },
+        }
+      : {}),
     changeRequests:
       dto.status === "CHANGES_REQUESTED" && dto.renterReviewNote
         ? [
