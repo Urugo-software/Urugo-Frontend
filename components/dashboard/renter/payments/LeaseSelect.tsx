@@ -15,7 +15,7 @@ export function LeaseSelect({ id, label, leases, value, onChange }: Props) {
       aria-label={label}
       value={value ?? ""}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full max-w-md border border-line bg-white px-3 py-2 text-sm"
+      className="h-10 w-full max-w-md rounded-none border border-line bg-white px-3 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
     >
       {leases.map((l) => (
         <option key={l.id} value={l.id}>

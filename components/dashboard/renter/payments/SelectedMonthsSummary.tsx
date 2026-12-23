@@ -2,6 +2,9 @@
 
 import { X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 import type { AppLocale } from "@/i18n/config";
 import { formatRwfLocalized } from "@/i18n/formatting";
 import type { RentObligationDto } from "@/lib/api/renter-payments.api";
@@ -28,55 +31,57 @@ export function SelectedMonthsSummary({
   const locale = useLocale() as AppLocale;
 
   return (
-    <section
-      aria-label={t("selectedMonthsTitle", { count: selected.length })}
-      className="space-y-3 border border-line bg-white p-4 shadow-2xs"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-ink">
+    <Card className="rounded-none border-line bg-white py-0 shadow-2xs">
+      <CardHeader className="flex flex-row items-center justify-between gap-2 px-4 pt-4 pb-0 sm:px-5 sm:pt-5">
+        <CardTitle className="text-sm font-semibold text-ink">
           {t("selectedMonthsTitle", { count: selected.length })}
-        </h3>
-        <span className="font-ibm text-sm font-bold tabular-nums text-ink">
+        </CardTitle>
+        <span className="font-ibm text-base font-bold tabular-nums text-ink">
           {formatRwfLocalized(effectiveAmount, locale)}
         </span>
-      </div>
+      </CardHeader>
+      <CardContent className="space-y-3 p-4 sm:p-5">
+        {selected.length === 0 ? (
+          <p className="text-sm text-body">{t("noMonthsSelected")}</p>
+        ) : (
+          <ul className="divide-y divide-line border border-line">
+            {selected.map((ob) => {
+              const label = ob.isMoveInPeriodCharge
+                ? t("moveInPeriodShortLabel", {
+                    range: formatMoveInPeriodRange(ob.periodStart, ob.periodEnd, locale),
+                  })
+                : formatBillingMonth(ob.billingYear, ob.billingMonth, locale);
+              return (
+                <li key={ob.id} className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm">
+                  <span className="min-w-0 font-medium text-ink">{label}</span>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="font-ibm font-semibold tabular-nums text-ink">
+                      {formatRwfLocalized(ob.remainingBalance, locale)}
+                    </span>
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="ghost"
+                      aria-label={t("removeMonthAria", { month: label })}
+                      onClick={() => onRemove(ob.id)}
+                      className="size-8 rounded-none text-faint hover:bg-surface hover:text-ink"
+                    >
+                      <X aria-hidden="true" className="size-4" />
+                    </Button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
 
-      {selected.length === 0 ? (
-        <p className="text-sm text-body">{t("noMonthsSelected")}</p>
-      ) : (
-        <ul className="flex flex-wrap gap-2">
-          {selected.map((ob) => {
-            const label = ob.isMoveInPeriodCharge
-              ? t("moveInPeriodShortLabel", {
-                  range: formatMoveInPeriodRange(ob.periodStart, ob.periodEnd, locale),
-                })
-              : formatBillingMonth(ob.billingYear, ob.billingMonth, locale);
-            return (
-              <li
-                key={ob.id}
-                className="inline-flex max-w-full flex-wrap items-center gap-2 border border-brand/30 bg-brand/5 px-3 py-1.5 text-[13px] text-ink transition-all duration-150"
-              >
-                <span className="min-w-0 break-words font-medium">{label}</span>
-                <span className="font-ibm shrink-0 tabular-nums text-body">
-                  {formatRwfLocalized(ob.remainingBalance, locale)}
-                </span>
-                <button
-                  type="button"
-                  aria-label={t("removeMonthAria", { month: label })}
-                  onClick={() => onRemove(ob.id)}
-                  className="-my-1.5 -mr-1.5 inline-flex size-10 shrink-0 items-center justify-center rounded-sm text-faint transition-colors hover:bg-brand-blue/15 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
-                >
-                  <X aria-hidden="true" className="size-3.5" />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-
-      {validationError && selected.length > 0 ? (
-        <p className="text-sm text-danger">{t(`validation.${validationError}`)}</p>
-      ) : null}
-    </section>
+        {validationError && selected.length > 0 ? (
+          <>
+            <Separator />
+            <p className="text-sm text-danger">{t(`validation.${validationError}`)}</p>
+          </>
+        ) : null}
+      </CardContent>
+    </Card>
   );
 }

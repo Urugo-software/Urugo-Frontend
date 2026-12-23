@@ -75,27 +75,29 @@ export function RenterOverviewDashboard() {
   );
 
   return (
-    <div className="min-h-0 flex-1 space-y-6 overflow-y-auto bg-surface/30 p-4 pb-16 sm:p-8 sm:pb-20 md:p-10 md:pb-24">
-      <RenterGreetingHeader
-        name={renterName}
-        avatar={renterAvatar}
-        propertyName={propertyName}
-        propertyLocation={propertyLocation}
-        primaryLeaseId={primaryLease?.id ?? statsQ.data.leases[0]?.leaseId ?? null}
-        hasPendingRent={hasOutstandingRent}
-      />
+    <div className="min-h-0 flex-1 overflow-y-auto bg-surface/30 p-4 pb-12 sm:p-6 md:p-8">
+      <div className="mx-auto max-w-6xl space-y-4">
+        <RenterGreetingHeader
+          name={renterName}
+          avatar={renterAvatar}
+          propertyName={propertyName}
+          propertyLocation={propertyLocation}
+          primaryLeaseId={primaryLease?.id ?? statsQ.data.leases[0]?.leaseId ?? null}
+          hasPendingRent={hasOutstandingRent}
+        />
 
-      <RenterFinancialSummarySection data={statsQ.data} />
-      <RenterRecentPaymentActivityCard payments={statsQ.data.recentPayments} />
+        <RenterFinancialSummarySection data={statsQ.data} />
+        <RenterRecentPaymentActivityCard payments={statsQ.data.recentPayments} />
 
-      <RenterRecentUpdatesCard
-        notifications={recentNotifications}
-        actionableIssuesCount={actionableIssuesCount}
-        isLoadingStanding={debtReportsQ.isLoading}
-        hasStandingError={debtReportsQ.isError}
-      />
+        <RenterRecentUpdatesCard
+          notifications={recentNotifications}
+          actionableIssuesCount={actionableIssuesCount}
+          isLoadingStanding={debtReportsQ.isLoading}
+          hasStandingError={debtReportsQ.isError}
+        />
 
-      <RenterQuickActionsCard />
+        <RenterQuickActionsCard />
+      </div>
     </div>
   );
 }
