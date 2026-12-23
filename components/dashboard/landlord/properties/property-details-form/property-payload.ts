@@ -1,6 +1,7 @@
 import type { LandlordPropertyItem } from "@/types/landlord";
 import { toPropertyWritePayload } from "@/mappers/landlord-property.mapper";
 import type { LandlordServiceMode } from "@/types/landlord";
+import { areAmenityListsEqual } from "@/utils/property-amenities";
 import type { PropertyFields } from "./types";
 
 export function parseOptionalNumber(raw: string): number | undefined {
@@ -31,15 +32,19 @@ export function buildPropertyPayload({
   serviceMode,
   prepared,
 }: BuildPropertyPayloadOptions) {
+  const initialAmenities = property?.amenities ?? [];
+  const nextAmenities = isDifferentBuilding ? [] : values.amenities;
+  const amenitiesChanged = isNew || !areAmenityListsEqual(nextAmenities, initialAmenities);
+
   const amenityFlags = {
     hasParking: values.amenities.includes("Parking"),
     hasWifi: values.amenities.includes("WiFi"),
     securityIncluded: values.amenities.includes("24/7 Security"),
   };
   const initialAmenityFlags = {
-    hasParking: property?.amenities?.includes("Parking") ?? false,
-    hasWifi: property?.amenities?.includes("WiFi") ?? false,
-    securityIncluded: property?.amenities?.includes("24/7 Security") ?? false,
+    hasParking: initialAmenities.includes("Parking"),
+    hasWifi: initialAmenities.includes("WiFi"),
+    securityIncluded: initialAmenities.includes("24/7 Security"),
   };
 
   const writeItem: Partial<LandlordPropertyItem> = {
@@ -67,7 +72,7 @@ export function buildPropertyPayload({
     description: isDifferentBuilding
       ? undefined
       : values.description.trim() || undefined,
-    amenities: isDifferentBuilding ? [] : values.amenities,
+    amenities: amenitiesChanged ? nextAmenities : undefined,
     costResponsibilities: isDifferentBuilding ? null : values.costResponsibilities,
     groupId: serviceMode === "managed" ? values.groupId || null : null,
     hasUnits,
@@ -109,7 +114,10 @@ export function buildPropertyPayload({
           : undefined,
       costResponsibilities: isDifferentBuilding
         ? undefined
-        : Object.keys(values.costResponsibilities ?? {}).length > 0
+        : Object.entries(values.costResponsibilities ?? {}).some(
+              ([key, val]) =>
+                key === "custom" ? Array.isArray(val) && val.length > 0 : Boolean(val),
+            )
           ? values.costResponsibilities
           : isNew
             ? undefined

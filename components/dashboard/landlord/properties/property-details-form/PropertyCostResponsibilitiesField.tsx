@@ -5,8 +5,9 @@ import {
   COST_EXPENSE_KEYS,
   COST_RESPONSIBILITY_VALUES,
   type CostExpenseKey,
-  type CostResponsibilityValue,
+  type CustomCostResponsibilityValue,
 } from "@/types/properties";
+import { PropertyCustomExpensesField } from "./PropertyCustomExpensesField";
 import type { PropertyForm } from "./types";
 
 const EXPENSE_LABEL_KEYS: Record<CostExpenseKey, string> = {
@@ -19,13 +20,18 @@ const EXPENSE_LABEL_KEYS: Record<CostExpenseKey, string> = {
   compound_maintenance: "compoundMaintenance",
 };
 
-const RESPONSIBILITY_LABEL_KEYS: Record<CostResponsibilityValue, string> = {
+const RESPONSIBILITY_LABEL_KEYS: Record<Exclude<CustomCostResponsibilityValue, "NOT_SPECIFIED">, string> = {
   INCLUDED_IN_RENT: "includedInRent",
   PAID_SEPARATELY: "paidSeparately",
   COVERED_BY_LANDLORD: "coveredByLandlord",
 };
 
-export function PropertyCostResponsibilitiesField({ form }: { form: PropertyForm }) {
+interface Props {
+  form: PropertyForm;
+  onDraftChange?: (draft: string) => void;
+}
+
+export function PropertyCostResponsibilitiesField({ form, onDraftChange }: Props) {
   const t = useTranslations("landlord.properties.costResponsibilities");
 
   return (
@@ -40,6 +46,7 @@ export function PropertyCostResponsibilitiesField({ form }: { form: PropertyForm
         render={({ field }) => {
           const current = field.value ?? {};
           return (
+            <div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {COST_EXPENSE_KEYS.map((key) => {
                 const selectId = `cost-responsibility-${key}`;
@@ -56,17 +63,14 @@ export function PropertyCostResponsibilitiesField({ form }: { form: PropertyForm
                     </label>
                     <select
                       id={selectId}
-                      value={current[key] ?? ""}
+                      value={current[key] ?? "NOT_SPECIFIED"}
                       onChange={(event) => {
-                        const next = { ...current };
-                        const value = event.target.value as CostResponsibilityValue | "";
-                        if (value) next[key] = value;
-                        else delete next[key];
-                        field.onChange(next);
+                        const value = event.target.value as CustomCostResponsibilityValue;
+                        field.onChange({ ...current, [key]: value });
                       }}
                       className="h-9 w-full border border-line bg-surface px-2.5 text-sm text-ink outline-none focus:border-brand-blue"
                     >
-                      <option value="">{t("notSpecified")}</option>
+                      <option value="NOT_SPECIFIED">{t("notSpecified")}</option>
                       {COST_RESPONSIBILITY_VALUES.map((option) => (
                         <option key={option} value={option}>
                           {t(`values.${RESPONSIBILITY_LABEL_KEYS[option]}`)}
@@ -77,6 +81,17 @@ export function PropertyCostResponsibilitiesField({ form }: { form: PropertyForm
                 );
               })}
             </div>
+            <PropertyCustomExpensesField
+              customExpenses={current.custom ?? []}
+              onDraftChange={onDraftChange}
+              onChange={(nextCustom) => {
+                const next = { ...current };
+                if (nextCustom.length > 0) next.custom = nextCustom;
+                else delete next.custom;
+                field.onChange(next);
+              }}
+            />
+          </div>
           );
         }}
       />

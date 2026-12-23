@@ -15,12 +15,27 @@ registerHooks({
         url: pathToFileURL(path.join(rootDir, "utils/initials.ts")).href,
       };
     }
+    if (specifier === "@/utils/property-amenities") {
+      return {
+        shortCircuit: true,
+        url: pathToFileURL(path.join(rootDir, "utils/property-amenities.ts")).href,
+      };
+    }
     return nextResolve(specifier, context);
   },
 });
 
 const { toPropertyDetailsModel, toPublicPropertyDto } = await import(
   "../mappers/public-property.mapper.ts"
+);
+const {
+  validateCustomAmenity,
+  validateCustomExpenseName,
+  canonicalizeAmenityList,
+  areAmenityListsEqual,
+} = await import("../utils/property-amenities.ts");
+const { toPropertyWritePayload } = await import(
+  "../mappers/landlord-property.mapper.ts"
 );
 
 const baseListing = {
@@ -95,13 +110,14 @@ test("toPropertyDetailsModel includes only actually configured positive move-in 
   ]);
 });
 
-test("PropertyDetails removes the separate What's included section and keeps Highlights", () => {
+test("PropertyDetails keeps Highlights separate and renders Amenities and PaymentCostBreakdown", () => {
   const src = readFileSync(
     path.join(rootDir, "components/platform/properties/propertyDescription/PropertyDetails.tsx"),
     "utf8",
   );
-  assert.equal(src.includes("PropertyAmenities"), false);
   assert.match(src, /highlightsHeading/);
+  assert.match(src, /<PropertyAmenities amenities=\{property\.amenities\} \/>/);
+  assert.match(src, /property\.amenities\.length > 0/);
   assert.match(src, /PaymentCostBreakdown/);
 });
 
@@ -178,4 +194,100 @@ test("EN and RW properties.json keys remain in 100% parity", () => {
   const rw = new Set(keys(JSON.parse(readFileSync(path.join(rootDir, "messages/rw/properties.json"), "utf8"))));
   assert.deepEqual([...en].filter((k) => !rw.has(k)), []);
   assert.deepEqual([...rw].filter((k) => !en.has(k)), []);
+});
+
+test("validateCustomAmenity normalizes whitespace and blocks empty, duplicate, and WiFi/Wi-Fi collisions", () => {
+  assert.deepEqual(validateCustomAmenity("  Swimming   Pool ", ["Parking"]), {
+    ok: true,
+    value: "Swimming Pool",
+  });
+  assert.deepEqual(validateCustomAmenity("   ", []), { ok: false, code: "empty" });
+  assert.deepEqual(validateCustomAmenity("parking", ["Parking"]), { ok: false, code: "duplicate" });
+  assert.deepEqual(validateCustomAmenity("Wi-Fi", ["WiFi"]), { ok: false, code: "duplicate" });
+  assert.deepEqual(validateCustomAmenity("A".repeat(61), []), { ok: false, code: "tooLong" });
+});
+
+test("validateCustomExpenseName blocks predefined collisions and duplicates", () => {
+  assert.deepEqual(validateCustomExpenseName("  Pool   maintenance ", []), {
+    ok: true,
+    value: "Pool maintenance",
+  });
+  assert.deepEqual(validateCustomExpenseName("Water", []), { ok: false, code: "duplicate" });
+  assert.deepEqual(validateCustomExpenseName("wi-fi", []), { ok: false, code: "duplicate" });
+  assert.deepEqual(
+    validateCustomExpenseName("pool maintenance", ["Pool maintenance"]),
+    { ok: false, code: "duplicate" },
+  );
+  assert.deepEqual(validateCustomExpenseName("   ", []), { ok: false, code: "empty" });
+});
+
+test("toPropertyDetailsModel maps custom expenses across all four responsibilities without inventing inclusion", () => {
+  const model = toPropertyDetailsModel(
+    toPublicPropertyDto({
+      ...baseListing,
+      amenities: ["Parking", "WiFi", "Swimming Pool"],
+      costResponsibilities: {
+        water: "INCLUDED_IN_RENT",
+        wifi: "PAID_SEPARATELY",
+        custom: [
+          { name: "Generator fuel", responsibility: "PAID_SEPARATELY" },
+          { name: "Pool maintenance", responsibility: "COVERED_BY_LANDLORD" },
+          { name: "Cable TV", responsibility: "NOT_SPECIFIED" },
+          { name: "Estate levy", responsibility: "INCLUDED_IN_RENT" },
+        ],
+      },
+    }),
+  );
+  assert.deepEqual(model.costSummary?.includedInRent, ["water", "Estate levy"]);
+  assert.deepEqual(model.costSummary?.paidSeparately, ["wifi", "Generator fuel"]);
+  assert.deepEqual(model.costSummary?.coveredByLandlord, ["Pool maintenance"]);
+  assert.deepEqual(model.costSummary?.notSpecifiedCustom, ["Cable TV"]);
+  assert.deepEqual(
+    model.amenities.map((a) => a.name),
+    ["Parking", "WiFi", "Swimming Pool"],
+  );
+});
+
+test("explicit NOT_SPECIFIED on water and electricity overrides legacy includesWater/includesElectricity flags", () => {
+  const withExplicitUnspecified = toPropertyDetailsModel(
+    toPublicPropertyDto({
+      ...baseListing,
+      includesWater: true,
+      includesElectricity: true,
+      costResponsibilities: {
+        water: "NOT_SPECIFIED",
+        electricity: "NOT_SPECIFIED",
+      },
+    }),
+  );
+  assert.deepEqual(withExplicitUnspecified.costSummary?.includedInRent, []);
+  assert.deepEqual(withExplicitUnspecified.costSummary?.paidSeparately, []);
+  assert.deepEqual(withExplicitUnspecified.costSummary?.coveredByLandlord, []);
+
+  const legacyNull = toPropertyDetailsModel(
+    toPublicPropertyDto({
+      ...baseListing,
+      includesWater: true,
+      includesElectricity: true,
+      costResponsibilities: null,
+    }),
+  );
+  assert.deepEqual(legacyNull.costSummary?.includedInRent, ["water", "electricity"]);
+});
+
+test("canonicalizeAmenityList deduplicates legacy case variants and Wi-Fi/WiFi aliases without losing custom items", () => {
+  assert.deepEqual(
+    canonicalizeAmenityList(["Parking", "parking", "Wi-Fi", "WiFi", "  Swimming  Pool  ", ""]),
+    ["Parking", "WiFi", "Swimming Pool"],
+  );
+  assert.equal(areAmenityListsEqual(["Parking", "WiFi"], ["Parking", "WiFi"]), true);
+  assert.equal(areAmenityListsEqual(["Parking", "WiFi"], ["Parking", "Wi-Fi"]), false);
+});
+
+test("toPropertyWritePayload omits amenities when undefined to preserve unrelated partial updates", () => {
+  const payload = toPropertyWritePayload(
+    { name: "Updated Title", type: "HOUSE", bedrooms: 2, bathrooms: 1, expectedMonthlyRentRwf: 250000 },
+    { address: "KG 1", city: "Kigali", province: "Kigali", district: "GASABO", mode: "STANDALONE", photos: ["/a.jpg"] },
+  );
+  assert.equal("amenities" in payload, false);
 });

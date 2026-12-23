@@ -164,6 +164,11 @@ test("EN and RW translation parity for all new Stage B keys", () => {
     assert.equal(typeof getPath(enLandlord.renters, key), "string", `Missing EN renters.${key}`);
     assert.equal(typeof getPath(rwLandlord.renters, key), "string", `Missing RW renters.${key}`);
   }
+  assert.equal(
+    enLandlord.renters.invitation.errors.identityConflict,
+    "This email address is already associated with an Urugo account. Please check the renter's email address or National ID and try again.",
+  );
+  assert.match(rwLandlord.renters.invitation.errors.identityConflict, /imeri/i);
 });
 
 test("Strict Mode regression: invitation initialization preserves the captured target and shares one context request", () => {

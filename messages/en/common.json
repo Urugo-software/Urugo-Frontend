@@ -296,5 +296,23 @@
     "mismatch": "Mismatch",
     "pendingBackendExecution": "Pending Backend Execution",
     "simulatedInApp": "Simulated (In-app only)"
+  },
+  "avatar": {
+    "heading": "Profile picture",
+    "hint": "JPEG, PNG, or WebP. Maximum 2 MB.",
+    "choose": "Choose photo",
+    "replace": "Replace photo",
+    "savePhoto": "Upload photo",
+    "uploading": "Uploading {progress}%...",
+    "remove": "Remove photo",
+    "removing": "Removing...",
+    "cancel": "Cancel",
+    "invalidType": "Please select a JPEG, PNG, or WebP image.",
+    "emptyFile": "The selected image file is empty.",
+    "tooLarge": "Profile picture must be 2 MB or smaller.",
+    "uploadSuccess": "Profile picture updated.",
+    "uploadError": "Could not upload your profile picture. Please try again.",
+    "removeSuccess": "Profile picture removed.",
+    "removeError": "Could not remove your profile picture. Please try again."
   }
 }

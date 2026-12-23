@@ -1,4 +1,6 @@
 import { useTranslations } from "next-intl";
+import { PropertyCustomAmenitiesInput } from "../property-details-form/PropertyCustomAmenitiesInput";
+import { amenityCanonicalKey } from "@/utils/property-amenities";
 import { DefaultValueToggle } from "./DefaultValueToggle";
 import {
   UNIT_AMENITIES,
@@ -14,6 +16,8 @@ interface UnitAmenitiesFieldProps {
   onUseDefault: UnitDefaultToggle;
 }
 
+const PREDEFINED_KEYS = new Set(UNIT_AMENITIES.map((item) => amenityCanonicalKey(item)));
+
 export function UnitAmenitiesField({
   form,
   isSimilar,
@@ -21,9 +25,12 @@ export function UnitAmenitiesField({
   onUseDefault,
 }: UnitAmenitiesFieldProps) {
   const tUnits = useTranslations("landlord.properties.units");
+  const customItems = form.amenities.filter(
+    (item) => !PREDEFINED_KEYS.has(amenityCanonicalKey(item)),
+  );
 
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <p className="text-xs font-medium text-ink">Unit Amenities</p>
       {isSimilar && (
         <DefaultValueToggle
@@ -34,7 +41,10 @@ export function UnitAmenitiesField({
       )}
       <div className="flex flex-wrap gap-1.5">
         {UNIT_AMENITIES.map((item) => {
-          const active = form.amenities.includes(item);
+          const targetKey = amenityCanonicalKey(item);
+          const active = form.amenities.some(
+            (amenity) => amenityCanonicalKey(amenity) === targetKey,
+          );
           return (
             <button
               key={item}
@@ -44,11 +54,13 @@ export function UnitAmenitiesField({
                 onFieldChange(
                   "amenities",
                   active
-                    ? form.amenities.filter((amenity) => amenity !== item)
+                    ? form.amenities.filter(
+                        (amenity) => amenityCanonicalKey(amenity) !== targetKey,
+                      )
                     : [...form.amenities, item],
                 )
               }
-              className={`border px-2.5 py-1 text-xs ${
+              className={`cursor-pointer border px-2.5 py-1 text-xs ${
                 active
                   ? "border-brand-blue bg-brand-tint text-brand-blue"
                   : "border-line bg-white text-body"
@@ -59,6 +71,11 @@ export function UnitAmenitiesField({
           );
         })}
       </div>
+      <PropertyCustomAmenitiesInput
+        allAmenities={form.amenities}
+        customAmenities={customItems}
+        onChange={(next) => onFieldChange("amenities", next)}
+      />
     </div>
   );
 }

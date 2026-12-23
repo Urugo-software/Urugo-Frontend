@@ -54,15 +54,32 @@ export const COST_RESPONSIBILITY_VALUES = [
 
 export type CostResponsibilityValue = (typeof COST_RESPONSIBILITY_VALUES)[number];
 
+export const CUSTOM_COST_RESPONSIBILITY_VALUES = [
+  "NOT_SPECIFIED",
+  ...COST_RESPONSIBILITY_VALUES,
+] as const;
+
+export type CustomCostResponsibilityValue =
+  (typeof CUSTOM_COST_RESPONSIBILITY_VALUES)[number];
+
+export interface CustomCostExpense {
+  name: string;
+  responsibility: CustomCostResponsibilityValue;
+}
+
 export type PropertyCostResponsibilities = Partial<
-  Record<CostExpenseKey, CostResponsibilityValue>
->;
+  Record<CostExpenseKey, CustomCostResponsibilityValue>
+> & {
+  custom?: CustomCostExpense[];
+};
 
 export interface PropertyCostSummary {
   monthlyRent: number | null;
   includedInRent: string[];
   paidSeparately: string[];
   coveredByLandlord: string[];
+  notSpecifiedCustom?: string[];
+  customExpenses?: CustomCostExpense[];
   canCalculateMoveInTotal?: boolean;
 }
 

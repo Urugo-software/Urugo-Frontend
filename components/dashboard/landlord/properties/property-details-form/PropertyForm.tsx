@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useLandlordPropertyGroups } from "@/hooks/query/landlord-properties.hooks";
 import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
 import type { LandlordPropertyItem } from "@/types/landlord";
@@ -23,6 +23,7 @@ export function PropertyForm({ property }: { property?: LandlordPropertyItem }) 
   const [galleryError, setGalleryError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const pendingDraftsRef = useRef({ amenity: "", expenseName: "" });
 
   const {
     form,
@@ -33,15 +34,9 @@ export function PropertyForm({ property }: { property?: LandlordPropertyItem }) 
     initialListingStatus,
   } = usePropertyForm(property);
   const { submit } = usePropertySubmit({
-    property,
-    form,
-    initialListingStatus,
-    serviceMode,
-    groups,
-    groupsLoading: groupsQuery.isLoading,
-    groupsError: groupsQuery.isError,
-    setGalleryError,
-    setIsUploading,
+    property, form, initialListingStatus, serviceMode,
+    groups, groupsLoading: groupsQuery.isLoading, groupsError: groupsQuery.isError,
+    setGalleryError, setIsUploading, pendingDraftsRef,
   });
 
   return (
@@ -91,8 +86,8 @@ export function PropertyForm({ property }: { property?: LandlordPropertyItem }) 
           isDifferentBuilding={isDifferentBuilding}
         />
 
-        {!isDifferentBuilding && <PropertyAmenitiesField form={form} />}
-        {!isDifferentBuilding && <PropertyCostResponsibilitiesField form={form} />}
+        {!isDifferentBuilding && <PropertyAmenitiesField form={form} onDraftChange={(d) => { pendingDraftsRef.current.amenity = d; }} />}
+        {!isDifferentBuilding && <PropertyCostResponsibilitiesField form={form} onDraftChange={(d) => { pendingDraftsRef.current.expenseName = d; }} />}
 
         <PropertyGallerySection
           form={form}

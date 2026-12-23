@@ -12,7 +12,8 @@ interface UserAvatarProps {
 }
 
 export function UserAvatar({ src, name, className }: UserAvatarProps) {
-  const [failed, setFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const showImage = Boolean(src) && failedSrc !== src;
 
   return (
     <div
@@ -21,15 +22,15 @@ export function UserAvatar({ src, name, className }: UserAvatarProps) {
         className,
       )}
     >
-      {src && !failed ? (
+      {showImage ? (
         <Image
-          src={src}
+          src={src!}
           alt={name}
           fill
           sizes="80px"
-          unoptimized={!src.startsWith("/")}
+          unoptimized={!src!.startsWith("/")}
           className="object-cover"
-          onError={() => setFailed(true)}
+          onError={() => setFailedSrc(src ?? null)}
         />
       ) : (
         <span aria-hidden="true">{getInitials(name)}</span>

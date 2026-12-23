@@ -1,6 +1,10 @@
 import type { UseFormReturn } from "react-hook-form";
 import type { LandlordPropertyItem, ListingStatus } from "@/types/landlord";
-import type { PropertyCostResponsibilities } from "@/types/properties";
+import type {
+  CostExpenseKey,
+  CustomCostResponsibilityValue,
+  PropertyCostResponsibilities,
+} from "@/types/properties";
 import type { PropertyGalleryItem } from "@/utils/property-gallery";
 
 export interface PropertyFields {
@@ -40,6 +44,11 @@ export interface PropertyPreviewValues {
   securityDeposit?: string;
   highlights?: string[];
   amenities?: string[];
+  costResponsibilities?: Partial<
+    Record<CostExpenseKey, CustomCostResponsibilityValue>
+  > & {
+    custom?: Array<{ name?: string; responsibility?: CustomCostResponsibilityValue }>;
+  };
   gallery?: Array<{ url?: string }>;
 }
 

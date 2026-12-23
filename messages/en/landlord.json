@@ -461,7 +461,18 @@
       "saveChanges": "Save Changes",
       "saveProperty": "Save Property",
       "toastUpdated": "\"{name}\" updated.",
-      "toastSaved": "\"{name}\" saved ({status})."
+      "toastSaved": "\"{name}\" saved ({status}).",
+      "customAmenityLabel": "Add a custom amenity",
+      "customAmenityPlaceholder": "e.g., Swimming pool, Backup generator",
+      "customAmenityAdd": "Add",
+      "customAmenityRemove": "Remove {name}",
+      "customAmenityErrors": {
+        "empty": "Enter an amenity name.",
+        "tooLong": "Keep amenity names to 60 characters or fewer.",
+        "duplicate": "This amenity is already listed.",
+        "limitReached": "You can add up to 30 amenities."
+      },
+      "customAmenityPendingDraft": "Click Add to include your custom amenity or clear the field before saving."
     },
     "costResponsibilities": {
       "legend": "Cost Responsibilities",
@@ -480,6 +491,22 @@
         "includedInRent": "Included in rent",
         "paidSeparately": "Paid separately by renter",
         "coveredByLandlord": "Covered by landlord"
+      },
+      "custom": {
+        "heading": "Custom expenses",
+        "nameLabel": "Custom expense name",
+        "namePlaceholder": "e.g., Swimming pool maintenance",
+        "responsibilityLabel": "Who pays",
+        "responsibilityFor": "Responsibility for {name}",
+        "add": "Add",
+        "remove": "Remove {name}",
+        "errors": {
+          "empty": "Enter an expense name.",
+          "tooLong": "Keep expense names to 60 characters or fewer.",
+          "duplicate": "This expense is already listed.",
+          "limitReached": "You can add up to 20 custom expenses."
+        },
+        "pendingDraft": "Click Add to include your custom expense or clear the field before saving."
       }
     },
     "gallery": {
@@ -929,7 +956,7 @@
         "duplicateRequest": "An active invitation already exists for this renter.",
         "alreadyAssociated": "This renter is already linked to your landlord account. Select them from your existing renters list.",
         "selfRentingNotAllowed": "You cannot invite or register your own account as a renter.",
-        "identityConflict": "The submitted identity details could not be linked to an eligible account. Check the information and try again.",
+        "identityConflict": "This email address is already associated with an Urugo account. Please check the renter's email address or National ID and try again.",
         "idempotencyKeyReused": "Please submit the form again to create a new registration.",
         "validation": "Please review the renter's identity and contact details and try again.",
         "unauthorized": "Your session has expired. Sign in again as a landlord to register renters.",

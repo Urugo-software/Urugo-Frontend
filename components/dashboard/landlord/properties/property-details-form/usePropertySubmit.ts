@@ -1,3 +1,4 @@
+import type { MutableRefObject } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
@@ -28,6 +29,7 @@ interface UsePropertySubmitOptions {
   groupsError: boolean;
   setGalleryError: (message: string | null) => void;
   setIsUploading: (value: boolean) => void;
+  pendingDraftsRef?: MutableRefObject<{ amenity: string; expenseName: string }>;
 }
 
 export function usePropertySubmit({
@@ -40,8 +42,10 @@ export function usePropertySubmit({
   groupsError,
   setGalleryError,
   setIsUploading,
+  pendingDraftsRef,
 }: UsePropertySubmitOptions) {
   const t = useTranslations("landlord.properties.form");
+  const tCost = useTranslations("landlord.properties.costResponsibilities");
   const tStatuses = useTranslations("landlord.properties.statuses");
   const tGallery = useTranslations("landlord.properties.gallery");
   const router = useRouter();
@@ -56,6 +60,19 @@ export function usePropertySubmit({
       hasUnits && values.unitListingMode === "DIFFERENT";
     const isSimilarBuilding = hasUnits && values.unitListingMode === "SIMILAR";
     setGalleryError(null);
+
+    if (!isDifferentBuilding) {
+      if (pendingDraftsRef?.current.amenity.trim()) {
+        toast.error(t("customAmenityPendingDraft"));
+        document.getElementById("custom-amenity-input")?.focus();
+        return;
+      }
+      if (pendingDraftsRef?.current.expenseName.trim()) {
+        toast.error(tCost("custom.pendingDraft"));
+        document.getElementById("custom-expense-name-input")?.focus();
+        return;
+      }
+    }
 
     const valid = validatePropertyForm({
       values,

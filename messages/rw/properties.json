@@ -97,7 +97,14 @@
     "laundryArea": "Aho kumesera",
     "privateParking": "Parikingi yihariye",
     "spaciousLivingRoom": "Uruganiriro runini",
-    "furnishedLivingRoom": "Uruganiriro rurimo ibikoresho"
+    "furnishedLivingRoom": "Uruganiriro rurimo ibikoresho",
+    "parking": "Parikingi",
+    "wifi": "Wi-Fi",
+    "waterTank": "Ikigega cy'amazi",
+    "garden": "Ubusitani",
+    "furnished": "Ifite ibikoresho",
+    "solarHeater": "Shofa izuba",
+    "gatedCompound": "Igipangu gifunze"
   },
   "costLabels": {
     "firstMonthRent": "Ubukode bw'ukwezi kwa mbere",
@@ -161,7 +168,8 @@
       "paidByRenter": "Yishyurwa n'umupangayi",
       "paidByLandlord": "Yishyurwa na nyir'inzu",
       "estimatedMonthlyTotal": "Igiteranyo giteganyijwe cy'umupangayi ku kwezi",
-      "disclaimer": "Ikigereranyo cy'ukwezi gishobora guhinduka bitewe n'imikoreshereze y'urugo n'amasezerano y'ubukode mwumvikanyeho na nyir'inzu."
+      "disclaimer": "Ikigereranyo cy'ukwezi gishobora guhinduka bitewe n'imikoreshereze y'urugo n'amasezerano y'ubukode mwumvikanyeho na nyir'inzu.",
+      "notSpecified": "Ntibyasobanuwe"
     },
     "landlord": {
       "verifiedLandlord": "Nyir'inzu wemejwe",
@@ -223,6 +231,7 @@
         "emailRequired": "Andika imeyili yawe.",
         "messageRequired": "Andika ikibazo cyawe."
       }
-    }
+    },
+    "amenitiesHeading": "Ibikorwa remezo"
   }
 }

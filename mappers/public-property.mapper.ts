@@ -1,6 +1,7 @@
 import type { BackendPublicListing, BackendPublicProperty } from "@/api/property.api";
 import type { Property } from "@/types/properties";
 import { getInitials } from "@/utils/initials";
+import { canonicalizeAmenityList } from "@/utils/property-amenities";
 
 export interface RelatedPublicProperty {
   id: string;
@@ -96,9 +97,26 @@ export function toPropertyDetailsModel(raw: BackendPublicProperty): Property {
   const includedInRent: string[] = [];
   const paidSeparately: string[] = [];
   const coveredByLandlord: string[] = [];
+  const notSpecifiedCustom: string[] = [];
+  const customExpenses: NonNullable<Property["costSummary"]>["customExpenses"] = [];
   const responsibilities = raw.costResponsibilities ?? {};
   const configuredKeys = new Set<string>(Object.keys(responsibilities));
   for (const [key, value] of Object.entries(responsibilities)) {
+    if (key === "custom") {
+      if (Array.isArray(value)) {
+        for (const item of value) {
+          if (!item || typeof item.name !== "string") continue;
+          const name = item.name.trim();
+          if (!name) continue;
+          customExpenses.push(item);
+          if (item.responsibility === "INCLUDED_IN_RENT") includedInRent.push(name);
+          else if (item.responsibility === "PAID_SEPARATELY") paidSeparately.push(name);
+          else if (item.responsibility === "COVERED_BY_LANDLORD") coveredByLandlord.push(name);
+          else if (item.responsibility === "NOT_SPECIFIED") notSpecifiedCustom.push(name);
+        }
+      }
+      continue;
+    }
     if (value === "INCLUDED_IN_RENT") includedInRent.push(key);
     else if (value === "PAID_SEPARATELY") paidSeparately.push(key);
     else if (value === "COVERED_BY_LANDLORD") coveredByLandlord.push(key);
@@ -107,7 +125,7 @@ export function toPropertyDetailsModel(raw: BackendPublicProperty): Property {
   if (!configuredKeys.has("water") && raw.includesWater) includedInRent.push("water");
   if (!configuredKeys.has("electricity") && raw.includesElectricity) includedInRent.push("electricity");
 
-  const amenityNames = new Set<string>(raw.amenities ?? []);
+  const amenityNames = canonicalizeAmenityList(raw.amenities ?? []);
   const photos = raw.property_photos?.length
     ? raw.property_photos
     : ["/assets/home/im1.webp"];
@@ -145,7 +163,7 @@ export function toPropertyDetailsModel(raw: BackendPublicProperty): Property {
       image: url,
       alt: `${headline} photo ${index + 1}`,
     })),
-    amenities: Array.from(amenityNames).map((name, index) => ({
+    amenities: amenityNames.map((name, index) => ({
       id: `${raw.id}-am-${index}`,
       name,
       icon: "check",
@@ -162,12 +180,14 @@ export function toPropertyDetailsModel(raw: BackendPublicProperty): Property {
           },
         ],
     costSummary: isSimilarBuilding
-      ? { monthlyRent: null, includedInRent: [], paidSeparately: [], coveredByLandlord: [], canCalculateMoveInTotal: false }
+      ? { monthlyRent: null, includedInRent: [], paidSeparately: [], coveredByLandlord: [], notSpecifiedCustom: [], customExpenses: [], canCalculateMoveInTotal: false }
       : {
           monthlyRent: rentAmount > 0 ? rentAmount : null,
           includedInRent,
           paidSeparately,
           coveredByLandlord,
+          ...(notSpecifiedCustom.length > 0 ? { notSpecifiedCustom } : {}),
+          ...(customExpenses.length > 0 ? { customExpenses } : {}),
           canCalculateMoveInTotal,
         },
     landlord: {
