@@ -61,6 +61,7 @@ export function useLandlordTenancyOnboarding() {
   const initialRenterId = searchParams.get("renterId")?.trim() || null;
   const initialPropertyId = searchParams.get("propertyId")?.trim() || null;
   const initialUnitId = searchParams.get("unitId")?.trim() || null;
+  const resumeRequestId = searchParams.get("requestId")?.trim() || null;
   const [step, setStepState] = useState<OnboardingStepId>(initialRenterId ? "obligation" : "renter");
   const [direction, setDirection] = useState<1 | -1>(1);
   const setStep = useCallback((next: OnboardingStepId) => {
@@ -71,7 +72,11 @@ export function useLandlordTenancyOnboarding() {
   }, []);
 
   const [selectedRenterId, setSelectedRenterId] = useState<string | null>(initialRenterId);
-  const [invitationSession, setInvitationSession] = useState<PersistedInvitationSession | null>(() => loadPersistedInvitationSession());
+  const [invitationSession, setInvitationSession] = useState<PersistedInvitationSession | null>(() =>
+    resumeRequestId
+      ? { requestId: resumeRequestId, createdAt: new Date().toISOString() }
+      : loadPersistedInvitationSession(),
+  );
   const [propertyOverride, setPropertyOverride] = useState<OnboardingPropertyItem | null | undefined>(undefined);
   const [unitOverride, setUnitOverride] = useState<PropertyUnitDto | null | undefined>(undefined);
   const [termsOverrides, setTermsOverrides] = useState<Partial<OnboardingTermsDraft>>({});

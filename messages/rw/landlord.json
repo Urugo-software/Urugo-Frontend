@@ -1380,6 +1380,26 @@
         "HAS_PENDING_ONBOARDING": "Ntashobora gukurwaho mu gihe hari igikorwa cyo kwiyandikisha kitararangira.",
         "INCOMPLETE_REGISTRATION": "Kwiyandikisha ntikurarangira; hagarika kwiyandikisha aho gukura umukode."
       }
+    },
+    "pendingBanner": {
+      "title": "Kwandika umupangayi biracyakorwa",
+      "description": "{renter} — {status}",
+      "moreCount": "+{count} ibindi",
+      "hideExtra": "Hisha",
+      "continueBtn": "Komeza kwandika",
+      "cancelBtn": "Hagarika kwandika",
+      "confirmCancelPrompt": "Uhagarike uku kwandikisha?",
+      "keepBtn": "Bireke",
+      "confirmCancelBtn": "Yego, hagarika",
+      "cancellingBtn": "Birimo guhagarikwa...",
+      "cancelledToast": "Kwandikisha byahagaritswe kandi ubutumire bwateshejwe agaciro.",
+      "cancelFailed": "Ntibyakunze guhagarika uku kwandikisha. Ongera ugerageze.",
+      "statuses": {
+        "awaitingConsent": "Hategerejwe igisubizo cy'umupangayi",
+        "agreementAwaitingRenter": "Amasezerano yoherejwe — hategerejwe isuzuma ry'umupangayi",
+        "agreementChangesRequested": "Umupangayi yasabye impinduka ku masezerano",
+        "agreementConfirmed": "Amasezerano yemejwe n'impande zombi — biteguye kurangiza"
+      }
     }
   },
   "tenancies": {

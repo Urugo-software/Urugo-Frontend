@@ -245,6 +245,9 @@ export interface PendingLandlordInvitationDto {
     | "PENDING_CONSENT";
   expiresAt: string;
   createdAt: string;
+  agreementId?: string;
+  agreementRef?: string;
+  agreementStatus?: string;
 }
 
 export const listPendingLandlordRenterInvitationsRequest = () =>

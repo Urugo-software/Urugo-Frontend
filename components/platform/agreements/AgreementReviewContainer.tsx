@@ -29,8 +29,12 @@ export function AgreementReviewContainer() {
 
   useEffect(() => {
     let active = true;
-    const parsed = parseAgreementReviewFragment(window.location.hash);
-    if (window.location.hash) window.history.replaceState(null, "", window.location.pathname);
+    const parsed =
+      parseAgreementReviewFragment(window.location.hash) ??
+      credentialsRef.current;
+    if (window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
     if (!parsed) {
       queueMicrotask(() => { if (active) setState({ kind: "error", message: t("invalidLink") }); });
       return () => { active = false; };
