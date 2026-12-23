@@ -1306,6 +1306,26 @@
           "invalidDuration": "Duration must be between 1 and 120 months, or left blank for open-ended."
         }
       },
+      "agreementWaiting": {
+        "titleWaiting": "Waiting for renter confirmation",
+        "subtitleWaiting": "Your confirmation has been saved and a secure review link was sent to the renter. You can leave this page and resume anytime from the dashboard banner.",
+        "titleChangesRequested": "Changes requested by renter",
+        "subtitleChangesRequested": "Review the renter's note below, edit the agreement to create a new version, and confirm and send it again.",
+        "titleConfirmed": "Both parties confirmed this agreement",
+        "subtitleConfirmed": "Landlord and renter confirmations are recorded on the current agreement version. Continue to activate the tenancy.",
+        "refreshBtn": "Refresh status",
+        "changeRequestLabel": "Renter's requested changes",
+        "landlordConfirmed": "Landlord confirmed",
+        "landlordPending": "Landlord confirmation pending",
+        "renterConfirmed": "Renter confirmed",
+        "renterPending": "Waiting for renter confirmation",
+        "returnToDashboard": "Return to dashboard",
+        "resendBtn": "Resend review link",
+        "resendingBtn": "Sending...",
+        "resentToast": "A new agreement review link has been sent to the renter.",
+        "editAgreementBtn": "Edit & revise agreement",
+        "continueToConfirmBtn": "Continue to final confirmation"
+      },
       "agreementStep": {
         "title": "Review Tenancy Agreement",
         "subtitle": "Review or edit the draft agreement before confirming.",
@@ -1342,6 +1362,7 @@
         "submitting": "Creating tenancy...",
         "toastCreated": "Tenancy created successfully.",
         "toastReplayed": "Existing tenancy request confirmed.",
+        "agreementRequired": "Both landlord and renter must confirm the current agreement version before activating this tenancy.",
         "errors": {
           "restricted": "This renter currently has an active rental-obligation restriction or is not authorized for this tenancy.",
           "conflict": "This property or unit is no longer available or conflicts with an existing lease.",
@@ -1768,7 +1789,8 @@
         "DRAFT": "Draft",
         "SENT_FOR_REVIEW": "Sent for Review",
         "CHANGES_REQUESTED": "Changes Requested",
-        "APPROVED": "Approved by Both Sides"
+        "APPROVED": "Approved by Both Sides",
+        "CONFIRMED_BY_BOTH": "Confirmed by Both Parties"
       }
     },
     "extend": {

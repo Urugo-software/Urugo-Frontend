@@ -119,6 +119,26 @@ export function computeEndDateFromDuration(
   return end.toISOString().slice(0, 10);
 }
 
+export function isAgreementConfirmedByBoth(
+  agreement: {
+    status?: string | null;
+    currentVersionId?: string | null;
+    isCurrentVersionLegacy?: boolean;
+    confirmations?: Array<{ party: string; versionId: string }>;
+  } | null | undefined,
+): boolean {
+  if (!agreement || agreement.status !== "CONFIRMED_BY_BOTH") return false;
+  if (!agreement.currentVersionId || agreement.isCurrentVersionLegacy) return false;
+  const confs = agreement.confirmations ?? [];
+  const hasLandlord = confs.some(
+    (c) => c.party === "LANDLORD" && c.versionId === agreement.currentVersionId,
+  );
+  const hasRenter = confs.some(
+    (c) => c.party === "RENTER" && c.versionId === agreement.currentVersionId,
+  );
+  return hasLandlord && hasRenter;
+}
+
 export function buildLeaseCreatePayload(input: {
   renterId: string;
   property: OnboardingPropertyItem;

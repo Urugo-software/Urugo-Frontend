@@ -18,6 +18,8 @@ interface OnboardingConfirmStepProps {
   unit: PropertyUnitDto | null;
   terms: OnboardingTermsDraft;
   agreementLanguage: AgreementLanguage;
+  isAgreementReady: boolean;
+  isCheckingAgreement: boolean;
   submitError: string | null;
   isSubmitting: boolean;
   onBack: () => void;
@@ -25,15 +27,7 @@ interface OnboardingConfirmStepProps {
 }
 
 export function OnboardingConfirmStep({
-  renter,
-  property,
-  unit,
-  terms,
-  agreementLanguage,
-  submitError,
-  isSubmitting,
-  onBack,
-  onSubmit,
+  renter, property, unit, terms, agreementLanguage, isAgreementReady, isCheckingAgreement, submitError, isSubmitting, onBack, onSubmit,
 }: OnboardingConfirmStepProps) {
   const t = useTranslations("landlord.renters.onboarding.confirm");
   const tFreq = useTranslations("landlord.renters.onboarding.terms.frequencies");
@@ -91,6 +85,13 @@ export function OnboardingConfirmStep({
         </div>
       </dl>
 
+      {!isAgreementReady && !isCheckingAgreement && (
+        <div role="alert" className="flex items-start gap-2.5 border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950">
+          <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <p>{t("agreementRequired")}</p>
+        </div>
+      )}
+
       {submitError && (
         <div role="alert" className="flex items-start gap-2.5 border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900">
           <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
@@ -103,6 +104,7 @@ export function OnboardingConfirmStep({
         onBack={onBack}
         primaryLabel={isSubmitting ? t("submitting") : t("confirmBtn")}
         onPrimary={onSubmit}
+        primaryDisabled={!isAgreementReady || isCheckingAgreement}
         isSubmitting={isSubmitting}
         isFinalConfirm
       />
