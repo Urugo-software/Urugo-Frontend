@@ -394,7 +394,7 @@ export function AgreementEditor({
             onOpenAddModal={() => setIsAddModalOpen(true)}
             onOpenRestoreModal={() => setIsRestoreModalOpen(true)}
             onOpenResetConfirm={() => setIsConfirmResetOpen(true)}
-            onOpenTemplateModal={() => setIsTemplateModalOpen(true)}
+            onOpenTemplateModal={mode === "onboarding" ? undefined : () => setIsTemplateModalOpen(true)}
           />
 
           {articles.length > 0 && (

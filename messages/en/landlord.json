@@ -1380,6 +1380,26 @@
         "HAS_PENDING_ONBOARDING": "Cannot be removed while a pending onboarding request exists.",
         "INCOMPLETE_REGISTRATION": "Registration is not completed yet; cancel registration instead."
       }
+    },
+    "pendingBanner": {
+      "title": "Renter registration in progress",
+      "description": "{renter} — {status}",
+      "moreCount": "+{count} more",
+      "hideExtra": "Hide",
+      "continueBtn": "Continue registration",
+      "cancelBtn": "Cancel registration",
+      "confirmCancelPrompt": "Cancel this registration?",
+      "keepBtn": "Keep",
+      "confirmCancelBtn": "Yes, cancel",
+      "cancellingBtn": "Cancelling...",
+      "cancelledToast": "Pending registration cancelled and invitations revoked.",
+      "cancelFailed": "Could not cancel this registration. Please try again.",
+      "statuses": {
+        "awaitingConsent": "Awaiting renter response",
+        "agreementAwaitingRenter": "Agreement sent — awaiting renter review",
+        "agreementChangesRequested": "Changes requested on agreement",
+        "agreementConfirmed": "Agreement confirmed by both parties — ready to finish"
+      }
     }
   },
   "tenancies": {

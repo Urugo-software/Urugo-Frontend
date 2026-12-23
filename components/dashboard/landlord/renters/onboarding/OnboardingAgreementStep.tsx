@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import Link from "next/link";
-import { Bookmark, Check, Info } from "lucide-react";
+import { Bookmark, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { mapTemplateDtoToSavedTemplate } from "@/api/agreement-templates.api";
 import { AgreementEditor } from "@/components/dashboard/landlord/agreements/editor/AgreementEditor";
@@ -47,16 +47,10 @@ export function OnboardingAgreementStep({
       </div>
 
       <div className="space-y-2.5 border border-line bg-surface/40 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider text-faint">
-            <Bookmark aria-hidden="true" className="size-3.5" />
-            <span>{t("templatePickerLabel")}</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-amber-900">
-            <Info aria-hidden="true" className="size-3.5 shrink-0 text-amber-700" />
-            <span>{t("risaNotice")}</span>
-          </span>
-        </div>
+        <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider text-faint">
+          <Bookmark aria-hidden="true" className="size-3.5" />
+          <span>{t("templatePickerLabel")}</span>
+        </span>
 
         <div className="flex flex-wrap gap-2">
           <button
@@ -98,7 +92,6 @@ export function OnboardingAgreementStep({
         key={editorKey}
         initialAgreement={agreementDraft}
         mode="onboarding"
-        editorTitle={selectedTemplate ? selectedTemplate.name : t("standardTemplate")}
         savedTemplates={savedTemplates}
         onBackToTenancy={onBack}
         onNextStep={onNextStep}

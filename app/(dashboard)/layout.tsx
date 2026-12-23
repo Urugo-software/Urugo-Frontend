@@ -1,5 +1,6 @@
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
+import { PendingRegistrationBanner } from "@/components/dashboard/landlord/PendingRegistrationBanner";
 import { LandlordStoreHydrator } from "@/components/dashboard/LandlordStoreHydrator";
 import MobileSidebarWrapper from "@/components/dashboard/mobile-nav/mobile-sidebar-wrapper";
 import { ReactNode } from "react";
@@ -16,6 +17,7 @@ function layout({ children }: { children: ReactNode }) {
         <section className="relative flex flex-1 flex-col h-full min-w-0 overflow-hidden print:block print:h-auto print:overflow-visible">
           <div className="print:hidden">
             <DashboardHeader />
+            <PendingRegistrationBanner />
             <MobileSidebarWrapper />
           </div>
           <div className="flex flex-1 flex-col min-h-0 overflow-hidden print:block print:h-auto print:overflow-visible">
