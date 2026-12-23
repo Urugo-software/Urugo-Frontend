@@ -75,7 +75,7 @@ export function LandlordPaymentsView() {
           <h2 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">{t("title")}</h2>
           <p className="mt-1 text-sm text-body">{t("subtitle")}</p>
         </div>
-        <Button type="button" className="h-10 cursor-pointer rounded-none bg-[#1D4ED8] px-4 text-sm font-semibold text-white hover:bg-[#1E40AF]" onClick={() => setIsOfflineOpen(true)}>{t("recordOfflineBtn")}</Button>
+        <Button type="button" className="h-10 cursor-pointer rounded-none bg-brand px-4 text-sm font-semibold text-white hover:bg-brand/90" onClick={() => setIsOfflineOpen(true)}>{t("recordOfflineBtn")}</Button>
       </div>
 
       <PaymentStatusTabs
