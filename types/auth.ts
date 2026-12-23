@@ -13,6 +13,7 @@ export interface AuthUser {
   name: string;
   email: string;
   phoneNumber: string | null;
+  image?: string | null;
   role: AuthRole;
   roles: AuthRole[];
   emailVerified: boolean;

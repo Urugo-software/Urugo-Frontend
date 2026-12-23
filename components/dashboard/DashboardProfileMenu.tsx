@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { House, LogOut, UserRound } from "lucide-react";
+import { House, LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { UserAvatar } from "@/components/shared/UserAvatar";
 
 import {
   DropdownMenu,
@@ -20,14 +21,13 @@ import { useLogout } from "@/hooks/mutate/useLogout";
 import { useAuthSession } from "@/hooks/query/useAuthSession";
 import { useAppLocaleSwitch } from "@/hooks/useAppLocaleSwitch";
 import { useDashboardPersona } from "@/hooks/useDashboardPersona";
-import { getInitials } from "@/utils/initials";
 
 interface DashboardProfileMenuProps {
   pathname: string;
 }
 
-function AvatarContent({ initials }: { initials: string }) {
-  return initials ? <span aria-hidden="true">{initials}</span> : <UserRound aria-hidden="true" className="size-4" />;
+function AvatarContent({ src, name }: { src?: string | null; name: string }) {
+  return <UserAvatar src={src} name={name} className="size-full border-0 bg-transparent text-xs font-bold text-brand-blue" />;
 }
 
 export function DashboardProfileMenu({ pathname }: DashboardProfileMenuProps) {
@@ -44,7 +44,7 @@ export function DashboardProfileMenu({ pathname }: DashboardProfileMenuProps) {
 
   const displayName = sessionUser?.name?.trim() || persona.name;
   const displayEmail = sessionUser?.email?.trim() || persona.subtitle;
-  const initials = getInitials(displayName) || persona.initials;
+  const avatarSrc = sessionUser?.image ?? null;
 
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
@@ -54,9 +54,9 @@ export function DashboardProfileMenu({ pathname }: DashboardProfileMenuProps) {
             type="button"
             aria-label={t("openAria")}
             title={displayName}
-            className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-brand-tint text-xs font-bold text-brand-blue transition-colors hover:border-brand hover:bg-brand hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+            className="flex size-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-line bg-brand-tint text-xs font-bold text-brand-blue transition-colors hover:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
           >
-            <AvatarContent initials={initials} />
+            <AvatarContent src={avatarSrc} name={displayName} />
           </button>
         }
       />
@@ -67,8 +67,8 @@ export function DashboardProfileMenu({ pathname }: DashboardProfileMenuProps) {
         className="w-72 max-w-[calc(100vw-2rem)] rounded-none border border-line bg-white p-0 font-sans text-ink shadow-lg ring-0"
       >
         <div className="flex items-center gap-3 border-b border-line bg-surface/50 px-4 py-3.5">
-          <span className="grid size-9 shrink-0 place-items-center rounded-none border border-line bg-brand-tint text-xs font-bold tracking-wide text-brand-blue">
-            <AvatarContent initials={initials} />
+          <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-none border border-line bg-brand-tint text-xs font-bold tracking-wide text-brand-blue">
+            <AvatarContent src={avatarSrc} name={displayName} />
           </span>
           <div className="min-w-0 flex-1 space-y-0.5">
             <p className="truncate text-sm font-bold leading-snug tracking-tight text-ink">{displayName}</p>

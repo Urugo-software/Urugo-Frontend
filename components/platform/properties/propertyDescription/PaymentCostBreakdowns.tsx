@@ -49,12 +49,14 @@ export default async function PaymentCostBreakdown({
   const includedInRent = costSummary?.includedInRent ?? [];
   const paidSeparately = costSummary?.paidSeparately ?? [];
   const coveredByLandlord = costSummary?.coveredByLandlord ?? [];
+  const notSpecifiedCustom = costSummary?.notSpecifiedCustom ?? [];
 
   const hasMonthlyContent =
     (monthlyRent !== null && monthlyRent > 0) ||
     includedInRent.length > 0 ||
     paidSeparately.length > 0 ||
-    coveredByLandlord.length > 0;
+    coveredByLandlord.length > 0 ||
+    notSpecifiedCustom.length > 0;
 
   if (validMoveInCosts.length === 0 && !hasMonthlyContent) {
     return null;
@@ -93,6 +95,13 @@ export default async function PaymentCostBreakdown({
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4.5 py-3.5 text-sm last:border-b-0">
               <span className="text-body">{t("details.costs.coveredByLandlord")}</span>
               <span className="font-medium text-ink">{coveredByLandlord.map(resolveCostLabel).join(", ")}</span>
+            </div>
+          )}
+
+          {notSpecifiedCustom.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4.5 py-3.5 text-sm last:border-b-0">
+              <span className="text-body">{t("details.costs.notSpecified")}</span>
+              <span className="font-medium text-ink">{notSpecifiedCustom.map(resolveCostLabel).join(", ")}</span>
             </div>
           )}
         </div>

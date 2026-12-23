@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
+import { ProfilePictureManager } from "@/components/shared/ProfilePictureManager";
 import SectionError from "@/components/shared/SectionError";
 import SectionLoading from "@/components/shared/SectionLoading";
 import { Button } from "@/components/ui/button";
@@ -54,6 +55,8 @@ export function ProfileTab({ onSave }: { onSave: () => void }) {
         <h2 className="text-xl font-bold tracking-tight text-ink sm:text-[22px]">{t("title")}</h2>
         <p className="mt-1.5 text-sm leading-relaxed text-body">{t("subtitle")}</p>
       </div>
+
+      <ProfilePictureManager src={profile.image} name={profile.name} />
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field className="sm:col-span-2">

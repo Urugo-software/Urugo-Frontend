@@ -3,9 +3,11 @@ import {
   CarFront,
   CheckCircle2,
   Droplets,
+  Flame,
+  Fence,
   ShieldCheck,
   Sofa,
-  WashingMachine,
+  Trees,
   Wifi,
 } from "lucide-react";
 
@@ -15,40 +17,43 @@ interface PropertyAmenitiesProps {
   amenities: PropertyAmenity[];
 }
 
+const PREDEFINED_ICON_MAP = {
+  parking: CarFront,
+  wifi: Wifi,
+  "wi-fi": Wifi,
+  "24/7 security": ShieldCheck,
+  "water tank": Droplets,
+  garden: Trees,
+  furnished: Sofa,
+  "solar heater": Flame,
+  "gated compound": Fence,
+} as const;
+
 const AMENITY_LABEL_KEYS = {
+  parking: "parking",
+  wifi: "wifi",
+  "wi-fi": "wifi",
+  "24/7 security": "security247",
+  "water tank": "waterTank",
+  garden: "garden",
+  furnished: "furnished",
+  "solar heater": "solarHeater",
+  "gated compound": "gatedCompound",
   "water included": "waterIncluded",
   "wifi included": "wifiIncluded",
-  "24/7 security": "security247",
   "laundry area": "laundryArea",
   "private parking": "privateParking",
   "spacious living room": "spaciousLivingRoom",
   "furnished living room": "furnishedLivingRoom",
 } as const;
 
-function AmenityIcon({ type }: { type: string }) {
-  const iconClass = "size-4 text-brand";
-
-  switch (type) {
-    case "wifi":
-      return <Wifi aria-hidden="true" className={iconClass} />;
-    case "parking":
-      return <CarFront aria-hidden="true" className={iconClass} />;
-    case "water":
-      return <Droplets aria-hidden="true" className={iconClass} />;
-    case "security":
-      return <ShieldCheck aria-hidden="true" className={iconClass} />;
-    case "laundry":
-      return <WashingMachine aria-hidden="true" className={iconClass} />;
-    case "living-room":
-      return <Sofa aria-hidden="true" className={iconClass} />;
-    default:
-      return <CheckCircle2 aria-hidden="true" className={iconClass} />;
-  }
-}
-
 export default async function PropertyAmenities({
   amenities,
 }: PropertyAmenitiesProps) {
+  if (!amenities || amenities.length === 0) {
+    return null;
+  }
+
   const t = await getTranslations("properties");
 
   const resolveAmenityName = (name: string) => {
@@ -60,23 +65,27 @@ export default async function PropertyAmenities({
   };
 
   return (
-    <section>
+    <section className="mt-7">
       <h2 className="mb-4 text-lg font-extrabold text-ink">
-        {t("details.whatsIncluded")}
+        {t("details.amenitiesHeading")}
       </h2>
 
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-        {amenities.map((amenity) => (
-          <div
-            key={amenity.id}
-            className="flex items-center gap-2.5 text-sm text-ink"
-          >
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface">
-              <AmenityIcon type={amenity.icon} />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {amenities.map((amenity) => {
+          const lookup = amenity.name.trim().toLowerCase() as keyof typeof PREDEFINED_ICON_MAP;
+          const Icon = PREDEFINED_ICON_MAP[lookup] ?? CheckCircle2;
+          return (
+            <div
+              key={amenity.id}
+              className="flex items-center gap-2.5 text-sm text-ink"
+            >
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface">
+                <Icon aria-hidden="true" className="size-4 text-brand" />
+              </div>
+              <span>{resolveAmenityName(amenity.name)}</span>
             </div>
-            <span>{resolveAmenityName(amenity.name)}</span>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

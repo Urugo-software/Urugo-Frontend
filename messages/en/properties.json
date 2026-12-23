@@ -40,10 +40,10 @@
     "anyMax": "Any max",
     "bedrooms": "Bedrooms",
     "bedroomOptions": {
-      "any": "Any",
-      "studio": "Studio",
       "1": "1",
       "2": "2",
+      "any": "Any",
+      "studio": "Studio",
       "3plus": "3+"
     },
     "amenities": "Amenities",
@@ -97,7 +97,14 @@
     "laundryArea": "Laundry area",
     "privateParking": "Private parking",
     "spaciousLivingRoom": "Spacious living room",
-    "furnishedLivingRoom": "Furnished living room"
+    "furnishedLivingRoom": "Furnished living room",
+    "parking": "Parking",
+    "wifi": "Wi-Fi",
+    "waterTank": "Water tank",
+    "garden": "Garden",
+    "furnished": "Furnished",
+    "solarHeater": "Solar heater",
+    "gatedCompound": "Gated compound"
   },
   "costLabels": {
     "firstMonthRent": "First month rent",
@@ -161,7 +168,8 @@
       "paidByRenter": "Paid by renter",
       "paidByLandlord": "Paid by landlord",
       "estimatedMonthlyTotal": "Estimated monthly renter total",
-      "disclaimer": "Monthly estimates may vary depending on household usage and final lease terms agreed with the landlord."
+      "disclaimer": "Monthly estimates may vary depending on household usage and final lease terms agreed with the landlord.",
+      "notSpecified": "Not specified"
     },
     "landlord": {
       "verifiedLandlord": "Verified landlord",
@@ -223,6 +231,7 @@
         "emailRequired": "Enter your email.",
         "messageRequired": "Enter your question."
       }
-    }
+    },
+    "amenitiesHeading": "Amenities"
   }
 }

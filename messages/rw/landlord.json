@@ -461,7 +461,18 @@
       "saveChanges": "Bika impinduka",
       "saveProperty": "Bika inzu",
       "toastUpdated": "\"{name}\" yavuguruwe.",
-      "toastSaved": "\"{name}\" yabitswe ({status})."
+      "toastSaved": "\"{name}\" yabitswe ({status}).",
+      "customAmenityLabel": "Ongeramo ikindi gikorwa remezo",
+      "customAmenityPlaceholder": "Urugero: Pisini, Moteri y'amashanyarazi",
+      "customAmenityAdd": "Ongeramo",
+      "customAmenityRemove": "Kuraho {name}",
+      "customAmenityErrors": {
+        "empty": "Injiza izina ry'igikorwa remezo.",
+        "tooLong": "Izina ntirigomba kurenza inyuguti 60.",
+        "duplicate": "Iki gikorwa remezo gisanzwe kirimo.",
+        "limitReached": "Ntushobora kurenza ibikorwa remezo 30."
+      },
+      "customAmenityPendingDraft": "Kanda Ongeramo kugira ngo wongereho igikorwa remezo cyangwa usibe ako kazina mbere yo kubika."
     },
     "costResponsibilities": {
       "legend": "Uburyo bwo kwishyura ibindi bigendanye n'inzu",
@@ -480,6 +491,22 @@
         "includedInRent": "Biri mu bukode",
         "paidSeparately": "Yishyurwa ukwayo n'umukodesha",
         "coveredByLandlord": "Yishyurwa na nyir'inzu"
+      },
+      "custom": {
+        "heading": "Ibindi biguzi byihariye",
+        "nameLabel": "Izina ry'ikiguzi",
+        "namePlaceholder": "Urugero: Kwita kuri pisini",
+        "responsibilityLabel": "Uwishyura",
+        "responsibilityFor": "Uwishyura {name}",
+        "add": "Ongeramo",
+        "remove": "Kuraho {name}",
+        "errors": {
+          "empty": "Injiza izina ry'ikiguzi.",
+          "tooLong": "Izina ntirigomba kurenza inyuguti 60.",
+          "duplicate": "Iki kiguzi gisanzwe kirimo.",
+          "limitReached": "Ntushobora kurenza ibiguzi byihariye 20."
+        },
+        "pendingDraft": "Kanda Ongeramo kugira ngo wongereho ikiguzi cyangwa usibe ako kazina mbere yo kubika."
       }
     },
     "gallery": {
@@ -929,7 +956,7 @@
         "duplicateRequest": "Hari ubutumire bukikora kuri uyu mupangayi.",
         "alreadyAssociated": "Uyu mupangayi asanzwe ahujwe na konti yawe ya nyir'inzu. Muhitemo ku rutonde rw'abapangayi bawe.",
         "selfRentingNotAllowed": "Ntushobora gutumira cyangwa kwandika konti yawe bwite nk'umupangayi.",
-        "identityConflict": "Amakuru y'umwirondoro yatanzwe ntiyashoboye guhuzwa na konti yemewe. Suzuma amakuru wongere ugerageze.",
+        "identityConflict": "Iyi imeri isanzwe ikoreshwa na konti ya Urugo. Nyamuneka suzuma imeri y'umupangayi cyangwa Indangamuntu wongere ugerageze.",
         "idempotencyKeyReused": "Ongera wohereze ifishi kugira ngo utangire kwiyandikisha gushya.",
         "validation": "Nyamuneka suzuma amakuru y'umwirondoro n'ay'itumanaho y'umupangayi wongere ugerageze.",
         "unauthorized": "Igihe cyo kwinjira cyarangiye. Ongera winjire nka nyir'inzu kugira ngo wandike abapangayi.",

@@ -1,10 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { ProfilePictureManager } from "@/components/shared/ProfilePictureManager";
 import SectionError from "@/components/shared/SectionError";
 import SectionLoading from "@/components/shared/SectionLoading";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import { UserAvatar } from "@/components/shared/UserAvatar";
 import { useRenterProfile } from "@/hooks/query/renter.hooks";
 import { formatRenterProfileAddress } from "@/utils/renter-core";
 
@@ -47,19 +47,14 @@ export function ProfileInfoForm() {
 
   return (
     <div className="space-y-5">
+      <ProfilePictureManager src={profile.image} name={profile.name} />
+
       <div className="flex flex-wrap items-center justify-between gap-4 border border-line bg-white p-4">
-        <div className="flex min-w-0 items-center gap-4">
-          <UserAvatar
-            src={profile.image}
-            name={profile.name}
-            className="size-16"
-          />
-          <div className="min-w-0">
-            <div className="truncate text-sm font-bold text-ink">
-              {profile.name}
-            </div>
-            <p className="truncate text-sm text-body">{profile.email}</p>
+        <div className="min-w-0">
+          <div className="truncate text-sm font-bold text-ink">
+            {profile.name}
           </div>
+          <p className="truncate text-sm text-body">{profile.email}</p>
         </div>
         <StatusBadge label={t("readOnlyBadge")} tone="neutral" />
       </div>

@@ -154,10 +154,13 @@ export function toPropertyWritePayload(
     property_type: input.type,
     description: input.description ?? "",
     property_photos: fields.photos,
-    amenities: input.amenities ?? [],
     groupId: input.groupId ?? null,
     highlights: input.highlights ?? [],
   };
+
+  if (input.amenities !== undefined) {
+    payload.amenities = input.amenities;
+  }
 
   // Only send flags the form actually represents. Omitting them on update
   // preserves backend values that have no matching Amenities toggle.

@@ -8,6 +8,7 @@ import type { RelatedPublicProperty } from "@/mappers/public-property.mapper";
 import type { Property } from "@/types/properties";
 import { buildPropertyBreadcrumbs } from "@/utils/public-properties";
 import PaymentCostBreakdown from "./PaymentCostBreakdowns";
+import PropertyAmenities from "./PropertyAmenities";
 import PropertyGallery from "./PropertyGallery";
 import PropertyHeader from "./PropertyHeader";
 import PropertySidebar from "./PropertySidebar";
@@ -73,6 +74,10 @@ export default async function PropertyDetails({
               <h2 className="mb-3.5 text-lg font-extrabold text-ink">{t("details.highlightsHeading")}</h2>
               <ul className="grid gap-2 sm:grid-cols-2">{property.highlights.map((highlight, index) => <li key={`${index}-${highlight}`} className="rounded-md border border-line px-3 py-2 text-sm text-body">{highlight}</li>)}</ul>
             </section>
+          )}
+
+          {property.amenities && property.amenities.length > 0 && (
+            <PropertyAmenities amenities={property.amenities} />
           )}
 
           <div className="my-7 h-px bg-line" />

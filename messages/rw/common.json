@@ -296,5 +296,23 @@
     "mismatch": "Ntibihuye",
     "pendingBackendExecution": "Bitegereje sisitemu",
     "simulatedInApp": "Imbere gusa"
+  },
+  "avatar": {
+    "heading": "Ifoto y'umwirondoro",
+    "hint": "JPEG, PNG, cyangwa WebP. Ntirenze 2 MB.",
+    "choose": "Hitamo ifoto",
+    "replace": "Simbuza ifoto",
+    "savePhoto": "Ohereza ifoto",
+    "uploading": "Birimo koherezwa {progress}%...",
+    "remove": "Kuraho ifoto",
+    "removing": "Birimo gukurwaho...",
+    "cancel": "Hagarika",
+    "invalidType": "Nyamuneka hitamo ifoto ya JPEG, PNG, cyangwa WebP.",
+    "emptyFile": "Ifoto wahisemo irimo ubusa.",
+    "tooLarge": "Ifoto y'umwirondoro ntigomba kurenza 2 MB.",
+    "uploadSuccess": "Ifoto y'umwirondoro yavuguruwe.",
+    "uploadError": "Ntibyakunze kohereza ifoto yawe. Ongera ugerageze.",
+    "removeSuccess": "Ifoto y'umwirondoro yakuweho.",
+    "removeError": "Ntibyakunze gukuraho ifoto yawe. Ongera ugerageze."
   }
 }
