@@ -36,10 +36,10 @@ export function PaymentStatusTabs({
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(tab)}
-            className={`h-10 cursor-pointer rounded-none border px-4 text-sm font-semibold tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] ${
+            className={`h-10 cursor-pointer rounded-none border px-4 text-sm font-semibold tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
               isActive
-                ? "border-[#1D4ED8] bg-[#1D4ED8] text-white hover:bg-[#1E40AF]"
-                : "border-line bg-white text-ink hover:border-[#1D4ED8]/50 hover:text-[#1D4ED8]"
+                ? "border-brand bg-brand text-white hover:bg-brand/90"
+                : "border-line bg-white text-ink hover:border-brand/50 hover:text-brand"
             }`}
           >
             {getLabel(tab)}

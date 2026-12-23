@@ -44,13 +44,13 @@ export function InquiryDetailHeader({
         {(inquiry.visitorPhone || inquiry.visitorEmail) && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-body">
             {inquiry.visitorPhone && (
-              <a href={`tel:${inquiry.visitorPhone.replace(/[^\d+]/g, "")}`} className="inline-flex items-center gap-1.5 transition-colors hover:text-[#1D4ED8] hover:underline">
+              <a href={`tel:${inquiry.visitorPhone.replace(/[^\d+]/g, "")}`} className="inline-flex items-center gap-1.5 transition-colors hover:text-brand hover:underline">
                 <Phone aria-hidden="true" className="size-3.5 text-faint" />
                 <span>{inquiry.visitorPhone}</span>
               </a>
             )}
             {inquiry.visitorEmail && (
-              <a href={`mailto:${inquiry.visitorEmail}`} className="inline-flex items-center gap-1.5 transition-colors hover:text-[#1D4ED8] hover:underline">
+              <a href={`mailto:${inquiry.visitorEmail}`} className="inline-flex items-center gap-1.5 transition-colors hover:text-brand hover:underline">
                 <Mail aria-hidden="true" className="size-3.5 text-faint" />
                 <span>{inquiry.visitorEmail}</span>
               </a>
@@ -75,22 +75,22 @@ export function InquiryDetailHeader({
         ) : (
           <Link
             href={`/landlord/properties/${encodeURIComponent(inquiry.propertyId)}`}
-            className="inline-flex h-8 max-w-xs items-center gap-1.5 border border-line bg-white px-2.5 text-xs font-semibold text-[#1D4ED8] transition-colors hover:border-[#1D4ED8]/50 hover:bg-[#1D4ED8]/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+            className="inline-flex h-8 max-w-xs items-center gap-1.5 border border-line bg-white px-2.5 text-xs font-semibold text-ink transition-colors hover:border-brand/60 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
-            <Building2 aria-hidden="true" className="size-3.5 shrink-0" />
+            <Building2 aria-hidden="true" className="size-3.5 shrink-0 text-brand" />
             <span className="truncate">{propertyLabel}</span>
-            <ExternalLink aria-hidden="true" className="size-3 shrink-0 opacity-80" />
+            <ExternalLink aria-hidden="true" className="size-3 shrink-0 text-faint" />
           </Link>
         )}
 
         {inquiry.status === "NEW" && (
-          <Button type="button" size="sm" variant="outline" disabled={isUpdatingStatus} onClick={() => void onMarkRead(inquiry.id)} className="h-8 cursor-pointer rounded-none border-line bg-white px-3 text-xs font-medium text-ink hover:border-[#1D4ED8]/50 hover:text-[#1D4ED8]">
+          <Button type="button" size="sm" variant="outline" disabled={isUpdatingStatus} onClick={() => void onMarkRead(inquiry.id)} className="h-8 cursor-pointer rounded-none border-line bg-white px-3 text-xs font-medium text-ink hover:border-brand/60 hover:text-brand">
             <CheckCheck aria-hidden="true" className="size-3.5" />
             <span>{t("markAsRead")}</span>
           </Button>
         )}
         {inquiry.status !== "ARCHIVED" && (
-          <Button type="button" size="sm" variant="outline" disabled={isUpdatingStatus} onClick={onRequestArchive} className="h-8 cursor-pointer rounded-none border-line bg-white px-3 text-xs font-medium text-ink hover:border-[#1D4ED8]/50 hover:text-[#1D4ED8]">
+          <Button type="button" size="sm" variant="outline" disabled={isUpdatingStatus} onClick={onRequestArchive} className="h-8 cursor-pointer rounded-none border-line bg-white px-3 text-xs font-medium text-ink hover:border-brand/60 hover:text-brand">
             <Archive aria-hidden="true" className="size-3.5" />
             <span>{t("archive")}</span>
           </Button>

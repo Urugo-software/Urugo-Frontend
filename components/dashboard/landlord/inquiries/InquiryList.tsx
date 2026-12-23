@@ -1,19 +1,10 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import type { LandlordInquiryBackendStatus } from "@/api/landlord-inquiries.api";
 import { Pagination } from "@/components/shared/Pagination";
-import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
 import type { AppLocale } from "@/i18n/config";
 import { formatDateTimeLocalized } from "@/i18n/formatting";
 import type { LandlordInquiryItem } from "@/services/landlord-inquiries.service";
-
-const TONE: Record<LandlordInquiryBackendStatus, StatusTone> = {
-  NEW: "info",
-  READ: "neutral",
-  REPLIED: "neutral",
-  ARCHIVED: "neutral",
-};
 
 interface InquiryListProps {
   inquiries: LandlordInquiryItem[];
@@ -50,28 +41,23 @@ export function InquiryList({
               type="button"
               onClick={() => onSelect(inquiry.id)}
               aria-current={selected ? "true" : undefined}
-              className={`w-full cursor-pointer border-l-2 px-4 py-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1D4ED8] ${
+              className={`flex w-full cursor-pointer items-center justify-between gap-3 border-l-2 px-4 py-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand ${
                 selected
-                  ? "border-l-[#1D4ED8] bg-[#1D4ED8]/[0.05]"
+                  ? "border-l-brand bg-surface"
                   : "border-l-transparent bg-white hover:bg-surface/60"
               }`}
             >
-              <div className="flex items-start justify-between gap-2">
-                <span className={`truncate text-sm tracking-tight ${selected ? "font-bold text-ink" : "font-semibold text-ink"}`}>
+              <div className="min-w-0 space-y-0.5">
+                <span className={`block truncate text-sm tracking-tight ${selected ? "font-bold text-ink" : "font-medium text-ink"}`}>
                   {inquiry.visitorName}
                 </span>
-                <StatusBadge label={inquiry.status} tone={TONE[inquiry.status]} />
+                <span className="block truncate text-xs text-faint">
+                  {formatDateTimeLocalized(inquiry.createdAt, locale)}
+                </span>
               </div>
-              <p className="mt-1 truncate text-xs font-medium text-[#1D4ED8]">
-                {inquiry.propertyTitle}
-                {inquiry.unitName ? ` · ${inquiry.unitName}` : ""}
-              </p>
-              <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-body">
-                {inquiry.message}
-              </p>
-              <p className="mt-2 font-mono text-xs text-faint">
-                {formatDateTimeLocalized(inquiry.createdAt, locale)}
-              </p>
+              {inquiry.status === "NEW" && (
+                <span aria-label={inquiry.status} className="size-2 shrink-0 rounded-full bg-brand" />
+              )}
             </button>
           );
         })}
