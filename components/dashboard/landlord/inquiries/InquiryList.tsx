@@ -11,7 +11,7 @@ import type { LandlordInquiryItem } from "@/services/landlord-inquiries.service"
 const TONE: Record<LandlordInquiryBackendStatus, StatusTone> = {
   NEW: "info",
   READ: "neutral",
-  REPLIED: "success",
+  REPLIED: "neutral",
   ARCHIVED: "neutral",
 };
 
@@ -40,55 +40,54 @@ export function InquiryList({
   const locale = useLocale() as AppLocale;
 
   return (
-    <div className="space-y-3 xl:col-span-2">
-      {inquiries.map((inquiry) => {
-        const selected = selectedId === inquiry.id;
-        return (
-          <button
-            key={inquiry.id}
-            type="button"
-            onClick={() => onSelect(inquiry.id)}
-            aria-current={selected ? "true" : undefined}
-            className={`w-full cursor-pointer border p-4 text-left transition-colors ${
-              selected
-                ? "border-brand-blue/40 bg-brand-tint/30"
-                : "border-line bg-white hover:bg-surface/40"
-            }`}
-          >
-            <div className="flex items-start justify-between gap-2">
-              <span className="truncate text-[15px] font-bold tracking-wide text-ink">
-                {inquiry.visitorName}
-              </span>
-              <StatusBadge label={inquiry.status} tone={TONE[inquiry.status]} />
-            </div>
-            <p className="mt-1.5 truncate text-xs font-medium text-brand-blue">
-              {inquiry.propertyTitle}
-              {inquiry.unitName ? ` · ${inquiry.unitName}` : ""}
-            </p>
-            {inquiry.propertyLocation && (
-              <p className="truncate text-xs text-faint">
-                {inquiry.propertyLocation}
+    <aside className="flex min-w-0 flex-col justify-between border-b border-line bg-white lg:border-b-0">
+      <div className="divide-y divide-line">
+        {inquiries.map((inquiry) => {
+          const selected = selectedId === inquiry.id;
+          return (
+            <button
+              key={inquiry.id}
+              type="button"
+              onClick={() => onSelect(inquiry.id)}
+              aria-current={selected ? "true" : undefined}
+              className={`w-full cursor-pointer border-l-2 px-4 py-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1D4ED8] ${
+                selected
+                  ? "border-l-[#1D4ED8] bg-[#1D4ED8]/[0.05]"
+                  : "border-l-transparent bg-white hover:bg-surface/60"
+              }`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <span className={`truncate text-sm tracking-tight ${selected ? "font-bold text-ink" : "font-semibold text-ink"}`}>
+                  {inquiry.visitorName}
+                </span>
+                <StatusBadge label={inquiry.status} tone={TONE[inquiry.status]} />
+              </div>
+              <p className="mt-1 truncate text-xs font-medium text-[#1D4ED8]">
+                {inquiry.propertyTitle}
+                {inquiry.unitName ? ` · ${inquiry.unitName}` : ""}
               </p>
-            )}
-            <p className="mt-2 line-clamp-2 text-xs tracking-wide text-body">
-              {inquiry.message}
-            </p>
-            <p className="mt-2 text-xs text-faint">
-              {formatDateTimeLocalized(inquiry.createdAt, locale)}
-            </p>
-          </button>
-        );
-      })}
+              <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-body">
+                {inquiry.message}
+              </p>
+              <p className="mt-2 font-mono text-xs text-faint">
+                {formatDateTimeLocalized(inquiry.createdAt, locale)}
+              </p>
+            </button>
+          );
+        })}
+      </div>
 
-      <Pagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        totalItems={totalItems}
-        itemsPerPage={itemsPerPage}
-        itemLabel={t("paginationLabel")}
-        onPageChange={onPageChange}
-        className="mt-4 pt-4"
-      />
-    </div>
+      <div className="border-t border-line px-4 py-3">
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          itemsPerPage={itemsPerPage}
+          itemLabel={t("paginationLabel")}
+          onPageChange={onPageChange}
+          className="mt-0 pt-0"
+        />
+      </div>
+    </aside>
   );
 }

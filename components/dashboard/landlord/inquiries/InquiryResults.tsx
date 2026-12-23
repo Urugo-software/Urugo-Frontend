@@ -85,7 +85,7 @@ export function InquiryResults({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
+    <div className="grid grid-cols-1 overflow-hidden border border-line bg-white shadow-2xs lg:grid-cols-[320px_minmax(0,1fr)] lg:divide-x lg:divide-line">
       <InquiryList
         inquiries={inquiries}
         selectedId={activeInquiry?.id ?? null}

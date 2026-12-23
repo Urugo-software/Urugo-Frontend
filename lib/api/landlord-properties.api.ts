@@ -49,6 +49,8 @@ export interface PropertyDto {
   groupId?: string | null;
   group?: { id: string; name: string } | null;
   _count?: { units: number };
+  units?: Array<{ id: string }>;
+  occupiedUnits?: number;
   createdAt: string;
   updatedAt: string;
 }
