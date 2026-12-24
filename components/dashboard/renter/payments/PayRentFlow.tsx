@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import toast from "react-hot-toast";
 import SectionError from "@/components/shared/SectionError";
@@ -12,7 +13,7 @@ import { useInitiateRenterPaymentMutation, useRenterLeaseObligationsQuery } from
 import type { AppLocale } from "@/i18n/config";
 import { formatRwfLocalized } from "@/i18n/formatting";
 import type { InitiateRenterPaymentResultDto, RenterLeaseSummaryDto } from "@/lib/api/renter-payments.api";
-import { addUniqueObligationId, evaluateRentMonthSelection, generatePaymentIdempotencyKey, removeObligationId } from "@/utils/rent-month-selection";
+import { addUniqueObligationId, evaluateRentMonthSelection, generatePaymentIdempotencyKey, getAutofillObligationIds, removeObligationId } from "@/utils/rent-month-selection";
 import { LeaseSelect } from "./LeaseSelect";
 import { ObligationSelectionList } from "./ObligationSelectionList";
 import { PayRentHeader } from "./PayRentHeader";
@@ -31,9 +32,10 @@ interface Props {
 export function PayRentFlow({ leases, activeLeaseId, onLeaseChange }: Props) {
   const t = useTranslations("renter.payments.payRentLive");
   const locale = useLocale() as AppLocale;
+  const autofillMode = useSearchParams().get("autofill");
   const obligationsQ = useRenterLeaseObligationsQuery(activeLeaseId);
   const initiateMutation = useInitiateRenterPaymentMutation();
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [selectedIds, setSelectedIds] = useState<string[] | null>(null);
   const [customAmount, setCustomAmount] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<RentPaymentMethod>("mtn_momo");
   const [referenceNumber, setReferenceNumber] = useState("");
@@ -42,10 +44,11 @@ export function PayRentFlow({ leases, activeLeaseId, onLeaseChange }: Props) {
   const [submitted, setSubmitted] = useState<InitiateRenterPaymentResultDto["payment"] | null>(null);
 
   const obligations = useMemo(() => obligationsQ.data?.obligations ?? [], [obligationsQ.data?.obligations]);
+  const activeSelectedIds = useMemo(() => selectedIds ?? getAutofillObligationIds(obligations, autofillMode), [selectedIds, obligations, autofillMode]);
   const allowInstallments = obligationsQ.data?.lease.allowInstallments ?? false;
   const evaluation = useMemo(
-    () => evaluateRentMonthSelection(obligations, selectedIds, allowInstallments, customAmount),
-    [obligations, selectedIds, allowInstallments, customAmount],
+    () => evaluateRentMonthSelection(obligations, activeSelectedIds, allowInstallments, customAmount),
+    [obligations, activeSelectedIds, allowInstallments, customAmount],
   );
 
   const rotateKey = () => setIdempotencyKey(generatePaymentIdempotencyKey());
@@ -55,12 +58,10 @@ export function PayRentFlow({ leases, activeLeaseId, onLeaseChange }: Props) {
     rotateKey();
   };
   const toggleMonth = (id: string) => {
-    const next = selectedIds.includes(id)
-      ? removeObligationId(selectedIds, id)
-      : addUniqueObligationId(selectedIds, id, obligations);
-    if (next !== selectedIds) applySelection(next);
+    const next = activeSelectedIds.includes(id) ? removeObligationId(activeSelectedIds, id) : addUniqueObligationId(activeSelectedIds, id, obligations);
+    if (next !== activeSelectedIds) applySelection(next);
   };
-  const removeMonth = (id: string) => applySelection(removeObligationId(selectedIds, id));
+  const removeMonth = (id: string) => applySelection(removeObligationId(activeSelectedIds, id));
 
   const handleSubmit = () => {
     if (evaluation.validationError) return;
@@ -96,7 +97,7 @@ export function PayRentFlow({ leases, activeLeaseId, onLeaseChange }: Props) {
           <PayRentReviewCard selected={evaluation.selected} effectiveAmount={evaluation.effectiveAmount} paymentMethod={paymentMethod} referenceNumber={referenceNumber} verifiedDestination={obligationsQ.data?.verifiedDestination ?? null} isSubmitting={initiateMutation.isPending} onBack={() => setStep("select")} onConfirm={handleSubmit} />
         ) : (
           <div className="space-y-4">
-            <ObligationSelectionList obligations={obligations} selectedIds={selectedIds} onToggle={toggleMonth} />
+            <ObligationSelectionList obligations={obligations} selectedIds={activeSelectedIds} onToggle={toggleMonth} />
             <SelectedMonthsSummary selected={evaluation.selected} effectiveAmount={evaluation.effectiveAmount} validationError={evaluation.validationError} onRemove={removeMonth} />
             {evaluation.canUsePartial ? (
               <Card className="rounded-none border-line bg-white py-0 shadow-2xs">

@@ -6,6 +6,7 @@ import {
   addUniqueObligationId,
   evaluateRentMonthSelection,
   formatMoveInPeriodRange,
+  getAutofillObligationIds,
   getCurrentMonthStatus,
   getDueMoveInObligations,
   getEligibleBillingYears,
@@ -208,4 +209,16 @@ test("getNextUpcomingDueDate returns nearest future due date countdown in Kigali
     daysUntil: 1,
   });
   assert.equal(getNextUpcomingDueDate([{ nextDueDate: "2026-12-24" }], now), null);
+});
+
+test("getAutofillObligationIds selects payable due/overdue bills without including future or paid bills", () => {
+  assert.deepEqual(getAutofillObligationIds(sampleObligations, "due"), [
+    "ob-overdue",
+    "ob-move-in-due",
+  ]);
+  assert.deepEqual(getAutofillObligationIds(sampleObligations, "overdue"), [
+    "ob-overdue",
+  ]);
+  assert.deepEqual(getAutofillObligationIds(sampleObligations, null), []);
+  assert.deepEqual(getAutofillObligationIds(sampleObligations, "unknown"), []);
 });
