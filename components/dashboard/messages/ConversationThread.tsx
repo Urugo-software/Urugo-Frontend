@@ -26,7 +26,7 @@ export function ConversationThread({
   isSending,
   onSend,
 }: Props) {
-  const t = useTranslations("directMessages");
+  const t = useTranslations("common.directMessages");
   const locale = useLocale() as AppLocale;
   const [draft, setDraft] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
