@@ -6,6 +6,7 @@ export const DASHBOARD_EXACT_TITLES: Record<string, string> = {
   "/landlord/properties": "My Properties",
   "/landlord/properties/new": "Add Property",
   "/landlord/inquiries": "Inquiries",
+  "/landlord/messages": "Messages",
   "/landlord/viewings": "Viewing Requests",
   "/landlord/payments": "Payments",
   "/landlord/renters": "Renters",
