@@ -28,6 +28,25 @@ export function getKigaliTodayIso(now: Date = new Date()): string {
   return `${y}-${m}-${d}`;
 }
 
+export function getNextUpcomingDueDate(
+  leases: ReadonlyArray<{ nextDueDate: string | null }>,
+  now: Date = new Date(),
+): { dateIso: string; daysUntil: number } | null {
+  const todayMs = Date.parse(`${getKigaliTodayIso(now)}T00:00:00.000Z`);
+  let best: { dateIso: string; daysUntil: number } | null = null;
+  for (const lease of leases) {
+    if (!lease.nextDueDate || lease.nextDueDate.length < 10) continue;
+    const dateIso = lease.nextDueDate.slice(0, 10);
+    const dueMs = Date.parse(`${dateIso}T00:00:00.000Z`);
+    if (Number.isNaN(dueMs)) continue;
+    const daysUntil = Math.round((dueMs - todayMs) / 86_400_000);
+    if (daysUntil >= 1 && (!best || daysUntil < best.daysUntil)) {
+      best = { dateIso, daysUntil };
+    }
+  }
+  return best;
+}
+
 export function isObligationDueOrOverdue(
   ob: SelectableMonthLike,
   now?: Date,

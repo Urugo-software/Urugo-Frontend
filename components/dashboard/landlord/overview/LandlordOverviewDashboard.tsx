@@ -78,7 +78,6 @@ export function LandlordOverviewDashboard() {
       ]
     : [
         { label: tFin("totalCollected"), value: formatRwfLocalized(s?.totalCollected ?? 0, locale), helper: tFin("totalCollectedHelper", { paid: s?.obligations.paid ?? 0 }), href: "/landlord/payments", accent: "success" },
-        { label: tFin("outstandingBalance"), value: formatRwfLocalized(s?.outstandingDueBalance ?? s?.overdueBalance ?? 0, locale), helper: tFin("outstandingHelper", { partial: s?.obligations.partiallyPaid ?? 0, unpaid: s?.obligations.unpaid ?? 0 }), href: "/landlord/payments" },
         { label: tFin("overdueBalance"), value: formatRwfLocalized(s?.overdueBalance ?? 0, locale), helper: tFin("overdueHelper", { overdue: s?.obligations.overdue ?? 0, suspended: s?.obligations.suspended ?? 0 }), href: "/landlord/payments", accent: (s?.overdueBalance ?? 0) > 0 ? "danger" : "default" },
         { label: tFin("pendingClaims"), value: formatRwfLocalized(s?.pendingClaimsAmount ?? 0, locale), helper: tFin("pendingClaimsHelper", { count: s?.pendingClaimsCount ?? 0 }), href: "/landlord/payments", accent: (s?.pendingClaimsCount ?? 0) > 0 ? "warning" : "default" },
       ];
@@ -86,7 +85,7 @@ export function LandlordOverviewDashboard() {
   return (
     <div className="min-h-0 flex-1 space-y-6 overflow-y-auto bg-surface/30 p-4 pb-16 sm:p-8 sm:pb-20 md:p-10 md:pb-24">
       <LandlordGreetingHeader name={sessionQ.data?.name ?? ""} serviceMode={serviceMode} />
-      <OverviewStatGrid items={kpiCards} textSize={isListingOnly ? "listing" : "default"} />
+      <OverviewStatGrid items={kpiCards} textSize={isListingOnly ? "listing" : "default"} columns={isListingOnly ? 4 : 3} />
       {isListingOnly ? (
         <ListingOverviewPanels
           metrics={m}

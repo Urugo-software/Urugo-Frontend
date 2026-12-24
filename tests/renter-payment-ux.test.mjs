@@ -10,6 +10,7 @@ import {
   getDueMoveInObligations,
   getEligibleBillingYears,
   getEligibleMonthsForYear,
+  getNextUpcomingDueDate,
   getObligationTimingTag,
   getSelectableBillingYears,
   getSelectableMonthsForYear,
@@ -191,4 +192,20 @@ test("Pay Rent offers only MTN Mobile Money and Airtel Money and RenterPaymentsV
     /upcomingNote|futureUpcomingAmount|futureUpcomingBalance|upcomingBalance|totalRemainingBalance/.test(paymentsView),
     false,
   );
+});
+
+test("getNextUpcomingDueDate returns nearest future due date countdown in Kigali time", () => {
+  const now = new Date("2026-12-24T10:00:00.000Z");
+  assert.deepEqual(
+    getNextUpcomingDueDate(
+      [{ nextDueDate: "2027-01-10" }, { nextDueDate: "2026-12-27" }, { nextDueDate: null }],
+      now,
+    ),
+    { dateIso: "2026-12-27", daysUntil: 3 },
+  );
+  assert.deepEqual(getNextUpcomingDueDate([{ nextDueDate: "2026-12-25" }], now), {
+    dateIso: "2026-12-25",
+    daysUntil: 1,
+  });
+  assert.equal(getNextUpcomingDueDate([{ nextDueDate: "2026-12-24" }], now), null);
 });
