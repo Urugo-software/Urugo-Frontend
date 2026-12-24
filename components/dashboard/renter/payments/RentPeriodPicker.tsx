@@ -3,6 +3,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { AppLocale } from "@/i18n/config";
 import { formatRwfLocalized } from "@/i18n/formatting";
 import type { RentObligationDto } from "@/lib/api/renter-payments.api";
@@ -43,7 +44,17 @@ export function RentPeriodPicker({ obligations, selectedIds, onAdd }: Props) {
   const alreadySelected = activeOb ? selectedSet.has(activeOb.id) : false;
   const canAdd = Boolean(activeOb) && !alreadySelected && !maxReached;
 
-  const handleYearChange = (nextYear: number) => {
+  const formatMonthOption = (ob: RentObligationDto) => {
+    const name = formatBillingMonthName(ob.billingYear, ob.billingMonth, locale);
+    const amt = formatRwfLocalized(ob.remainingBalance, locale);
+    const tag = t(`timingTags.${getObligationTimingTag(ob)}`);
+    const suffix = selectedSet.has(ob.id) ? ` · ${t("monthAlreadyAdded")}` : "";
+    return `${name} — ${amt} (${tag})${suffix}`;
+  };
+
+  const handleYearChange = (val: string | null) => {
+    if (!val) return;
+    const nextYear = Number(val);
     setChosenYear(nextYear);
     const nextMonths = getSelectableMonthsForYear(obligations, nextYear);
     const firstUnselected = nextMonths.find((ob) => !selectedSet.has(ob.id)) ?? nextMonths[0];
@@ -61,36 +72,32 @@ export function RentPeriodPicker({ obligations, selectedIds, onAdd }: Props) {
             <Label htmlFor={yearId} className="text-xs font-medium uppercase tracking-wide text-faint">
               {t("selectYearLabel")}
             </Label>
-            <select
-              id={yearId}
-              value={activeYear}
-              onChange={(e) => handleYearChange(Number(e.target.value))}
-              className="h-10 w-full rounded-none border border-line bg-white px-3 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-            >
-              {years.map((y) => (
-                <option key={y} value={y}>{y}</option>
-              ))}
-            </select>
+            <Select value={String(activeYear)} onValueChange={handleYearChange}>
+              <SelectTrigger id={yearId}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {years.map((y) => (
+                  <SelectItem key={y} value={String(y)}>{String(y)}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor={monthId} className="text-xs font-medium uppercase tracking-wide text-faint">
               {t("selectMonthLabel")}
             </Label>
-            <select
-              id={monthId}
-              value={activeOb?.id ?? ""}
-              onChange={(e) => setChosenObId(e.target.value)}
-              className="h-10 w-full rounded-none border border-line bg-white px-3 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-            >
-              {monthOptions.map((ob) => {
-                const name = formatBillingMonthName(ob.billingYear, ob.billingMonth, locale);
-                const amt = formatRwfLocalized(ob.remainingBalance, locale);
-                const tag = t(`timingTags.${getObligationTimingTag(ob)}`);
-                const suffix = selectedSet.has(ob.id) ? ` · ${t("monthAlreadyAdded")}` : "";
-                return <option key={ob.id} value={ob.id}>{`${name} — ${amt} (${tag})${suffix}`}</option>;
-              })}
-            </select>
+            <Select value={activeOb?.id ?? ""} onValueChange={(v) => { if (v) setChosenObId(v); }}>
+              <SelectTrigger id={monthId}>
+                <SelectValue>{activeOb ? formatMonthOption(activeOb) : ""}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {monthOptions.map((ob) => (
+                  <SelectItem key={ob.id} value={ob.id}>{formatMonthOption(ob)}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <Button

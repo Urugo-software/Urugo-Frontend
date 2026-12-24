@@ -34,7 +34,7 @@ export function RenterPaymentHistoryRow({ payment, isCancelling, onCancel }: Pro
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
       <div className="space-y-1">
-        <p className="font-ibm font-semibold text-ink">
+        <p className="font-epilogue font-semibold text-ink">
           {formatRwfLocalized(payment.amount, locale)}
         </p>
         <p className="text-sm text-body">

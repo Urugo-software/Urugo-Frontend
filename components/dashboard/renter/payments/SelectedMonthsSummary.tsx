@@ -39,7 +39,7 @@ export function SelectedMonthsSummary({ selected, effectiveAmount, validationErr
         <CardTitle className="text-sm font-semibold text-ink">
           {t("selectedMonthsTitle", { count: selected.length })}
         </CardTitle>
-        <span className="font-ibm text-base font-bold tabular-nums text-ink">
+        <span className="font-epilogue text-base font-bold tabular-nums text-ink">
           {formatRwfLocalized(effectiveAmount, locale)}
         </span>
       </CardHeader>
@@ -60,7 +60,7 @@ export function SelectedMonthsSummary({ selected, effectiveAmount, validationErr
                     <StatusBadge label={t(`timingTags.${tag}`)} tone={TIMING_TONE[tag] ?? "neutral"} />
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
-                    <span className="font-ibm font-semibold tabular-nums text-ink">
+                    <span className="font-epilogue font-semibold tabular-nums text-ink">
                       {formatRwfLocalized(ob.remainingBalance, locale)}
                     </span>
                     <Button

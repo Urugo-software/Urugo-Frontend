@@ -38,7 +38,7 @@ export function PayRentSubmittedCard({ payment }: Props) {
           {payment.coveredMonths.map((m) => (
             <li key={m.rentObligationId} className="flex items-center justify-between px-3 py-2">
               <span className="font-medium">{formatBillingMonth(m.billingYear, m.billingMonth, locale)}</span>
-              <span className="font-ibm font-semibold tabular-nums">{formatRwfLocalized(m.allocatedAmount, locale)}</span>
+              <span className="font-epilogue font-semibold tabular-nums">{formatRwfLocalized(m.allocatedAmount, locale)}</span>
             </li>
           ))}
         </ul>

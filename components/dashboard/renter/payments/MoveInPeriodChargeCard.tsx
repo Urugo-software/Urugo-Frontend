@@ -59,7 +59,7 @@ export function MoveInPeriodChargeCard({ obligation: ob, checked, maxReached, on
         <div className="grid grid-cols-1 gap-2 text-sm text-body sm:grid-cols-3">
           <div>
             <span className="block text-xs font-medium uppercase tracking-wide text-faint">{t("remaining")}</span>
-            <span className="font-ibm text-lg font-bold tabular-nums text-ink">{formatRwfLocalized(ob.remainingBalance, locale)}</span>
+            <span className="font-epilogue text-lg font-bold tabular-nums text-ink">{formatRwfLocalized(ob.remainingBalance, locale)}</span>
           </div>
           <div className="sm:self-end">{t("moveInAgreedAmount", { amount: formatRwfLocalized(ob.expectedAmount, locale) })}</div>
           <div className="sm:self-end">{t("moveInDueDate", { date: ob.dueDate.slice(0, 10) })}</div>
