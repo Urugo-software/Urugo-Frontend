@@ -65,6 +65,7 @@ export function getLandlordNavItems(
 
   const managedItems: NavItemConfig[] = [
     { label: "Renters", labelKey: "renters", href: "/landlord/renters", icon: User },
+    { label: "Messages", labelKey: "messages", href: "/landlord/messages", icon: MessageSquare },
     { label: "Agreements", labelKey: "agreements", href: "/landlord/agreements", icon: FileText },
     { label: "Tenancies", labelKey: "tenancies", href: "/landlord/tenancies", icon: ScrollText },
     {

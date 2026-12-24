@@ -314,5 +314,19 @@
     "uploadError": "Could not upload your profile picture. Please try again.",
     "removeSuccess": "Profile picture removed.",
     "removeError": "Could not remove your profile picture. Please try again."
+  },
+  "directMessages": {
+    "title": "Messages",
+    "subtitle": "Real-time chat",
+    "noConversations": "No conversations yet.",
+    "selectPrompt": "Select a conversation to start messaging.",
+    "emptyThread": "No messages yet. Say hello!",
+    "placeholder": "Type a message...",
+    "send": "Send",
+    "call": "Call",
+    "read": "Read",
+    "loading": "Loading messages...",
+    "loadError": "Could not load messages.",
+    "sendError": "Could not send message. Please try again."
   }
 }

@@ -314,5 +314,19 @@
     "uploadError": "Ntibyakunze kohereza ifoto yawe. Ongera ugerageze.",
     "removeSuccess": "Ifoto y'umwirondoro yakuweho.",
     "removeError": "Ntibyakunze gukuraho ifoto yawe. Ongera ugerageze."
+  },
+  "directMessages": {
+    "title": "Ubutumwa",
+    "subtitle": "Ikiganiro ako kanya",
+    "noConversations": "Nta biganiro biratangira.",
+    "selectPrompt": "Hitamo ikiganiro kugira ngo utangire kwandika.",
+    "emptyThread": "Nta butumwa burandikwa. Mutangire musuhuzanya!",
+    "placeholder": "Andika ubutumwa...",
+    "send": "Ohereza",
+    "call": "Hamagara",
+    "read": "Bwasomwe",
+    "loading": "Birimo gufungura ubutumwa...",
+    "loadError": "Ntibyashobotse gufungura ubutumwa.",
+    "sendError": "Ntibyashobotse kohereza ubutumwa. Ongera ugerageze."
   }
 }
