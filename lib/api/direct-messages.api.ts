@@ -1,10 +1,10 @@
 import api from "@/lib/axios";
 
+export type ConversationReadOnlyReason = "LEASE_INACTIVE" | "ACCOUNT_SUSPENDED" | null;
+
 export interface ConversationCounterpartyDto {
   id: string;
   name: string;
-  email: string;
-  phoneNumber: string | null;
   image: string | null;
 }
 
@@ -18,6 +18,9 @@ export interface ConversationLastMessageDto {
 export interface ConversationSummaryDto {
   id: string;
   leaseId: string;
+  leaseStatus: string;
+  canSend: boolean;
+  readOnlyReason: ConversationReadOnlyReason;
   landlordId: string;
   renterId: string;
   lastMessageAt: string | null;
@@ -37,9 +40,16 @@ export interface ConversationMessageDto {
   createdAt: string;
 }
 
+export interface ConversationMessagePaginationDto {
+  limit: number;
+  hasMore: boolean;
+  nextCursor: string | null;
+}
+
 export interface ConversationDetailDto {
   conversation: ConversationSummaryDto;
   messages: ConversationMessageDto[];
+  pagination: ConversationMessagePaginationDto;
 }
 
 export async function listConversations(): Promise<ConversationSummaryDto[]> {
@@ -49,9 +59,16 @@ export async function listConversations(): Promise<ConversationSummaryDto[]> {
   return res.data.data.conversations;
 }
 
-export async function getConversation(conversationId: string): Promise<ConversationDetailDto> {
+export async function getConversation(
+  conversationId: string,
+  options?: { limit?: number; before?: string | null },
+): Promise<ConversationDetailDto> {
+  const params: Record<string, string | number> = {};
+  if (options?.limit) params.limit = options.limit;
+  if (options?.before) params.before = options.before;
   const res = await api.get<{ data: ConversationDetailDto }>(
     `/api/messages/conversations/${encodeURIComponent(conversationId)}`,
+    { params },
   );
   return res.data.data;
 }

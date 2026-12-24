@@ -2905,7 +2905,7 @@
         "draftDesc": "Aya masezerano ubu ari mu nyandiko y'ibanze. Hindura ingingo z'ibanze cyangwa uyohereze ku mupangayi ngo ayasuzume.",
         "viewedDesc": "<strong>{renter}</strong> yafunguye aya masezerano. Hategejwe kwemera kwe cyangwa impinduka yasaba.",
         "sentDesc": "Amasezerano yoherejwe kuri <strong>{renter}</strong>. Hategejwe ko ayasuzuma.",
-        "awaitingRenterDesc": "Hategejwe ko <strong>{renter}</strong> ashyiraho umukono we mu ikoranabuhanga.",
+        "awaitingRenterDesc": "Hategejwe ko <strong>{renter}</strong> yemeza aya masezerano.",
         "signedDesc": "Impande zombi zashyizeho umukono. Aya masezerano arakora kandi yaranditswe.",
         "refVersion": "Nimero: {ref} · v{version}.0",
         "createRenewalDraft": "Vugurura",

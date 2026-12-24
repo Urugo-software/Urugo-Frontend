@@ -1,4 +1,7 @@
-import type { ConversationSummaryDto } from "@/lib/api/direct-messages.api";
+import type {
+  ConversationMessageDto,
+  ConversationSummaryDto,
+} from "@/lib/api/direct-messages.api";
 
 export interface ConversationDisplayItem {
   conversation: ConversationSummaryDto;
@@ -57,4 +60,22 @@ export function resolveActiveConversationId(
     if (byLease) return byLease.id;
   }
   return conversations[0]?.id ?? null;
+}
+
+/**
+ * Deduplicates messages by id and keeps them in stable chronological order.
+ * Safe when combining paginated older pages with live SSE message:created events.
+ */
+export function mergeConversationMessages(
+  existing: readonly ConversationMessageDto[],
+  incoming: readonly ConversationMessageDto[],
+): ConversationMessageDto[] {
+  const map = new Map<string, ConversationMessageDto>();
+  for (const msg of existing) map.set(msg.id, msg);
+  for (const msg of incoming) map.set(msg.id, msg);
+  return Array.from(map.values()).sort((a, b) => {
+    const timeDiff = Date.parse(a.createdAt) - Date.parse(b.createdAt);
+    if (timeDiff !== 0) return timeDiff;
+    return a.id.localeCompare(b.id);
+  });
 }

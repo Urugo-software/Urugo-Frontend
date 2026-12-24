@@ -328,6 +328,10 @@
     "loading": "Birimo gufungura ubutumwa...",
     "loadError": "Ntibyashobotse gufungura ubutumwa.",
     "sendError": "Ntibyashobotse kohereza ubutumwa. Ongera ugerageze.",
-    "leaseRef": "Amasezerano {ref}"
+    "leaseRef": "Amasezerano {ref}",
+    "loadOlder": "Reba ubutumwa bwa kera",
+    "loadingOlder": "Birimo gufungura ubutumwa bwa kera...",
+    "readOnlyLease": "Aya masezerano ntagikora. Ubutumwa ni ubwo gusoma gusa.",
+    "readOnlySuspended": "Ubutumwa ntibushoboka kuko konti iri muri iki kiganiro yahagaritswe."
   }
 }
