@@ -74,6 +74,7 @@
       "overdueHelper": "Past due date",
       "dueNowBalance": "Due Now",
       "dueNowHelper": "Due today",
+      "clickToPay": "Click to pay now",
       "upcomingPaymentSoon": "Upcoming Payment",
       "dueTomorrow": "Due tomorrow",
       "dueInDays": "Due in {days} days",

@@ -69,6 +69,28 @@ export function isObligationPayableNow(
   return isObligationSelectable(ob) && isObligationDueOrOverdue(ob, now);
 }
 
+export function getAutofillObligationIds<T extends SelectableMonthLike>(
+  obligations: ReadonlyArray<T>,
+  mode: string | null | undefined,
+  now?: Date,
+): string[] {
+  if (mode !== "due" && mode !== "overdue") return [];
+  const matches = obligations
+    .filter((ob) =>
+      mode === "overdue"
+        ? isObligationSelectable(ob) && ob.effectiveStatus === "OVERDUE"
+        : isObligationPayableNow(ob, now),
+    )
+    .sort((a, b) =>
+      a.billingYear !== b.billingYear
+        ? a.billingYear - b.billingYear
+        : a.billingMonth !== b.billingMonth
+          ? a.billingMonth - b.billingMonth
+          : (a.isMoveInPeriodCharge ? 0 : 1) - (b.isMoveInPeriodCharge ? 0 : 1),
+    );
+  return matches.slice(0, MAX_SELECTED_OBLIGATIONS).map((ob) => ob.id);
+}
+
 export function formatMoveInPeriodRange(
   startIso: string | undefined,
   endIso: string | undefined,
