@@ -86,6 +86,98 @@ export function formatMoveInPeriodRange(
   return `${fmt.format(s)} – ${fmt.format(e)}`;
 }
 
+export type ObligationTimingTag = "overdue" | "dueNow" | "upcoming";
+
+export function getObligationTimingTag(
+  ob: SelectableMonthLike,
+  now?: Date,
+): ObligationTimingTag {
+  if (ob.effectiveStatus === "OVERDUE") return "overdue";
+  if (ob.isDueToday) return "dueNow";
+  if (!isObligationDueOrOverdue(ob, now)) return "upcoming";
+  return "dueNow";
+}
+
+export interface CurrentMonthStatus {
+  year: number;
+  month: number;
+  isCurrentMonthPaid: boolean;
+  hasDueOrOverdue: boolean;
+}
+
+export function getCurrentMonthStatus<T extends SelectableMonthLike>(
+  obligations: T[],
+  now: Date = new Date(),
+): CurrentMonthStatus {
+  const todayIso = getKigaliTodayIso(now);
+  const year = Number(todayIso.slice(0, 4));
+  const month = Number(todayIso.slice(5, 7));
+
+  const currentRegular = obligations.filter(
+    (ob) => !ob.isMoveInPeriodCharge && ob.billingYear === year && ob.billingMonth === month,
+  );
+  const isCurrentMonthPaid =
+    currentRegular.length > 0 &&
+    currentRegular.every(
+      (ob) =>
+        ob.remainingBalance <= 0 ||
+        ob.effectiveStatus === "PAID" ||
+        ob.effectiveStatus === "SETTLED" ||
+        ob.effectiveStatus === "WAIVED",
+    );
+  const hasDueOrOverdue = obligations.some(
+    (ob) => isObligationSelectable(ob) && isObligationDueOrOverdue(ob, now),
+  );
+
+  return { year, month, isCurrentMonthPaid, hasDueOrOverdue };
+}
+
+export function getSelectableMoveInObligations<T extends SelectableMonthLike>(
+  obligations: T[],
+): T[] {
+  return obligations.filter((ob) => {
+    if (!ob.isMoveInPeriodCharge) return false;
+    const hasBalance = ob.remainingBalance > 0;
+    const isActiveStatus =
+      ob.effectiveStatus !== "PAID" &&
+      ob.effectiveStatus !== "SETTLED" &&
+      ob.effectiveStatus !== "WAIVED";
+    const isReserved = Boolean(ob.isReservedByPendingPayment || (ob.pendingReservedAmount ?? 0) > 0);
+    return (hasBalance && isActiveStatus) || isReserved;
+  });
+}
+
+export function getSelectableRegularObligations<T extends SelectableMonthLike>(
+  obligations: T[],
+): T[] {
+  return obligations
+    .filter((ob) => !ob.isMoveInPeriodCharge && isObligationSelectable(ob))
+    .sort((a, b) =>
+      a.billingYear !== b.billingYear
+        ? a.billingYear - b.billingYear
+        : a.billingMonth - b.billingMonth,
+    );
+}
+
+export function getSelectableBillingYears<T extends SelectableMonthLike>(
+  obligations: T[],
+): number[] {
+  const years = new Set<number>();
+  for (const ob of getSelectableRegularObligations(obligations)) {
+    years.add(ob.billingYear);
+  }
+  return Array.from(years).sort((a, b) => a - b);
+}
+
+export function getSelectableMonthsForYear<T extends SelectableMonthLike>(
+  obligations: T[],
+  year: number,
+): T[] {
+  return getSelectableRegularObligations(obligations).filter(
+    (ob) => ob.billingYear === year,
+  );
+}
+
 export function getDueMoveInObligations<T extends SelectableMonthLike>(
   obligations: T[],
   now?: Date,
@@ -204,12 +296,11 @@ export function addUniqueObligationId<T extends SelectableMonthLike>(
   selectedIds: string[],
   id: string,
   obligations: T[],
-  now?: Date,
 ): string[] {
   if (selectedIds.includes(id)) return selectedIds;
   if (selectedIds.length >= MAX_SELECTED_OBLIGATIONS) return selectedIds;
   const target = obligations.find((ob) => ob.id === id);
-  if (!target || !isObligationPayableNow(target, now)) return selectedIds;
+  if (!target || !isObligationSelectable(target)) return selectedIds;
   return [...selectedIds, id];
 }
 
@@ -249,11 +340,10 @@ export function evaluateRentMonthSelection<T extends SelectableMonthLike>(
   selectedIds: string[],
   allowInstallments: boolean,
   customAmountInput: string,
-  now?: Date,
 ): RentSelectionEvaluation<T> {
   const idSet = new Set(selectedIds);
   const selected = obligations
-    .filter((o) => idSet.has(o.id) && isObligationPayableNow(o, now))
+    .filter((o) => idSet.has(o.id) && isObligationSelectable(o))
     .sort((a, b) =>
       a.billingYear !== b.billingYear
         ? a.billingYear - b.billingYear

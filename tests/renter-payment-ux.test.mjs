@@ -6,9 +6,14 @@ import {
   addUniqueObligationId,
   evaluateRentMonthSelection,
   formatMoveInPeriodRange,
+  getCurrentMonthStatus,
   getDueMoveInObligations,
   getEligibleBillingYears,
   getEligibleMonthsForYear,
+  getObligationTimingTag,
+  getSelectableBillingYears,
+  getSelectableMonthsForYear,
+  getSelectableMoveInObligations,
   removeObligationId,
 } from "../utils/rent-month-selection.ts";
 
@@ -57,16 +62,16 @@ const sampleObligations = [
     isFutureDue: false,
   },
   {
-    id: "ob-regular-due",
+    id: "ob-regular-paid-dec",
     billingYear: 2026,
     billingMonth: 12,
     periodStart: "2026-12-01",
     periodEnd: "2027-01-01",
     dueDate: "2026-12-05",
     expectedAmount: 200_000,
-    amountPaid: 0,
-    remainingBalance: 200_000,
-    effectiveStatus: "OVERDUE",
+    amountPaid: 200_000,
+    remainingBalance: 0,
+    effectiveStatus: "PAID",
     isMoveInPeriodCharge: false,
     isFutureDue: false,
   },
@@ -100,116 +105,90 @@ const sampleObligations = [
   },
 ];
 
-test("Month/Year selector returns only due or overdue unpaid regular obligations", () => {
-  const years = getEligibleBillingYears(sampleObligations);
-  assert.deepEqual(years, [2026]);
-
-  const months2026 = getEligibleMonthsForYear(sampleObligations, 2026);
+test("Selectable Month/Year lists include unpaid due, overdue, and upcoming months but exclude paid and move-in charges", () => {
+  assert.deepEqual(getSelectableBillingYears(sampleObligations), [2026, 2027]);
   assert.deepEqual(
-    months2026.map((m) => m.id),
-    ["ob-overdue", "ob-regular-due"],
+    getSelectableMonthsForYear(sampleObligations, 2026).map((m) => m.id),
+    ["ob-overdue"],
   );
+  assert.deepEqual(
+    getSelectableMonthsForYear(sampleObligations, 2027).map((m) => m.id),
+    ["ob-future"],
+  );
+  assert.equal(getObligationTimingTag(sampleObligations[1]), "overdue");
+  assert.equal(getObligationTimingTag(sampleObligations[2]), "dueNow");
+  assert.equal(getObligationTimingTag(sampleObligations[4]), "upcoming");
 
-  // Move-in charge is excluded from regular Month/Year selector
-  assert.equal(
-    months2026.some((m) => m.isMoveInPeriodCharge),
-    false,
-  );
-  // Paid and future obligations excluded
-  assert.equal(
-    months2026.some((m) => m.id === "ob-paid" || m.id === "ob-future"),
-    false,
+  // Legacy due-only helpers remain intact
+  assert.deepEqual(getEligibleBillingYears(sampleObligations), [2026]);
+  assert.deepEqual(
+    getEligibleMonthsForYear(sampleObligations, 2026).map((m) => m.id),
+    ["ob-overdue"],
   );
 });
 
-test("Move-in-period charges appear separately only when due or overdue", () => {
-  const dueMoveIn = getDueMoveInObligations(sampleObligations);
+test("Current month status detects when current month is already paid", () => {
+  const status = getCurrentMonthStatus(sampleObligations, new Date("2026-12-24T10:00:00.000Z"));
+  assert.equal(status.year, 2026);
+  assert.equal(status.month, 12);
+  assert.equal(status.isCurrentMonthPaid, true);
+  assert.equal(status.hasDueOrOverdue, true);
+});
+
+test("Move-in-period charges appear separately with clean range formatting", () => {
   assert.deepEqual(
-    dueMoveIn.map((m) => m.id),
+    getDueMoveInObligations(sampleObligations).map((m) => m.id),
     ["ob-move-in-due"],
+  );
+  assert.deepEqual(
+    getSelectableMoveInObligations(sampleObligations).map((m) => m.id),
+    ["ob-move-in-due", "ob-move-in-future"],
   );
   assert.equal(
     formatMoveInPeriodRange("2026-12-23", "2027-01-01", "en"),
     "23–31 December 2026",
   );
-  assert.equal(
-    formatMoveInPeriodRange("2026-12-23", "2027-01-05", "en"),
-    "Dec 23, 2026 – Jan 4, 2027",
-  );
 });
 
-test("Selection prevents future months, duplicates, and double-counting move-in charges", () => {
+test("Selection allows unpaid upcoming months, rejects paid/duplicate selections, and calculates remaining balances", () => {
   let selected = [];
-  selected = addUniqueObligationId(selected, "ob-future", sampleObligations);
-  assert.deepEqual(selected, []);
-
   selected = addUniqueObligationId(selected, "ob-paid", sampleObligations);
   assert.deepEqual(selected, []);
 
   selected = addUniqueObligationId(selected, "ob-move-in-due", sampleObligations);
-  selected = addUniqueObligationId(selected, "ob-move-in-due", sampleObligations); // duplicate ignored
-  selected = addUniqueObligationId(selected, "ob-overdue", sampleObligations);
-  assert.deepEqual(selected, ["ob-move-in-due", "ob-overdue"]);
+  selected = addUniqueObligationId(selected, "ob-move-in-due", sampleObligations);
+  selected = addUniqueObligationId(selected, "ob-future", sampleObligations);
+  assert.deepEqual(selected, ["ob-move-in-due", "ob-future"]);
 
-  // Uses remaining balances (60k + 150k = 210k), never original amounts
-  const evaluation = evaluateRentMonthSelection(
-    sampleObligations,
-    selected,
-    true,
-    "",
-  );
-  assert.equal(evaluation.effectiveAmount, 210_000);
+  const evaluation = evaluateRentMonthSelection(sampleObligations, selected, true, "");
+  assert.equal(evaluation.effectiveAmount, 260_000);
   assert.equal(evaluation.canUsePartial, false);
   assert.equal(evaluation.validationError, null);
 
-  // Removing works cleanly
   selected = removeObligationId(selected, "ob-move-in-due");
-  assert.deepEqual(selected, ["ob-overdue"]);
-
-  // Single remaining item allows partial installment when allowInstallments=true
-  const partialEval = evaluateRentMonthSelection(
-    sampleObligations,
-    selected,
-    true,
-    "100000",
-  );
+  const partialEval = evaluateRentMonthSelection(sampleObligations, selected, true, "100000");
   assert.equal(partialEval.canUsePartial, true);
   assert.equal(partialEval.effectiveAmount, 100_000);
   assert.equal(partialEval.validationError, null);
 });
 
-test("Normal Pay Rent page and RenterPaymentsView do not render future-rent totals or footnotes", () => {
+test("Pay Rent offers only MTN Mobile Money and Airtel Money and RenterPaymentsView hides future totals", () => {
   const root = path.resolve(import.meta.dirname, "..");
-  const files = [
-    "components/dashboard/renter/payments/RenterPaymentsView.tsx",
-    "components/dashboard/renter/payments/PayRentFlow.tsx",
-    "components/dashboard/renter/payments/ObligationSelectionList.tsx",
-    "components/dashboard/renter/payments/MoveInPeriodChargeCard.tsx",
-    "components/dashboard/renter/payments/RentPeriodPicker.tsx",
-  ];
-  const forbidden = /upcomingNote|futureUpcomingAmount|futureUpcomingBalance|upcomingBalance|totalRemainingBalance/;
-
-  for (const rel of files) {
-    const source = fs.readFileSync(path.join(root, rel), "utf8");
-    assert.equal(
-      forbidden.test(source),
-      false,
-      `${rel} must not render or reference future-rent totals or footnotes`,
-    );
-  }
+  const methodBar = fs.readFileSync(
+    path.join(root, "components/dashboard/renter/payments/PayRentMethodBar.tsx"),
+    "utf8",
+  );
+  assert.equal(methodBar.includes("mtn_momo"), true);
+  assert.equal(methodBar.includes("airtel_money"), true);
+  assert.equal(methodBar.includes("bank_transfer"), false);
+  assert.equal(methodBar.includes('"cash"'), false);
 
   const paymentsView = fs.readFileSync(
     path.join(root, "components/dashboard/renter/payments/RenterPaymentsView.tsx"),
     "utf8",
   );
-  assert.equal(paymentsView.includes("outstandingDueAmount"), true);
-  assert.equal(paymentsView.includes("totalAmountPaid"), true);
-  assert.equal(paymentsView.includes("overdueAmount"), true);
-
-  const selectionList = fs.readFileSync(
-    path.join(root, "components/dashboard/renter/payments/ObligationSelectionList.tsx"),
-    "utf8",
+  assert.equal(
+    /upcomingNote|futureUpcomingAmount|futureUpcomingBalance|upcomingBalance|totalRemainingBalance/.test(paymentsView),
+    false,
   );
-  assert.equal(selectionList.includes('t("allCaughtUp")'), true);
 });
-

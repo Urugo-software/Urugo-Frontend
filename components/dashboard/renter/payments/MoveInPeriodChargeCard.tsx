@@ -8,15 +8,16 @@ import type { AppLocale } from "@/i18n/config";
 import { formatDateTimeLocalized, formatRwfLocalized } from "@/i18n/formatting";
 import type { RentObligationDto } from "@/lib/api/renter-payments.api";
 import { cn } from "@/lib/utils";
-import { formatMoveInPeriodRange, isObligationPayableNow } from "@/utils/rent-month-selection";
+import {
+  formatMoveInPeriodRange,
+  getObligationTimingTag,
+  isObligationSelectable,
+} from "@/utils/rent-month-selection";
 
-const STATUS_TONE: Record<string, StatusTone> = {
-  PAID: "success",
-  SETTLED: "success",
-  WAIVED: "neutral",
-  PARTIALLY_PAID: "warning",
-  OVERDUE: "danger",
-  UNPAID: "neutral",
+const TIMING_TONE: Record<string, StatusTone> = {
+  overdue: "danger",
+  dueNow: "warning",
+  upcoming: "info",
 };
 
 interface Props {
@@ -30,8 +31,8 @@ export function MoveInPeriodChargeCard({ obligation: ob, checked, maxReached, on
   const t = useTranslations("renter.payments.payRentLive");
   const locale = useLocale() as AppLocale;
   const isReserved = Boolean(ob.isReservedByPendingPayment || (ob.pendingReservedAmount ?? 0) > 0);
-  const selectable = isObligationPayableNow(ob) && (checked || !maxReached);
-  const statusLabel = ob.effectiveStatus in STATUS_TONE ? t(`obligationStatuses.${ob.effectiveStatus}`) : ob.effectiveStatus;
+  const selectable = isObligationSelectable(ob) && (checked || !maxReached);
+  const timingTag = getObligationTimingTag(ob);
   const range = formatMoveInPeriodRange(ob.periodStart, ob.periodEnd, locale);
   const reservedAmt = formatRwfLocalized(ob.pendingReservedAmount ?? ob.remainingBalance, locale);
 
@@ -51,7 +52,7 @@ export function MoveInPeriodChargeCard({ obligation: ob, checked, maxReached, on
           {isReserved ? (
             <StatusBadge label={t("awaitingConfirmation")} tone="warning" />
           ) : (
-            <StatusBadge label={statusLabel} tone={STATUS_TONE[ob.effectiveStatus] ?? "neutral"} />
+            <StatusBadge label={t(`timingTags.${timingTag}`)} tone={TIMING_TONE[timingTag] ?? "neutral"} />
           )}
         </div>
         <Separator />
