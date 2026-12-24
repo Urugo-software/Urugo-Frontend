@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
@@ -14,24 +14,35 @@ import {
   useSendConversationMessageMutation,
 } from "@/hooks/query/direct-messages.hooks";
 import { useAuthSession } from "@/hooks/query/useAuthSession";
+import {
+  buildConversationDisplayItems,
+  resolveActiveConversationId,
+} from "@/utils/direct-messages";
 import { ConversationSidebar } from "./ConversationSidebar";
 import { ConversationThread } from "./ConversationThread";
 
 export function DirectMessagesWorkspace() {
-  const t = useTranslations("directMessages");
+  const t = useTranslations("common.directMessages");
   const searchParams = useSearchParams();
-  const initialParamId = searchParams.get("conversationId");
+  const queryConversationId = searchParams.get("conversationId");
+  const queryLeaseId = searchParams.get("leaseId");
   const authQ = useAuthSession();
   const conversationsQ = useConversationsQuery();
-  const [selectedId, setSelectedId] = useState<string | null>(initialParamId);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useMessagesRealtimeStream(Boolean(authQ.data?.id));
 
-  const conversations = conversationsQ.data ?? [];
-  const activeId =
-    selectedId && conversations.some((c) => c.id === selectedId)
-      ? selectedId
-      : conversations[0]?.id ?? null;
+  const conversations = useMemo(() => conversationsQ.data ?? [], [conversationsQ.data]);
+  const displayItems = useMemo(
+    () => buildConversationDisplayItems(conversations),
+    [conversations],
+  );
+  const activeId = resolveActiveConversationId(
+    conversations,
+    selectedId,
+    queryConversationId,
+    queryLeaseId,
+  );
 
   const detailQ = useConversationDetailQuery(activeId);
   const sendMutation = useSendConversationMessageMutation(activeId);
@@ -64,7 +75,7 @@ export function DirectMessagesWorkspace() {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-white md:flex-row">
       <ConversationSidebar
-        conversations={conversations}
+        items={displayItems}
         selectedId={activeId}
         onSelect={setSelectedId}
       />

@@ -327,6 +327,7 @@
     "read": "Read",
     "loading": "Loading messages...",
     "loadError": "Could not load messages.",
-    "sendError": "Could not send message. Please try again."
+    "sendError": "Could not send message. Please try again.",
+    "leaseRef": "Lease {ref}"
   }
 }

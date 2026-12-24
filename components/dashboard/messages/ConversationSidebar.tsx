@@ -2,17 +2,17 @@
 
 import { useTranslations } from "next-intl";
 import { UserAvatar } from "@/components/shared/UserAvatar";
-import type { ConversationSummaryDto } from "@/lib/api/direct-messages.api";
+import type { ConversationDisplayItem } from "@/utils/direct-messages";
 import { cn } from "@/lib/utils";
 
 interface Props {
-  conversations: ConversationSummaryDto[];
+  items: ConversationDisplayItem[];
   selectedId: string | null;
   onSelect: (id: string) => void;
 }
 
-export function ConversationSidebar({ conversations, selectedId, onSelect }: Props) {
-  const t = useTranslations("directMessages");
+export function ConversationSidebar({ items, selectedId, onSelect }: Props) {
+  const t = useTranslations("common.directMessages");
 
   return (
     <aside className="flex w-full shrink-0 flex-col border-b border-line bg-white md:w-72 md:border-r md:border-b-0">
@@ -22,10 +22,10 @@ export function ConversationSidebar({ conversations, selectedId, onSelect }: Pro
       </div>
 
       <div className="max-h-56 flex-1 divide-y divide-line overflow-y-auto md:max-h-none">
-        {conversations.length === 0 ? (
+        {items.length === 0 ? (
           <p className="p-4 text-sm text-body">{t("noConversations")}</p>
         ) : (
-          conversations.map((conv) => {
+          items.map(({ conversation: conv, hasMultipleLeasesForProperty, leaseShortRef }) => {
             const active = conv.id === selectedId;
             return (
               <button
@@ -54,7 +54,10 @@ export function ConversationSidebar({ conversations, selectedId, onSelect }: Pro
                       </span>
                     ) : null}
                   </div>
-                  <p className="truncate text-xs text-faint">{conv.propertyTitle}</p>
+                  <p className="truncate text-xs text-faint">
+                    {conv.propertyTitle}
+                    {hasMultipleLeasesForProperty ? ` · ${t("leaseRef", { ref: leaseShortRef })}` : ""}
+                  </p>
                 </div>
               </button>
             );

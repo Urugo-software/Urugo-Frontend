@@ -327,6 +327,7 @@
     "read": "Bwasomwe",
     "loading": "Birimo gufungura ubutumwa...",
     "loadError": "Ntibyashobotse gufungura ubutumwa.",
-    "sendError": "Ntibyashobotse kohereza ubutumwa. Ongera ugerageze."
+    "sendError": "Ntibyashobotse kohereza ubutumwa. Ongera ugerageze.",
+    "leaseRef": "Amasezerano {ref}"
   }
 }
