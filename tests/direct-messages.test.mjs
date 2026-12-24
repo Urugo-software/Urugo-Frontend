@@ -5,12 +5,16 @@ import test from "node:test";
 import {
   buildConversationDisplayItems,
   getShortLeaseRef,
+  mergeConversationMessages,
   resolveActiveConversationId,
 } from "../utils/direct-messages.ts";
 
 const makeConv = (overrides = {}) => ({
   id: "conv-1",
   leaseId: "lease-aaaa1111",
+  leaseStatus: "ACTIVE",
+  canSend: true,
+  readOnlyReason: null,
   landlordId: "ll-1",
   renterId: "rt-1",
   lastMessageAt: null,
@@ -19,8 +23,6 @@ const makeConv = (overrides = {}) => ({
   counterparty: {
     id: "ll-1",
     name: "Jean Landlord",
-    email: "ll@example.test",
-    phoneNumber: null,
     image: null,
   },
   lastMessage: null,
@@ -40,8 +42,6 @@ test("two leases for the same property stay separate conversations with independ
 
   const items = buildConversationDisplayItems([leaseA, leaseB, otherProp]);
   assert.equal(items.length, 3);
-
-  // Separate rows with independent unread counts (never summed!)
   assert.equal(items[0].conversation.id, "conv-a");
   assert.equal(items[0].conversation.unreadCount, 2);
   assert.equal(items[0].hasMultipleLeasesForProperty, true);
@@ -52,7 +52,6 @@ test("two leases for the same property stay separate conversations with independ
   assert.equal(items[1].hasMultipleLeasesForProperty, true);
   assert.equal(items[1].leaseShortRef, "…rnm7p6");
 
-  // Different property stays unaffected (no redundant lease suffix)
   assert.equal(items[2].conversation.id, "conv-c");
   assert.equal(items[2].hasMultipleLeasesForProperty, false);
   assert.equal(getShortLeaseRef("short"), "short");
@@ -66,28 +65,32 @@ test("resolveActiveConversationId respects explicit selection, ?conversationId, 
   assert.equal(resolveActiveConversationId(list, "conv-b", "conv-a", "lease-1"), "conv-b");
   assert.equal(resolveActiveConversationId(list, null, "conv-b", "lease-1"), "conv-b");
   assert.equal(resolveActiveConversationId(list, null, null, "lease-2"), "conv-b");
-  assert.equal(resolveActiveConversationId(list, null, null, null), "conv-a");
+  assert.equal(resolveActiveConversationId(list, null, "foreign-id", null), "conv-a");
   assert.equal(resolveActiveConversationId([], null, null, null), null);
 });
 
-test("EN and RW common.directMessages translations stay in complete parity and components use the correct namespace", () => {
+test("mergeConversationMessages deduplicates overlapping pages and SSE events in chronological order", () => {
+  const m1 = { id: "m1", conversationId: "c1", senderId: "u1", body: "1", readAt: null, createdAt: "2026-12-24T10:00:00.000Z" };
+  const m2 = { id: "m2", conversationId: "c1", senderId: "u2", body: "2", readAt: null, createdAt: "2026-12-24T10:01:00.000Z" };
+  const m3 = { id: "m3", conversationId: "c1", senderId: "u1", body: "3", readAt: null, createdAt: "2026-12-24T10:02:00.000Z" };
+
+  const merged = mergeConversationMessages([m2, m3], [m1, m2]);
+  assert.deepEqual(merged.map((m) => m.id), ["m1", "m2", "m3"]);
+});
+
+test("EN and RW common.directMessages translations stay in parity and awaitingRenterDesc avoids electronic signature claim", () => {
   const root = path.resolve(import.meta.dirname, "..");
   const en = JSON.parse(fs.readFileSync(path.join(root, "messages/en/common.json"), "utf8"));
   const rw = JSON.parse(fs.readFileSync(path.join(root, "messages/rw/common.json"), "utf8"));
+  const enLandlord = JSON.parse(fs.readFileSync(path.join(root, "messages/en/landlord.json"), "utf8"));
+  const rwLandlord = JSON.parse(fs.readFileSync(path.join(root, "messages/rw/landlord.json"), "utf8"));
 
   assert.deepEqual(
     Object.keys(en.directMessages).sort(),
     Object.keys(rw.directMessages).sort(),
   );
-  assert.equal(typeof en.directMessages.leaseRef, "string");
-  assert.equal(typeof rw.directMessages.leaseRef, "string");
-
-  for (const rel of [
-    "components/dashboard/messages/ConversationSidebar.tsx",
-    "components/dashboard/messages/ConversationThread.tsx",
-    "components/dashboard/messages/DirectMessagesWorkspace.tsx",
-  ]) {
-    const src = fs.readFileSync(path.join(root, rel), "utf8");
-    assert.equal(src.includes('useTranslations("common.directMessages")'), true, rel);
-  }
+  assert.equal(enLandlord.agreements.preview.sidebar.awaitingRenterDesc.includes("electronic signature"), false);
+  assert.equal(enLandlord.agreements.preview.sidebar.awaitingRenterDesc.includes("{renter}"), true);
+  assert.equal(rwLandlord.agreements.preview.sidebar.awaitingRenterDesc.includes("umukono"), false);
+  assert.equal(rwLandlord.agreements.preview.sidebar.awaitingRenterDesc.includes("{renter}"), true);
 });

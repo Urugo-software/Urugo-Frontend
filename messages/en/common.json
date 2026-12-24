@@ -328,6 +328,10 @@
     "loading": "Loading messages...",
     "loadError": "Could not load messages.",
     "sendError": "Could not send message. Please try again.",
-    "leaseRef": "Lease {ref}"
+    "leaseRef": "Lease {ref}",
+    "loadOlder": "Load older messages",
+    "loadingOlder": "Loading older messages...",
+    "readOnlyLease": "This lease is no longer active. Messaging is read-only.",
+    "readOnlySuspended": "Messaging is unavailable because an account in this conversation is suspended or deactivated."
   }
 }

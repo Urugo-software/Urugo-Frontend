@@ -2905,7 +2905,7 @@
         "draftDesc": "This agreement is currently in draft. Customize the statutory clauses or send it directly to the renter for review.",
         "viewedDesc": "<strong>{renter}</strong> has opened this agreement. Awaiting their approval or requested revisions.",
         "sentDesc": "Agreement sent to <strong>{renter}</strong>. Awaiting their review.",
-        "awaitingRenterDesc": "Waiting for <strong>{renter}</strong> to add their electronic signature.",
+        "awaitingRenterDesc": "Waiting for <strong>{renter}</strong> to confirm this agreement.",
         "signedDesc": "Both parties have signed. This agreement is active and recorded.",
         "refVersion": "Ref: {ref} · v{version}.0",
         "createRenewalDraft": "Create Renewal Draft",

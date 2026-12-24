@@ -11,6 +11,7 @@ import {
   type ConversationDetailDto,
   type ConversationMessageDto,
 } from "@/lib/api/direct-messages.api";
+import { mergeConversationMessages } from "@/utils/direct-messages";
 
 export const CONVERSATIONS_KEY = ["direct-messages", "conversations"] as const;
 export const conversationDetailKey = (id: string) =>
@@ -41,8 +42,7 @@ export function useSendConversationMessageMutation(conversationId: string | null
       if (!conversationId) return;
       qc.setQueryData<ConversationDetailDto>(conversationDetailKey(conversationId), (prev) => {
         if (!prev) return prev;
-        if (prev.messages.some((m) => m.id === created.id)) return prev;
-        return { ...prev, messages: [...prev.messages, created] };
+        return { ...prev, messages: mergeConversationMessages(prev.messages, [created]) };
       });
       void qc.invalidateQueries({ queryKey: CONVERSATIONS_KEY });
     },
@@ -90,8 +90,7 @@ export function useMessagesRealtimeStream(enabled = true) {
             conversationDetailKey(payload.conversationId),
             (prev) => {
               if (!prev) return prev;
-              if (prev.messages.some((m) => m.id === msg.id)) return prev;
-              return { ...prev, messages: [...prev.messages, msg] };
+              return { ...prev, messages: mergeConversationMessages(prev.messages, [msg]) };
             },
           );
         }
