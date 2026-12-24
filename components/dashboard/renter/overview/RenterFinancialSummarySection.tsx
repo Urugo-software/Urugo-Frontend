@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { Card, CardContent } from "@/components/ui/card";
 import type { AppLocale } from "@/i18n/config";
 import { formatRwfLocalized } from "@/i18n/formatting";
 import type { RenterDashboardStatsDto } from "@/lib/api/renter-payments.api";
@@ -25,7 +24,7 @@ export function RenterFinancialSummarySection({ data }: Props) {
         paid: summary.obligations.paid,
         partial: summary.obligations.partiallyPaid,
       }),
-      tone: "text-success",
+      tone: "text-emerald-700",
     },
     {
       label: t("outstandingBalance"),
@@ -37,36 +36,41 @@ export function RenterFinancialSummarySection({ data }: Props) {
       label: t("overdueBalance"),
       value: formatRwfLocalized(summary.overdueBalance, locale),
       helper: t("overdueHelper"),
-      tone: "text-danger",
+      tone: summary.overdueBalance > 0 ? "text-red-600" : "text-ink",
     },
     {
       label: t("dueNowBalance"),
       value: formatRwfLocalized(dueNowBalance, locale),
       helper: t("dueNowHelper"),
-      tone: "text-brand",
+      tone: dueNowBalance > 0 ? "text-brand" : "text-ink",
     },
   ];
 
   return (
-    <section className="space-y-3">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <section className="space-y-5">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((item) => (
-          <Card key={item.label} className="rounded-none border-line bg-white py-0 shadow-2xs">
-            <CardContent className="space-y-1.5 px-4 py-4">
-              <span className="block text-[12px] font-semibold uppercase tracking-wide text-faint">
-                {item.label}
-              </span>
-              <p className={`font-ibm text-xl font-bold tabular-nums ${item.tone}`}>
+          <div
+            key={item.label}
+            className="flex h-full flex-col justify-between border border-line bg-white p-5.5 shadow-2xs sm:p-6"
+          >
+            <span className="text-xs font-semibold uppercase leading-snug tracking-wider text-faint">
+              {item.label}
+            </span>
+            <div className="mt-4">
+              <p className={`text-2xl font-bold tracking-tight ${item.tone}`}>
                 {item.value}
               </p>
-              <p className="text-[13px] leading-snug text-body">{item.helper}</p>
-            </CardContent>
-          </Card>
+              <p className="mt-3 text-[13px] leading-relaxed tracking-wide text-body">
+                {item.helper}
+              </p>
+            </div>
+          </div>
         ))}
       </div>
 
       {summary.pendingClaimsCount > 0 ? (
-        <div className="border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900">
+        <div className="border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           {t("pendingClaimsBanner", {
             count: summary.pendingClaimsCount,
             amount: formatRwfLocalized(summary.pendingClaimsAmount, locale),
@@ -75,39 +79,37 @@ export function RenterFinancialSummarySection({ data }: Props) {
       ) : null}
 
       {leases.length > 1 ? (
-        <Card className="rounded-none border-line bg-white py-0 shadow-2xs">
-          <CardContent className="space-y-2 p-4">
-            <h3 className="text-[12px] font-semibold uppercase tracking-wider text-faint">
-              {t("leasesTitle")}
-            </h3>
-            <div className="divide-y divide-line border border-line">
-              {leases.map((lease) => {
-                const leaseDue =
-                  lease.outstandingDueBalance ?? lease.overdueBalance + (lease.dueNowBalance ?? 0);
-                return (
-                  <div
-                    key={lease.leaseId}
-                    className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm"
+        <div className="space-y-2 border border-line bg-white p-5 shadow-2xs">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">
+            {t("leasesTitle")}
+          </h3>
+          <div className="divide-y divide-line border border-line">
+            {leases.map((lease) => {
+              const leaseDue =
+                lease.outstandingDueBalance ?? lease.overdueBalance + (lease.dueNowBalance ?? 0);
+              return (
+                <div
+                  key={lease.leaseId}
+                  className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm"
+                >
+                  <Link
+                    href={`/renter/payments?leaseId=${encodeURIComponent(lease.leaseId)}`}
+                    className="font-semibold text-ink hover:underline"
                   >
-                    <Link
-                      href={`/renter/payments?leaseId=${encodeURIComponent(lease.leaseId)}`}
-                      className="font-semibold text-ink hover:underline"
-                    >
-                      {lease.propertyTitle} ({lease.status})
-                    </Link>
-                    <span className="text-body">
-                      {t("leasePaid")}: <strong>{formatRwfLocalized(lease.totalPaid, locale)}</strong> ·{" "}
-                      {t("leaseRemaining")}: <strong>{formatRwfLocalized(leaseDue, locale)}</strong>
-                      {lease.overdueBalance > 0
-                        ? ` · ${t("leaseOverdue")}: ${formatRwfLocalized(lease.overdueBalance, locale)}`
-                        : ""}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
+                    {lease.propertyTitle} ({lease.status})
+                  </Link>
+                  <span className="text-body">
+                    {t("leasePaid")}: <strong>{formatRwfLocalized(lease.totalPaid, locale)}</strong> ·{" "}
+                    {t("leaseRemaining")}: <strong>{formatRwfLocalized(leaseDue, locale)}</strong>
+                    {lease.overdueBalance > 0
+                      ? ` · ${t("leaseOverdue")}: ${formatRwfLocalized(lease.overdueBalance, locale)}`
+                      : ""}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       ) : null}
     </section>
   );

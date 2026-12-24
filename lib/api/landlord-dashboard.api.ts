@@ -15,7 +15,10 @@ export interface DashboardFinancialTotalsDto {
   totalCollected: number;
   totalOutstandingBalance: number;
   overdueBalance: number;
+  dueNowBalance?: number;
+  outstandingDueBalance?: number;
   upcomingBalance: number;
+  futureUpcomingBalance?: number;
   suspendedBalance: number;
   pendingClaimsCount: number;
   pendingClaimsAmount: number;

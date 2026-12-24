@@ -56,8 +56,8 @@ export function TenancyObligationsSection({ data, isLoading, isError, onRetry, o
           <p className="mt-1 font-ibm text-base font-bold text-success">{formatRwfLocalized(summary?.totalAmountPaid ?? 0, locale)}</p>
         </div>
         <div className="border border-line bg-surface/40 p-3.5">
-          <span className="text-xs text-faint">Remaining Balance</span>
-          <p className="mt-1 font-ibm text-base font-bold text-ink">{formatRwfLocalized(summary?.totalRemainingBalance ?? 0, locale)}</p>
+          <span className="text-xs text-faint">Outstanding Due</span>
+          <p className="mt-1 font-ibm text-base font-bold text-ink">{formatRwfLocalized(summary?.outstandingDueAmount ?? summary?.overdueAmount ?? 0, locale)}</p>
         </div>
         <div className="border border-line bg-surface/40 p-3.5">
           <span className="text-xs text-faint">Overdue</span>
