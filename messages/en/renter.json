@@ -371,6 +371,17 @@
       "selectMonthLabel": "Month",
       "selectYearLabel": "Year",
       "pickPeriodTitle": "Select Rent Period",
+      "currentMonthPaidBanner": "{month} is already paid. You can still pay upcoming months below.",
+      "nothingDueBanner": "Nothing is due right now. You can select upcoming months below if you'd like to pay early.",
+      "timingTags": {
+        "overdue": "Overdue",
+        "dueNow": "Due now",
+        "upcoming": "Upcoming"
+      },
+      "methodSubtitles": {
+        "mtn_momo": "Pay with MTN MoMo",
+        "airtel_money": "Pay with Airtel Money"
+      },
       "moveInSectionTitle": "Move-in Period Charge",
       "moveInTitle": "Move-in period",
       "moveInPeriodRange": "Period: {range}",

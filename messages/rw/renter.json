@@ -371,6 +371,17 @@
       "selectMonthLabel": "Ukwezi",
       "selectYearLabel": "Umwaka",
       "pickPeriodTitle": "Hitamo igihe cy'ubukode",
+      "currentMonthPaidBanner": "{month} yamaze kwishyurwa. Urashobora no kwishyura amezi ari imbere hasi.",
+      "nothingDueBanner": "Nta bw'ishyu buriho ubu. Urashobora guhitamo amezi ari imbere niba ushaka kwishyura mbere y'igihe.",
+      "timingTags": {
+        "overdue": "Byarengeje igihe",
+        "dueNow": "Bigeze ubu",
+        "upcoming": "Biri imbere"
+      },
+      "methodSubtitles": {
+        "mtn_momo": "Ishyura na MTN MoMo",
+        "airtel_money": "Ishyura na Airtel Money"
+      },
       "moveInSectionTitle": "Ubwishyu bw'igihe cyo kwimuka",
       "moveInTitle": "Igihe cyo kwimuka",
       "moveInPeriodRange": "Igihe: {range}",

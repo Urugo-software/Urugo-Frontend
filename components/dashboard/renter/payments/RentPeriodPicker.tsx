@@ -8,8 +8,9 @@ import { formatRwfLocalized } from "@/i18n/formatting";
 import type { RentObligationDto } from "@/lib/api/renter-payments.api";
 import {
   formatBillingMonthName,
-  getEligibleBillingYears,
-  getEligibleMonthsForYear,
+  getObligationTimingTag,
+  getSelectableBillingYears,
+  getSelectableMonthsForYear,
   MAX_SELECTED_OBLIGATIONS,
 } from "@/utils/rent-month-selection";
 
@@ -24,14 +25,14 @@ export function RentPeriodPicker({ obligations, selectedIds, onAdd }: Props) {
   const locale = useLocale() as AppLocale;
   const yearId = useId();
   const monthId = useId();
-  const years = getEligibleBillingYears(obligations);
+  const years = getSelectableBillingYears(obligations);
   const [chosenYear, setChosenYear] = useState<number | null>(null);
   const [chosenObId, setChosenObId] = useState<string>("");
 
   if (years.length === 0) return null;
 
   const activeYear = chosenYear !== null && years.includes(chosenYear) ? chosenYear : years[0]!;
-  const monthOptions = getEligibleMonthsForYear(obligations, activeYear);
+  const monthOptions = getSelectableMonthsForYear(obligations, activeYear);
   const selectedSet = new Set(selectedIds);
   const maxReached = selectedIds.length >= MAX_SELECTED_OBLIGATIONS;
 
@@ -44,7 +45,7 @@ export function RentPeriodPicker({ obligations, selectedIds, onAdd }: Props) {
 
   const handleYearChange = (nextYear: number) => {
     setChosenYear(nextYear);
-    const nextMonths = getEligibleMonthsForYear(obligations, nextYear);
+    const nextMonths = getSelectableMonthsForYear(obligations, nextYear);
     const firstUnselected = nextMonths.find((ob) => !selectedSet.has(ob.id)) ?? nextMonths[0];
     setChosenObId(firstUnselected?.id ?? "");
   };
@@ -85,8 +86,9 @@ export function RentPeriodPicker({ obligations, selectedIds, onAdd }: Props) {
               {monthOptions.map((ob) => {
                 const name = formatBillingMonthName(ob.billingYear, ob.billingMonth, locale);
                 const amt = formatRwfLocalized(ob.remainingBalance, locale);
-                const suffix = selectedSet.has(ob.id) ? ` (${t("monthAlreadyAdded")})` : "";
-                return <option key={ob.id} value={ob.id}>{`${name} — ${amt}${suffix}`}</option>;
+                const tag = t(`timingTags.${getObligationTimingTag(ob)}`);
+                const suffix = selectedSet.has(ob.id) ? ` · ${t("monthAlreadyAdded")}` : "";
+                return <option key={ob.id} value={ob.id}>{`${name} — ${amt} (${tag})${suffix}`}</option>;
               })}
             </select>
           </div>

@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -11,8 +12,15 @@ import type { RentObligationDto } from "@/lib/api/renter-payments.api";
 import {
   formatBillingMonth,
   formatMoveInPeriodRange,
+  getObligationTimingTag,
   type RentSelectionErrorKey,
 } from "@/utils/rent-month-selection";
+
+const TIMING_TONE: Record<string, StatusTone> = {
+  overdue: "danger",
+  dueNow: "warning",
+  upcoming: "info",
+};
 
 interface Props {
   selected: RentObligationDto[];
@@ -21,12 +29,7 @@ interface Props {
   onRemove: (id: string) => void;
 }
 
-export function SelectedMonthsSummary({
-  selected,
-  effectiveAmount,
-  validationError,
-  onRemove,
-}: Props) {
+export function SelectedMonthsSummary({ selected, effectiveAmount, validationError, onRemove }: Props) {
   const t = useTranslations("renter.payments.payRentLive");
   const locale = useLocale() as AppLocale;
 
@@ -47,13 +50,15 @@ export function SelectedMonthsSummary({
           <ul className="divide-y divide-line border border-line">
             {selected.map((ob) => {
               const label = ob.isMoveInPeriodCharge
-                ? t("moveInPeriodShortLabel", {
-                    range: formatMoveInPeriodRange(ob.periodStart, ob.periodEnd, locale),
-                  })
+                ? t("moveInPeriodShortLabel", { range: formatMoveInPeriodRange(ob.periodStart, ob.periodEnd, locale) })
                 : formatBillingMonth(ob.billingYear, ob.billingMonth, locale);
+              const tag = getObligationTimingTag(ob);
               return (
-                <li key={ob.id} className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm">
-                  <span className="min-w-0 font-medium text-ink">{label}</span>
+                <li key={ob.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-sm">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="truncate font-medium text-ink">{label}</span>
+                    <StatusBadge label={t(`timingTags.${tag}`)} tone={TIMING_TONE[tag] ?? "neutral"} />
+                  </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <span className="font-ibm font-semibold tabular-nums text-ink">
                       {formatRwfLocalized(ob.remainingBalance, locale)}
@@ -74,7 +79,6 @@ export function SelectedMonthsSummary({
             })}
           </ul>
         )}
-
         {validationError && selected.length > 0 ? (
           <>
             <Separator />
