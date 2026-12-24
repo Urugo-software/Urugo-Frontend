@@ -93,7 +93,7 @@ test("useDashboardNavigation removes all mock landlord/renter sidebar counters a
   assert.match(navHook, /useLandlordViewings\(\s*\{ page: 1, limit: 1, status: "Pending" \}/s);
   assert.match(navHook, /useLandlordDashboardStats\(isManagedLandlord\)/);
   assert.match(navHook, /useLandlordNotifications\(\s*\{ page: 1, limit: 5 \},\s*isLandlord/s);
-  assert.match(navHook, /getRenterNavItems\(\)/);
+  assert.match(navHook, /getRenterNavItems\(\{\s*unreadMessages:/);
 
   // Must not read mock arrays from landlord or renter workspace stores for counters
   assert.equal(navHook.includes("useRenterWorkspace"), false);

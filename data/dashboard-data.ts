@@ -33,6 +33,7 @@ export interface NavItemConfig {
 export interface LandlordBadgeCounts {
   inquiries?: number;
   viewings?: number;
+  messages?: number;
   payments?: number;
   issues?: number;
   notifications?: number;
@@ -65,7 +66,13 @@ export function getLandlordNavItems(
 
   const managedItems: NavItemConfig[] = [
     { label: "Renters", labelKey: "renters", href: "/landlord/renters", icon: User },
-    { label: "Messages", labelKey: "messages", href: "/landlord/messages", icon: MessageSquare },
+    {
+      label: "Messages",
+      labelKey: "messages",
+      href: "/landlord/messages",
+      icon: MessageSquare,
+      badge: countOrUndefined(badges.messages),
+    },
     { label: "Agreements", labelKey: "agreements", href: "/landlord/agreements", icon: FileText },
     { label: "Tenancies", labelKey: "tenancies", href: "/landlord/tenancies", icon: ScrollText },
     {
@@ -100,6 +107,7 @@ export function getLandlordNavItems(
 export interface RenterNavOptions {
   pendingPayments?: number;
   actionableIssues?: number;
+  unreadMessages?: number;
   unreadNotifications?: number;
 }
 
@@ -127,7 +135,13 @@ export function getRenterNavItems(
       badge: badge(options.actionableIssues),
     },
     { label: "Documents", labelKey: "documents", href: "/renter/documents", icon: Folder },
-    { label: "Messages", labelKey: "messages", href: "/renter/messages", icon: MessageSquare },
+    {
+      label: "Messages",
+      labelKey: "messages",
+      href: "/renter/messages",
+      icon: MessageSquare,
+      badge: badge(options.unreadMessages),
+    },
     {
       label: "Notifications",
       labelKey: "notifications",

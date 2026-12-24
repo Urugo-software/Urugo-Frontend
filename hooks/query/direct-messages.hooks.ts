@@ -16,11 +16,12 @@ export const CONVERSATIONS_KEY = ["direct-messages", "conversations"] as const;
 export const conversationDetailKey = (id: string) =>
   ["direct-messages", "conversation", id] as const;
 
-export function useConversationsQuery() {
+export function useConversationsQuery(enabled = true) {
   return useQuery({
     queryKey: CONVERSATIONS_KEY,
     queryFn: listConversations,
     staleTime: 10_000,
+    enabled,
   });
 }
 

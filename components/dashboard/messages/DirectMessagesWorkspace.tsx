@@ -10,7 +10,6 @@ import {
   useConversationDetailQuery,
   useConversationsQuery,
   useMarkConversationReadMutation,
-  useMessagesRealtimeStream,
   useSendConversationMessageMutation,
 } from "@/hooks/query/direct-messages.hooks";
 import { useAuthSession } from "@/hooks/query/useAuthSession";
@@ -29,8 +28,6 @@ export function DirectMessagesWorkspace() {
   const authQ = useAuthSession();
   const conversationsQ = useConversationsQuery();
   const [selectedId, setSelectedId] = useState<string | null>(null);
-
-  useMessagesRealtimeStream(Boolean(authQ.data?.id));
 
   const conversations = useMemo(() => conversationsQ.data ?? [], [conversationsQ.data]);
   const displayItems = useMemo(
