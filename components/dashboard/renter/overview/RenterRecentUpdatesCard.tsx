@@ -49,7 +49,7 @@ export function RenterRecentUpdatesCard({
         <div className="mb-4 flex items-center justify-between gap-2 border-b border-line pb-3">
           <div className="flex items-center gap-2">
             <Bell aria-hidden="true" className="size-4 text-faint" />
-            <h3 className="text-[13px] font-semibold uppercase tracking-wider text-faint">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">
               {t("title")}
             </h3>
           </div>
@@ -94,7 +94,7 @@ export function RenterRecentUpdatesCard({
       <section className="flex flex-col justify-between border border-line bg-white p-5 shadow-2xs">
         <div>
           <div className="mb-3 flex items-center justify-between gap-2">
-            <span className="text-[13px] font-semibold uppercase tracking-wider text-faint">
+            <span className="text-xs font-semibold uppercase tracking-wider text-faint">
               {t("rentalStanding")}
             </span>
             <ShieldCheck aria-hidden="true" className="size-4 text-success" />

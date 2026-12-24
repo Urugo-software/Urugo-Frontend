@@ -44,11 +44,11 @@ export function RenterGreetingHeader({
           name={displayName}
           className="size-14 sm:size-16"
         />
-        <div className="min-w-0">
-          <h2 className="truncate text-xl font-bold tracking-tight text-ink sm:text-2xl">
+        <div className="min-w-0 space-y-1">
+          <h2 className="truncate text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             {t(`greeting.${greetingKey}`, { name: firstName })}
           </h2>
-          <p className="mt-0.5 truncate text-sm text-body">
+          <p className="truncate text-sm leading-relaxed text-body md:text-[15px]">
             {propertyName ? (
               <>
                 <span className="font-semibold text-ink">{propertyName}</span>
@@ -66,7 +66,7 @@ export function RenterGreetingHeader({
           href={paymentHref}
           className={cn(
             buttonVariants({ variant: hasPendingRent ? "default" : "outline" }),
-            "h-9 rounded-none px-4 text-sm font-semibold",
+            "h-10 rounded-none px-4 text-xs font-semibold",
           )}
         >
           <CreditCard aria-hidden="true" className="size-4" />

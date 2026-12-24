@@ -28,7 +28,7 @@ export function RenterRecentPaymentActivityCard({ payments }: Props) {
   return (
     <section className="space-y-4 border border-line bg-white p-5 shadow-2xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-[13px] font-semibold uppercase tracking-wider text-faint">{t("recentTitle")}</h3>
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">{t("recentTitle")}</h3>
         <Link href="/renter/payments" className="text-sm font-semibold text-brand-blue hover:underline">
           {t("viewAllPayments")}
         </Link>
