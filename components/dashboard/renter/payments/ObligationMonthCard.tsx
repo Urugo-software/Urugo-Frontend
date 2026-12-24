@@ -70,7 +70,7 @@ export function ObligationMonthCard({ obligation: ob, checked, onToggle }: Props
       </div>
 
       <div className="min-w-0 space-y-1">
-        <p className="font-ibm break-words text-base font-bold tabular-nums text-ink">
+        <p className="font-epilogue break-words text-base font-bold tabular-nums text-ink">
           {formatRwfLocalized(ob.remainingBalance, locale)}
         </p>
         <p className="break-words text-sm text-body">

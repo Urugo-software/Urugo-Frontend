@@ -58,13 +58,13 @@ export function PayRentReviewCard({
                   {periodLabel}
                   {isSinglePartial ? t("installmentTag") : t("fullBalanceTag")}
                 </span>
-                <span className="font-ibm font-semibold tabular-nums text-ink">{formatRwfLocalized(allocated, locale)}</span>
+                <span className="font-epilogue font-semibold tabular-nums text-ink">{formatRwfLocalized(allocated, locale)}</span>
               </div>
             );
           })}
           <div className="flex items-center justify-between bg-surface/40 px-4 py-3 text-sm font-bold text-ink">
             <span>{t("totalToPay")}</span>
-            <span className="font-ibm text-base tabular-nums">{formatRwfLocalized(effectiveAmount, locale)}</span>
+            <span className="font-epilogue text-base tabular-nums">{formatRwfLocalized(effectiveAmount, locale)}</span>
           </div>
         </div>
 

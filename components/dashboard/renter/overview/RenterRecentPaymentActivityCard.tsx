@@ -41,7 +41,7 @@ export function RenterRecentPaymentActivityCard({ payments }: Props) {
           {payments.map((p) => (
             <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
               <div className="space-y-0.5">
-                <p className="font-ibm text-sm font-bold text-ink">{formatRwfLocalized(p.amount, locale)}</p>
+                <p className="font-epilogue text-sm font-bold text-ink">{formatRwfLocalized(p.amount, locale)}</p>
                 <p className="text-body">
                   {p.paidDate
                     ? t("paidOn", { date: formatDateLocalized(p.paidDate, locale) })

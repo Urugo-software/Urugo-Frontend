@@ -59,8 +59,8 @@ export function PayRentMethodBar({
                   aria-checked={active}
                   onClick={() => onMethodChange(method)}
                   className={cn(
-                    "flex items-center justify-between gap-3 border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
-                    active ? "border-brand bg-brand/5 ring-1 ring-brand" : "border-line bg-white hover:border-brand/50 hover:bg-surface/40",
+                    "flex items-center justify-between gap-3 border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/20",
+                    active ? "border-brand/40 bg-brand/[0.04]" : "border-line/70 bg-white hover:border-brand/25 hover:bg-surface/40",
                   )}
                 >
                   <div className="flex min-w-0 items-center gap-3">
@@ -89,7 +89,7 @@ export function PayRentMethodBar({
             <p className="text-xs font-medium uppercase tracking-wide text-faint">
               {t(selectedCount === 1 ? "selectedTotalSingle" : "selectedTotalPlural", { count: selectedCount })}
             </p>
-            <p className="font-ibm text-xl font-bold tabular-nums text-ink">{formatRwfLocalized(effectiveAmount, locale)}</p>
+            <p className="font-epilogue text-xl font-bold tabular-nums text-ink">{formatRwfLocalized(effectiveAmount, locale)}</p>
             {validationError && selectedCount > 0 ? <p className="mt-1 text-sm text-danger">{t(`validation.${validationError}`)}</p> : null}
           </div>
           <Button type="button" disabled={Boolean(validationError)} onClick={onReview} className="h-10 rounded-none bg-brand px-6 text-sm font-semibold text-white hover:bg-brand/90 disabled:opacity-50">

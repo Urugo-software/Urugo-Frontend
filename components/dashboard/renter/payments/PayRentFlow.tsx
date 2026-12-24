@@ -104,7 +104,7 @@ export function PayRentFlow({ leases, activeLeaseId, onLeaseChange }: Props) {
                   <Label htmlFor="pay-rent-partial-amount" className="text-sm font-semibold text-ink">
                     {t("partialLabel", { max: formatRwfLocalized(evaluation.requiredFullTotal, locale) })}
                   </Label>
-                  <Input id="pay-rent-partial-amount" type="text" inputMode="numeric" placeholder={String(evaluation.requiredFullTotal)} value={customAmount} onChange={(e) => { setCustomAmount(e.target.value); rotateKey(); }} className="h-10 max-w-xs rounded-none border-line font-ibm text-sm tabular-nums" />
+                  <Input id="pay-rent-partial-amount" type="text" inputMode="numeric" placeholder={String(evaluation.requiredFullTotal)} value={customAmount} onChange={(e) => { setCustomAmount(e.target.value); rotateKey(); }} className="h-10 max-w-xs rounded-none border-line font-epilogue text-sm tabular-nums" />
                 </CardContent>
               </Card>
             ) : null}
