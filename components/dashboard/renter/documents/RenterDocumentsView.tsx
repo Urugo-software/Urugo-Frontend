@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import SectionError from "@/components/shared/SectionError";
 import SectionLoading from "@/components/shared/SectionLoading";
+import { useRenterLeaseAgreements } from "@/hooks/query/lease-agreements.hooks";
 import { useRenterPaymentsQuery } from "@/hooks/query/renter-payments.hooks";
 import { RenterAgreementReviewSection } from "./RenterAgreementReviewSection";
 import { RenterDocumentFilters, type DocumentCategory } from "./RenterDocumentFilters";
@@ -16,77 +17,75 @@ export function RenterDocumentsView() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<DocumentCategory>("All");
   const [page, setPage] = useState(1);
+
   const paymentsQuery = useRenterPaymentsQuery(page);
-  const receipts = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    return (paymentsQuery.data?.payments ?? []).filter((payment) => {
-      if (!payment.receiptUrl) return false;
-      if (!query) return true;
+  const agreementsQuery = useRenterLeaseAgreements();
 
-      return `${payment.id} ${payment.paymentType} ${payment.amount}`
-        .toLowerCase()
-        .includes(query);
-    });
-  }, [paymentsQuery.data?.payments, search]);
+  const queryText = search.trim().toLowerCase();
+  const hasAgreements = useMemo(
+    () =>
+      (agreementsQuery.data ?? []).some((agr) => {
+        if (!queryText) return true;
+        return `${agr.referenceNumber} ${agr.lease.property.title} ${agr.landlord.name}`
+          .toLowerCase()
+          .includes(queryText);
+      }),
+    [agreementsQuery.data, queryText],
+  );
 
-  if (paymentsQuery.isLoading) {
+  const receipts = useMemo(
+    () =>
+      (paymentsQuery.data?.payments ?? []).filter((payment) => {
+        if (!payment.receiptUrl) return false;
+        if (!queryText) return true;
+        return `${payment.id} ${payment.paymentType} ${payment.amount}`
+          .toLowerCase()
+          .includes(queryText);
+      }),
+    [paymentsQuery.data?.payments, queryText],
+  );
+
+  if (paymentsQuery.isLoading || agreementsQuery.isLoading) {
     return <SectionLoading message={t("loading")} />;
   }
   if (paymentsQuery.isError) {
-    return (
-      <SectionError
-        message={t("loadError")}
-        onRetry={() => void paymentsQuery.refetch()}
-      />
-    );
+    return <SectionError message={t("loadError")} onRetry={() => void paymentsQuery.refetch()} />;
   }
 
   const pagination = paymentsQuery.data?.pagination;
+  const showAgreements = category !== "Payment Receipt";
+  const showReceipts = category !== "Lease Agreement" && receipts.length > 0;
+  const showEmpty =
+    (category === "All" && !hasAgreements && receipts.length === 0) ||
+    (category === "Lease Agreement" && !hasAgreements) ||
+    (category === "Payment Receipt" && receipts.length === 0);
+
   return (
-    <div className="min-h-0 flex-1 space-y-6 overflow-y-auto bg-surface/30 p-4 pb-16 sm:p-8 sm:pb-20 md:p-10 md:pb-24">
-      <header>
-        <h2 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
-          {t("title")}
-        </h2>
-        <p className="mt-1 text-sm text-body">{t("subtitle")}</p>
+    <div className="min-h-0 flex-1 space-y-5 overflow-y-auto bg-surface/30 p-4 pb-16 sm:p-8 md:p-10">
+      <header className="space-y-1">
+        <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{t("title")}</h2>
+        <p className="text-sm text-body">{t("subtitle")}</p>
       </header>
 
       <RenterDocumentFilters
         category={category}
-        onCategoryChange={(value) => {
-          setCategory(value);
-          setPage(1);
-        }}
-        onSearchChange={(value) => {
-          setSearch(value);
-          setPage(1);
-        }}
+        onCategoryChange={(value) => { setCategory(value); setPage(1); }}
+        onSearchChange={(value) => { setSearch(value); setPage(1); }}
         search={search}
       />
 
-      {category !== "Payment Receipt" ? (
-        <RenterAgreementReviewSection />
-      ) : null}
+      {showAgreements ? <RenterAgreementReviewSection search={queryText} /> : null}
 
-      {category !== "Lease Agreement" ? (
+      {showReceipts ? (
         <section className="space-y-3" aria-label={t("categories.paymentReceipt")}>
-          {receipts.length > 0 ? (
-            receipts.map((payment) => (
-              <RenterReceiptCard key={payment.id} payment={payment} />
-            ))
-          ) : (
-            <p className="border border-line bg-white p-6 text-sm text-body">
-              {t("emptyDescription")}
-            </p>
-          )}
-          {pagination && pagination.pages > 1 && !search ? (
+          {receipts.map((payment) => (
+            <RenterReceiptCard key={payment.id} payment={payment} />
+          ))}
+          {pagination && pagination.pages > 1 && !queryText ? (
             <RenterDocumentsPagination
               labels={{
                 next: tp("nextPage"),
-                pageOf: tp("pageOf", {
-                  page: pagination.page,
-                  pages: pagination.pages,
-                }),
+                pageOf: tp("pageOf", { page: pagination.page, pages: pagination.pages }),
                 pagination: t("paginationAria"),
                 previous: tp("previousPage"),
               }}
@@ -96,6 +95,10 @@ export function RenterDocumentsView() {
             />
           ) : null}
         </section>
+      ) : null}
+
+      {showEmpty ? (
+        <p className="border border-line bg-white p-6 text-sm text-body">{t("emptyDescription")}</p>
       ) : null}
     </div>
   );

@@ -15,6 +15,10 @@ import { useLandlordNotifications } from "@/hooks/query/landlord-account.hooks";
 import { useLandlordDashboardStats } from "@/hooks/query/landlord-dashboard.hooks";
 import { useLandlordInquiries } from "@/hooks/query/landlord-inquiries.hooks";
 import { useLandlordViewings } from "@/hooks/query/landlord-viewings.hooks";
+import {
+  useConversationsQuery,
+  useMessagesRealtimeStream,
+} from "@/hooks/query/direct-messages.hooks";
 import { useAuthSession } from "@/hooks/query/useAuthSession";
 import { toLandlordServiceMode } from "@/mappers/landlord-plan.mapper";
 import { useAdminWorkspace } from "@/store/admin-workspace.store";
@@ -50,6 +54,13 @@ export function useDashboardNavigation(
   const landlordNotifQuery = useLandlordNotifications(
     { page: 1, limit: 5 },
     isLandlord,
+  );
+  const canUseDirectMessages = isManagedLandlord || isRenter;
+  const conversationsQuery = useConversationsQuery(canUseDirectMessages);
+  useMessagesRealtimeStream(Boolean(sessionUser?.id) && canUseDirectMessages);
+
+  const unreadMessagesCount = resolveSidebarBadgeCount(
+    (conversationsQuery.data ?? []).reduce((sum, conv) => sum + conv.unreadCount, 0),
   );
 
   const newInquiryCount = resolveSidebarBadgeCount(
@@ -112,6 +123,7 @@ export function useDashboardNavigation(
       return getLandlordNavItems(serviceMode, {
         inquiries: newInquiryCount,
         viewings: pendingViewingCount,
+        messages: unreadMessagesCount,
         payments: pendingPaymentClaimsCount,
         issues: actionableDebtReportsCount,
         notifications: unreadLandlordNotificationsCount,
@@ -119,7 +131,9 @@ export function useDashboardNavigation(
     }
 
     if (isRenter) {
-      return getRenterNavItems();
+      return getRenterNavItems({
+        unreadMessages: unreadMessagesCount,
+      });
     }
 
     return roleNavItems[derivedRole] || [];
@@ -138,6 +152,7 @@ export function useDashboardNavigation(
     pendingViewingCount,
     serviceMode,
     unreadLandlordNotificationsCount,
+    unreadMessagesCount,
   ]);
 
   const navList: NavItemConfig[] = useMemo(() => {
