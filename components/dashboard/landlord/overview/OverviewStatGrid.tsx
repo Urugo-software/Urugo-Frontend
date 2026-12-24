@@ -23,11 +23,13 @@ const ACCENT_VALUE: Record<
 interface OverviewStatGridProps {
   items: OverviewStatCardItem[];
   textSize?: "default" | "listing";
+  columns?: 3 | 4;
 }
 
 export function OverviewStatGrid({
   items,
   textSize = "default",
+  columns = 4,
 }: OverviewStatGridProps) {
   const supportingTextSize =
     textSize === "listing" ? "text-[13px] sm:text-sm" : "text-xs";
@@ -35,7 +37,7 @@ export function OverviewStatGrid({
     textSize === "listing" ? "text-[13px] sm:text-sm" : "text-[13px]";
 
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+    <div className={`grid grid-cols-1 gap-5 sm:grid-cols-2 ${columns === 3 ? "xl:grid-cols-3" : "xl:grid-cols-4"}`}>
       {items.map((item) => {
         const content = (
           <div className="flex h-full flex-col justify-between border border-line bg-white p-5.5 shadow-2xs transition-colors hover:border-ink/25 sm:p-6">

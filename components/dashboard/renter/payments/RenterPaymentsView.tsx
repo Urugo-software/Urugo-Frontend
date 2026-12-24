@@ -73,11 +73,7 @@ export function RenterPaymentsView() {
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="border border-line bg-white p-4">
-          <span className="text-[13px] font-semibold uppercase text-faint">{t("outstandingBalance")}</span>
-          <p className="mt-2 font-epilogue text-xl font-bold text-ink">{isObligationsPending ? t("loadingAmount") : formatRwfLocalized(summary?.outstandingDueAmount ?? summary?.overdueAmount ?? 0, locale)}</p>
-        </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="border border-line bg-white p-4">
           <span className="text-[13px] font-semibold uppercase text-faint">{t("totalPaid")}</span>
           <p className="mt-2 font-epilogue text-xl font-bold text-success">{isObligationsPending ? t("loadingAmount") : formatRwfLocalized(summary?.totalAmountPaid ?? 0, locale)}</p>

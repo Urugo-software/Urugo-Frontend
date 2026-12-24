@@ -50,14 +50,10 @@ export function TenancyObligationsSection({ data, isLoading, isError, onRetry, o
         </div>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="border border-line bg-surface/40 p-3.5">
           <span className="text-xs text-faint">Total Paid</span>
           <p className="mt-1 font-ibm text-base font-bold text-success">{formatRwfLocalized(summary?.totalAmountPaid ?? 0, locale)}</p>
-        </div>
-        <div className="border border-line bg-surface/40 p-3.5">
-          <span className="text-xs text-faint">Outstanding Due</span>
-          <p className="mt-1 font-ibm text-base font-bold text-ink">{formatRwfLocalized(summary?.outstandingDueAmount ?? summary?.overdueAmount ?? 0, locale)}</p>
         </div>
         <div className="border border-line bg-surface/40 p-3.5">
           <span className="text-xs text-faint">Overdue</span>
