@@ -2951,7 +2951,7 @@
     "templates": {
       "sectionTitle": "Inyandiko-shusho z'Amasezerano Zabitswe",
       "sectionSubtitle": "Tegura inyandiko-shusho mbere kugira ngo uzikoreshe mu kwandika abapangayi.",
-      "prepareAction": "+ Tegura Inyandiko-shusho",
+      "prepareAction": "Tegura Inyandiko-shusho",
       "loading": "Turimo gutegura inyandiko-shusho...",
       "emptyNotice": "Nta nyandiko-shusho zabitswe zihari. Kora imwe mbere kugira ngo uyikoreshe mu kwandika abapangayi.",
       "articlesCount": "Ingingo {count}",
