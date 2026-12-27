@@ -9,12 +9,10 @@ import { formatRwfLocalized } from "@/i18n/formatting";
 import { useAdminWorkspace } from "@/store/admin-workspace.store";
 import type { AdminPropertyRecord } from "@/types/admin";
 import { getAdminStatusTone } from "@/utils/admin-status-tone";
-import {
-  AdminEntityTable,
-  type AdminTableColumn,
-} from "../shared/AdminEntityTable";
+import { AdminEntityTable, type AdminTableColumn } from "../shared/AdminEntityTable";
 import { AdminFilterBar } from "../shared/AdminFilterBar";
 import { AdminShellSection } from "../shared/AdminShellSection";
+import { AdminPropertiesStats } from "./AdminPropertiesStats";
 
 export function AdminPropertiesView() {
   const t = useTranslations("admin.properties");
@@ -105,6 +103,7 @@ export function AdminPropertiesView() {
 
   return (
     <AdminShellSection title={t("title")} description={t("description")}>
+      <AdminPropertiesStats properties={properties} />
       <AdminFilterBar
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}

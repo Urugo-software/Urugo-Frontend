@@ -66,7 +66,7 @@ function MobileSidebar({
           </button>
         </div>
 
-        <nav className="mt-2 flex flex-1 flex-col gap-1 overflow-y-auto px-4 pb-6">
+        <nav className="sidebar-scrollbar mt-2 flex flex-1 flex-col gap-1 overflow-y-auto px-4 pb-6">
           {navList.map((item, idx) => {
             const prevSection = idx > 0 ? navList[idx - 1]?.sectionKey : undefined;
             const showSectionHeader =

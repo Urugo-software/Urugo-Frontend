@@ -30,7 +30,7 @@ export function DashboardSidebar({ currentRole }: DashboardSidebarProps) {
 
       <nav
         aria-label={tNav("dashboardNavigation")}
-        className="mt-4 flex flex-1 flex-col gap-1 overflow-y-auto px-4 pb-4"
+        className="sidebar-scrollbar mt-4 flex flex-1 flex-col gap-1 overflow-y-auto px-4 pb-4"
       >
         {navList.map((item, idx) => {
           const prevSection = idx > 0 ? navList[idx - 1]?.sectionKey : undefined;

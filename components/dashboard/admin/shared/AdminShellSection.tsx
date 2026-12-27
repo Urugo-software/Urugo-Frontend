@@ -9,6 +9,7 @@ interface AdminShellSectionProps {
   action?: ReactNode;
   children: ReactNode;
   badgeText?: string;
+  hideBadge?: boolean;
 }
 
 export function AdminShellSection({
@@ -17,23 +18,26 @@ export function AdminShellSection({
   action,
   children,
   badgeText,
+  hideBadge = true,
 }: AdminShellSectionProps) {
   const t = useTranslations("admin.common");
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto bg-surface/30">
-      <div className="mx-auto max-w-[1500px] space-y-6 p-4 pb-16 sm:p-8 md:p-10">
-        <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
-          <div className="min-w-0">
+      <div className="space-y-7 p-4 pb-16 sm:p-8 sm:pb-20 md:p-10 md:pb-24">
+        <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
+          <div className="min-w-0 space-y-2.5">
             <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               {title}
             </h2>
-            <p className="mt-1 text-sm text-body">{description}</p>
+            <p className="text-sm leading-relaxed tracking-wide text-body md:text-[15px]">{description}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="border border-line bg-white px-3 py-1.5 text-xs font-semibold text-body">
-              {badgeText ?? t("simulatedModeBadge")}
-            </span>
+          <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto">
+            {!hideBadge ? (
+              <span className="border border-line bg-white px-3 py-1.5 text-xs font-semibold text-body">
+                {badgeText ?? t("simulatedModeBadge")}
+              </span>
+            ) : null}
             {action}
           </div>
         </div>
