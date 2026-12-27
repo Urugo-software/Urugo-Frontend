@@ -1,4 +1,4 @@
-import { AdminCaseDetailView } from "@/components/dashboard/admin/cases/AdminCaseDetailView";
+import { AdminModerationDetailView } from "@/components/dashboard/admin/moderation/AdminModerationDetailView";
 
 export default async function AdminModerationDetailPage({
   params,
@@ -6,10 +6,5 @@ export default async function AdminModerationDetailPage({
   params: Promise<{ reportId: string }>;
 }) {
   const { reportId } = await params;
-  return (
-    <AdminCaseDetailView
-      kind="moderation"
-      caseId={decodeURIComponent(reportId)}
-    />
-  );
+  return <AdminModerationDetailView reportId={decodeURIComponent(reportId)} />;
 }
