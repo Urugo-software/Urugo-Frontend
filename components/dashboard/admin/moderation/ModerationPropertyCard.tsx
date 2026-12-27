@@ -1,22 +1,38 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import type { PropertyModerationReport } from "@/data/admin-moderation-fixtures";
+import type { AdminModerationReportDetailDto } from "@/lib/api/admin-moderation.api";
 import type { AppLocale } from "@/i18n/config";
 import { formatRwfLocalized } from "@/i18n/formatting";
+import {
+  MODERATION_STATUS_LABELS,
+  deriveLandlordAccountStatus,
+} from "@/utils/admin-moderation";
 import { getAdminStatusTone } from "@/utils/admin-status-tone";
 
-export function ModerationPropertyCard({ report }: { report: PropertyModerationReport }) {
+export function ModerationPropertyCard({
+  property,
+}: {
+  property: AdminModerationReportDetailDto["property"];
+}) {
   const t = useTranslations("admin.moderation.phase1");
   const locale = useLocale() as AppLocale;
 
+  const listingLabel = MODERATION_STATUS_LABELS[property.moderationStatus];
+  const accountStatus = deriveLandlordAccountStatus(property.landlord);
   const rows = [
-    { label: t("propertyRef"), value: report.propertyId },
-    { label: t("propertyType"), value: report.propertyType },
-    { label: t("propertyLocation"), value: report.propertyLocation },
-    { label: t("propertyRent"), value: formatRwfLocalized(report.propertyRentRwf, locale) },
-    { label: t("landlord"), value: report.landlordName },
-    { label: t("accountStatus"), value: <StatusBadge label={report.landlordAccountStatus} tone={getAdminStatusTone(report.landlordAccountStatus)} /> },
+    { label: t("propertyRef"), value: property.propety_number },
+    { label: t("propertyType"), value: property.property_type },
+    { label: t("propertyLocation"), value: `${property.district}, ${property.city}` },
+    {
+      label: t("propertyRent"),
+      value: property.monthlyRent != null ? formatRwfLocalized(property.monthlyRent, locale) : "—",
+    },
+    { label: t("landlord"), value: property.landlord.name },
+    {
+      label: t("accountStatus"),
+      value: <StatusBadge label={accountStatus} tone={getAdminStatusTone(accountStatus)} />,
+    },
   ];
 
   return (
@@ -24,11 +40,14 @@ export function ModerationPropertyCard({ report }: { report: PropertyModerationR
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-4">
         <div>
           <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">{t("propertyInfoTitle")}</h3>
-          <Link href={`/admin/properties/${encodeURIComponent(report.propertyId)}`} className="mt-1 block text-base font-bold text-ink hover:text-brand-blue hover:underline">
-            {report.propertyTitle}
+          <Link
+            href={`/admin/properties/${encodeURIComponent(property.id)}`}
+            className="mt-1 block text-base font-bold text-ink hover:text-brand-blue hover:underline"
+          >
+            {property.title}
           </Link>
         </div>
-        <StatusBadge label={report.listingStatus} tone={getAdminStatusTone(report.listingStatus)} />
+        <StatusBadge label={listingLabel} tone={getAdminStatusTone(listingLabel)} />
       </div>
       <dl className="grid grid-cols-1 gap-4 p-6 sm:grid-cols-2">
         {rows.map((row) => (
@@ -38,7 +57,7 @@ export function ModerationPropertyCard({ report }: { report: PropertyModerationR
           </div>
         ))}
       </dl>
-      {report.listingStatus === "Removed" ? (
+      {property.moderationStatus === "REMOVED" ? (
         <p className="border-t border-line bg-surface/60 px-6 py-3 text-xs leading-relaxed text-body">
           {t("preservedNotice")}
         </p>
