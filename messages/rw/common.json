@@ -119,11 +119,11 @@
     "adminManagement": "Abayobozi",
     "approvals": "Ibyemezo",
     "publicContent": "Ibikubiyemo",
-    "adminSectionOverview": "Incamake n'Imibare",
-    "adminSectionOperations": "Ibikorwa n'Ibyemezo",
-    "adminSectionDirectory": "Urutonde rw'Urubuga",
-    "adminSectionFinance": "Imari n'Itumanaho",
-    "adminSectionGovernance": "Ubuyobozi n'Igenamiterere"
+    "adminSectionOverview": "Incamake",
+    "adminSectionOperations": "Ibikorwa",
+    "adminSectionDirectory": "Urutonde",
+    "adminSectionFinance": "Imari",
+    "adminSectionGovernance": "Ubuyobozi"
   },
   "dashboardTitles": {
     "landlordDashboard": "Imbonerahamwe",

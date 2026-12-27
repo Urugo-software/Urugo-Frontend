@@ -1,5 +1,5 @@
-import { AdminCasesView } from "@/components/dashboard/admin/cases/AdminCasesView";
+import { AdminModerationQueueView } from "@/components/dashboard/admin/moderation/AdminModerationQueueView";
 
 export default function AdminModerationPage() {
-  return <AdminCasesView kind="moderation" />;
+  return <AdminModerationQueueView />;
 }
