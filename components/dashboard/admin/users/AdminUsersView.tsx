@@ -7,12 +7,10 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { useAdminWorkspace } from "@/store/admin-workspace.store";
 import type { AdminUserRecord } from "@/types/admin";
 import { getAdminStatusTone } from "@/utils/admin-status-tone";
-import {
-  AdminEntityTable,
-  type AdminTableColumn,
-} from "../shared/AdminEntityTable";
+import { AdminEntityTable, type AdminTableColumn } from "../shared/AdminEntityTable";
 import { AdminFilterBar } from "../shared/AdminFilterBar";
 import { AdminShellSection } from "../shared/AdminShellSection";
+import { AdminUsersStats } from "./AdminUsersStats";
 
 export function AdminUsersView() {
   const t = useTranslations("admin.users");
@@ -85,6 +83,7 @@ export function AdminUsersView() {
 
   return (
     <AdminShellSection title={t("title")} description={t("description")}>
+      <AdminUsersStats users={users} />
       <AdminFilterBar
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}

@@ -9,12 +9,10 @@ import { formatRwfLocalized } from "@/i18n/formatting";
 import { useAdminWorkspace } from "@/store/admin-workspace.store";
 import type { AdminPaymentRecord } from "@/types/admin";
 import { getAdminStatusTone } from "@/utils/admin-status-tone";
-import {
-  AdminEntityTable,
-  type AdminTableColumn,
-} from "../shared/AdminEntityTable";
+import { AdminEntityTable, type AdminTableColumn } from "../shared/AdminEntityTable";
 import { AdminFilterBar } from "../shared/AdminFilterBar";
 import { AdminShellSection } from "../shared/AdminShellSection";
+import { AdminPaymentsStats } from "./AdminPaymentsStats";
 
 export function AdminPaymentsView() {
   const t = useTranslations("admin.payments");
@@ -90,6 +88,7 @@ export function AdminPaymentsView() {
 
   return (
     <AdminShellSection title={t("title")} description={t("description")}>
+      <AdminPaymentsStats payments={payments} />
       <AdminFilterBar
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
