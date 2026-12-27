@@ -119,11 +119,11 @@
     "adminManagement": "Admin Management",
     "approvals": "Approvals",
     "publicContent": "Public Content",
-    "adminSectionOverview": "Overview & Insights",
-    "adminSectionOperations": "Operations & Approvals",
-    "adminSectionDirectory": "Platform Directory",
-    "adminSectionFinance": "Finance & Comms",
-    "adminSectionGovernance": "Governance & Control"
+    "adminSectionOverview": "Overview",
+    "adminSectionOperations": "Operations",
+    "adminSectionDirectory": "Directory",
+    "adminSectionFinance": "Finance",
+    "adminSectionGovernance": "Governance"
   },
   "dashboardTitles": {
     "landlordDashboard": "Dashboard",
