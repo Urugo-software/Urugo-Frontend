@@ -10,6 +10,7 @@ import type { Property } from "@/types/properties";
 import { parseNumericPrice } from "@/utils/public-properties";
 import LandlordCard from "./LandlordCard";
 import { PropertyLeadActions } from "./PropertyLeadActions";
+import { PropertyReportAction } from "./PropertyReportAction";
 
 interface PropertySidebarProps {
   property: Property;
@@ -24,10 +25,9 @@ export default function PropertySidebar({ property }: PropertySidebarProps) {
     ? `${formatRwfLocalized(property.minRent, locale)}–${formatRwfLocalized(property.maxRent, locale)}`
     : formatRwfLocalized(monthlyPrice, locale);
 
-  const perPeriodLabel =
-    property.period.toLowerCase() === "month"
-      ? t("periods.perMonth")
-      : t("details.sidebar.perPeriod", { period: property.period });
+  const perPeriodLabel = property.period.toLowerCase() === "month"
+    ? t("periods.perMonth")
+    : t("details.sidebar.perPeriod", { period: property.period });
 
   const resolveAvailableFrom = (value: string) => {
     const normalized = value.trim().toLowerCase();
@@ -81,16 +81,12 @@ export default function PropertySidebar({ property }: PropertySidebarProps) {
           <div className="flex justify-between py-2.5">
             <dt className="text-body">{t("details.sidebar.parking")}</dt>
             <dd className="font-semibold text-ink">
-              {property.parking
-                ? t("details.sidebar.included")
-                : t("details.sidebar.notIncluded")}
+              {property.parking ? t("details.sidebar.included") : t("details.sidebar.notIncluded")}
             </dd>
           </div>
           <div className="flex justify-between py-2.5">
             <dt className="text-body">{t("details.sidebar.availableFrom")}</dt>
-            <dd className="font-semibold text-ink">
-              {resolveAvailableFrom(property.availableFrom)}
-            </dd>
+            <dd className="font-semibold text-ink">{resolveAvailableFrom(property.availableFrom)}</dd>
           </div>
         </dl>
 
@@ -112,6 +108,8 @@ export default function PropertySidebar({ property }: PropertySidebarProps) {
             {t("details.sidebar.askAboutHome")}
           </button>
         </div>
+
+        <PropertyReportAction property={property} />
       </div>
     </aside>
   );

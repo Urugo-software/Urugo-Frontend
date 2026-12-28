@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, ImageOff, X } from "lucide-react";
 
 import type { PropertyImage } from "@/types/properties";
+import { isCloudinaryImageUrl } from "@/utils/cloudinary-image";
 
 interface PropertyGalleryLightboxProps {
   images: PropertyImage[];
@@ -103,16 +104,7 @@ export function PropertyGalleryLightbox({
               <p className="text-sm">{t("imageUnavailable")}</p>
             </div>
           ) : (
-            <Image
-              src={current.image}
-              alt={current.alt}
-              fill
-              sizes="(max-width: 1024px) 100vw, 1024px"
-              className="object-contain"
-              onError={() =>
-                setFailedIds((prev) => ({ ...prev, [current.id]: true }))
-              }
-            />
+            <Image src={current.image} alt={current.alt} fill unoptimized={isCloudinaryImageUrl(current.image)} sizes="(max-width: 1024px) 100vw, 1024px" className="object-contain" onError={() => setFailedIds((prev) => ({ ...prev, [current.id]: true }))} />
           )}
         </div>
 
@@ -147,13 +139,7 @@ export function PropertyGalleryLightbox({
                       : "border-transparent opacity-55 hover:opacity-90"
                   }`}
                 >
-                  <Image
-                    src={img.image}
-                    alt={img.alt}
-                    fill
-                    sizes="80px"
-                    className="object-cover"
-                  />
+                  <Image src={img.image} alt={img.alt} fill unoptimized={isCloudinaryImageUrl(img.image)} sizes="80px" className="object-cover" />
                 </button>
               );
             })}

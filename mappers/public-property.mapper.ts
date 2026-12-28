@@ -17,6 +17,7 @@ export function toPublicPropertyDto(raw: BackendPublicListing): BackendPublicPro
   const rent = raw.monthlyRent ?? raw.minRent;
   return {
     id: raw.id,
+    propertyId: raw.propertyId,
     title: raw.listingType === "UNIT" ? raw.unitName || raw.title : raw.title,
     address: raw.address,
     city: raw.city,
@@ -132,6 +133,7 @@ export function toPropertyDetailsModel(raw: BackendPublicProperty): Property {
 
   return {
     id: raw.id,
+    propertyId: raw.propertyId,
     listingType: raw.listingType,
     unitId: raw.unitId,
     minRent: raw.minRent ?? raw.monthlyRent,

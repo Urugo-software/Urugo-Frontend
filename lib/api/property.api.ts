@@ -27,6 +27,7 @@ export interface PublicPropertyListParams {
 
 export interface BackendPublicProperty {
   id: string;
+  propertyId?: string;
   title?: string;
   address: string;
   city?: string;
