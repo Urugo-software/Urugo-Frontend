@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { House, MapPin } from "lucide-react";
 
 import OnLoadSkeleton from "@/components/shared/OnLoadSkeleton";
+import { isCloudinaryImageUrl } from "@/utils/cloudinary-image";
 
 interface PropertyCardProps {
   id: string;
@@ -58,16 +59,7 @@ function PropertyCard({
       >
         {!isImageLoaded && <OnLoadSkeleton />}
 
-        <Image
-          fill
-          src={image}
-          alt={title}
-          sizes="(max-width:768px) 100vw, 400px"
-          onLoad={() => setImageLoaded(true)}
-          className={`h-full w-full object-cover transition-opacity duration-300 ${
-            isImageLoaded ? "opacity-100" : "opacity-0"
-          }`}
-        />
+        <Image fill src={image} alt={title} unoptimized={isCloudinaryImageUrl(image)} sizes="(max-width:768px) 100vw, 400px" onLoad={() => setImageLoaded(true)} className={`h-full w-full object-cover transition-opacity duration-300 ${isImageLoaded ? "opacity-100" : "opacity-0"}`} />
 
         <span className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[12.5px] font-semibold text-brand shadow-sm">
           <span className="h-2 w-2 rounded-full bg-brand" />

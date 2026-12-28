@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { ShieldCheck } from "lucide-react";
 
 import type { PropertyCardImageProps } from "@/types";
+import { isCloudinaryImageUrl } from "@/utils/cloudinary-image";
 
 function PropertyCardImage({
   propertyId,
@@ -26,6 +27,7 @@ function PropertyCardImage({
         fill
         src={image}
         alt={headline}
+        unoptimized={isCloudinaryImageUrl(image)}
         sizes={
           viewMode === "grid"
             ? "(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 33vw"

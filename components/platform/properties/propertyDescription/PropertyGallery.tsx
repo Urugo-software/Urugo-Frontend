@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, ImageOff, Images } from "lucide-react";
 
 import type { PropertyImage } from "@/types/properties";
+import { isCloudinaryImageUrl } from "@/utils/cloudinary-image";
 import { getGalleryPreviewMeta } from "@/utils/public-properties";
 import { PropertyGalleryLightbox } from "./PropertyGalleryLightbox";
 
@@ -47,14 +48,7 @@ export default function PropertyGallery({ images }: PropertyGalleryProps) {
           })}
           className="relative block h-[270px] w-full cursor-pointer sm:h-[320px]"
         >
-          <Image
-            src={activeMobileImage.image}
-            alt={activeMobileImage.alt}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-          />
+          <Image src={activeMobileImage.image} alt={activeMobileImage.alt} fill priority unoptimized={isCloudinaryImageUrl(activeMobileImage.image)} sizes="100vw" className="object-cover" />
         </button>
 
         {meta.total > 1 && (
@@ -114,14 +108,7 @@ export default function PropertyGallery({ images }: PropertyGalleryProps) {
           })}
           className="group relative h-full w-full cursor-pointer overflow-hidden bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
         >
-          <Image
-            src={mainImage.image}
-            alt={mainImage.alt}
-            fill
-            priority
-            sizes={isSingle ? "1200px" : "(max-width: 1280px) 62vw, 760px"}
-            className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-          />
+          <Image src={mainImage.image} alt={mainImage.alt} fill priority unoptimized={isCloudinaryImageUrl(mainImage.image)} sizes={isSingle ? "1200px" : "(max-width: 1280px) 62vw, 760px"} className="object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
         </button>
 
         {isDouble && secondImage && (
@@ -139,6 +126,7 @@ export default function PropertyGallery({ images }: PropertyGalleryProps) {
               src={secondImage.image}
               alt={secondImage.alt}
               fill
+              unoptimized={isCloudinaryImageUrl(secondImage.image)}
               sizes="(max-width: 1280px) 50vw, 600px"
               className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
             />
@@ -162,6 +150,7 @@ export default function PropertyGallery({ images }: PropertyGalleryProps) {
                   src={secondImage.image}
                   alt={secondImage.alt}
                   fill
+                  unoptimized={isCloudinaryImageUrl(secondImage.image)}
                   sizes="(max-width: 1280px) 38vw, 480px"
                   className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                 />
@@ -187,6 +176,7 @@ export default function PropertyGallery({ images }: PropertyGalleryProps) {
                   src={thirdImage.image}
                   alt={thirdImage.alt}
                   fill
+                  unoptimized={isCloudinaryImageUrl(thirdImage.image)}
                   sizes="(max-width: 1280px) 38vw, 480px"
                   className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                 />

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { ArrowUpRight, MapPin, ShieldCheck } from "lucide-react";
 
 import { listed_properties } from "@/data/properties";
+import { isCloudinaryImageUrl } from "@/utils/cloudinary-image";
 
 export interface PropertyMatchItem {
   id?: string;
@@ -72,15 +73,7 @@ export function PropertyMatches({
                 onClick={handleClick}
                 className="relative block h-28 w-full overflow-hidden rounded-lg bg-surface"
               >
-                <Image
-                  src={prop.image}
-                  alt={prop.name}
-                  fill
-                  sizes={
-                    compact ? "360px" : "(min-width: 1024px) 280px, 100vw"
-                  }
-                  className="object-cover transition-transform duration-300 group-hover:scale-105"
-                />
+                <Image src={prop.image} alt={prop.name} fill unoptimized={isCloudinaryImageUrl(prop.image)} sizes={compact ? "360px" : "(min-width: 1024px) 280px, 100vw"} className="object-cover transition-transform duration-300 group-hover:scale-105" />
                 {(prop.isVerified || prop.badge) && (
                   <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[12.5px] font-semibold text-brand shadow-xs">
                     <ShieldCheck

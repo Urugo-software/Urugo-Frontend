@@ -6,6 +6,7 @@ import { ArrowRight, MapPin } from "lucide-react";
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
 import type { RelatedPublicProperty } from "@/mappers/public-property.mapper";
 import type { Property } from "@/types/properties";
+import { isCloudinaryImageUrl } from "@/utils/cloudinary-image";
 import { buildPropertyBreadcrumbs } from "@/utils/public-properties";
 import PaymentCostBreakdown from "./PaymentCostBreakdowns";
 import PropertyAmenities from "./PropertyAmenities";
@@ -124,6 +125,7 @@ export default async function PropertyDetails({
                       src={item.image}
                       alt={item.headline}
                       fill
+                      unoptimized={isCloudinaryImageUrl(item.image)}
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                       className="object-cover transition-transform duration-300 group-hover:scale-105"
                     />
