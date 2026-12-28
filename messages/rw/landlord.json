@@ -3122,5 +3122,78 @@
         "note": "Nshobora no kuza ku wa Gatandatu mu gitondo niba ku mibyizi bitaboneka."
       }
     }
+  },
+  "clarifications": {
+    "title": "Ibisobanuro ku mutungo",
+    "subtitle": "Reba ibisabwa byo gusobanura ku nzu zawe kandi usubize mbere y'itariki ntarengwa.",
+    "loading": "Birimo gufungura ibisabwa byo gusobanura...",
+    "errorTitle": "Ntibishoboye gufungura ibisabwa",
+    "errorDesc": "Nyamuneka genzura interineti yawe wongere ugerageze.",
+    "retry": "Ongera ugerageze",
+    "emptyTitle": "Nta bisabwa byo gusobanura",
+    "emptyDesc": "Iyo ikipe ya Urugo igusabye ibisobanuro ku nzu yawe, bizagaragara hano.",
+    "filteredEmptyTitle": "Nta bisabwa bihuye n'iyi mimerere",
+    "filteredEmptyDesc": "Nta bisabwa byo gusobanura biri muri iki cyiciro.",
+    "filters": {
+      "ALL": "Byose",
+      "PENDING": "Bitegereje",
+      "SUBMITTED": "Byoherejwe",
+      "REVIEWED": "Byasuzumwe",
+      "EXPIRED": "Byarengeje igihe"
+    },
+    "status": {
+      "PENDING": "Bitegereje",
+      "SUBMITTED": "Byoherejwe",
+      "REVIEWED": "Byasuzumwe",
+      "EXPIRED": "Byarengeje igihe"
+    },
+    "moderationStatus": {
+      "ACTIVE": "Igaragara",
+      "PAUSED": "Yahagaritswe by'agateganyo",
+      "REMOVED": "Yakuwe ku rubuga"
+    },
+    "moderationHelp": {
+      "ACTIVE": "Iyi nzu ishobora kugaragara ku rubuga rusange.",
+      "PAUSED": "Iyi nzu ihishwe by'agateganyo mu gihe iri gusuzumwa.",
+      "REMOVED": "Iyi nzu yakuwe ku rubuga rusange. Amateka y'ubukode n'ubwishyu aracyabitswe."
+    },
+    "categories": {
+      "MISLEADING_INFORMATION": "Amakuru y'inzu akeneye gusobanurwa",
+      "DUPLICATE_LISTING": "Inzu isa n'iyashyizweho kabiri",
+      "FRAUD_SCAM": "Ikibazo cy'icyizere ku nzu",
+      "INAPPROPRIATE_CONTENT": "Ibikubiyemo bikeneye gusobanurwa",
+      "UNAVAILABLE_PROPERTY": "Ikibazo ku kuboneka kw'inzu"
+    },
+    "requestedLabel": "Byasabwe ku wa",
+    "deadlineLabel": "Itariki ntarengwa",
+    "submittedAtLabel": "Byoherejwe ku wa",
+    "adminMessageTitle": "Icyo usabwa gusobanura",
+    "yourResponseTitle": "Igisubizo wohereje",
+    "evidenceFile": "Dosiye yashyizweho {index}",
+    "submittedNotice": "Igisubizo cyawe cyoherejwe kandi ikipe ya Urugo yamenyeshejwe. Nta kindi gikorwa ugisabwa ubu.",
+    "reviewedNotice": "Iki gisubizo cyasuzumwe n'ikipe ya Urugo.",
+    "expiredNotice": "Itariki ntarengwa yarenze, ntugishoboye gusubiza. Kurenza igihe ntibihita bihagarika cyangwa bikura inzu yawe ku rubuga.",
+    "responseLabel": "Igisubizo cyawe",
+    "responsePlaceholder": "Andika ibisobanuro bisobanutse (nibura inyuguti 10)...",
+    "charCount": "{count} / {max}",
+    "filesLabel": "Inyandiko cyangwa amafoto ashyigikira",
+    "filesHelper": "Shyiraho amafoto cyangwa inyandiko zifasha gusobanura. Ushobora kohereza igisubizo cyawe nta dosiye ushyizeho.",
+    "filesLimits": "JPEG, PNG, WEBP, cyangwa PDF. Dosiye zitageze kuri 5, zitarengeje 5 MB kuri imwe.",
+    "addFiles": "Hitamo dosiye",
+    "removeFile": "Kuraho {name}",
+    "submit": "Ohereza igisubizo",
+    "submitting": "Birimo koherezwa...",
+    "submitSuccess": "Igisubizo cyawe cyoherejwe. Ikipe ya Urugo yamenyeshejwe.",
+    "validationRequired": "Nyamuneka andika igisubizo cyawe.",
+    "validationTooShort": "Nyamuneka andika nibura inyuguti 10.",
+    "validationTooLong": "Nyamuneka ntugarenze inyuguti 2,000.",
+    "validationTooManyFiles": "Ushobora gushyiraho dosiye zitarenze 5.",
+    "validationInvalidFileType": "Amashusho ya JPEG, PNG, WEBP na PDF gusa ni byo byemewe.",
+    "validationFileTooLarge": "Buri dosiye ntigomba kurenza 5 MB.",
+    "errorInvalid": "Nyamuneka genzura igisubizo na dosiye washyizeho wongere ugerageze.",
+    "errorUnauthorized": "Nyamuneka injira nk'umunyamitungo kugira ngo usubize.",
+    "errorNotFound": "Ibi bisabwa byo gusobanura ntibyabonetse.",
+    "errorConflict": "Ibi bisabwa ntibigishoboye gusubizwa cyangwa byarengeje igihe.",
+    "errorNetwork": "Ntibishoboye kohereza igisubizo cyawe ubu. Nyamuneka ongera ugerageze."
   }
 }
