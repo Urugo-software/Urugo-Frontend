@@ -636,8 +636,6 @@
       "actionRestore": "Garura Inzu",
       "removeWarning": "Gukura inzu ku rubuga biyihisha abantu ariko ikagumana amakuru yose, imari n'ubugenzuzi.",
       "restoreWarning": "Kugarura iyi nzu bikuraho ihagarikwa ry'ubugenzuzi kugira ngo ishobore kongera kugaragara bitewe n'uko iboneka.",
-      "emailPreviewTitle": "Imenyesha rya Nyir'inzu",
-      "emailPreviewBody": "Ku bikorwa byo gusaba ibisobanuro, guhagarika, gukura ku rubuga cyangwa kugarura inzu, imeli igenewe {landlord} ishyirwa ku murongo w'oherezwa hamwe n'impamvu wanditse. Guhagarika raporo ntibohereza imeli.",
       "simulatedToast": "Icyemezo cy'ubugenzuzi cyabitswe.",
       "backToQueue": "Subira ku rutonde",
       "propertyEventsTitle": "Ibikorwa by'Ubugenzuzi ku Mutungo",
@@ -649,7 +647,10 @@
       "loadingLabel": "Birimo gufungura amakuru y'ubugenzuzi...",
       "errorTitle": "Ntibishoboye gufungura amakuru y'ubugenzuzi",
       "errorDesc": "Nyamuneka genzura interineti yawe wongere ugerageze.",
-      "retryAction": "Ongera ugerageze"
+      "retryAction": "Ongera ugerageze",
+      "clarifyDialogDesc": "Ohereza ikibazo cyangwa ubusabe busobanutse bw'icyo nyir'inzu agomba gusobanura.",
+      "clarifyMessageLabel": "Ni iki gikeneye gusobanurwa?",
+      "clarifyMessagePlaceholder": "Sobanura neza icyo nyir'inzu agomba gusobanura cyangwa guhindura"
     }
   },
   "publicContent": {

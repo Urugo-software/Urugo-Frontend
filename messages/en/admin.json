@@ -636,8 +636,6 @@
       "actionRestore": "Restore Listing",
       "removeWarning": "Removing a listing hides it from public view while preserving all records, financial history, and audit logs.",
       "restoreWarning": "Restoring this listing clears its moderation restriction so it can be publicly visible again according to its availability status.",
-      "emailPreviewTitle": "Landlord Notification",
-      "emailPreviewBody": "For clarification, pause, remove, and restore actions, an email notification to {landlord} is queued through the outbox with your written reason. Dismissing a report does not email the landlord by default.",
       "simulatedToast": "Moderation action saved.",
       "backToQueue": "Back to moderation queue",
       "propertyEventsTitle": "Property Moderation Events",
@@ -649,7 +647,10 @@
       "loadingLabel": "Loading moderation data...",
       "errorTitle": "Unable to load moderation data",
       "errorDesc": "Please check your connection and try again.",
-      "retryAction": "Retry"
+      "retryAction": "Retry",
+      "clarifyDialogDesc": "Send a clear question or request explaining what the landlord needs to clarify.",
+      "clarifyMessageLabel": "What needs clarification?",
+      "clarifyMessagePlaceholder": "Explain clearly what the landlord needs to clarify or update"
     }
   },
   "publicContent": {

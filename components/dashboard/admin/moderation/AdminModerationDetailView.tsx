@@ -98,7 +98,10 @@ export function AdminModerationDetailView({ reportId }: { reportId: string }) {
         open={Boolean(selectedAction)}
         onClose={() => setSelectedAction(null)}
         title={selectedAction ? `${actionLabels[selectedAction]}: ${report.reportCode}` : ""}
-        description={t("decisionDesc")}
+        description={selectedAction === "REQUEST_CLARIFICATION" ? tP("clarifyDialogDesc") : t("decisionDesc")}
+        reasonLabel={selectedAction === "REQUEST_CLARIFICATION" ? tP("clarifyMessageLabel") : undefined}
+        reasonPlaceholder={selectedAction === "REQUEST_CLARIFICATION" ? tP("clarifyMessagePlaceholder") : undefined}
+        hideEvidence
         consequenceWarning={selectedAction === "REMOVE_LISTING" ? tP("removeWarning") : selectedAction === "RESTORE_LISTING" ? tP("restoreWarning") : undefined}
         confirmLabel={t("applyDecision")}
         isDestructive={selectedAction === "REMOVE_LISTING"}
