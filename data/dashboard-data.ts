@@ -48,6 +48,7 @@ export function getLandlordNavItems(
   const sharedBase: NavItemConfig[] = [
     { label: "Dashboard", labelKey: "dashboard", href: "/landlord", icon: LayoutDashboard },
     { label: "My Properties", labelKey: "myProperties", href: "/landlord/properties", icon: Building2 },
+    { label: "Clarifications", labelKey: "clarifications", href: "/landlord/clarifications", icon: CheckSquare },
     {
       label: "Inquiries",
       labelKey: "inquiries",

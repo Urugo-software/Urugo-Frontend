@@ -3122,5 +3122,78 @@
         "note": "Can also come Saturday morning if weekday afternoon is tight."
       }
     }
+  },
+  "clarifications": {
+    "title": "Property Clarifications",
+    "subtitle": "Review clarification requests about your properties and respond before the deadline.",
+    "loading": "Loading clarification requests...",
+    "errorTitle": "Unable to load clarifications",
+    "errorDesc": "Please check your connection and try again.",
+    "retry": "Retry",
+    "emptyTitle": "No clarification requests",
+    "emptyDesc": "When the Urugo team asks for clarification about one of your properties, it will appear here.",
+    "filteredEmptyTitle": "No matching requests",
+    "filteredEmptyDesc": "There are no clarification requests in this status.",
+    "filters": {
+      "ALL": "All",
+      "PENDING": "Pending",
+      "SUBMITTED": "Submitted",
+      "REVIEWED": "Reviewed",
+      "EXPIRED": "Expired"
+    },
+    "status": {
+      "PENDING": "Pending",
+      "SUBMITTED": "Submitted",
+      "REVIEWED": "Reviewed",
+      "EXPIRED": "Expired"
+    },
+    "moderationStatus": {
+      "ACTIVE": "Visible",
+      "PAUSED": "Paused",
+      "REMOVED": "Removed"
+    },
+    "moderationHelp": {
+      "ACTIVE": "This property is currently eligible to appear publicly.",
+      "PAUSED": "This property is temporarily hidden while under review.",
+      "REMOVED": "This property is currently removed from public view. Existing tenancy records remain preserved."
+    },
+    "categories": {
+      "MISLEADING_INFORMATION": "Listing details discrepancy",
+      "DUPLICATE_LISTING": "Possible duplicate listing",
+      "FRAUD_SCAM": "Listing trust concern",
+      "INAPPROPRIATE_CONTENT": "Listing content concern",
+      "UNAVAILABLE_PROPERTY": "Property availability question"
+    },
+    "requestedLabel": "Requested",
+    "deadlineLabel": "Response deadline",
+    "submittedAtLabel": "Submitted",
+    "adminMessageTitle": "What needs clarification",
+    "yourResponseTitle": "Your submitted response",
+    "evidenceFile": "Attached file {index}",
+    "submittedNotice": "Your response has been submitted and the Urugo team has been notified. No further action is required from you right now.",
+    "reviewedNotice": "This clarification response has been reviewed by the Urugo team.",
+    "expiredNotice": "The response deadline has passed, so this request can no longer be answered. Expiration does not automatically pause or remove your property.",
+    "responseLabel": "Your response",
+    "responsePlaceholder": "Write a clear explanation addressing the request (at least 10 characters)...",
+    "charCount": "{count} / {max}",
+    "filesLabel": "Supporting documents or photos",
+    "filesHelper": "Upload photos or documents that help support your explanation. You can submit your response without attaching files.",
+    "filesLimits": "JPEG, PNG, WEBP, or PDF. Up to 5 files, 5 MB each.",
+    "addFiles": "Choose files",
+    "removeFile": "Remove {name}",
+    "submit": "Submit response",
+    "submitting": "Submitting...",
+    "submitSuccess": "Your response has been submitted. The Urugo team has been notified.",
+    "validationRequired": "Please write your response.",
+    "validationTooShort": "Please write at least 10 characters.",
+    "validationTooLong": "Please keep your response under 2,000 characters.",
+    "validationTooManyFiles": "You can attach at most 5 files.",
+    "validationInvalidFileType": "Only JPEG, PNG, WEBP images and PDF files are supported.",
+    "validationFileTooLarge": "Each file must be 5 MB or smaller.",
+    "errorInvalid": "Please check your response and attached files, then try again.",
+    "errorUnauthorized": "Please sign in as a landlord to respond to this request.",
+    "errorNotFound": "This clarification request could not be found.",
+    "errorConflict": "This clarification request can no longer be answered or has expired.",
+    "errorNetwork": "Unable to submit your response right now. Please try again."
   }
 }
