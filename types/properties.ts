@@ -85,6 +85,7 @@ export interface PropertyCostSummary {
 
 export interface Property {
   id: string;
+  propertyId?: string;
   listingType?: "STANDALONE_PROPERTY" | "SIMILAR_BUILDING" | "UNIT";
   unitId?: string | null;
   minRent?: number;
