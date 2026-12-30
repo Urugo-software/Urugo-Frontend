@@ -247,7 +247,7 @@ function makeAuditEntry(
 export const useAdminWorkspace = create<AdminWorkspaceStore>()(
   persist(
     (set, get) => ({
-      activeRole: "ADMIN",
+      activeRole: "SUPER_ADMIN",
       currentAdminName: "Nadia Kamanzi",
       users: initialAdminUsers,
       properties: initialAdminProperties,
@@ -337,7 +337,7 @@ export const useAdminWorkspace = create<AdminWorkspaceStore>()(
           name: name.trim(),
           email: normalizedEmail,
           phone: phone.trim(),
-          role: "ADMIN",
+          role: "SUPER_ADMIN",
           verification: "Verified",
           status: "Active",
           propertiesCount: 0,
@@ -368,11 +368,11 @@ export const useAdminWorkspace = create<AdminWorkspaceStore>()(
         if (!check.valid) throw new Error(check.error);
 
         const target = s.users.find((u) => u.id === userId);
-        if (!target || target.role !== "ADMIN") {
+        if (!target || target.role !== "SUPER_ADMIN") {
           throw new Error("Admin account not found.");
         }
         const activeAdmins = s.users.filter(
-          (u) => u.role === "ADMIN" && u.status === "Active",
+          (u) => u.role === "SUPER_ADMIN" && u.status === "Active",
         );
         const nextStatus: UserAccountStatus =
           target.status === "Active" ? "Disabled" : "Active";
@@ -765,7 +765,7 @@ export const useAdminWorkspace = create<AdminWorkspaceStore>()(
             existing.payload.newServiceMode === "managed"
               ? "Landlord is already in Full Management mode."
               : "Landlord is already on the requested service mode.";
-          const staleAudit = makeAuditEntry(s.currentAdminName, "ADMIN", {
+          const staleAudit = makeAuditEntry(s.currentAdminName, "SUPER_ADMIN", {
             category: "approval",
             action: "STALE_CONSENT_REQUEST_CANCELLED",
             targetType: existing.targetType,
@@ -902,7 +902,7 @@ export const useAdminWorkspace = create<AdminWorkspaceStore>()(
           );
 
           logs.unshift(
-            makeAuditEntry(s.currentAdminName, "ADMIN", {
+            makeAuditEntry(s.currentAdminName, "SUPER_ADMIN", {
               category: "approval",
               action: "APPROVED_REQUEST_EXECUTED",
               targetType: updated.targetType,
@@ -949,7 +949,7 @@ export const useAdminWorkspace = create<AdminWorkspaceStore>()(
 
           staleIds.add(req.id);
           staleLogs.push(
-            makeAuditEntry(s.currentAdminName, "ADMIN", {
+            makeAuditEntry(s.currentAdminName, "SUPER_ADMIN", {
               category: "approval",
               action: "STALE_CONSENT_REQUEST_CANCELLED",
               targetType: req.targetType,

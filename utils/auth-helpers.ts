@@ -2,7 +2,11 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function getPostLoginRoute(role?: string | null): string {
   const normalized = role?.trim().toUpperCase();
-  if (normalized === "ADMIN" || normalized === "SUPER_ADMIN") {
+  if (
+    normalized === "SUPER_ADMIN" ||
+    normalized === "BUSINESS" ||
+    normalized === "DEVELOPER"
+  ) {
     return "/admin";
   }
   if (normalized === "RENTER") {

@@ -85,7 +85,7 @@ const mockApprovalPendingLandlord = {
 };
 
 const mockUsers = [
-  { id: "usr-adm-1", role: "ADMIN",    status: "Active",    propertiesCount: 0, activeLeasesCount: 0 },
+  { id: "usr-adm-1", role: "SUPER_ADMIN", status: "Active", propertiesCount: 0, activeLeasesCount: 0 },
   { id: "usr-lnd-1", role: "LANDLORD", status: "Active",    propertiesCount: 3, activeLeasesCount: 2 },
   { id: "usr-lnd-2", role: "LANDLORD", status: "Suspended", propertiesCount: 1, activeLeasesCount: 0 },
   { id: "usr-rnt-1", role: "RENTER",   status: "Active",    propertiesCount: 0, activeLeasesCount: 1 },
@@ -128,20 +128,26 @@ const mockRenterHistory = [
 // Tests
 // ---------------------------------------------------------------------------
 
-test("system maintains strictly three roles: ADMIN, LANDLORD, RENTER", () => {
+test("system maintains SUPER_ADMIN, BUSINESS, DEVELOPER, LANDLORD, RENTER roles with empty default grants for BUSINESS/DEVELOPER", () => {
   assert.deepEqual(Object.keys(ROLE_CAPABILITIES).sort(), [
-    "ADMIN",
+    "BUSINESS",
+    "DEVELOPER",
     "LANDLORD",
     "RENTER",
+    "SUPER_ADMIN",
   ]);
-  assert.equal(hasRolePermission("ADMIN", "admin:access"), true);
-  assert.equal(hasRolePermission("ADMIN", "approvals:initiate"), true);
+  assert.equal(hasRolePermission("SUPER_ADMIN", "admin:access"), true);
+  assert.equal(hasRolePermission("SUPER_ADMIN", "approvals:initiate"), true);
+  assert.equal(hasRolePermission("BUSINESS", "admin:access"), false);
+  assert.equal(hasRolePermission("DEVELOPER", "admin:access"), false);
   assert.equal(hasRolePermission("LANDLORD", "admin:access"), false);
   assert.equal(hasRolePermission("RENTER", "admin:access"), false);
   assert.equal(hasRolePermission("LANDLORD", "consent:respond"), true);
   assert.equal(hasRolePermission("RENTER", "consent:respond"), true);
   assert.throws(() => assertAdminPermission("LANDLORD", "users:manage"));
-  assert.equal(normalizeSystemRole("admin"), "ADMIN");
+  assert.equal(normalizeSystemRole("super_admin"), "SUPER_ADMIN");
+  assert.equal(normalizeSystemRole("business"), "BUSINESS");
+  assert.equal(normalizeSystemRole("developer"), "DEVELOPER");
   assert.equal(normalizeSystemRole("renter"), "RENTER");
   assert.equal(normalizeSystemRole("unknown"), "LANDLORD");
 });

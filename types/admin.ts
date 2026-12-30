@@ -4,8 +4,13 @@ import type {
   ListingStatus,
 } from "./landlord";
 
-/** Three system roles supported across Urugo. */
-export type SystemRole = "ADMIN" | "LANDLORD" | "RENTER";
+/** System roles supported across Urugo (SUPER_ADMIN is the sole highest administrative role). */
+export type SystemRole =
+  | "SUPER_ADMIN"
+  | "BUSINESS"
+  | "DEVELOPER"
+  | "LANDLORD"
+  | "RENTER";
 
 export type AdminActionCategory =
   | "view"

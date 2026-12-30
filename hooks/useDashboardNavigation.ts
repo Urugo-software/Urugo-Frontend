@@ -20,6 +20,7 @@ import {
   useMessagesRealtimeStream,
 } from "@/hooks/query/direct-messages.hooks";
 import { useAuthSession } from "@/hooks/query/useAuthSession";
+import { filterAdminNavItemsByPermissions } from "@/utils/admin-permissions";
 import { toLandlordServiceMode } from "@/mappers/landlord-plan.mapper";
 import { useAdminWorkspace } from "@/store/admin-workspace.store";
 import { useLandlordWorkspace } from "@/store/landlord-workspace.store";
@@ -94,29 +95,32 @@ export function useDashboardNavigation(
 
   const rawNavList: NavItemConfig[] = useMemo(() => {
     if (isAdmin) {
-      return getAdminNavItems({
-        approvals: adminApprovals.filter(
-          (a) => a.status === "Pending Consent" || a.status === "Approved",
-        ).length,
-        verification: adminProperties.filter(
-          (p) =>
-            p.verification === "Pending" ||
-            p.verification === "Needs Information",
-        ).length,
-        complaints: adminCases.filter(
-          (c) =>
-            c.kind === "complaint" &&
-            c.status !== "Resolved" &&
-            c.status !== "Rejected",
-        ).length,
-        moderation: adminCases.filter(
-          (c) =>
-            c.kind === "moderation" &&
-            c.status !== "Resolved" &&
-            c.status !== "Rejected",
-        ).length,
-        notifications: adminNotifications.filter((n) => n.isUnread).length,
-      });
+      return filterAdminNavItemsByPermissions(
+        getAdminNavItems({
+          approvals: adminApprovals.filter(
+            (a) => a.status === "Pending Consent" || a.status === "Approved",
+          ).length,
+          verification: adminProperties.filter(
+            (p) =>
+              p.verification === "Pending" ||
+              p.verification === "Needs Information",
+          ).length,
+          complaints: adminCases.filter(
+            (c) =>
+              c.kind === "complaint" &&
+              c.status !== "Resolved" &&
+              c.status !== "Rejected",
+          ).length,
+          moderation: adminCases.filter(
+            (c) =>
+              c.kind === "moderation" &&
+              c.status !== "Resolved" &&
+              c.status !== "Rejected",
+          ).length,
+          notifications: adminNotifications.filter((n) => n.isUnread).length,
+        }),
+        sessionUser,
+      );
     }
 
     if (isLandlord) {
@@ -151,6 +155,7 @@ export function useDashboardNavigation(
     pendingPaymentClaimsCount,
     pendingViewingCount,
     serviceMode,
+    sessionUser,
     unreadLandlordNotificationsCount,
     unreadMessagesCount,
   ]);

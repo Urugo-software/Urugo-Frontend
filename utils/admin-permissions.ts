@@ -33,16 +33,110 @@ export interface OperationPolicy {
   requiresExplicitConfirmation: boolean;
 }
 
+import type { AuthUser } from "@/types/auth";
+
+/**
+ * Stable module.action permission identifiers mirrored from the backend.
+ * Frontend checks are UX-only; the backend is always authoritative.
+ */
+export const STAFF_PERMISSIONS = [
+  "users.view",
+  "users.create",
+  "users.update",
+  "users.message",
+  "users.ban",
+  "users.delete",
+  "properties.view",
+  "properties.create",
+  "properties.update",
+  "properties.toggle_status",
+  "properties.delete",
+  "properties.review",
+  "leases.view",
+  "payments.view",
+  "payments.manage",
+  "moderation.view",
+  "moderation.manage",
+  "reports.view",
+  "audit_logs.view",
+  "settings.view",
+  "settings.manage",
+  "staff.view",
+  "staff.manage",
+  "roles.view",
+  "roles.manage",
+  "integrations.view",
+  "integrations.manage",
+  "ai.view",
+  "ai.manage",
+  "delegations.requests.view",
+  "delegations.requests.create",
+  "delegations.requests.cancel",
+  "delegations.grants.view",
+  "delegations.grants.revoke",
+  "delegations.execute.properties",
+  "delegations.execute.units",
+  "delegations.execute.renters",
+  "delegations.execute.leases",
+  "delegations.execute.agreements",
+] as const;
+
+export type StaffPermission = (typeof STAFF_PERMISSIONS)[number];
+
+/**
+ * UX-only helper checking backend-supplied session permissions.
+ * SUPER_ADMIN always passes; restricted staff roles are denied by default.
+ */
+export function hasSessionPermission(
+  user: Pick<AuthUser, "isSuperAdmin" | "permissions" | "role" | "roles"> | null | undefined,
+  permission: StaffPermission,
+): boolean {
+  if (!user) return false;
+  if (
+    user.isSuperAdmin === true ||
+    user.role === "SUPER_ADMIN" ||
+    (Array.isArray(user.roles) && user.roles.includes("SUPER_ADMIN"))
+  ) {
+    return true;
+  }
+  return Array.isArray(user.permissions) && user.permissions.includes(permission);
+}
+
+/**
+ * Filters platform admin sidebar navigation items by backend-supplied session permissions.
+ * UX-only: backend authorization remains strictly authoritative.
+ */
+export function filterAdminNavItemsByPermissions<
+  T extends { requiredPermissions?: readonly StaffPermission[]; superAdminOnly?: boolean },
+>(
+  items: readonly T[],
+  user: Pick<AuthUser, "isSuperAdmin" | "permissions" | "role" | "roles"> | null | undefined,
+): T[] {
+  if (!user) return [];
+  const isSuperAdmin =
+    user.isSuperAdmin === true ||
+    user.role === "SUPER_ADMIN" ||
+    (Array.isArray(user.roles) && user.roles.includes("SUPER_ADMIN"));
+  if (isSuperAdmin) {
+    return [...items];
+  }
+  return items.filter((item) => {
+    if (item.superAdminOnly) return false;
+    if (!item.requiredPermissions || item.requiredPermissions.length === 0) return false;
+    return item.requiredPermissions.some((perm) => hasSessionPermission(user, perm));
+  });
+}
+
 /**
  * Centralized role capability map.
- * Keeping capabilities table-driven lets future specialized admin roles
- * be added without rewriting route guards or workflow handlers.
+ * Keeping capabilities table-driven lets future specialized staff roles
+ * receive explicit server-backed grants without rewriting route guards.
  */
 export const ROLE_CAPABILITIES: Record<
   SystemRole,
   readonly AdminPermission[]
 > = {
-  ADMIN: [
+  SUPER_ADMIN: [
     "admin:access",
     "users:manage",
     "properties:verify",
@@ -58,6 +152,9 @@ export const ROLE_CAPABILITIES: Record<
     "audit:view",
     "approvals:initiate",
   ],
+  // BUSINESS and DEVELOPER start with zero default permissions until approved.
+  BUSINESS: [],
+  DEVELOPER: [],
   LANDLORD: ["consent:respond"],
   RENTER: ["consent:respond"],
 };
@@ -261,7 +358,9 @@ export function validatePolicyInput(
 
 export function normalizeSystemRole(raw?: string | null): SystemRole {
   const upper = raw?.trim().toUpperCase();
-  if (upper === "ADMIN") return "ADMIN";
+  if (upper === "SUPER_ADMIN") return "SUPER_ADMIN";
+  if (upper === "BUSINESS") return "BUSINESS";
+  if (upper === "DEVELOPER") return "DEVELOPER";
   if (upper === "RENTER") return "RENTER";
   return "LANDLORD";
 }

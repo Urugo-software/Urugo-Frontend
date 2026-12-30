@@ -118,6 +118,7 @@
     "moderation": "Moderation",
     "auditLogs": "Audit Logs",
     "adminManagement": "Admin Management",
+    "delegations": "Delegations",
     "approvals": "Approvals",
     "publicContent": "Public Content",
     "adminSectionOverview": "Overview",
@@ -186,6 +187,7 @@
     "adminModerationDetails": "Moderation Report",
     "adminAuditLogs": "Audit Logs",
     "adminManagement": "Admin Management",
+    "delegations": "Delegations",
     "adminSettings": "Settings"
   },
   "workspace": {

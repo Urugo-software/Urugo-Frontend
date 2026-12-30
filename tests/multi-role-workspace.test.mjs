@@ -83,7 +83,10 @@ test("getEffectiveUserRoles treats non-empty user.roles as authoritative and fal
   assert.deepEqual(getEffectiveUserRoles(null), []);
   assert.equal(hasRenterRole({ role: "LANDLORD", roles: ["LANDLORD", "RENTER"] }), true);
   assert.equal(hasLandlordRole({ role: "RENTER", roles: ["RENTER", "LANDLORD"] }), true);
-  assert.equal(hasStaffRole({ role: "ADMIN", roles: ["ADMIN"] }), true);
+  assert.equal(hasStaffRole({ role: "SUPER_ADMIN", roles: ["SUPER_ADMIN"] }), true);
+  assert.equal(hasStaffRole({ role: "BUSINESS", roles: ["BUSINESS"] }), true);
+  assert.equal(hasStaffRole({ role: "DEVELOPER", roles: ["DEVELOPER"] }), true);
+  assert.equal(hasStaffRole({ role: "ADMIN", roles: ["ADMIN"] }), false);
   assert.equal(hasStaffRole({ role: "RENTER", roles: ["RENTER", "LANDLORD"] }), false);
 });
 
@@ -91,22 +94,24 @@ test("workspace switcher visibility follows the strict role matrix (RENTER + LAN
   const renterOnly = { role: "RENTER", roles: ["RENTER"] };
   const landlordOnly = { role: "LANDLORD", roles: ["LANDLORD"] };
   const dualCustomer = { role: "RENTER", roles: ["RENTER", "LANDLORD"] };
-  const admin = { role: "ADMIN", roles: ["ADMIN"] };
   const superAdmin = { role: "SUPER_ADMIN", roles: ["SUPER_ADMIN"] };
+  const business = { role: "BUSINESS", roles: ["BUSINESS"] };
+  const developer = { role: "DEVELOPER", roles: ["DEVELOPER"] };
   const agent = { role: "AGENT", roles: ["AGENT"] };
-  const staffWithCustomer = { role: "ADMIN", roles: ["ADMIN", "RENTER", "LANDLORD"] };
+  const staffWithCustomer = { role: "SUPER_ADMIN", roles: ["SUPER_ADMIN", "RENTER", "LANDLORD"] };
 
   assert.equal(canSwitchWorkspaces(renterOnly), false);
   assert.equal(canSwitchWorkspaces(landlordOnly), false);
   assert.equal(canSwitchWorkspaces(dualCustomer), true);
-  assert.equal(canSwitchWorkspaces(admin), false);
   assert.equal(canSwitchWorkspaces(superAdmin), false);
+  assert.equal(canSwitchWorkspaces(business), false);
+  assert.equal(canSwitchWorkspaces(developer), false);
   assert.equal(canSwitchWorkspaces(agent), false);
   assert.equal(canSwitchWorkspaces(staffWithCustomer), false);
 
   assert.equal(getSwitchTargetWorkspace("/renter", renterOnly), null);
   assert.equal(getSwitchTargetWorkspace("/landlord", landlordOnly), null);
-  assert.equal(getSwitchTargetWorkspace("/admin", admin), null);
+  assert.equal(getSwitchTargetWorkspace("/admin", superAdmin), null);
 
   assert.deepEqual(getSwitchTargetWorkspace("/renter", dualCustomer), {
     role: "LANDLORD",
@@ -149,7 +154,7 @@ test("isAuthorizedForPath allows dual-role users across both customer workspaces
   const dual = { role: "RENTER", roles: ["RENTER", "LANDLORD"] };
   const renterOnly = { role: "RENTER", roles: ["RENTER"] };
   const landlordOnly = { role: "LANDLORD", roles: ["LANDLORD"] };
-  const admin = { role: "ADMIN", roles: ["ADMIN"] };
+  const superAdmin = { role: "SUPER_ADMIN", roles: ["SUPER_ADMIN"] };
 
   assert.equal(isAuthorizedForPath(dual, "/renter"), true);
   assert.equal(isAuthorizedForPath(dual, "/renter/agreements"), true);
@@ -161,15 +166,17 @@ test("isAuthorizedForPath allows dual-role users across both customer workspaces
   assert.equal(isAuthorizedForPath(renterOnly, "/landlord"), false);
   assert.equal(isAuthorizedForPath(landlordOnly, "/landlord"), true);
   assert.equal(isAuthorizedForPath(landlordOnly, "/renter"), false);
-  assert.equal(isAuthorizedForPath(admin, "/admin/users"), true);
-  assert.equal(isAuthorizedForPath(admin, "/landlord"), false);
+  assert.equal(isAuthorizedForPath(superAdmin, "/admin/users"), true);
+  assert.equal(isAuthorizedForPath(superAdmin, "/landlord"), false);
+  assert.equal(isAuthorizedForPath({ role: "ADMIN", roles: ["ADMIN"] }, "/admin"), false);
   assert.equal(isAuthorizedForPath(null, "/renter"), false);
 
   // Legacy /home-seeker/* routes are denied for every role without exposing HOME_SEEKER
-  const superAdmin = { role: "SUPER_ADMIN", roles: ["SUPER_ADMIN"] };
+  const business = { role: "BUSINESS", roles: ["BUSINESS"] };
+  const developer = { role: "DEVELOPER", roles: ["DEVELOPER"] };
   const agent = { role: "AGENT", roles: ["AGENT"] };
   const legacyHomeSeeker = { role: "HOME_SEEKER", roles: ["HOME_SEEKER"] };
-  for (const account of [renterOnly, landlordOnly, dual, admin, superAdmin, agent, legacyHomeSeeker]) {
+  for (const account of [renterOnly, landlordOnly, dual, superAdmin, business, developer, agent, legacyHomeSeeker]) {
     assert.equal(isAuthorizedForPath(account, "/home-seeker"), false);
     assert.equal(isAuthorizedForPath(account, "/home-seeker/visits"), false);
     assert.equal(isAuthorizedForPath(account, "/home-seeker/settings"), false);
@@ -177,16 +184,17 @@ test("isAuthorizedForPath allows dual-role users across both customer workspaces
     assert.equal(redirected.startsWith("/home-seeker"), false);
   }
 
-  // AGENT-only account does not loop on /landlord; ADMIN & SUPER_ADMIN keep /admin
+  // AGENT-only account does not loop on /landlord; SUPER_ADMIN/BUSINESS/DEVELOPER go to /admin
   assert.equal(resolvePostLoginRoute(agent), "/");
-  assert.equal(resolvePostLoginRoute(admin), "/admin");
   assert.equal(resolvePostLoginRoute(superAdmin), "/admin");
+  assert.equal(resolvePostLoginRoute(business), "/admin");
+  assert.equal(resolvePostLoginRoute(developer), "/admin");
 });
 
 test("resolvePostLoginRoute handles safe nextPath, user-scoped preferences, and multi-role defaults", () => {
   const dual = { role: "RENTER", roles: ["RENTER", "LANDLORD"] };
   const renterOnly = { role: "RENTER", roles: ["RENTER"] };
-  const admin = { role: "ADMIN", roles: ["ADMIN"] };
+  const superAdmin = { role: "SUPER_ADMIN", roles: ["SUPER_ADMIN"] };
 
   assert.equal(isSafeNextPath("/landlord/properties?page=2"), true);
   assert.equal(isSafeNextPath("/renter/payments?leaseId=lease-1"), true);
@@ -242,7 +250,7 @@ test("resolvePostLoginRoute handles safe nextPath, user-scoped preferences, and 
 
   // Staff route ignores customer preferredWorkspace
   assert.equal(
-    resolvePostLoginRoute(admin, { preferredWorkspace: "LANDLORD" }),
+    resolvePostLoginRoute(superAdmin, { preferredWorkspace: "LANDLORD" }),
     "/admin",
   );
 
@@ -269,7 +277,9 @@ test("canActivateLandlord allows only eligible RENTER accounts and blocks landlo
   assert.equal(canActivateLandlord({ ...base, role: "RENTER", roles: [] }), true);
   assert.equal(canActivateLandlord({ ...base, role: "RENTER", roles: ["RENTER", "LANDLORD"] }), false);
   assert.equal(canActivateLandlord({ ...base, role: "LANDLORD", roles: ["LANDLORD"] }), false);
-  assert.equal(canActivateLandlord({ ...base, role: "ADMIN", roles: ["ADMIN"] }), false);
+  assert.equal(canActivateLandlord({ ...base, role: "SUPER_ADMIN", roles: ["SUPER_ADMIN"] }), false);
+  assert.equal(canActivateLandlord({ ...base, role: "BUSINESS", roles: ["BUSINESS"] }), false);
+  assert.equal(canActivateLandlord({ ...base, role: "DEVELOPER", roles: ["DEVELOPER"] }), false);
   assert.equal(canActivateLandlord({ ...base, role: "SUPER_ADMIN", roles: ["SUPER_ADMIN", "RENTER"] }), false);
   assert.equal(canActivateLandlord({ ...base, role: "AGENT", roles: ["AGENT"] }), false);
   assert.equal(canActivateLandlord({ ...base, role: "HOME_SEEKER", roles: ["HOME_SEEKER"] }), false);

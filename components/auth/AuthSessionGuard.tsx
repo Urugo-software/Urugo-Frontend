@@ -9,6 +9,7 @@ import { Swirling } from "@/components/swirling";
 
 import { useAuthSession } from "@/hooks/query/useAuthSession";
 import { AUTH_SESSION_QUERY_KEY } from "@/services/auth.service";
+import { stashDelegationToken } from "@/utils/delegation-token-storage";
 import {
   clearWorkspacePreference,
   isAuthorizedForPath,
@@ -38,6 +39,14 @@ export function AuthSessionGuard({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!session.isError) return;
     if (session.error instanceof AxiosError && session.error.response?.status === 401) {
+      const m = pathname.match(/^\/landlord\/delegations\/([^/]+)$/);
+      if (m && typeof window !== "undefined" && window.location.hash.startsWith("#")) {
+        const tok = new URLSearchParams(window.location.hash.slice(1)).get("token")?.trim();
+        if (tok) {
+          stashDelegationToken(m[1], tok);
+          window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
+      }
       router.replace(`/auth/sign-in?next=${encodeURIComponent(pathname)}`);
     }
   }, [pathname, router, session.error, session.isError]);

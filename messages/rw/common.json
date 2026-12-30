@@ -118,6 +118,7 @@
     "moderation": "Ubugenzuzi",
     "auditLogs": "Inyandiko",
     "adminManagement": "Abayobozi",
+    "delegations": "Ububasha bwahawe abakozi",
     "approvals": "Ibyemezo",
     "publicContent": "Ibikubiyemo",
     "adminSectionOverview": "Incamake",
@@ -186,6 +187,7 @@
     "adminModerationDetails": "Raporo y'ubugenzuzi",
     "adminAuditLogs": "Inyandiko",
     "adminManagement": "Abayobozi",
+    "delegations": "Ububasha bwahawe abakozi",
     "adminSettings": "Igenamiterere"
   },
   "workspace": {
