@@ -11,8 +11,10 @@ import {
 import { toLandlordServiceMode } from "../mappers/landlord-plan.mapper.ts";
 
 test("getPostLoginRoute maps backend account roles to their dashboards", () => {
-  assert.equal(getPostLoginRoute("ADMIN"), "/admin");
+  assert.equal(getPostLoginRoute("SUPER_ADMIN"), "/admin");
   assert.equal(getPostLoginRoute("super_admin"), "/admin");
+  assert.equal(getPostLoginRoute("BUSINESS"), "/admin");
+  assert.equal(getPostLoginRoute("DEVELOPER"), "/admin");
   assert.equal(getPostLoginRoute("RENTER"), "/renter");
   assert.equal(getPostLoginRoute("LANDLORD"), "/landlord");
   assert.equal(getPostLoginRoute(undefined), "/landlord");

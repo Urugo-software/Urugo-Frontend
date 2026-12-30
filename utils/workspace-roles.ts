@@ -7,7 +7,7 @@ export interface SwitchTargetWorkspace {
   href: "/renter" | "/landlord";
 }
 
-type RoleBearingUser = Pick<AuthUser, "role" | "roles"> | null | undefined;
+type RoleBearingUser = Pick<AuthUser, "role" | "roles" | "isSuperAdmin" | "staffRoles"> | null | undefined;
 type ActivationCheckUser =
   | Pick<AuthUser, "role" | "roles" | "emailVerified" | "mustChangePassword">
   | null
@@ -22,10 +22,17 @@ interface StorageLike {
 }
 
 const STAFF_ROLES: ReadonlySet<string> = new Set<AuthRole>([
-  "ADMIN",
   "SUPER_ADMIN",
+  "BUSINESS",
+  "DEVELOPER",
   "AGENT",
 ]);
+
+const STAFF_WORKSPACE_ROLES: AuthRole[] = [
+  "SUPER_ADMIN",
+  "BUSINESS",
+  "DEVELOPER",
+];
 
 const WORKSPACE_PREF_PREFIX = "urugo:preferred-workspace:";
 
@@ -61,6 +68,9 @@ export function hasLandlordRole(user: RoleBearingUser): boolean {
 }
 
 export function hasStaffRole(user: RoleBearingUser): boolean {
+  if (!user) return false;
+  if (user.isSuperAdmin === true) return true;
+  if (Array.isArray(user.staffRoles) && user.staffRoles.length > 0) return true;
   return getEffectiveUserRoles(user).some((role) => STAFF_ROLES.has(role));
 }
 
@@ -98,7 +108,7 @@ export function getSwitchTargetWorkspace(
 
 export function requiredRolesForPath(pathname: string): AuthRole[] | null {
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
-    return ["ADMIN", "SUPER_ADMIN"];
+    return STAFF_WORKSPACE_ROLES;
   }
   if (pathname === "/landlord" || pathname.startsWith("/landlord/")) {
     return ["LANDLORD"];
@@ -116,6 +126,10 @@ export function isAuthorizedForPath(user: RoleBearingUser, pathname: string): bo
   if (!user) return false;
   const required = requiredRolesForPath(pathname);
   if (!required) return true;
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    if (user.isSuperAdmin === true) return true;
+    if (Array.isArray(user.staffRoles) && user.staffRoles.length > 0) return true;
+  }
   const roles = new Set(getEffectiveUserRoles(user));
   return required.some((role) => roles.has(role));
 }
@@ -174,7 +188,13 @@ export function resolvePostLoginRoute(
     return preferred === "LANDLORD" ? "/landlord" : "/renter";
   }
 
-  if (roles.includes("ADMIN") || roles.includes("SUPER_ADMIN")) return "/admin";
+  if (
+    user.isSuperAdmin === true ||
+    (Array.isArray(user.staffRoles) && user.staffRoles.length > 0) ||
+    roles.includes("SUPER_ADMIN") ||
+    roles.includes("BUSINESS") ||
+    roles.includes("DEVELOPER")
+  ) return "/admin";
   if (roles.includes("RENTER") && !roles.includes("LANDLORD")) return "/renter";
   if (roles.includes("LANDLORD") && !roles.includes("RENTER")) return "/landlord";
   if (roles.includes("RENTER") && roles.includes("LANDLORD")) {

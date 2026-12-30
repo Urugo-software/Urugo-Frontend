@@ -18,7 +18,8 @@ export interface SidebarAccountInfo {
 
 const ROLE_KEY_MAP: Record<AuthRole, SidebarAccountRoleKey> = {
   SUPER_ADMIN: "superAdmin",
-  ADMIN: "admin",
+  BUSINESS: "admin",
+  DEVELOPER: "admin",
   LANDLORD: "landlord",
   RENTER: "renter",
   HOME_SEEKER: "homeSeeker",

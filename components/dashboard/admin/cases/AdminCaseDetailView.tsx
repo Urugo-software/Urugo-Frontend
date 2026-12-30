@@ -53,7 +53,7 @@ export function AdminCaseDetailView({
   const [nextStatus, setNextStatus] = useState<AdminCaseStatus | null>(null);
 
   const item = cases.find((c) => c.id === caseId && c.kind === kind);
-  const admins = users.filter((u) => u.role === "ADMIN" && u.status === "Active");
+  const admins = users.filter((u) => u.role === "SUPER_ADMIN" && u.status === "Active");
   const basePath =
     kind === "complaint" ? "/admin/complaints" : "/admin/moderation";
 

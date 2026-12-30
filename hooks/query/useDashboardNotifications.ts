@@ -10,7 +10,11 @@ import {
 import type { AppLocale } from "@/i18n/config";
 import { formatDateTimeLocalized } from "@/i18n/formatting";
 import { mapNotificationTypeToCategory } from "@/lib/api/landlord-account.api";
-import { useAdminWorkspace } from "@/store/admin-workspace.store";
+import {
+  useLiveAdminNotificationsQuery,
+  useMarkAllLiveAdminNotificationsReadMutation,
+  useMarkLiveAdminNotificationReadMutation,
+} from "@/hooks/query/admin-platform.hooks";
 import { useRenterWorkspace } from "@/store/renter-workspace.store";
 import type { HeaderNotificationPreviewItem } from "@/types/dashboard-notifications.types";
 
@@ -27,9 +31,12 @@ export function useDashboardNotifications(pathname: string) {
   const { mutate: markLandlordNotificationRead } = useMarkLandlordNotificationRead();
   const { mutate: markAllLandlordNotificationsRead } = useMarkAllLandlordNotificationsRead();
 
-  const adminNotifications = useAdminWorkspace((s) => s.notifications);
-  const markAdminRead = useAdminWorkspace((s) => s.markNotificationRead);
-  const markAllAdminRead = useAdminWorkspace((s) => s.markAllNotificationsRead);
+  const adminNotifQuery = useLiveAdminNotificationsQuery(
+    { page: 1, limit: 5 },
+    isAdmin,
+  );
+  const { mutate: markAdminRead } = useMarkLiveAdminNotificationReadMutation();
+  const { mutate: markAllAdminRead } = useMarkAllLiveAdminNotificationsReadMutation();
 
   const renterNotifications = useRenterWorkspace((s) => s.notifications);
   const markRenterRead = useRenterWorkspace((s) => s.markNotificationRead);
@@ -67,15 +74,16 @@ export function useDashboardNotifications(pathname: string) {
       }));
     } else if (isAdmin) {
       viewAllHref = "/admin/notifications";
-      unreadCount = adminNotifications.filter((n) => n.isUnread).length;
-      items = adminNotifications.slice(0, 5).map((n) => ({
+      const rows = adminNotifQuery.data?.items ?? [];
+      unreadCount = adminNotifQuery.data?.unreadCount ?? 0;
+      items = rows.map((n) => ({
         id: n.id,
         title: n.title,
         message: n.message,
-        timestamp: n.createdAt,
-        isUnread: n.isUnread,
-        categoryLabel: n.audience,
-        href: n.href,
+        timestamp: formatDateTimeLocalized(n.createdAt, locale),
+        isUnread: !n.isRead,
+        categoryLabel: n.type,
+        href: n.actionUrl || "/admin/notifications",
       }));
     }
 
@@ -103,7 +111,7 @@ export function useDashboardNotifications(pathname: string) {
             ? markRenterRead
             : undefined,
       onMarkAllRead: isAdmin
-        ? markAllAdminRead
+        ? () => markAllAdminRead()
         : isLandlord
           ? handleLandlordMarkAllRead
           : isRenter
@@ -111,7 +119,7 @@ export function useDashboardNotifications(pathname: string) {
             : undefined,
     };
   }, [
-    adminNotifications,
+    adminNotifQuery.data,
     isAdmin,
     isLandlord,
     isRenter,

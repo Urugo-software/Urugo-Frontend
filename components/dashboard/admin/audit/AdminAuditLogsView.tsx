@@ -1,288 +1,71 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import toast from "react-hot-toast";
-import { Download } from "lucide-react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { ModalDialog } from "@/components/shared/ModalDialog";
-import { StatusBadge } from "@/components/shared/StatusBadge";
-import { Button } from "@/components/ui/button";
-import { useAdminWorkspace } from "@/store/admin-workspace.store";
-import type { AdminAuditLogEntry } from "@/types/admin";
-import { getAdminStatusTone } from "@/utils/admin-status-tone";
-import {
-  AdminEntityTable,
-  type AdminTableColumn,
-} from "../shared/AdminEntityTable";
+import { Pagination } from "@/components/shared/Pagination";
+import { useLiveAdminAuditLogsQuery } from "@/hooks/query/admin-platform.hooks";
+import type { ApiAdminAuditLogRow } from "@/lib/api/admin-platform.api";
+import { AdminEntityTable, type AdminTableColumn } from "../shared/AdminEntityTable";
 import { AdminFilterBar } from "../shared/AdminFilterBar";
+import { AdminQueryState } from "../shared/AdminQueryState";
 import { AdminShellSection } from "../shared/AdminShellSection";
 
-function escapeCsvCell(value: string): string {
-  const safe = value.replace(/"/g, '""');
-  return `"${safe}"`;
-}
+const PAGE_SIZE = 20;
 
 export function AdminAuditLogsView() {
   const t = useTranslations("admin.auditLogs");
-  const tActions = useTranslations("common.actions");
-  const tCommon = useTranslations("admin.common");
-  const auditLogs = useAdminWorkspace((s) => s.auditLogs);
+  const [page, setPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
-  const [selectedEntry, setSelectedEntry] = useState<AdminAuditLogEntry | null>(
-    null,
-  );
+  const [targetType, setTargetType] = useState("");
 
-  const filtered = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return auditLogs.filter((entry) => {
-      const matchCat = !categoryFilter || entry.category === categoryFilter;
-      const matchStatus =
-        !statusFilter || entry.executionStatus === statusFilter;
-      const matchQuery =
-        !q ||
-        entry.id.toLowerCase().includes(q) ||
-        entry.action.toLowerCase().includes(q) ||
-        entry.actorName.toLowerCase().includes(q) ||
-        entry.targetLabel.toLowerCase().includes(q) ||
-        entry.targetId.toLowerCase().includes(q) ||
-        entry.reason.toLowerCase().includes(q);
-      return matchCat && matchStatus && matchQuery;
-    });
-  }, [auditLogs, categoryFilter, searchQuery, statusFilter]);
+  const query = useLiveAdminAuditLogsQuery({
+    page,
+    limit: PAGE_SIZE,
+    search: searchQuery.trim() || undefined,
+    targetType: targetType || undefined,
+  });
 
-  const categories = [...new Set(auditLogs.map((a) => a.category))];
-  const executionStatuses = [
-    ...new Set(auditLogs.map((a) => a.executionStatus)),
+  const reset = () => { setPage(1); setSearchQuery(""); setTargetType(""); };
+
+  const columns: AdminTableColumn<ApiAdminAuditLogRow>[] = [
+    { key: "time", header: t("colTime"), render: (l) => <span className="tabular-nums text-xs text-body">{new Date(l.createdAt).toLocaleString()}</span> },
+    { key: "actor", header: t("colActor"), render: (l) => <div><p className="font-semibold text-ink">{l.adminName ?? "System"}</p><p className="text-xs text-body">{l.adminEmail ?? ""}</p></div> },
+    { key: "action", header: t("colAction"), render: (l) => <span className="font-semibold text-ink">{l.action}</span> },
+    { key: "target", header: t("colTarget"), render: (l) => <span className="text-xs text-body">{l.targetType} · {l.targetId}</span> },
+    { key: "details", header: t("colReason"), render: (l) => <span className="text-xs text-body">{l.details ?? l.affectedData ?? "—"}</span> },
   ];
 
-  const handleExportCsv = () => {
-    try {
-      const headers = [
-        "ID",
-        "Timestamp",
-        "Actor",
-        "Role",
-        "Category",
-        "Action",
-        "TargetType",
-        "TargetID",
-        "TargetLabel",
-        "Status",
-        "Reason",
-        "Before",
-        "After",
-        "ApprovalRequestID",
-      ];
-      const rows = filtered.map((entry) =>
-        [
-          entry.id,
-          entry.timestamp,
-          entry.actorName,
-          entry.actorRole,
-          entry.category,
-          entry.action,
-          entry.targetType,
-          entry.targetId,
-          entry.targetLabel,
-          entry.executionStatus,
-          entry.reason,
-          entry.beforeValue ?? "",
-          entry.afterValue ?? "",
-          entry.approvalRequestId ?? "",
-        ]
-          .map(escapeCsvCell)
-          .join(","),
-      );
-      const csv = [headers.join(","), ...rows].join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `urugo-audit-logs-${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      toast.success(t("exportedToast"));
-    } catch {
-      toast.error(tCommon("actionFailed"));
-    }
-  };
-
-  const columns: AdminTableColumn<AdminAuditLogEntry>[] = [
-    {
-      key: "action",
-      header: t("colAction"),
-      render: (entry) => (
-        <button
-          type="button"
-          onClick={() => setSelectedEntry(entry)}
-          className="cursor-pointer text-left font-semibold text-brand-blue hover:underline"
-        >
-          {entry.action}
-        </button>
-      ),
-    },
-    {
-      key: "actor",
-      header: t("colActor"),
-      render: (entry) => `${entry.actorName} (${entry.actorRole})`,
-    },
-    {
-      key: "target",
-      header: t("colTarget"),
-      render: (entry) => `${entry.targetLabel} (${entry.targetId})`,
-    },
-    {
-      key: "status",
-      header: t("colStatus"),
-      render: (entry) => (
-        <StatusBadge
-          label={entry.executionStatus}
-          tone={getAdminStatusTone(entry.executionStatus)}
-        />
-      ),
-    },
-    { key: "time", header: t("colTime"), render: (entry) => entry.timestamp },
-  ];
+  const items = query.data?.items ?? [];
+  const pagination = query.data?.pagination;
 
   return (
-    <AdminShellSection
-      title={t("title")}
-      description={t("description")}
-      badgeText={t("readOnlyBadge")}
-      action={
-        <Button
-          type="button"
-          variant="outline"
-          disabled={filtered.length === 0}
-          onClick={handleExportCsv}
-          className="h-9 rounded-none border-line bg-white px-3.5 text-xs font-semibold text-ink hover:bg-surface"
-        >
-          <Download aria-hidden="true" className="mr-1.5 size-3.5" />
-          {t("exportCsv")}
-        </Button>
-      }
-    >
+    <AdminShellSection title={t("title")} description={t("description")}>
       <AdminFilterBar
         searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
+        onSearchChange={(val) => { setSearchQuery(val); setPage(1); }}
         searchPlaceholder={t("searchPlaceholder")}
         searchLabel={t("searchPlaceholder")}
         filters={[
           {
-            key: "category",
+            key: "targetType",
             label: t("allCategories"),
-            options: categories.map((c) => ({ value: c, label: c })),
-          },
-          {
-            key: "status",
-            label: t("allExecutionStatuses"),
-            options: executionStatuses.map((s) => ({ value: s, label: s })),
+            options: ["USER", "PROPERTY", "STAFF_ROLE", "SYSTEM_SETTINGS", "LANDLORD", "RENTER"].map((v) => ({ value: v, label: v })),
           },
         ]}
-        selectedFilters={{ category: categoryFilter, status: statusFilter }}
-        onFilterChange={(key, val) => {
-          if (key === "category") setCategoryFilter(val);
-          if (key === "status") setStatusFilter(val);
-        }}
-        onReset={() => {
-          setSearchQuery("");
-          setCategoryFilter("");
-          setStatusFilter("");
-        }}
+        selectedFilters={{ targetType }}
+        onFilterChange={(_, val) => { setPage(1); setTargetType(val); }}
+        onReset={reset}
       />
-
-      <AdminEntityTable
-        items={filtered}
-        columns={columns}
-        getRowKey={(entry) => entry.id}
-        pageSize={8}
-        itemLabel={t("itemLabel")}
-        onResetEmpty={() => {
-          setSearchQuery("");
-          setCategoryFilter("");
-          setStatusFilter("");
-        }}
-      />
-
-      <ModalDialog
-        open={Boolean(selectedEntry)}
-        onClose={() => setSelectedEntry(null)}
-        title={selectedEntry ? `${selectedEntry.id} · ${selectedEntry.action}` : ""}
-        description={selectedEntry?.timestamp}
-        footer={
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setSelectedEntry(null)}
-            className="h-9 rounded-none border-line text-xs font-semibold"
-          >
-            {tActions("close")}
-          </Button>
-        }
-      >
-        {selectedEntry && (
-          <dl className="space-y-3 text-sm">
-            <div>
-              <dt className="text-xs font-semibold text-faint">{t("colActor")}</dt>
-              <dd className="text-ink">
-                {selectedEntry.actorName} ({selectedEntry.actorRole})
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-semibold text-faint">{t("colTarget")}</dt>
-              <dd className="text-ink">
-                {selectedEntry.targetType} · {selectedEntry.targetLabel} (
-                {selectedEntry.targetId})
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-semibold text-faint">{t("reasonLabel")}</dt>
-              <dd className="text-ink">{selectedEntry.reason}</dd>
-            </div>
-            {selectedEntry.approvalRequestId && (
-              <div>
-                <dt className="text-xs font-semibold text-faint">
-                  {t("approvalRequestLabel")}
-                </dt>
-                <dd className="font-mono text-xs text-ink">
-                  {selectedEntry.approvalRequestId}
-                </dd>
-              </div>
-            )}
-            {selectedEntry.approvingParties &&
-              selectedEntry.approvingParties.length > 0 && (
-                <div>
-                  <dt className="text-xs font-semibold text-faint">
-                    {t("approvingPartiesLabel")}
-                  </dt>
-                  <dd className="text-xs text-ink">
-                    {selectedEntry.approvingParties.join(", ")}
-                  </dd>
-                </div>
-              )}
-            {selectedEntry.beforeValue && (
-              <div>
-                <dt className="text-xs font-semibold text-faint">{t("beforeLabel")}</dt>
-                <dd className="border border-line bg-surface p-2 text-xs text-body">
-                  {selectedEntry.beforeValue}
-                </dd>
-              </div>
-            )}
-            {selectedEntry.afterValue && (
-              <div>
-                <dt className="text-xs font-semibold text-faint">{t("afterLabel")}</dt>
-                <dd className="border border-line bg-surface p-2 text-xs text-ink">
-                  {selectedEntry.afterValue}
-                </dd>
-              </div>
-            )}
-          </dl>
-        )}
-      </ModalDialog>
+      {query.isLoading || query.isError ? (
+        <AdminQueryState isLoading={query.isLoading} isError={query.isError} onRetry={() => void query.refetch()} />
+      ) : (
+        <div className="space-y-4">
+          <AdminEntityTable items={items} columns={columns} getRowKey={(l) => l.id} itemLabel={t("itemLabel")} onResetEmpty={reset} disableClientPagination />
+          {pagination && pagination.total > 0 ? (
+            <Pagination currentPage={pagination.page} totalPages={Math.max(1, pagination.totalPages)} onPageChange={setPage} totalItems={pagination.total} itemsPerPage={pagination.limit} itemLabel={t("itemLabel")} />
+          ) : null}
+        </div>
+      )}
     </AdminShellSection>
   );
 }

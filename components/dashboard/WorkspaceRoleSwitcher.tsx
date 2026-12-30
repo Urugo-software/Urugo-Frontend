@@ -26,7 +26,7 @@ const ROLE_LINKS: ReadonlyArray<{
   labelKey: "adminDashboard" | "landlordDashboard" | "renterDashboard";
   href: string;
 }> = [
-  { id: "admin", systemRole: "ADMIN", labelKey: "adminDashboard", href: "/admin" },
+  { id: "admin", systemRole: "SUPER_ADMIN", labelKey: "adminDashboard", href: "/admin" },
   {
     id: "landlord",
     systemRole: "LANDLORD",

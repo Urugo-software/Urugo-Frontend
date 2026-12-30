@@ -1,6 +1,7 @@
 export type AuthRole =
-  | "ADMIN"
   | "SUPER_ADMIN"
+  | "BUSINESS"
+  | "DEVELOPER"
   | "AGENT"
   | "LANDLORD"
   | "RENTER"
@@ -16,6 +17,9 @@ export interface AuthUser {
   image?: string | null;
   role: AuthRole;
   roles: AuthRole[];
+  isSuperAdmin?: boolean;
+  staffRoles?: string[];
+  permissions?: string[];
   emailVerified: boolean;
   selectedLandlordPlan: LandlordPlan | null;
   mustChangePassword: boolean;

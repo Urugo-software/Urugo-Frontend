@@ -27,6 +27,9 @@ function normalizeAuthUser(user: AuthUser): AuthUser {
   return {
     ...user,
     roles: getEffectiveUserRoles(user),
+    isSuperAdmin: user.isSuperAdmin === true,
+    staffRoles: Array.isArray(user.staffRoles) ? user.staffRoles : [],
+    permissions: Array.isArray(user.permissions) ? user.permissions : [],
   };
 }
 

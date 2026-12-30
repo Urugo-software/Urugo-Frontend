@@ -10,13 +10,18 @@ export function AdminAccessGuard({ children }: { children: ReactNode }) {
   const t = useTranslations("admin.guard");
   const tAuth = useTranslations("auth.session");
   const session = useAuthSession();
-  const isAdmin = session.data?.roles.some((role) => role === "ADMIN" || role === "SUPER_ADMIN") ?? false;
+  const isStaffAuthorized =
+    session.data?.isSuperAdmin === true ||
+    (Array.isArray(session.data?.staffRoles) && session.data.staffRoles.length > 0) ||
+    (session.data?.roles.some(
+      (role) => role === "SUPER_ADMIN" || role === "BUSINESS" || role === "DEVELOPER",
+    ) ?? false);
 
   if (session.isPending) {
     return <div role="status" aria-busy="true" className="grid min-h-[40vh] place-items-center text-sm text-body">{tAuth("checking")}</div>;
   }
 
-  if (isAdmin) {
+  if (isStaffAuthorized) {
     return <>{children}</>;
   }
 
