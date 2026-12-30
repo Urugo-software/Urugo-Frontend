@@ -11,6 +11,7 @@ import {
   mapEvidenceUrl,
 } from "@/utils/admin-moderation";
 import { getAdminStatusTone } from "@/utils/admin-status-tone";
+import { ModerationClarificationList } from "./ModerationClarificationList";
 
 export function ModerationRelatedSection({ report }: { report: AdminModerationReportDetailDto }) {
   const t = useTranslations("admin.moderation.phase1");
@@ -42,21 +43,8 @@ export function ModerationRelatedSection({ report }: { report: AdminModerationRe
         <div className="border-b border-line px-6 py-4">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">{t("clarificationsTitle")}</h3>
         </div>
-        <div className="divide-y divide-line px-6">
-          {report.clarifications.length === 0 ? (
-            <p className="py-5 text-sm text-body">{t("noClarifications")}</p>
-          ) : report.clarifications.map((c) => (
-            <div key={c.id} className="space-y-1.5 py-3 text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <StatusBadge label={c.status} tone={getAdminStatusTone(c.status)} />
-                <span className="tabular-nums text-faint">{t("dueLabel")}: {formatModerationDateTime(c.dueAt)}</span>
-              </div>
-              <p className="leading-relaxed text-body">{c.requestReason}</p>
-              {c.landlordResponse ? (
-                <p className="border-l-2 border-brand-blue pl-2.5 text-ink"><span className="font-semibold">{t("landlordResponseLabel")}:</span> {c.landlordResponse}</p>
-              ) : null}
-            </div>
-          ))}
+        <div className="px-6">
+          <ModerationClarificationList clarifications={report.clarifications} />
         </div>
       </section>
 

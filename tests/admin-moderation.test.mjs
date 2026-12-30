@@ -83,3 +83,25 @@ test("EN and RW admin.moderation.phase1 translation keys stay in complete parity
   assert.deepEqual(enKeys, rwKeys);
   assert.deepEqual(Object.keys(en.moderation.phase1.stats).sort(), Object.keys(rw.moderation.phase1.stats).sort());
 });
+
+test("Phase 3E admin moderation UI renders response evidence, unit context, pending clarification guard, and real toast", () => {
+  const detailSrc = readFileSync(
+    new URL("../components/dashboard/admin/moderation/AdminModerationDetailView.tsx", import.meta.url),
+    "utf8",
+  );
+  const actionsSrc = readFileSync(
+    new URL("../components/dashboard/admin/moderation/ModerationActionsPanel.tsx", import.meta.url),
+    "utf8",
+  );
+  const clarifyListSrc = readFileSync(
+    new URL("../components/dashboard/admin/moderation/ModerationClarificationList.tsx", import.meta.url),
+    "utf8",
+  );
+
+  assert.equal(detailSrc.includes("simulatedToast"), false);
+  assert.ok(detailSrc.includes("actionAppliedToast"));
+  assert.ok(detailSrc.includes("report.unitId"));
+  assert.ok(actionsSrc.includes("hasPendingClarification"));
+  assert.ok(clarifyListSrc.includes("responseEvidenceUrls"));
+  assert.ok(clarifyListSrc.includes("submittedAt"));
+});
