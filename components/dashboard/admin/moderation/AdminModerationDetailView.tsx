@@ -87,6 +87,7 @@ export function AdminModerationDetailView({ reportId }: { reportId: string }) {
               <div className="text-sm"><dt className="text-xs text-faint">{tP("colCategory")}</dt><dd className="mt-1 font-semibold text-ink">{REPORT_CATEGORY_LABELS[report.category]}</dd></div>
               <div className="text-sm"><dt className="text-xs text-faint">{t("createdLabel")}</dt><dd className="mt-1 font-semibold tabular-nums text-ink">{formatModerationDateTime(report.createdAt)}</dd></div>
               <div className="text-sm"><dt className="text-xs text-faint">{t("colReporter")}</dt><dd className="mt-1 font-semibold text-ink">{report.reporterLabel}</dd></div>
+              {report.unitId ? <div className="text-sm sm:col-span-2"><dt className="text-xs text-faint">{tP("reportedUnitLabel")}</dt><dd className="mt-1 font-semibold tabular-nums text-ink">{report.unitId}</dd></div> : null}
               <div className="text-sm sm:col-span-2"><dt className="text-xs text-faint">{tP("descriptionLabel")}</dt><dd className="mt-1 leading-relaxed text-body">{report.description}</dd></div>
             </dl>
           </section>
@@ -110,7 +111,7 @@ export function AdminModerationDetailView({ reportId }: { reportId: string }) {
           const run = selectedAction === "RESTORE_LISTING"
             ? restoreMutation.mutateAsync({ propertyId: report.property.id, reason: values.reason, sourceReportId: report.id })
             : decisionMutation.mutateAsync({ action: selectedAction, reason: values.reason });
-          void run.then(() => toast.success(tP("simulatedToast"))).catch((err) => toast.error(err instanceof Error ? err.message : t("updatedToast")));
+          void run.then(() => toast.success(tP("actionAppliedToast"))).catch((err) => toast.error(err instanceof Error ? err.message : t("updatedToast")));
         }}
       />
     </AdminShellSection>

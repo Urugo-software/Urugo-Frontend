@@ -21,6 +21,7 @@ export function ModerationActionsPanel({ report, isPending, onSelectAction }: Pr
   const tMod = useTranslations("admin.moderation");
   const modStatus = report.property.moderationStatus;
   const isTerminal = report.status === "DISMISSED" || report.status === "RESOLVED";
+  const hasPendingClarification = report.clarifications.some((c) => c.status === "PENDING");
 
   const actions: Array<{
     key: PanelModerationAction;
@@ -53,7 +54,7 @@ export function ModerationActionsPanel({ report, isPending, onSelectAction }: Pr
     {
       key: "REQUEST_CLARIFICATION",
       label: t("actionClarify"),
-      disabled: isTerminal,
+      disabled: isTerminal || hasPendingClarification,
       variant: "outline",
       className: "border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100 hover:text-amber-950 active:bg-amber-200",
     },
@@ -103,6 +104,9 @@ export function ModerationActionsPanel({ report, isPending, onSelectAction }: Pr
             </Button>
           ))}
         </div>
+        {hasPendingClarification && !isTerminal ? (
+          <p className="mt-3 text-xs leading-relaxed text-faint">{t("pendingClarificationHint")}</p>
+        ) : null}
       </div>
     </section>
   );
