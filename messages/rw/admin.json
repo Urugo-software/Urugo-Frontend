@@ -1441,8 +1441,6 @@
       "backgroundJobs": "Imirimo y'Inyuma",
       "registeredWorkers": "Amatsinda {count} yanditswe",
       "workerGroupsTitle": "Amatsinda y'Imirimo y'Inyuma Yanditswe",
-      "incidentsTitle": "Ibiza bya Serivisi biheruka",
-      "noIncidents": "Nta gikoresho cyo gukurikirana ibiza kirashyirwaho.",
       "lastChecked": "Byasuzumwe bwa nyuma: {time}"
     },
     "errors": {
@@ -1519,13 +1517,26 @@
       "title": "Inyandiko za Sisitemu",
       "description": "Indebakure y'inyandiko za porogaramu ishobora gushakishwa kandi ihisha amabanga.",
       "refresh": "Vugurura",
-      "searchPlaceholder": "Shaka mu nyandiko...",
+      "searchPlaceholder": "Shaka ubutumwa cyangwa request ID...",
       "levelAll": "Ibipimo byose",
       "levelFilterLabel": "Shungura inyandiko ku gipimo",
+      "serviceAll": "Serivisi zose",
+      "serviceFilterLabel": "Shungura inyandiko kuri serivisi",
+      "fromDateLabel": "Kuva ku itariki",
+      "toDateLabel": "Kugeza ku itariki",
       "dateFilterLabel": "Shungura inyandiko ku itariki",
       "storeStatusTitle": "Ububiko bw'Inyandiko",
-      "unconfiguredBody": "Nta bubiko bw'inyandiko za sisitemu burashyirwaho. Huza ububiko bw'ubuntu na API yo gusoma kugira ngo ubone inyandiko hano.",
-      "redactionNotice": "Amagambo y'ibanga, utumenyetso, n'amakuru bwite agomba guhishwa buri gihe."
+      "unconfiguredBody": "Ububiko bw'inyandiko butegereje migration ya database. Nimara gushyirwaho, inyandiko za INFO, WARN na ERROR zizagaragara hano.",
+      "emptyLogs": "Nta nyandiko zihuye n'ibyo washyunguye.",
+      "colTime": "Igihe",
+      "colLevel": "Urwego",
+      "colService": "Serivisi",
+      "colRequestId": "Request ID",
+      "colMessage": "Ubutumwa",
+      "paginationSummary": "Urupapuro {page} kuri {totalPages} (zose hamwe {total})",
+      "previous": "Ibanziriza",
+      "next": "Ikurikira",
+      "redactionNotice": "Amagambo y'ibanga, utumenyetso, imfunguzo za API, stack traces n'amakuru bwite agomba guhishwa buri gihe."
     },
     "configuration": {
       "title": "Igenamiterere rya Sisitemu",

@@ -1441,8 +1441,6 @@
       "backgroundJobs": "Background Jobs",
       "registeredWorkers": "{count} registered worker groups",
       "workerGroupsTitle": "Registered Background Worker Groups",
-      "incidentsTitle": "Recent Service Incidents",
-      "noIncidents": "No incident tracking integration is configured yet.",
       "lastChecked": "Last checked: {time}"
     },
     "errors": {
@@ -1519,13 +1517,26 @@
       "title": "System Logs",
       "description": "Searchable application log viewer with strict credential and PII redaction.",
       "refresh": "Refresh",
-      "searchPlaceholder": "Search logs...",
+      "searchPlaceholder": "Search message or request ID...",
       "levelAll": "All levels",
       "levelFilterLabel": "Filter logs by severity level",
+      "serviceAll": "All services",
+      "serviceFilterLabel": "Filter logs by service",
+      "fromDateLabel": "From date",
+      "toDateLabel": "To date",
       "dateFilterLabel": "Filter logs by date",
       "storeStatusTitle": "Centralized Log Store",
-      "unconfiguredBody": "No centralized application log backend is currently configured. Connect a free-tier log store and backend query API to view live logs here.",
-      "redactionNotice": "Passwords, tokens, API keys, database credentials, and sensitive PII must always be redacted."
+      "unconfiguredBody": "System log storage is pending database migration. Once applied, operational INFO, WARN, and ERROR events will appear here.",
+      "emptyLogs": "No operational logs match the selected filters.",
+      "colTime": "Time",
+      "colLevel": "Level",
+      "colService": "Service",
+      "colRequestId": "Request ID",
+      "colMessage": "Message",
+      "paginationSummary": "Page {page} of {totalPages} ({total} total)",
+      "previous": "Previous",
+      "next": "Next",
+      "redactionNotice": "Passwords, tokens, API keys, database credentials, stack traces, and sensitive PII are always redacted."
     },
     "configuration": {
       "title": "System Configuration",

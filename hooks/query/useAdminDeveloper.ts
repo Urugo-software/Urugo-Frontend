@@ -1,7 +1,11 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { adminDeveloperApi, type DeveloperErrorsParams } from "@/lib/api/admin-developer.api";
+import {
+  adminDeveloperApi,
+  type DeveloperErrorsParams,
+  type DeveloperLogsParams,
+} from "@/lib/api/admin-developer.api";
 
 export const developerKeys = {
   all: ["admin-developer"] as const,
@@ -9,7 +13,7 @@ export const developerKeys = {
   jobs: () => [...developerKeys.all, "jobs"] as const,
   errors: (params?: DeveloperErrorsParams) => [...developerKeys.all, "errors", params ?? {}] as const,
   database: () => [...developerKeys.all, "database"] as const,
-  logs: (page: number, limit: number) => [...developerKeys.all, "logs", page, limit] as const,
+  logs: (params?: DeveloperLogsParams) => [...developerKeys.all, "logs", params ?? {}] as const,
   configuration: () => [...developerKeys.all, "configuration"] as const,
   services: () => [...developerKeys.all, "services"] as const,
   ai: () => [...developerKeys.all, "ai"] as const,
@@ -49,10 +53,10 @@ export function useDeveloperDatabase(enabled = true) {
   });
 }
 
-export function useDeveloperLogs(page = 1, limit = 25, enabled = true) {
+export function useDeveloperLogs(params?: DeveloperLogsParams, enabled = true) {
   return useQuery({
-    queryKey: developerKeys.logs(page, limit),
-    queryFn: () => adminDeveloperApi.getLogs({ page, limit }),
+    queryKey: developerKeys.logs(params),
+    queryFn: () => adminDeveloperApi.getLogs(params),
     enabled,
   });
 }

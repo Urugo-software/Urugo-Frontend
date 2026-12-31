@@ -89,31 +89,26 @@ export function PlatformHealthView() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <div className="border border-line bg-white p-4">
+          <div className="border border-line bg-white p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-[13px] font-bold text-ink">{t("workerGroupsTitle")}</h3>
-              <ul className="mt-3 divide-y divide-line border-t border-line">
-                {data.backgroundJobs.registeredGroups.map((group) => (
-                  <li key={group} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-[13px]">
-                    <span className="font-medium text-ink">
-                      {tJobs.has(`workerNames.${group}`) ? tJobs(`workerNames.${group}`) : group}
-                    </span>
-                    <DeveloperStatusBadge
-                      state={data.backgroundJobs.status}
-                      label={workerStatusLabel(data.backgroundJobs.status, data.backgroundJobs.registryStatus)}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="border border-line bg-white p-4">
-              <h3 className="text-[13px] font-bold text-ink">{t("incidentsTitle")}</h3>
-              <p className="mt-3 text-[13px] text-body">{t("noIncidents")}</p>
-              <p className="mt-3 text-xs text-body">
+              <p className="text-xs text-body">
                 {t("lastChecked", { time: new Date(data.checkedAt).toLocaleString() })}
               </p>
             </div>
+            <ul className="mt-3 divide-y divide-line border-t border-line">
+              {data.backgroundJobs.registeredGroups.map((group) => (
+                <li key={group} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-[13px]">
+                  <span className="font-medium text-ink">
+                    {tJobs.has(`workerNames.${group}`) ? tJobs(`workerNames.${group}`) : group}
+                  </span>
+                  <DeveloperStatusBadge
+                    state={data.backgroundJobs.status}
+                    label={workerStatusLabel(data.backgroundJobs.status, data.backgroundJobs.registryStatus)}
+                  />
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       )}

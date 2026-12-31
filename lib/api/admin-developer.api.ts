@@ -22,7 +22,6 @@ export interface DeveloperHealthDto {
     startedCount: number | null;
     registeredGroups: string[];
   };
-  incidents: [];
 }
 
 export interface DeveloperDatabaseDto {
@@ -144,11 +143,35 @@ export interface DeveloperErrorsDto {
   issues: DeveloperSentryIssue[];
 }
 
+export interface DeveloperSystemLogEntry {
+  id: string;
+  level: "INFO" | "WARN" | "ERROR";
+  service: string;
+  environment: string;
+  message: string;
+  requestId: string | null;
+  metadata: Record<string, unknown> | null;
+  createdAt: string;
+}
+
+export interface DeveloperLogsParams {
+  level?: string;
+  service?: string;
+  environment?: string;
+  search?: string;
+  from?: string;
+  to?: string;
+  page?: number;
+  limit?: number;
+}
+
 export interface DeveloperLogsDto {
   checkedAt: string;
   configured: boolean;
-  provider: null;
-  entries: [];
+  provider: "postgresql" | null;
+  retentionDays?: number;
+  entries: DeveloperSystemLogEntry[];
+  availableServices?: string[];
   pagination: {
     page: number;
     limit: number;
@@ -376,10 +399,18 @@ export const adminDeveloperApi = {
     return fetchDeveloperEndpoint<DeveloperErrorsDto>(suffix ? `errors?${suffix}` : "errors");
   },
   getDatabase: () => fetchDeveloperEndpoint<DeveloperDatabaseDto>("database"),
-  getLogs: (params?: { page?: number; limit?: number }) =>
-    fetchDeveloperEndpoint<DeveloperLogsDto>(
-      `logs?page=${params?.page ?? 1}&limit=${params?.limit ?? 25}`,
-    ),
+  getLogs: (params?: DeveloperLogsParams) => {
+    const qs = new URLSearchParams();
+    qs.set("page", String(params?.page ?? 1));
+    qs.set("limit", String(params?.limit ?? 25));
+    if (params?.level && params.level !== "all") qs.set("level", params.level);
+    if (params?.service && params.service !== "all") qs.set("service", params.service);
+    if (params?.environment && params.environment !== "all") qs.set("environment", params.environment);
+    if (params?.search?.trim()) qs.set("search", params.search.trim());
+    if (params?.from) qs.set("from", params.from);
+    if (params?.to) qs.set("to", params.to);
+    return fetchDeveloperEndpoint<DeveloperLogsDto>(`logs?${qs.toString()}`);
+  },
   getConfiguration: () => fetchDeveloperEndpoint<DeveloperConfigurationDto>("configuration"),
   getServices: () => fetchDeveloperEndpoint<DeveloperServicesDto>("services"),
   getAi: () => fetchDeveloperEndpoint<DeveloperAiOverviewDto>("ai"),
