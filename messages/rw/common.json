@@ -136,6 +136,8 @@
     "devErrorMonitoring": "Gukurikirana Amakosa",
     "devDatabaseOverview": "Incamake ya Database",
     "devSystemLogs": "Inyandiko za Sisitemu",
+    "devServicesInfrastructure": "Serivisi n'Ibikorwa Remezo",
+    "devAiManagement": "Imicungire ya AI",
     "devSystemConfig": "Igenamiterere rya Sisitemu"
   },
   "dashboardTitles": {

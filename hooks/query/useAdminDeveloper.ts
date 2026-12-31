@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminDeveloperApi, type DeveloperErrorsParams } from "@/lib/api/admin-developer.api";
 
 export const developerKeys = {
@@ -11,6 +11,8 @@ export const developerKeys = {
   database: () => [...developerKeys.all, "database"] as const,
   logs: (page: number, limit: number) => [...developerKeys.all, "logs", page, limit] as const,
   configuration: () => [...developerKeys.all, "configuration"] as const,
+  services: () => [...developerKeys.all, "services"] as const,
+  ai: () => [...developerKeys.all, "ai"] as const,
 };
 
 export function useDeveloperHealth(enabled = true) {
@@ -60,5 +62,84 @@ export function useDeveloperConfiguration(enabled = true) {
     queryKey: developerKeys.configuration(),
     queryFn: adminDeveloperApi.getConfiguration,
     enabled,
+  });
+}
+
+export function useDeveloperServices(enabled = true) {
+  return useQuery({
+    queryKey: developerKeys.services(),
+    queryFn: adminDeveloperApi.getServices,
+    enabled,
+    refetchInterval: 60_000,
+  });
+}
+
+export function useDeveloperAi(enabled = true) {
+  return useQuery({
+    queryKey: developerKeys.ai(),
+    queryFn: adminDeveloperApi.getAi,
+    enabled,
+  });
+}
+
+export function useUpdateAiConfig() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: adminDeveloperApi.updateAiConfig,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: developerKeys.ai() });
+    },
+  });
+}
+
+export function useResetAiSetting() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ key, expectedUpdatedAt }: { key: string; expectedUpdatedAt?: string | null }) =>
+      adminDeveloperApi.resetAiSetting(key, expectedUpdatedAt),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: developerKeys.ai() });
+    },
+  });
+}
+
+export function useSaveAiCredential() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ providerId, apiKey }: { providerId: string; apiKey: string }) =>
+      adminDeveloperApi.saveAiCredential(providerId, apiKey),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: developerKeys.ai() });
+    },
+  });
+}
+
+export function useRemoveAiCredential() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (providerId: string) => adminDeveloperApi.removeAiCredential(providerId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: developerKeys.ai() });
+    },
+  });
+}
+
+export function useDiscoverAiProviderModels() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (providerId: string) => adminDeveloperApi.discoverAiProviderModels(providerId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: developerKeys.ai() });
+    },
+  });
+}
+
+export function useTestAiProvider() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (providerId: string) => adminDeveloperApi.testAiProvider(providerId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: developerKeys.ai() });
+    },
   });
 }

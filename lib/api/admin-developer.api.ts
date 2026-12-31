@@ -177,6 +177,181 @@ export interface DeveloperConfigurationDto {
   }>;
 }
 
+export type DeveloperServiceHealthStatus = "healthy" | "unavailable" | "unknown" | "not_checked";
+export type DeveloperServiceCategory =
+  | "database"
+  | "media"
+  | "email"
+  | "sms"
+  | "auth"
+  | "ai"
+  | "monitoring"
+  | "payments";
+
+export type DeveloperServiceNoteKey = "no_external_probe" | "see_error_monitoring" | "not_implemented";
+
+export interface DeveloperServiceItem {
+  key: string;
+  name: string;
+  category: DeveloperServiceCategory;
+  configured: boolean;
+  required: boolean;
+  availability: DeveloperServiceHealthStatus;
+  latencyMs: number | null;
+  metadata: Array<{ key: string; value: string }>;
+  noteKey: DeveloperServiceNoteKey | null;
+}
+
+export interface DeveloperServicesDto {
+  checkedAt: string;
+  environment: string;
+  summary: {
+    total: number;
+    configuredCount: number;
+    unconfiguredCount: number;
+    healthyCount: number;
+    unavailableCount: number;
+  };
+  services: DeveloperServiceItem[];
+}
+
+export interface DeveloperAiProviderInfo {
+  key: string;
+  name: string;
+  configured: boolean;
+  availability: DeveloperServiceHealthStatus;
+  sdkPackage: string;
+  models: {
+    primary: string;
+    fallback: string;
+  };
+  timeoutMs: number;
+  defaultMaxOutputTokens: {
+    generateText: number;
+    streamText: number;
+  };
+}
+
+export interface DeveloperAiFeatureInfo {
+  key: string;
+  endpoint: string;
+  method: "POST";
+  streaming: boolean;
+  languages: string[];
+  rateLimited: boolean;
+  fallbackEnabled: boolean;
+  effectiveMaxOutputTokens: number;
+}
+
+export type RuntimeSettingSource = "override" | "environment" | "default";
+
+export interface ProviderCredentialStatus {
+  configured: boolean;
+  source: "database" | "environment" | "none";
+  updatedAt: string | null;
+  updatedByName: string | null;
+  storageReady: boolean;
+  storageUnavailableReason: "ok" | "key_missing" | "key_invalid" | "table_missing";
+}
+
+export interface AiModelDiscoveryResult {
+  status: "ok" | "auth_error" | "rate_limited" | "empty" | "timeout" | "unavailable" | "unconfigured";
+  models: string[];
+  checkedAt: string;
+}
+
+export interface DeveloperAiProviderCard {
+  id: string;
+  name: string;
+  implementationStatus: "implemented" | "not_implemented";
+  sdkPackage: string | null;
+  supportedModels: string[];
+  discoveredModels?: string[];
+  modelDiscoveryStatus?: AiModelDiscoveryResult["status"] | null;
+  capabilities: {
+    generateText: boolean;
+    streamText: boolean;
+    connectionTest: boolean;
+    modelDiscovery?: boolean;
+  };
+  credential: ProviderCredentialStatus | null;
+  isActivePrimary?: boolean;
+  isActiveFallback?: boolean;
+  lastTestResult?: AiProviderConnectionTestResult | null;
+}
+
+export interface SettingMetadataEntry<T = unknown> {
+  key: string;
+  value: T;
+  source: RuntimeSettingSource;
+  updatedAt: string | null;
+  updatedBy: string | null;
+}
+
+export interface EffectiveAiRuntimeConfig {
+  enabled: boolean;
+  primaryProvider: string;
+  fallbackProvider: string;
+  primaryModel: string;
+  fallbackModel: string;
+  features: {
+    generate_description: { enabled: boolean; maxTokens: number };
+    translate_description: { enabled: boolean; maxTokens: number };
+  };
+  entries: Record<string, SettingMetadataEntry>;
+  cacheTtlSeconds: number;
+}
+
+export interface AiProviderConnectionTestResult {
+  status:
+    | "ok"
+    | "auth_error"
+    | "rate_limited"
+    | "unsupported_model"
+    | "model_list_unavailable"
+    | "timeout"
+    | "unavailable"
+    | "unconfigured"
+    | "not_implemented";
+  latencyMs: number | null;
+  checkedAt: string;
+  message: string;
+  modelsChecked?: string[];
+  missingModels?: string[];
+}
+
+export interface DeveloperAiOverviewDto {
+  checkedAt: string;
+  environment: string;
+  readOnlyMode: boolean;
+  providers: DeveloperAiProviderInfo[];
+  rateLimit: {
+    scope: "per_landlord_or_ip";
+    maxRequests: number;
+    windowMs: number;
+  };
+  features: DeveloperAiFeatureInfo[];
+  telemetry: {
+    available: false;
+    reason: "no_persistent_ai_telemetry";
+    requestCount: null;
+    errorCount: null;
+    tokenUsage: null;
+    averageLatencyMs: null;
+  };
+  permissions: {
+    viewPermission: "ai.view";
+    managePermission: "ai.manage";
+  };
+  tokenLimitBounds?: {
+    min: number;
+    max: number;
+  };
+  providerCatalog?: DeveloperAiProviderCard[];
+  runtimeConfig?: EffectiveAiRuntimeConfig;
+  credentialPermission?: "ai.credentials.manage";
+}
+
 interface Envelope<T> {
   success: boolean;
   message: string;
@@ -206,4 +381,51 @@ export const adminDeveloperApi = {
       `logs?page=${params?.page ?? 1}&limit=${params?.limit ?? 25}`,
     ),
   getConfiguration: () => fetchDeveloperEndpoint<DeveloperConfigurationDto>("configuration"),
+  getServices: () => fetchDeveloperEndpoint<DeveloperServicesDto>("services"),
+  getAi: () => fetchDeveloperEndpoint<DeveloperAiOverviewDto>("ai"),
+  updateAiConfig: async (payload: {
+    updates: Record<string, unknown>;
+    expectedUpdatedAt?: Record<string, string | null>;
+  }): Promise<EffectiveAiRuntimeConfig> => {
+    const res = await api.patch<Envelope<EffectiveAiRuntimeConfig>>(
+      "/api/admin/developer/ai/config",
+      payload,
+    );
+    return res.data.data;
+  },
+  resetAiSetting: async (key: string, expectedUpdatedAt?: string | null): Promise<EffectiveAiRuntimeConfig> => {
+    const query =
+      expectedUpdatedAt !== undefined && expectedUpdatedAt !== null
+        ? `?expectedUpdatedAt=${encodeURIComponent(expectedUpdatedAt)}`
+        : "";
+    const res = await api.delete<Envelope<EffectiveAiRuntimeConfig>>(
+      `/api/admin/developer/ai/config/${encodeURIComponent(key)}${query}`,
+    );
+    return res.data.data;
+  },
+  saveAiCredential: async (providerId: string, apiKey: string): Promise<ProviderCredentialStatus> => {
+    const res = await api.put<Envelope<ProviderCredentialStatus>>(
+      `/api/admin/developer/ai/providers/${encodeURIComponent(providerId)}/credential`,
+      { apiKey },
+    );
+    return res.data.data;
+  },
+  removeAiCredential: async (providerId: string): Promise<ProviderCredentialStatus> => {
+    const res = await api.delete<Envelope<ProviderCredentialStatus>>(
+      `/api/admin/developer/ai/providers/${encodeURIComponent(providerId)}/credential`,
+    );
+    return res.data.data;
+  },
+  discoverAiProviderModels: async (providerId: string): Promise<AiModelDiscoveryResult> => {
+    const res = await api.get<Envelope<AiModelDiscoveryResult>>(
+      `/api/admin/developer/ai/providers/${encodeURIComponent(providerId)}/models`,
+    );
+    return res.data.data;
+  },
+  testAiProvider: async (providerId: string): Promise<AiProviderConnectionTestResult> => {
+    const res = await api.post<Envelope<AiProviderConnectionTestResult>>(
+      `/api/admin/developer/ai/providers/${encodeURIComponent(providerId)}/test`,
+    );
+    return res.data.data;
+  },
 };

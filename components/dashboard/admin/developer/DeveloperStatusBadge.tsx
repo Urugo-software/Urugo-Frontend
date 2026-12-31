@@ -1,20 +1,25 @@
 "use client";
 
 import { StatusBadge, type StatusTone } from "@/components/shared/StatusBadge";
-import type { DeveloperHealthState } from "@/lib/api/admin-developer.api";
+import type { DeveloperHealthState, DeveloperServiceHealthStatus } from "@/lib/api/admin-developer.api";
 
-const STATE_TONE: Record<DeveloperHealthState | "configured" | "unconfigured", StatusTone> = {
+type BadgeState = DeveloperHealthState | DeveloperServiceHealthStatus | "configured" | "unconfigured";
+
+const STATE_TONE: Record<BadgeState, StatusTone> = {
   ok: "success",
+  healthy: "success",
   configured: "success",
   degraded: "warning",
   error: "danger",
+  unavailable: "danger",
   disabled: "neutral",
   unknown: "neutral",
+  not_checked: "neutral",
   unconfigured: "neutral",
 };
 
 interface DeveloperStatusBadgeProps {
-  state: DeveloperHealthState | "configured" | "unconfigured";
+  state: BadgeState;
   label: string;
 }
 
