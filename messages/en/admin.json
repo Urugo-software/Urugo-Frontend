@@ -1227,8 +1227,6 @@
       "database": "Database",
       "pingLatency": "Live SELECT 1 ping latency",
       "unavailable": "Unavailable",
-      "frontend": "Frontend",
-      "frontendHint": "External uptime monitoring not yet configured.",
       "backgroundJobs": "Background Jobs",
       "registeredWorkers": "{count} registered worker groups",
       "workerGroupsTitle": "Registered Background Worker Groups",
@@ -1282,9 +1280,7 @@
       "freePlanLimits": "Free Developer plan: 1 user, unlimited projects, 5,000 errors/month, email alerts only.",
       "noErrors": "No error issues reported.",
       "incidentTrackingTitle": "Incident Tracking",
-      "noIncidents": "No incident tracking integration is configured yet.",
-      "frontendUptimeTitle": "Frontend",
-      "frontendUptimeHint": "External uptime monitoring not yet configured."
+      "noIncidents": "No incident tracking integration is configured yet."
     },
     "database": {
       "title": "Database Overview",

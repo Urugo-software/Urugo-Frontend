@@ -50,7 +50,7 @@ export function PlatformHealthView() {
         <p className="py-4 text-[13px] font-medium text-rose-700">{tStates("error")}</p>
       ) : (
         <div className="space-y-5">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="border border-line bg-white p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-body">{t("backendApi")}</span>
@@ -69,14 +69,6 @@ export function PlatformHealthView() {
                 {data.database.latencyMs !== null ? `${data.database.latencyMs} ms` : t("unavailable")}
               </p>
               <p className="mt-1 text-xs text-body">{t("pingLatency")}</p>
-            </div>
-
-            <div className="border border-line bg-white p-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-body">{t("frontend")}</span>
-                <DeveloperStatusBadge state="unknown" label={tStates("unknown")} />
-              </div>
-              <p className="mt-3 text-[13px] text-body">{t("frontendHint")}</p>
             </div>
 
             <div className="border border-line bg-white p-4">

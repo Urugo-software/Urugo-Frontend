@@ -22,9 +22,6 @@ export interface DeveloperHealthDto {
     startedCount: number | null;
     registeredGroups: string[];
   };
-  frontend: {
-    status: "unknown";
-  };
   incidents: [];
 }
 

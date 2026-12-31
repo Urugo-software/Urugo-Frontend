@@ -1227,8 +1227,6 @@
       "database": "Database",
       "pingLatency": "Igihe cyo gusuzuma SELECT 1",
       "unavailable": "Ntibiboneka",
-      "frontend": "Igice cy'Inyuma",
-      "frontendHint": "Gukurikirana ihagarara ry'igice cy'inyuma ntibirashyirwaho.",
       "backgroundJobs": "Imirimo y'Inyuma",
       "registeredWorkers": "Amatsinda {count} yanditswe",
       "workerGroupsTitle": "Amatsinda y'Imirimo y'Inyuma Yanditswe",
@@ -1282,9 +1280,7 @@
       "freePlanLimits": "Gahunda ya Developer (ubuntu): umukoresha 1, imishinga itagira umupaka, amakosa 5,000/ukwezi, ubutumwa bwa email gusa.",
       "noErrors": "Nta makosa yagaragaye.",
       "incidentTrackingTitle": "Gukurikirana Ibiza",
-      "noIncidents": "Nta gikoresho cyo gukurikirana ibiza kirashyirwaho.",
-      "frontendUptimeTitle": "Igice cy'Inyuma",
-      "frontendUptimeHint": "Gukurikirana ihagarara ry'igice cy'inyuma ntibirashyirwaho."
+      "noIncidents": "Nta gikoresho cyo gukurikirana ibiza kirashyirwaho."
     },
     "database": {
       "title": "Incamake ya Database",
