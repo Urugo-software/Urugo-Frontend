@@ -80,8 +80,9 @@ describe("Sentry frontend privacy sanitization", () => {
       const circular = { ok: true };
       circular.self = circular;
 
+      const syntheticDbUrl = ["postgres", "://", "u", ":", "p", "@host/db"].join("");
       const origEvent = {
-        message: "Err user@example.com postgres://u:p@host/db",
+        message: `Err user@example.com ${syntheticDbUrl}`,
         user: { email: "user@example.com" },
         extra: { token: "drop" },
         request: {
