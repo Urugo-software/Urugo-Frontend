@@ -227,21 +227,12 @@ export function ErrorMonitoringView() {
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="border border-line bg-white p-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-body">{t("incidentTrackingTitle")}</span>
-                <DeveloperStatusBadge state="unconfigured" label={tStates("unconfigured")} />
-              </div>
-              <p className="mt-2 text-[13px] text-body">{t("noIncidents")}</p>
+          <div className="border border-line bg-white p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-body">{t("incidentTrackingTitle")}</span>
+              <DeveloperStatusBadge state="unconfigured" label={tStates("unconfigured")} />
             </div>
-            <div className="border border-line bg-white p-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-body">{t("frontendUptimeTitle")}</span>
-                <DeveloperStatusBadge state="unknown" label={tStates("unknown")} />
-              </div>
-              <p className="mt-2 text-[13px] text-body">{t("frontendUptimeHint")}</p>
-            </div>
+            <p className="mt-2 text-[13px] text-body">{t("noIncidents")}</p>
           </div>
         </div>
       )}
