@@ -69,6 +69,7 @@ export const STAFF_PERMISSIONS = [
   "integrations.manage",
   "ai.view",
   "ai.manage",
+  "ai.credentials.manage",
   "delegations.requests.view",
   "delegations.requests.create",
   "delegations.requests.cancel",

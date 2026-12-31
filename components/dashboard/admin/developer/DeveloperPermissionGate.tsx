@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useAuthSession } from "@/hooks/query/useAuthSession";
@@ -10,7 +11,11 @@ import { hasSessionPermission } from "@/utils/admin-permissions";
 export function DeveloperPermissionGate({ children }: { children: ReactNode }) {
   const t = useTranslations("admin.developerTools.guard");
   const tAuth = useTranslations("auth.session");
+  const pathname = usePathname();
   const session = useAuthSession();
+
+  const isAiRoute = pathname === "/admin/developer/ai" || pathname.startsWith("/admin/developer/ai/");
+  const requiredPermission = isAiRoute ? "ai.view" : "integrations.view";
 
   if (session.isPending) {
     return (
@@ -20,7 +25,7 @@ export function DeveloperPermissionGate({ children }: { children: ReactNode }) {
     );
   }
 
-  if (hasSessionPermission(session.data, "integrations.view")) {
+  if (hasSessionPermission(session.data, requiredPermission)) {
     return <>{children}</>;
   }
 
@@ -33,7 +38,9 @@ export function DeveloperPermissionGate({ children }: { children: ReactNode }) {
           </div>
           <div className="min-w-0">
             <h2 className="text-sm font-bold text-ink">{t("title")}</h2>
-            <p className="mt-1 text-[13px] leading-relaxed text-body">{t("description")}</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-body">
+              {isAiRoute ? t("descriptionAi") : t("description")}
+            </p>
           </div>
         </div>
         <div className="mt-5 flex justify-end border-t border-line pt-4">

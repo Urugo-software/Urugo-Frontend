@@ -136,6 +136,8 @@
     "devErrorMonitoring": "Error Monitoring",
     "devDatabaseOverview": "Database Overview",
     "devSystemLogs": "System Logs",
+    "devServicesInfrastructure": "Services & Infrastructure",
+    "devAiManagement": "AI Management",
     "devSystemConfig": "System Configuration"
   },
   "dashboardTitles": {

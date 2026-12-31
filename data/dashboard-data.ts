@@ -22,6 +22,8 @@ import {
   AlertTriangle,
   Database,
   Sliders,
+  Server,
+  Sparkles,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { LandlordServiceMode } from "@/types/landlord";
@@ -251,10 +253,12 @@ export function getAdminNavItems(
     { label: "Delegations", labelKey: "delegations", sectionKey: "adminSectionGovernance", href: "/admin/delegations", icon: ShieldCheck, requiredPermissions: ["delegations.requests.view", "delegations.grants.view"] },
     { label: "Settings", labelKey: "settings", sectionKey: "adminSectionGovernance", href: "/admin/settings", icon: Settings, requiredPermissions: ["settings.view"] },
     { label: "Platform Health", labelKey: "devPlatformHealth", sectionKey: "adminSectionDeveloper", href: "/admin/developer/health", icon: Activity, requiredPermissions: ["integrations.view"] },
-    { label: "Background Jobs", labelKey: "devBackgroundJobs", sectionKey: "adminSectionDeveloper", href: "/admin/developer/jobs", icon: Cpu, requiredPermissions: ["integrations.view"] },
     { label: "Error Monitoring", labelKey: "devErrorMonitoring", sectionKey: "adminSectionDeveloper", href: "/admin/developer/errors", icon: AlertTriangle, requiredPermissions: ["integrations.view"] },
     { label: "Database Overview", labelKey: "devDatabaseOverview", sectionKey: "adminSectionDeveloper", href: "/admin/developer/database", icon: Database, requiredPermissions: ["integrations.view"] },
     { label: "System Logs", labelKey: "devSystemLogs", sectionKey: "adminSectionDeveloper", href: "/admin/developer/logs", icon: ScrollText, requiredPermissions: ["integrations.view"] },
+    { label: "Background Jobs", labelKey: "devBackgroundJobs", sectionKey: "adminSectionDeveloper", href: "/admin/developer/jobs", icon: Cpu, requiredPermissions: ["integrations.view"] },
+    { label: "Services & Infrastructure", labelKey: "devServicesInfrastructure", sectionKey: "adminSectionDeveloper", href: "/admin/developer/services", icon: Server, requiredPermissions: ["integrations.view"] },
+    { label: "AI Management", labelKey: "devAiManagement", sectionKey: "adminSectionDeveloper", href: "/admin/developer/ai", icon: Sparkles, requiredPermissions: ["ai.view"] },
     { label: "System Configuration", labelKey: "devSystemConfig", sectionKey: "adminSectionDeveloper", href: "/admin/developer/configuration", icon: Sliders, requiredPermissions: ["integrations.view"] },
   ];
 }
