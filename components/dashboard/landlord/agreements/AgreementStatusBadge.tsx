@@ -77,7 +77,7 @@ export function getStatusTextClass(status: AgreementStatus): string {
     case "Ready for Review":
       return "text-brand-blue";
     case "Declined":
-      return "text-red-700";
+      return "text-rose-700";
     case "Draft":
     case "Expired":
     case "Superseded":
@@ -121,10 +121,8 @@ export function getStatusLabel(status: AgreementStatus): string {
 export function AgreementStatusBadge({
   status,
   className = "",
-  showDot = true,
 }: Props) {
   const t = useTranslations("landlord.agreements.statuses");
-  const dotClass = getStatusDotClass(status);
   const textClass = getStatusTextClass(status);
   const statusKey = AGREEMENT_STATUS_KEYS[status];
   const label = statusKey ? t(statusKey) : getStatusLabel(status);
@@ -132,18 +130,12 @@ export function AgreementStatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2 text-sm font-semibold",
-        showDot ? "text-ink" : textClass,
+        "inline-flex items-center whitespace-nowrap text-xs font-semibold",
+        textClass,
         className,
       )}
     >
-      {showDot && (
-        <span
-          className={cn("size-2 rounded-full shrink-0", dotClass)}
-          aria-hidden="true"
-        />
-      )}
-      <span>{label}</span>
+      {label}
     </span>
   );
 }

@@ -58,6 +58,10 @@
     "noResults": "No results found",
     "emptyNotifications": "No notifications right now."
   },
+  "errorBoundary": {
+    "title": "Something went wrong",
+    "description": "An unexpected error occurred. You can try again or return to the homepage."
+  },
   "pagination": {
     "ariaLabel": "{label} pagination",
     "items": "items",
@@ -125,7 +129,14 @@
     "adminSectionOperations": "Operations",
     "adminSectionDirectory": "Directory",
     "adminSectionFinance": "Finance",
-    "adminSectionGovernance": "Governance"
+    "adminSectionGovernance": "Governance",
+    "adminSectionDeveloper": "Developer Tools",
+    "devPlatformHealth": "Platform Health",
+    "devBackgroundJobs": "Background Jobs",
+    "devErrorMonitoring": "Error Monitoring",
+    "devDatabaseOverview": "Database Overview",
+    "devSystemLogs": "System Logs",
+    "devSystemConfig": "System Configuration"
   },
   "dashboardTitles": {
     "landlordDashboard": "Dashboard",

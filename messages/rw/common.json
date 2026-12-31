@@ -58,6 +58,10 @@
     "noResults": "Nta bisubizo bibonetse",
     "emptyNotifications": "Nta mamenyesha ahari ubu."
   },
+  "errorBoundary": {
+    "title": "Habaye ikibazo",
+    "description": "Habaye ikibazo kitari cyitezwe. Ongera ugerageze cyangwa usubire ahabanza."
+  },
   "pagination": {
     "ariaLabel": "Amapaji ya {label}",
     "items": "ibintu",
@@ -125,7 +129,14 @@
     "adminSectionOperations": "Ibikorwa",
     "adminSectionDirectory": "Urutonde",
     "adminSectionFinance": "Imari",
-    "adminSectionGovernance": "Ubuyobozi"
+    "adminSectionGovernance": "Ubuyobozi",
+    "adminSectionDeveloper": "Ibikoresho by'Abahanga",
+    "devPlatformHealth": "Ubuzima bw'Urubuga",
+    "devBackgroundJobs": "Imirimo y'Inyuma",
+    "devErrorMonitoring": "Gukurikirana Amakosa",
+    "devDatabaseOverview": "Incamake ya Database",
+    "devSystemLogs": "Inyandiko za Sisitemu",
+    "devSystemConfig": "Igenamiterere rya Sisitemu"
   },
   "dashboardTitles": {
     "landlordDashboard": "Imbonerahamwe",
