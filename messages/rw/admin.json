@@ -1338,11 +1338,15 @@
       },
       "credentialUpdatedMeta": "Byavuguruwe {time} na {actor}",
       "unknownActor": "Umuyobozi",
+      "storageUnavailableTitle": "Ububiko bw'imfunguzo ntibuboneka",
       "storageReasons": {
         "ok": "Biteguye",
         "key_missing": "Ububiko bw'imfunguzo ntibukora: AI_CREDENTIAL_ENCRYPTION_KEY ntiriho.",
         "key_invalid": "Ububiko bw'imfunguzo ntibukora: AI_CREDENTIAL_ENCRYPTION_KEY si yo.",
-        "table_missing": "Ububiko bw'imfunguzo ntibukora: migration ya database ntirakorwa."
+        "table_missing": "Ububiko bw'imfunguzo bw'umutekano ntibuboneka muri iki gihe. Nyamuneka vugana n'umuyobozi wa sisitemu cyangwa wongere ugerageze nyuma."
+      },
+      "errorCodes": {
+        "CREDENTIAL_STORAGE_UNAVAILABLE": "Ububiko bw'imfunguzo bw'umutekano ntibuboneka muri iki gihe. Nyamuneka vugana n'umuyobozi wa sisitemu cyangwa wongere ugerageze nyuma."
       },
       "testConnection": "Suzuma ihuza",
       "testingConnection": "Birimo gusuzumwa...",

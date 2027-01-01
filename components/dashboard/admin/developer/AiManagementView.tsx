@@ -62,12 +62,17 @@ function buildDraft(data: DeveloperAiOverviewDto): ConfigDraft {
   };
 }
 
-function getApiErrorInfo(err: unknown): { message: string; fieldErrors?: Record<string, string> } {
+function getApiErrorInfo(err: unknown): {
+  code?: string;
+  message: string;
+  fieldErrors?: Record<string, string>;
+} {
   const maybeAxios = err as {
-    response?: { data?: { message?: string; fieldErrors?: Record<string, string> } };
+    response?: { data?: { code?: string; message?: string; fieldErrors?: Record<string, string> } };
   };
   const data = maybeAxios?.response?.data;
   return {
+    code: typeof data?.code === "string" ? data.code : undefined,
     message: data?.message || "Request failed. Please try again.",
     fieldErrors: data?.fieldErrors,
   };
@@ -262,7 +267,12 @@ export function AiManagementView() {
       setFeedback(msg);
       setModalFeedback(msg);
     } catch (err) {
-      const msg = { kind: "error" as const, text: getApiErrorInfo(err).message };
+      const info = getApiErrorInfo(err);
+      const text =
+        info.code === "CREDENTIAL_STORAGE_UNAVAILABLE"
+          ? `${t("storageUnavailableTitle")}: ${t("errorCodes.CREDENTIAL_STORAGE_UNAVAILABLE")}`
+          : info.message;
+      const msg = { kind: "error" as const, text };
       setFeedback(msg);
       setModalFeedback(msg);
     }
@@ -285,7 +295,12 @@ export function AiManagementView() {
       setFeedback(msg);
       if (activeModalProviderId === providerId) setModalFeedback(msg);
     } catch (err) {
-      const msg = { kind: "error" as const, text: getApiErrorInfo(err).message };
+      const info = getApiErrorInfo(err);
+      const text =
+        info.code === "CREDENTIAL_STORAGE_UNAVAILABLE"
+          ? `${t("storageUnavailableTitle")}: ${t("errorCodes.CREDENTIAL_STORAGE_UNAVAILABLE")}`
+          : info.message;
+      const msg = { kind: "error" as const, text };
       setFeedback(msg);
       if (activeModalProviderId === providerId) setModalFeedback(msg);
     }
@@ -900,9 +915,12 @@ export function AiManagementView() {
                     </p>
                   ) : null}
                   {!activeModalProvider.credential.storageReady ? (
-                    <p className="text-xs font-medium text-amber-700">
-                      {t(`storageReasons.${activeModalProvider.credential.storageUnavailableReason}`)}
-                    </p>
+                    <div className="space-y-0.5 text-xs text-amber-700">
+                      {activeModalProvider.credential.storageUnavailableReason === "table_missing" ? (
+                        <p className="font-semibold">{t("storageUnavailableTitle")}</p>
+                      ) : null}
+                      <p>{t(`storageReasons.${activeModalProvider.credential.storageUnavailableReason}`)}</p>
+                    </div>
                   ) : null}
                 </div>
 
