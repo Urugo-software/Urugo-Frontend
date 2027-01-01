@@ -306,7 +306,7 @@ export interface PublicAnnouncement {
 
 export interface PublicFaqItem {
   id: string;
-  audience: "Home Seeker" | "Landlord" | "Renter";
+  audience: "All" | "Home Seeker" | "Landlord" | "Renter";
   question: string;
   answer: string;
 }

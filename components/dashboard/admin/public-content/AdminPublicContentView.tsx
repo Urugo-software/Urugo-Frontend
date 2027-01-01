@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
-import { Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ModalDialog } from "@/components/shared/ModalDialog";
 import { Button } from "@/components/ui/button";
@@ -12,36 +13,29 @@ import { useAdminWorkspace } from "@/store/admin-workspace.store";
 import type { PublicFaqItem } from "@/types/admin";
 import { createSafeId } from "@/utils/format";
 import { AdminShellSection } from "../shared/AdminShellSection";
-
-interface PublicSettingsForm {
-  enabled: boolean;
-  title: string;
-  message: string;
-  ctaLabel: string;
-  ctaHref: string;
-  supportPhone: string;
-  supportEmail: string;
-  reason: string;
-}
-
-interface NewFaqForm {
-  audience: PublicFaqItem["audience"];
-  question: string;
-  answer: string;
-}
+import { PublicAnnouncementSection } from "./PublicAnnouncementSection";
+import { PublicFaqsSection, normalizeFaqAudience } from "./PublicFaqsSection";
+import { SupportContactsSection } from "./SupportContactsSection";
+import type { FaqFormValues, PublicSettingsFormValues } from "./types";
 
 export function AdminPublicContentView() {
   const t = useTranslations("admin.publicContent");
   const tActions = useTranslations("common.actions");
   const tCommon = useTranslations("admin.common");
+
   const publicContent = useAdminWorkspace((s) => s.publicContent);
   const properties = useAdminWorkspace((s) => s.properties);
   const updatePublicContent = useAdminWorkspace((s) => s.updatePublicContent);
-  const [featuredDraft, setFeaturedDraft] = useState<string[] | null>(null);
+
   const [faqsDraft, setFaqsDraft] = useState<PublicFaqItem[] | null>(null);
   const [faqModalOpen, setFaqModalOpen] = useState(false);
+  const [editingFaqId, setEditingFaqId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{
+    kind: "success" | "error";
+    text: string;
+  } | null>(null);
 
-  const featuredIds = featuredDraft ?? publicContent.featuredPropertyIds;
+  const featuredIds = publicContent.featuredPropertyIds;
   const faqs = faqsDraft ?? publicContent.faqs;
 
   const verifiedProperties = properties.filter(
@@ -51,9 +45,10 @@ export function AdminPublicContentView() {
   const {
     register,
     handleSubmit,
-    setValue,
-    formState: { errors },
-  } = useForm<PublicSettingsForm>({
+    reset,
+    watch,
+    formState: { errors, isDirty, isSubmitting },
+  } = useForm<PublicSettingsFormValues>({
     defaultValues: {
       enabled: publicContent.announcement.enabled,
       title: publicContent.announcement.title,
@@ -66,332 +61,290 @@ export function AdminPublicContentView() {
     },
   });
 
-  const faqForm = useForm<NewFaqForm>({
+  const faqForm = useForm<FaqFormValues>({
     defaultValues: { audience: "Home Seeker", question: "", answer: "" },
   });
 
-  const toggleFeatured = (id: string) => {
-    const base = featuredDraft ?? publicContent.featuredPropertyIds;
-    setFeaturedDraft(
-      base.includes(id) ? base.filter((x) => x !== id) : [...base, id],
-    );
+  const watched = watch();
+  const hasUnsavedChanges = isDirty || faqsDraft !== null;
+
+  const openAddFaq = () => {
+    setEditingFaqId(null);
+    faqForm.reset({ audience: "Home Seeker", question: "", answer: "" });
+    setFaqModalOpen(true);
   };
 
-  const onSaveAll = (values: PublicSettingsForm) => {
+  const openEditFaq = (faq: PublicFaqItem) => {
+    setEditingFaqId(faq.id);
+    faqForm.reset({
+      audience: normalizeFaqAudience(faq.audience) ?? "Home Seeker",
+      question: faq.question,
+      answer: faq.answer,
+    });
+    setFaqModalOpen(true);
+  };
+
+  const handleSaveFaq = faqForm.handleSubmit((values) => {
+    if (editingFaqId) {
+      setFaqsDraft(
+        faqs.map((f) => (f.id === editingFaqId ? { ...f, ...values } : f)),
+      );
+    } else {
+      setFaqsDraft([...faqs, { id: createSafeId("faq"), ...values }]);
+    }
+    setFeedback(null);
+    setFaqModalOpen(false);
+    setEditingFaqId(null);
+  });
+
+  const handleDiscard = () => {
+    reset({
+      enabled: publicContent.announcement.enabled,
+      title: publicContent.announcement.title,
+      message: publicContent.announcement.message,
+      ctaLabel: publicContent.announcement.ctaLabel,
+      ctaHref: publicContent.announcement.ctaHref,
+      supportPhone: publicContent.supportPhone,
+      supportEmail: publicContent.supportEmail,
+      reason: "",
+    });
+    setFaqsDraft(null);
+    setFeedback(null);
+  };
+
+  const onSaveAll = (values: PublicSettingsFormValues) => {
+    setFeedback(null);
     try {
       updatePublicContent(
         {
           announcement: {
             enabled: values.enabled,
-            title: values.title,
-            message: values.message,
-            ctaLabel: values.ctaLabel,
-            ctaHref: values.ctaHref,
+            title: values.title.trim(),
+            message: values.message.trim(),
+            ctaLabel: values.ctaLabel.trim(),
+            ctaHref: values.ctaHref.trim(),
           },
-          featuredPropertyIds: featuredIds,
+          featuredPropertyIds: publicContent.featuredPropertyIds,
           faqs,
-          supportPhone: values.supportPhone,
-          supportEmail: values.supportEmail,
+          supportPhone: values.supportPhone.trim(),
+          supportEmail: values.supportEmail.trim(),
         },
-        values.reason,
+        values.reason.trim(),
       );
-      setFeaturedDraft(null);
+      reset({
+        enabled: values.enabled,
+        title: values.title.trim(),
+        message: values.message.trim(),
+        ctaLabel: values.ctaLabel.trim(),
+        ctaHref: values.ctaHref.trim(),
+        supportPhone: values.supportPhone.trim(),
+        supportEmail: values.supportEmail.trim(),
+        reason: "",
+      });
       setFaqsDraft(null);
-      setValue("reason", "");
+      setFeedback({ kind: "success", text: t("savedToast") });
       toast.success(t("savedToast"));
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : tCommon("actionFailed"),
-      );
+      const msg =
+        error instanceof Error ? error.message : tCommon("actionFailed");
+      setFeedback({ kind: "error", text: msg });
+      toast.error(msg);
     }
   };
 
   return (
-    <AdminShellSection title={t("title")} description={t("description")}>
-      <form onSubmit={handleSubmit(onSaveAll)} className="space-y-6">
-        <section className="space-y-4 border border-line bg-white p-5 shadow-2xs">
-          <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
-            <div>
-              <h3 className="text-sm font-bold text-ink">
-                {t("announcementTitle")}
+    <AdminShellSection
+      title={t("title")}
+      description={t("description")}
+      hideBadge={false}
+      badgeText={t("localWorkspaceBadge")}
+    >
+      <div className="space-y-4">
+        <p className="text-xs text-amber-800">{t("localWorkspaceNotice")}</p>
+
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="border border-line bg-white px-4 py-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-body">
+              {t("summaryBannerLabel")}
+            </p>
+            <p
+              className={`mt-1 text-[13px] font-bold ${
+                watched.enabled ? "text-emerald-700" : "text-body"
+              }`}
+            >
+              {watched.enabled ? t("statusActive") : t("statusInactive")}
+            </p>
+          </div>
+          <div className="border border-line bg-white px-4 py-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-body">
+              {t("summaryFeaturedLabel")}
+            </p>
+            <p className="mt-1 text-[13px] font-bold tabular-nums text-ink">
+              {featuredIds.length} / {verifiedProperties.length}
+            </p>
+          </div>
+          <div className="border border-line bg-white px-4 py-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-body">
+              {t("summaryFaqsLabel")}
+            </p>
+            <p className="mt-1 text-[13px] font-bold tabular-nums text-ink">
+              {faqs.length}
+            </p>
+          </div>
+        </div>
+
+        {feedback ? (
+          <p
+            role="status"
+            className={`text-xs font-semibold ${
+              feedback.kind === "success" ? "text-emerald-700" : "text-rose-700"
+            }`}
+          >
+            {feedback.text}
+          </p>
+        ) : null}
+
+        <form onSubmit={handleSubmit(onSaveAll)} className="space-y-5">
+          <PublicAnnouncementSection
+            register={register}
+            errors={errors}
+            enabled={watched.enabled}
+            title={watched.title}
+            message={watched.message}
+            ctaLabel={watched.ctaLabel}
+            ctaHref={watched.ctaHref}
+          />
+
+          <section className="flex flex-wrap items-center justify-between gap-4 border border-line bg-white p-5">
+            <div className="space-y-1">
+              <h3 className="text-[13px] font-bold text-ink">
+                {t("featuredTitle")}
               </h3>
-              <p className="text-xs text-body">{t("announcementDesc")}</p>
-            </div>
-            <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-ink">
-              <input
-                type="checkbox"
-                {...register("enabled")}
-                className="size-4 accent-brand-blue"
-              />
-              {t("enableBanner")}
-            </label>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="block text-xs font-semibold text-ink">
-                {t("bannerTitleLabel")}
-              </label>
-              <Input
-                {...register("title", { required: t("titleRequired") })}
-                className="mt-1 h-10 rounded-none border-line bg-white text-sm"
-              />
-              {errors.title && (
-                <p className="mt-1 text-xs text-rose-700">
-                  {errors.title.message}
-                </p>
-              )}
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-ink">
-                {t("bannerLinkLabel")}
-              </label>
-              <Input
-                {...register("ctaHref")}
-                className="mt-1 h-10 rounded-none border-line bg-white text-sm"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-ink">
-              {t("bannerMessageLabel")}
-            </label>
-            <Input
-              {...register("message", { required: t("messageRequired") })}
-              className="mt-1 h-10 rounded-none border-line bg-white text-sm"
-            />
-            {errors.message && (
-              <p className="mt-1 text-xs text-rose-700">
-                {errors.message.message}
+              <p className="text-xs text-body">
+                {t("featuredMovedDesc", { count: featuredIds.length })}
               </p>
-            )}
-          </div>
-        </section>
-
-        <section className="space-y-4 border border-line bg-white p-5 shadow-2xs">
-          <div className="border-b border-line pb-3">
-            <h3 className="text-sm font-bold text-ink">{t("featuredTitle")}</h3>
-            <p className="text-xs text-body">{t("featuredDesc")}</p>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {verifiedProperties.map((prop) => {
-              const checked = featuredIds.includes(prop.id);
-              return (
-                <label
-                  key={prop.id}
-                  className="flex cursor-pointer items-start gap-2.5 border border-line p-3 text-sm hover:bg-surface/50"
-                >
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => toggleFeatured(prop.id)}
-                    className="mt-0.5 size-4 accent-brand-blue"
-                  />
-                  <div>
-                    <p className="font-semibold text-ink">{prop.title}</p>
-                    <p className="text-xs text-body">{prop.location}</p>
-                  </div>
-                </label>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="space-y-4 border border-line bg-white p-5 shadow-2xs">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
-            <div>
-              <h3 className="text-sm font-bold text-ink">{t("faqsTitle")}</h3>
-              <p className="text-xs text-body">{t("faqsDesc")}</p>
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                faqForm.reset({
-                  audience: "Home Seeker",
-                  question: "",
-                  answer: "",
-                });
-                setFaqModalOpen(true);
-              }}
-              className="h-9 rounded-none border-line px-3 text-xs font-semibold"
+            <Link
+              href="/admin/property-gallery"
+              className="inline-flex h-9 items-center gap-1.5 border border-ink bg-white px-4 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-white"
             >
-              <Plus aria-hidden="true" className="mr-1 size-3.5" />
-              {t("addFaq")}
-            </Button>
-          </div>
+              {t("openPropertyGallery")}
+              <ArrowRight aria-hidden="true" className="size-3.5" />
+            </Link>
+          </section>
 
-          <div className="divide-y divide-line">
-            {faqs.map((faq) => (
-              <div
-                key={faq.id}
-                className="flex items-start justify-between gap-4 py-3"
-              >
-                <div className="space-y-1">
-                  <span className="text-xs font-bold uppercase tracking-wider text-brand-blue">
-                    {faq.audience}
-                  </span>
-                  <p className="text-sm font-semibold text-ink">
-                    {faq.question}
-                  </p>
-                  <p className="text-xs text-body">{faq.answer}</p>
-                </div>
-                <button
-                  type="button"
-                  aria-label={tActions("remove")}
-                  onClick={() =>
-                    setFaqsDraft(faqs.filter((f) => f.id !== faq.id))
-                  }
-                  className="cursor-pointer p-1.5 text-faint hover:text-rose-700"
-                >
-                  <Trash2 aria-hidden="true" className="size-4" />
-                </button>
-              </div>
-            ))}
-          </div>
-        </section>
+          <PublicFaqsSection
+            faqs={faqs}
+            onAdd={openAddFaq}
+            onEdit={openEditFaq}
+            onRemove={(id) => {
+              setFaqsDraft(faqs.filter((f) => f.id !== id));
+              setFeedback(null);
+            }}
+          />
 
-        <section className="space-y-4 border border-line bg-white p-5 shadow-2xs">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="block text-xs font-semibold text-ink">
-                {t("supportPhoneLabel")}
-              </label>
-              <Input
-                {...register("supportPhone", { required: t("phoneRequired") })}
-                className="mt-1 h-10 rounded-none border-line bg-white text-sm"
-              />
-              {errors.supportPhone && (
-                <p className="mt-1 text-xs text-rose-700">
-                  {errors.supportPhone.message}
-                </p>
-              )}
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-ink">
-                {t("supportEmailLabel")}
-              </label>
-              <Input
-                type="email"
-                {...register("supportEmail", { required: t("emailRequired") })}
-                className="mt-1 h-10 rounded-none border-line bg-white text-sm"
-              />
-              {errors.supportEmail && (
-                <p className="mt-1 text-xs text-rose-700">
-                  {errors.supportEmail.message}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-ink">
-              {t("changeReasonLabel")} *
-            </label>
-            <Input
-              placeholder={t("changeReasonPlaceholder")}
-              {...register("reason", {
-                required: t("reasonRequired"),
-                minLength: { value: 5, message: t("reasonRequired") },
-              })}
-              className="mt-1 h-10 rounded-none border-line bg-white text-sm"
-            />
-            {errors.reason && (
-              <p className="mt-1 text-xs text-rose-700">
-                {errors.reason.message}
-              </p>
-            )}
-          </div>
-
-          <div className="flex justify-end">
-            <Button
-              type="submit"
-              className="h-10 rounded-none bg-ink px-5 text-xs font-semibold text-white"
-            >
-              {tActions("saveChanges")}
-            </Button>
-          </div>
-        </section>
-      </form>
+          <SupportContactsSection
+            register={register}
+            errors={errors}
+            hasUnsavedChanges={hasUnsavedChanges}
+            isSaving={isSubmitting}
+            onDiscard={handleDiscard}
+          />
+        </form>
+      </div>
 
       <ModalDialog
         open={faqModalOpen}
-        onClose={() => setFaqModalOpen(false)}
-        title={t("addFaq")}
+        onClose={() => {
+          setFaqModalOpen(false);
+          setEditingFaqId(null);
+        }}
+        title={editingFaqId ? t("editFaq") : t("addFaq")}
         footer={
           <>
             <Button
               type="button"
               variant="outline"
-              onClick={() => setFaqModalOpen(false)}
+              onClick={() => {
+                setFaqModalOpen(false);
+                setEditingFaqId(null);
+              }}
               className="h-9 rounded-none border-line text-xs font-semibold"
             >
               {tActions("cancel")}
             </Button>
             <Button
               type="submit"
-              form="add-faq-form"
-              className="h-9 rounded-none bg-ink px-4 text-xs font-semibold text-white"
+              form="public-faq-form"
+              className="h-9 rounded-none border border-ink bg-white px-4 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-white"
             >
-              {tActions("add")}
+              {editingFaqId ? tActions("saveChanges") : tActions("add")}
             </Button>
           </>
         }
       >
-        <form
-          id="add-faq-form"
-          onSubmit={faqForm.handleSubmit((values) => {
-            setFaqsDraft([...faqs, { id: createSafeId("faq"), ...values }]);
-            setFaqModalOpen(false);
-          })}
-          className="space-y-3"
-        >
+        <form id="public-faq-form" onSubmit={handleSaveFaq} className="space-y-3">
           <div>
-            <label className="block text-xs font-semibold text-ink">
+            <label
+              htmlFor="faq-audience"
+              className="block text-xs font-semibold text-ink"
+            >
               {t("audienceLabel")}
             </label>
             <select
+              id="faq-audience"
               {...faqForm.register("audience")}
-              className="mt-1 h-10 w-full rounded-none border border-line bg-white px-3 text-sm"
+              className="mt-1 h-9 w-full rounded-none border border-line bg-white px-3 text-[13px]"
             >
-              <option value="Home Seeker">Home Seeker</option>
-              <option value="Landlord">Landlord</option>
-              <option value="Renter">Renter</option>
+              <option value="All">{t("audienceTargetAll")}</option>
+              <option value="Home Seeker">{t("audienceHomeSeeker")}</option>
+              <option value="Landlord">{t("audienceLandlord")}</option>
+              <option value="Renter">{t("audienceRenter")}</option>
             </select>
+            <p className="mt-1 text-[11px] text-body">
+              {t("audienceAllHint")}
+            </p>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-ink">
+            <label
+              htmlFor="faq-question"
+              className="block text-xs font-semibold text-ink"
+            >
               {t("questionLabel")} *
             </label>
             <Input
+              id="faq-question"
               {...faqForm.register("question", {
                 required: t("questionRequired"),
               })}
-              className="mt-1 h-10 rounded-none border-line bg-white text-sm"
+              className="mt-1 h-9 rounded-none border-line bg-white text-[13px]"
             />
-            {faqForm.formState.errors.question && (
+            {faqForm.formState.errors.question ? (
               <p className="mt-1 text-xs text-rose-700">
                 {faqForm.formState.errors.question.message}
               </p>
-            )}
+            ) : null}
           </div>
           <div>
-            <label className="block text-xs font-semibold text-ink">
+            <label
+              htmlFor="faq-answer"
+              className="block text-xs font-semibold text-ink"
+            >
               {t("answerLabel")} *
             </label>
             <textarea
+              id="faq-answer"
               rows={3}
               {...faqForm.register("answer", {
                 required: t("answerRequired"),
               })}
-              className="mt-1 w-full rounded-none border border-line bg-white p-2.5 text-sm"
+              className="mt-1 w-full rounded-none border border-line bg-white p-2.5 text-[13px]"
             />
-            {faqForm.formState.errors.answer && (
+            {faqForm.formState.errors.answer ? (
               <p className="mt-1 text-xs text-rose-700">
                 {faqForm.formState.errors.answer.message}
               </p>
-            )}
+            ) : null}
           </div>
         </form>
       </ModalDialog>
