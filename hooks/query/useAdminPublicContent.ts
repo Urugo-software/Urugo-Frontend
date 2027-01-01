@@ -9,7 +9,10 @@ import {
   type UpdateFaqPayload,
   type UpdateSupportContactsPayload,
 } from "@/lib/api/admin-public-content.api";
-import { PUBLIC_CONTENT_QUERY_KEY } from "@/hooks/query/usePublicContent";
+import {
+  PUBLIC_CONTENT_QUERY_KEY,
+  PUBLIC_FAQS_QUERY_KEY,
+} from "@/hooks/query/usePublicContent";
 
 export const publicContentKeys = {
   all: ["admin-public-content"] as const,
@@ -54,6 +57,7 @@ export function useUpdateSupportContacts() {
       adminPublicContentApi.updateSupportContacts(payload),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: publicContentKeys.content() });
+      void qc.invalidateQueries({ queryKey: PUBLIC_CONTENT_QUERY_KEY });
     },
   });
 }
@@ -65,6 +69,7 @@ export function useCreatePublicFaq() {
       adminPublicContentApi.createFaq(payload),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: publicContentKeys.faqsAll() });
+      void qc.invalidateQueries({ queryKey: PUBLIC_FAQS_QUERY_KEY });
     },
   });
 }
@@ -76,6 +81,7 @@ export function useUpdatePublicFaq() {
       adminPublicContentApi.updateFaq(id, payload),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: publicContentKeys.faqsAll() });
+      void qc.invalidateQueries({ queryKey: PUBLIC_FAQS_QUERY_KEY });
     },
   });
 }
@@ -86,6 +92,7 @@ export function useDeletePublicFaq() {
     mutationFn: (id: string) => adminPublicContentApi.deleteFaq(id),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: publicContentKeys.faqsAll() });
+      void qc.invalidateQueries({ queryKey: PUBLIC_FAQS_QUERY_KEY });
     },
   });
 }

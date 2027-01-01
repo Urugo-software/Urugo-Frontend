@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { AlertCircle, ArrowLeft } from "lucide-react";
 
 import SectionContainer from "@/components/platform/home/SectionContainer";
+import { LegalSupportContact } from "@/components/platform/legal/LegalSupportContact";
 
 export interface LegalSection {
   heading: string;
@@ -81,16 +82,7 @@ export async function LegalDocumentLayout({
           ))}
         </div>
 
-        <div className="mt-10 border-t border-line pt-6 text-sm text-body">
-          {t("questionsPrompt")}{" "}
-          <a
-            href="mailto:info@urugo.rw"
-            className="font-semibold text-brand hover:underline"
-          >
-            info@urugo.rw
-          </a>
-          .
-        </div>
+        <LegalSupportContact />
       </SectionContainer>
     </main>
   );

@@ -7,7 +7,12 @@ import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { CheckCircle2, Mail, Phone } from "lucide-react";
 
-import { contactInfo, legalLinks, productColumn } from "@/data/footer-data";
+import { legalLinks, productColumn } from "@/data/footer-data";
+import { usePublicContent } from "@/hooks/query/usePublicContent";
+import {
+  formatSupportEmailHref,
+  formatSupportPhoneHref,
+} from "@/lib/api/public-content.api";
 import { subscribeToNewsletter } from "@/services/public-interactions.service";
 import SectionContainer from "./SectionContainer";
 
@@ -19,6 +24,12 @@ function FooterSection() {
   const t = useTranslations("public.footer");
   const tNav = useTranslations("public.nav");
   const tActions = useTranslations("common.actions");
+  const { data: publicContent } = usePublicContent();
+  const supportPhone = publicContent?.supportContacts.supportPhone?.trim() ?? "";
+  const supportEmail = publicContent?.supportContacts.supportEmail?.trim() ?? "";
+  const supportPhoneHref = formatSupportPhoneHref(supportPhone);
+  const supportEmailHref = formatSupportEmailHref(supportEmail);
+  const hasSupportContacts = Boolean(supportPhoneHref || supportEmailHref);
   const [subscribed, setSubscribed] = useState(false);
   const {
     register,
@@ -84,36 +95,42 @@ function FooterSection() {
                 {t("description")}
               </p>
 
-              <div className="mt-6">
-                <h3 className="mb-3 text-sm font-semibold tracking-tight text-ink sm:text-base">
-                  {t("contactUs")}
-                </h3>
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
-                  <a
-                    href={contactInfo.phone.href}
-                    className="group inline-flex items-center gap-2.5 text-sm text-body transition-colors hover:text-brand"
-                  >
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-body transition-colors group-hover:border-brand/40 group-hover:text-brand">
-                      <Phone aria-hidden="true" className="h-4 w-4" />
-                    </span>
-                    <span className="font-medium text-ink transition-colors group-hover:text-brand">
-                      {contactInfo.phone.display}
-                    </span>
-                  </a>
+              {hasSupportContacts ? (
+                <div className="mt-6">
+                  <h3 className="mb-3 text-sm font-semibold tracking-tight text-ink sm:text-base">
+                    {t("contactUs")}
+                  </h3>
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+                    {supportPhoneHref ? (
+                      <a
+                        href={supportPhoneHref}
+                        className="group inline-flex items-center gap-2.5 text-sm text-body transition-colors hover:text-brand"
+                      >
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-body transition-colors group-hover:border-brand/40 group-hover:text-brand">
+                          <Phone aria-hidden="true" className="h-4 w-4" />
+                        </span>
+                        <span className="font-medium text-ink transition-colors group-hover:text-brand">
+                          {supportPhone}
+                        </span>
+                      </a>
+                    ) : null}
 
-                  <a
-                    href={contactInfo.email.href}
-                    className="group inline-flex items-center gap-2.5 text-sm text-body transition-colors hover:text-brand"
-                  >
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-body transition-colors group-hover:border-brand/40 group-hover:text-brand">
-                      <Mail aria-hidden="true" className="h-4 w-4" />
-                    </span>
-                    <span className="font-medium text-ink transition-colors group-hover:text-brand">
-                      {contactInfo.email.display}
-                    </span>
-                  </a>
+                    {supportEmailHref ? (
+                      <a
+                        href={supportEmailHref}
+                        className="group inline-flex items-center gap-2.5 text-sm text-body transition-colors hover:text-brand"
+                      >
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-body transition-colors group-hover:border-brand/40 group-hover:text-brand">
+                          <Mail aria-hidden="true" className="h-4 w-4" />
+                        </span>
+                        <span className="font-medium text-ink transition-colors group-hover:text-brand">
+                          {supportEmail}
+                        </span>
+                      </a>
+                    ) : null}
+                  </div>
                 </div>
-              </div>
+              ) : null}
             </div>
           </div>
 

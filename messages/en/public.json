@@ -379,6 +379,11 @@
           "ctaText": "Go to Renter Dashboard"
         }
       }
+    },
+    "faq": {
+      "subTitle": "FAQ",
+      "title": "Frequently asked questions",
+      "description": "Quick answers to common questions about using Urugo."
     }
   },
   "footer": {

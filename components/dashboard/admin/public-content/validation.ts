@@ -84,3 +84,82 @@ export function validateAnnouncementRequiredField(
 export function shouldSyncFormFromServer(isDirty: boolean): boolean {
   return !isDirty;
 }
+
+export interface BilingualFaqValidationInput {
+  isPublished: boolean;
+  enQuestion: string;
+  enAnswer: string;
+  rwQuestion: string;
+  rwAnswer: string;
+}
+
+export type BilingualFaqValidationResult =
+  | {
+      valid: true;
+      en: { question: string; answer: string } | null;
+      rw: { question: string; answer: string } | null;
+    }
+  | {
+      valid: false;
+      tab: "en" | "rw";
+      errorKey:
+        | "faqBothTranslationsRequired"
+        | "faqEnTranslationRequired"
+        | "faqRwTranslationRequired"
+        | "faqDraftNeedsOneTranslation"
+        | "faqPartialTranslation"
+        | "faqQuestionMaxLength"
+        | "faqAnswerMaxLength";
+    };
+
+export function validateBilingualFaqForm(
+  input: BilingualFaqValidationInput,
+): BilingualFaqValidationResult {
+  const enQ = input.enQuestion.trim();
+  const enA = input.enAnswer.trim();
+  const rwQ = input.rwQuestion.trim();
+  const rwA = input.rwAnswer.trim();
+
+  if ((enQ && !enA) || (!enQ && enA)) {
+    return { valid: false, tab: "en", errorKey: "faqPartialTranslation" };
+  }
+  if (enQ.length > PUBLIC_CONTENT_LIMITS.question) {
+    return { valid: false, tab: "en", errorKey: "faqQuestionMaxLength" };
+  }
+  if (enA.length > PUBLIC_CONTENT_LIMITS.answer) {
+    return { valid: false, tab: "en", errorKey: "faqAnswerMaxLength" };
+  }
+
+  if ((rwQ && !rwA) || (!rwQ && rwA)) {
+    return { valid: false, tab: "rw", errorKey: "faqPartialTranslation" };
+  }
+  if (rwQ.length > PUBLIC_CONTENT_LIMITS.question) {
+    return { valid: false, tab: "rw", errorKey: "faqQuestionMaxLength" };
+  }
+  if (rwA.length > PUBLIC_CONTENT_LIMITS.answer) {
+    return { valid: false, tab: "rw", errorKey: "faqAnswerMaxLength" };
+  }
+
+  const hasEn = Boolean(enQ && enA);
+  const hasRw = Boolean(rwQ && rwA);
+
+  if (input.isPublished) {
+    if (!hasEn && !hasRw) {
+      return { valid: false, tab: "en", errorKey: "faqBothTranslationsRequired" };
+    }
+    if (!hasEn) {
+      return { valid: false, tab: "en", errorKey: "faqEnTranslationRequired" };
+    }
+    if (!hasRw) {
+      return { valid: false, tab: "rw", errorKey: "faqRwTranslationRequired" };
+    }
+  } else if (!hasEn && !hasRw) {
+    return { valid: false, tab: "en", errorKey: "faqDraftNeedsOneTranslation" };
+  }
+
+  return {
+    valid: true,
+    en: hasEn ? { question: enQ, answer: enA } : null,
+    rw: hasRw ? { question: rwQ, answer: rwA } : null,
+  };
+}

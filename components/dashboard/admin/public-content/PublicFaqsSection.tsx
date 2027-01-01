@@ -38,6 +38,24 @@ function audienceLabelKey(audience: PublicFaqAudience): string {
   return "audienceRenter";
 }
 
+function getAdminDisplayQuestion(faq: ApiPublicFaq): string {
+  return (
+    faq.translations?.en?.question?.trim() ||
+    faq.translations?.rw?.question?.trim() ||
+    faq.question ||
+    "—"
+  );
+}
+
+function getAdminDisplayAnswer(faq: ApiPublicFaq): string {
+  return (
+    faq.translations?.en?.answer?.trim() ||
+    faq.translations?.rw?.answer?.trim() ||
+    faq.answer ||
+    ""
+  );
+}
+
 export function PublicFaqsSection({
   faqs,
   canManage,
@@ -113,23 +131,50 @@ export function PublicFaqsSection({
           {visibleFaqs.map((faq) => {
             const safeAudience = normalizeFaqAudience(faq.audience);
             const isDeleting = deletingId === faq.id;
+            const hasEn = Boolean(
+              faq.translations?.en?.question?.trim() &&
+                faq.translations?.en?.answer?.trim(),
+            );
+            const hasRw = Boolean(
+              faq.translations?.rw?.question?.trim() &&
+                faq.translations?.rw?.answer?.trim(),
+            );
+            const answer = getAdminDisplayAnswer(faq);
+
             return (
               <div
                 key={faq.id}
                 className="flex items-start justify-between gap-4 py-3"
               >
                 <div className="min-w-0 space-y-1">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-ink">
-                    {safeAudience
-                      ? t(audienceLabelKey(safeAudience))
-                      : t("audienceUnknown")}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider">
+                    <span className="text-ink">
+                      {safeAudience
+                        ? t(audienceLabelKey(safeAudience))
+                        : t("audienceUnknown")}
+                    </span>
+                    <span
+                      className={
+                        faq.isPublished ? "text-emerald-700" : "text-amber-700"
+                      }
+                    >
+                      {faq.isPublished
+                        ? t("faqStatusPublished")
+                        : t("faqStatusDraft")}
+                    </span>
+                    <span className="font-semibold normal-case tracking-normal text-body">
+                      {t("faqTranslationSummary", {
+                        en: hasEn ? t("faqLangComplete") : t("faqLangIncomplete"),
+                        rw: hasRw ? t("faqLangComplete") : t("faqLangIncomplete"),
+                      })}
+                    </span>
+                  </div>
                   <p className="text-[13px] font-semibold text-ink">
-                    {faq.question}
+                    {getAdminDisplayQuestion(faq)}
                   </p>
-                  <p className="text-xs leading-relaxed text-body">
-                    {faq.answer}
-                  </p>
+                  {answer ? (
+                    <p className="text-xs leading-relaxed text-body">{answer}</p>
+                  ) : null}
                 </div>
                 {canManage ? (
                   <div className="flex shrink-0 items-center gap-1">
