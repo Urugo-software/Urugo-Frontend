@@ -1,0 +1,89 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  adminPublicContentApi,
+  type CreateFaqPayload,
+  type PublicFaqAudience,
+  type UpdateAnnouncementPayload,
+  type UpdateFaqPayload,
+  type UpdateSupportContactsPayload,
+} from "@/lib/api/admin-public-content.api";
+
+export const publicContentKeys = {
+  all: ["admin-public-content"] as const,
+  content: () => [...publicContentKeys.all, "content"] as const,
+  faqsAll: () => [...publicContentKeys.all, "faqs"] as const,
+  faqs: (audience?: PublicFaqAudience) =>
+    [...publicContentKeys.all, "faqs", audience ?? "ALL_LIST"] as const,
+};
+
+export function useAdminPublicContent(enabled = true) {
+  return useQuery({
+    queryKey: publicContentKeys.content(),
+    queryFn: adminPublicContentApi.getContent,
+    enabled,
+  });
+}
+
+export function useAdminPublicFaqs(audience?: PublicFaqAudience, enabled = true) {
+  return useQuery({
+    queryKey: publicContentKeys.faqs(audience),
+    queryFn: () => adminPublicContentApi.listFaqs(audience),
+    enabled,
+  });
+}
+
+export function useUpdatePublicAnnouncement() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: UpdateAnnouncementPayload) =>
+      adminPublicContentApi.updateAnnouncement(payload),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: publicContentKeys.content() });
+    },
+  });
+}
+
+export function useUpdateSupportContacts() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: UpdateSupportContactsPayload) =>
+      adminPublicContentApi.updateSupportContacts(payload),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: publicContentKeys.content() });
+    },
+  });
+}
+
+export function useCreatePublicFaq() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: CreateFaqPayload) =>
+      adminPublicContentApi.createFaq(payload),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: publicContentKeys.faqsAll() });
+    },
+  });
+}
+
+export function useUpdatePublicFaq() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: UpdateFaqPayload }) =>
+      adminPublicContentApi.updateFaq(id, payload),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: publicContentKeys.faqsAll() });
+    },
+  });
+}
+
+export function useDeletePublicFaq() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => adminPublicContentApi.deleteFaq(id),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: publicContentKeys.faqsAll() });
+    },
+  });
+}
