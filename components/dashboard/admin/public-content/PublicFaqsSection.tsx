@@ -4,48 +4,44 @@ import { useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import type { PublicFaqItem } from "@/types/admin";
+import type {
+  ApiPublicFaq,
+  PublicFaqAudience,
+} from "@/lib/api/admin-public-content.api";
+import { normalizeFaqAudience } from "./validation";
+
+export { normalizeFaqAudience };
 
 interface PublicFaqsSectionProps {
-  faqs: PublicFaqItem[];
+  faqs: ApiPublicFaq[];
+  canManage: boolean;
+  deletingId: string | null;
   onAdd: () => void;
-  onEdit: (faq: PublicFaqItem) => void;
+  onEdit: (faq: ApiPublicFaq) => void;
   onRemove: (id: string) => void;
 }
 
-type AudienceFilterValue = "ALL_AUDIENCES" | PublicFaqItem["audience"];
-
-const VALID_AUDIENCES = new Set<PublicFaqItem["audience"]>([
-  "All",
-  "Home Seeker",
-  "Landlord",
-  "Renter",
-]);
+type AudienceFilterValue = "ALL_AUDIENCES" | PublicFaqAudience;
 
 const AUDIENCE_FILTERS: AudienceFilterValue[] = [
   "ALL_AUDIENCES",
-  "All",
-  "Home Seeker",
-  "Landlord",
-  "Renter",
+  "ALL",
+  "HOME_SEEKER",
+  "LANDLORD",
+  "RENTER",
 ];
 
-export function normalizeFaqAudience(value: unknown): PublicFaqItem["audience"] | null {
-  if (typeof value === "string" && VALID_AUDIENCES.has(value as PublicFaqItem["audience"])) {
-    return value as PublicFaqItem["audience"];
-  }
-  return null;
-}
-
-function audienceLabelKey(audience: PublicFaqItem["audience"]): string {
-  if (audience === "All") return "audienceTargetAll";
-  if (audience === "Home Seeker") return "audienceHomeSeeker";
-  if (audience === "Landlord") return "audienceLandlord";
+function audienceLabelKey(audience: PublicFaqAudience): string {
+  if (audience === "ALL") return "audienceTargetAll";
+  if (audience === "HOME_SEEKER") return "audienceHomeSeeker";
+  if (audience === "LANDLORD") return "audienceLandlord";
   return "audienceRenter";
 }
 
 export function PublicFaqsSection({
   faqs,
+  canManage,
+  deletingId,
   onAdd,
   onEdit,
   onRemove,
@@ -66,15 +62,17 @@ export function PublicFaqsSection({
           <h3 className="text-[13px] font-bold text-ink">{t("faqsTitle")}</h3>
           <p className="text-xs text-body">{t("faqsDesc")}</p>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onAdd}
-          className="h-8 rounded-none border-line px-3 text-xs font-semibold text-ink hover:bg-surface"
-        >
-          <Plus aria-hidden="true" className="mr-1 size-3.5" />
-          {t("addFaq")}
-        </Button>
+        {canManage ? (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onAdd}
+            className="h-8 rounded-none border-ink bg-white px-3 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-white"
+          >
+            <Plus aria-hidden="true" className="mr-1 size-3.5" />
+            {t("addFaq")}
+          </Button>
+        ) : null}
       </div>
 
       <div className="flex flex-wrap items-center gap-2 border-b border-line pb-3">
@@ -83,7 +81,8 @@ export function PublicFaqsSection({
           const count =
             aud === "ALL_AUDIENCES"
               ? faqs.length
-              : faqs.filter((f) => normalizeFaqAudience(f.audience) === aud).length;
+              : faqs.filter((f) => normalizeFaqAudience(f.audience) === aud)
+                  .length;
           const label =
             aud === "ALL_AUDIENCES"
               ? t("audienceFilterAll")
@@ -113,6 +112,7 @@ export function PublicFaqsSection({
         <div className="divide-y divide-line">
           {visibleFaqs.map((faq) => {
             const safeAudience = normalizeFaqAudience(faq.audience);
+            const isDeleting = deletingId === faq.id;
             return (
               <div
                 key={faq.id}
@@ -120,31 +120,41 @@ export function PublicFaqsSection({
               >
                 <div className="min-w-0 space-y-1">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-ink">
-                    {safeAudience ? t(audienceLabelKey(safeAudience)) : t("audienceUnknown")}
+                    {safeAudience
+                      ? t(audienceLabelKey(safeAudience))
+                      : t("audienceUnknown")}
                   </span>
                   <p className="text-[13px] font-semibold text-ink">
                     {faq.question}
                   </p>
-                  <p className="text-xs leading-relaxed text-body">{faq.answer}</p>
+                  <p className="text-xs leading-relaxed text-body">
+                    {faq.answer}
+                  </p>
                 </div>
-                <div className="flex shrink-0 items-center gap-1">
-                  <button
-                    type="button"
-                    aria-label={tActions("edit")}
-                    onClick={() => onEdit(faq)}
-                    className="cursor-pointer p-1.5 text-body hover:text-ink"
-                  >
-                    <Pencil aria-hidden="true" className="size-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={tActions("remove")}
-                    onClick={() => onRemove(faq.id)}
-                    className="cursor-pointer p-1.5 text-body hover:text-rose-700"
-                  >
-                    <Trash2 aria-hidden="true" className="size-3.5" />
-                  </button>
-                </div>
+                {canManage ? (
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button
+                      type="button"
+                      disabled={isDeleting}
+                      aria-label={tActions("edit")}
+                      onClick={() => onEdit(faq)}
+                      className="cursor-pointer p-1.5 text-body hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <Pencil aria-hidden="true" className="size-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isDeleting}
+                      aria-label={
+                        isDeleting ? t("deleting") : tActions("remove")
+                      }
+                      onClick={() => onRemove(faq.id)}
+                      className="cursor-pointer p-1.5 text-body hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <Trash2 aria-hidden="true" className="size-3.5" />
+                    </button>
+                  </div>
+                ) : null}
               </div>
             );
           })}
