@@ -1,6 +1,13 @@
 import api from "@/lib/axios";
 
 export type PublicFaqAudience = "ALL" | "HOME_SEEKER" | "LANDLORD" | "RENTER";
+export type FaqLocale = "en" | "rw";
+export type FaqTranslationStatus = "complete" | "partial" | "incomplete";
+
+export interface FaqTranslationContent {
+  question: string;
+  answer: string;
+}
 
 export interface ApiPublicAnnouncement {
   enabled: boolean;
@@ -24,10 +31,17 @@ export interface ApiPublicContentSnapshot {
 export interface ApiPublicFaq {
   id: string;
   audience: PublicFaqAudience;
+  displayOrder: number;
+  isPublished: boolean;
+  /** Legacy compatibility fields returned by backend during rollout. */
   question: string;
   answer: string;
-  displayOrder: number;
   updatedAt: string;
+  translations: {
+    en: FaqTranslationContent | null;
+    rw: FaqTranslationContent | null;
+  };
+  translationStatus: FaqTranslationStatus;
 }
 
 export interface UpdateAnnouncementPayload extends ApiPublicAnnouncement {
@@ -40,16 +54,22 @@ export interface UpdateSupportContactsPayload extends ApiPublicSupportContacts {
 
 export interface CreateFaqPayload {
   audience: PublicFaqAudience;
-  question: string;
-  answer: string;
   displayOrder?: number;
+  isPublished: boolean;
+  translations: {
+    en: FaqTranslationContent | null;
+    rw: FaqTranslationContent | null;
+  };
 }
 
 export interface UpdateFaqPayload {
   audience?: PublicFaqAudience;
-  question?: string;
-  answer?: string;
   displayOrder?: number;
+  isPublished?: boolean;
+  translations?: {
+    en?: FaqTranslationContent | null;
+    rw?: FaqTranslationContent | null;
+  };
 }
 
 export const adminPublicContentApi = {

@@ -18,6 +18,10 @@ export interface SupportContactsFormValues {
 
 export interface FaqFormValues {
   audience: PublicFaqAudience;
-  question: string;
-  answer: string;
+  displayOrder: number;
+  isPublished: boolean;
+  enQuestion: string;
+  enAnswer: string;
+  rwQuestion: string;
+  rwAnswer: string;
 }

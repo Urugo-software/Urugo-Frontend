@@ -25,6 +25,7 @@ import {
   shouldSyncFormFromServer,
   validateAnnouncementRequiredField,
   validateAuditReason,
+  validateBilingualFaqForm,
   validateSafeCtaHref,
   validateSupportEmail,
   validateSupportPhone,
@@ -115,7 +116,14 @@ test("adminPublicContentApi calls expected endpoints, methods, payloads, and unw
     assert.equal(allFaqs[0].audience, "ALL");
 
     await adminPublicContentApi.listFaqs("LANDLORD");
-    await adminPublicContentApi.createFaq({ audience: "LANDLORD", question: "Q2?", answer: "A2." });
+    await adminPublicContentApi.createFaq({
+      audience: "LANDLORD",
+      isPublished: false,
+      translations: {
+        en: { question: "Q2?", answer: "A2." },
+        rw: null,
+      },
+    });
     await adminPublicContentApi.updateFaq("faq/with space", { question: "Updated?" });
     await adminPublicContentApi.deleteFaq("faq/with space");
 
@@ -194,6 +202,29 @@ test("disabled vs enabled announcement and contact validation match backend rule
   assert.equal(validateSupportEmail("help@urugo.rw"), true);
   assert.equal(validateSupportEmail("not-an-email"), false);
   assert.equal(validateSupportEmail(`${"a".repeat(195)}@urugo.rw`), false);
+});
+
+test("validateBilingualFaqForm enforces draft vs published translation rules", () => {
+  const en = { enQuestion: "How?", enAnswer: "Click here.", rwQuestion: "", rwAnswer: "" };
+  const rw = { enQuestion: "", enAnswer: "", rwQuestion: "Bite?", rwAnswer: "Kanda hano." };
+  const both = { enQuestion: "How?", enAnswer: "Click here.", rwQuestion: "Bite?", rwAnswer: "Kanda hano." };
+
+  // Draft allows single complete language
+  assert.equal(validateBilingualFaqForm({ isPublished: false, ...en }).valid, true);
+  assert.equal(validateBilingualFaqForm({ isPublished: false, ...rw }).valid, true);
+  assert.equal(validateBilingualFaqForm({ isPublished: false, enQuestion: "", enAnswer: "", rwQuestion: "", rwAnswer: "" }).valid, false);
+
+  // Partial within a single language fails
+  assert.equal(validateBilingualFaqForm({ isPublished: false, enQuestion: "Only Q", enAnswer: "", rwQuestion: "", rwAnswer: "" }).valid, false);
+
+  // Publishing requires both EN and RW complete
+  assert.equal(validateBilingualFaqForm({ isPublished: true, ...both }).valid, true);
+  const missRw = validateBilingualFaqForm({ isPublished: true, ...en });
+  assert.equal(missRw.valid, false);
+  assert.equal(missRw.tab, "rw");
+  const missEn = validateBilingualFaqForm({ isPublished: true, ...rw });
+  assert.equal(missEn.valid, false);
+  assert.equal(missEn.tab, "en");
 });
 
 test("dirty-form protection helper and React Query FAQ invalidation cover all audiences", () => {

@@ -379,6 +379,11 @@
           "ctaText": "K'umupangayi"
         }
       }
+    },
+    "faq": {
+      "subTitle": "FAQ",
+      "title": "Ibibazo bikunze kubazwa",
+      "description": "Ibisubizo byihuse ku bibazo bikunze kubazwa ku ikoreshwa rya Urugo."
     }
   },
   "footer": {

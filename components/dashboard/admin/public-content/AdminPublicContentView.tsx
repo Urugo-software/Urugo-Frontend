@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useTranslations } from "next-intl";
 import { ModalDialog } from "@/components/shared/ModalDialog";
@@ -21,6 +21,7 @@ import {
 import { useAuthSession } from "@/hooks/query/useAuthSession";
 import type {
   ApiPublicFaq,
+  FaqLocale,
   UpdateAnnouncementPayload,
   UpdateSupportContactsPayload,
 } from "@/lib/api/admin-public-content.api";
@@ -31,7 +32,11 @@ import { PublicAnnouncementSection } from "./PublicAnnouncementSection";
 import { PublicFaqsSection } from "./PublicFaqsSection";
 import { SupportContactsSection } from "./SupportContactsSection";
 import type { FaqFormValues } from "./types";
-import { PUBLIC_CONTENT_LIMITS, normalizeFaqAudience } from "./validation";
+import {
+  PUBLIC_CONTENT_LIMITS,
+  normalizeFaqAudience,
+  validateBilingualFaqForm,
+} from "./validation";
 
 function extractApiError(error: unknown, fallback: string): string {
   if (error instanceof Error && error.message.trim()) {
@@ -60,6 +65,7 @@ export function AdminPublicContentView() {
 
   const [faqModalOpen, setFaqModalOpen] = useState(false);
   const [editingFaqId, setEditingFaqId] = useState<string | null>(null);
+  const [activeFaqLocale, setActiveFaqLocale] = useState<FaqLocale>("en");
   const [faqModalError, setFaqModalError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
@@ -68,23 +74,52 @@ export function AdminPublicContentView() {
   } | null>(null);
 
   const faqForm = useForm<FaqFormValues>({
-    defaultValues: { audience: "HOME_SEEKER", question: "", answer: "" },
+    defaultValues: {
+      audience: "HOME_SEEKER",
+      displayOrder: 0,
+      isPublished: false,
+      enQuestion: "",
+      enAnswer: "",
+      rwQuestion: "",
+      rwAnswer: "",
+    },
   });
+
+  const watchedEnQ = useWatch({ control: faqForm.control, name: "enQuestion" }) ?? "";
+  const watchedEnA = useWatch({ control: faqForm.control, name: "enAnswer" }) ?? "";
+  const watchedRwQ = useWatch({ control: faqForm.control, name: "rwQuestion" }) ?? "";
+  const watchedRwA = useWatch({ control: faqForm.control, name: "rwAnswer" }) ?? "";
+  const enComplete = Boolean(watchedEnQ.trim() && watchedEnA.trim());
+  const rwComplete = Boolean(watchedRwQ.trim() && watchedRwA.trim());
 
   const openAddFaq = () => {
     setEditingFaqId(null);
+    setActiveFaqLocale("en");
     setFaqModalError(null);
-    faqForm.reset({ audience: "HOME_SEEKER", question: "", answer: "" });
+    faqForm.reset({
+      audience: "HOME_SEEKER",
+      displayOrder: 0,
+      isPublished: false,
+      enQuestion: "",
+      enAnswer: "",
+      rwQuestion: "",
+      rwAnswer: "",
+    });
     setFaqModalOpen(true);
   };
 
   const openEditFaq = (faq: ApiPublicFaq) => {
     setEditingFaqId(faq.id);
+    setActiveFaqLocale("en");
     setFaqModalError(null);
     faqForm.reset({
       audience: normalizeFaqAudience(faq.audience) ?? "HOME_SEEKER",
-      question: faq.question,
-      answer: faq.answer,
+      displayOrder: faq.displayOrder ?? 0,
+      isPublished: Boolean(faq.isPublished),
+      enQuestion: faq.translations?.en?.question ?? "",
+      enAnswer: faq.translations?.en?.answer ?? "",
+      rwQuestion: faq.translations?.rw?.question ?? "",
+      rwAnswer: faq.translations?.rw?.answer ?? "",
     });
     setFaqModalOpen(true);
   };
@@ -128,11 +163,35 @@ export function AdminPublicContentView() {
   const handleSaveFaq = faqForm.handleSubmit(async (values) => {
     setFeedback(null);
     setFaqModalError(null);
+
+    const validation = validateBilingualFaqForm(values);
+    if (!validation.valid) {
+      setActiveFaqLocale(validation.tab);
+      const msg = t(validation.errorKey, {
+        lang: validation.tab.toUpperCase(),
+        max:
+          validation.errorKey === "faqQuestionMaxLength"
+            ? PUBLIC_CONTENT_LIMITS.question
+            : PUBLIC_CONTENT_LIMITS.answer,
+      });
+      setFaqModalError(msg);
+      return;
+    }
+
+    const displayOrder = Number.isInteger(Number(values.displayOrder))
+      ? Math.max(0, Math.min(10_000, Number(values.displayOrder)))
+      : 0;
+
     const payload = {
       audience: values.audience,
-      question: values.question.trim(),
-      answer: values.answer.trim(),
+      displayOrder,
+      isPublished: values.isPublished,
+      translations: {
+        en: validation.en,
+        rw: validation.rw,
+      },
     };
+
     try {
       if (editingFaqId) {
         await updateFaq.mutateAsync({ id: editingFaqId, payload });
@@ -333,7 +392,7 @@ export function AdminPublicContentView() {
         <form
           id="public-faq-form"
           onSubmit={handleSaveFaq}
-          className="space-y-3"
+          className="space-y-4"
         >
           {faqModalError ? (
             <p
@@ -343,84 +402,156 @@ export function AdminPublicContentView() {
               {faqModalError}
             </p>
           ) : null}
-          <div>
-            <label
-              htmlFor="faq-audience"
-              className="block text-xs font-semibold text-ink"
-            >
-              {t("audienceLabel")}
-            </label>
-            <select
-              id="faq-audience"
-              disabled={isFaqSaving}
-              {...faqForm.register("audience")}
-              className="mt-1 h-9 w-full rounded-none border border-line bg-white px-3 text-[13px]"
-            >
-              <option value="ALL">{t("audienceTargetAll")}</option>
-              <option value="HOME_SEEKER">{t("audienceHomeSeeker")}</option>
-              <option value="LANDLORD">{t("audienceLandlord")}</option>
-              <option value="RENTER">{t("audienceRenter")}</option>
-            </select>
-            <p className="mt-1 text-[11px] text-body">
-              {t("audienceAllHint")}
-            </p>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="faq-audience"
+                className="block text-xs font-semibold text-ink"
+              >
+                {t("audienceLabel")}
+              </label>
+              <select
+                id="faq-audience"
+                disabled={isFaqSaving}
+                {...faqForm.register("audience")}
+                className="mt-1 h-9 w-full rounded-none border border-line bg-white px-3 text-[13px]"
+              >
+                <option value="ALL">{t("audienceTargetAll")}</option>
+                <option value="HOME_SEEKER">{t("audienceHomeSeeker")}</option>
+                <option value="LANDLORD">{t("audienceLandlord")}</option>
+                <option value="RENTER">{t("audienceRenter")}</option>
+              </select>
+            </div>
+            <div>
+              <label
+                htmlFor="faq-display-order"
+                className="block text-xs font-semibold text-ink"
+              >
+                {t("faqDisplayOrderLabel")}
+              </label>
+              <Input
+                id="faq-display-order"
+                type="number"
+                min={0}
+                max={10000}
+                disabled={isFaqSaving}
+                {...faqForm.register("displayOrder", { valueAsNumber: true })}
+                className="mt-1 h-9 rounded-none border-line bg-white text-[13px]"
+              />
+            </div>
           </div>
-          <div>
-            <label
-              htmlFor="faq-question"
-              className="block text-xs font-semibold text-ink"
-            >
-              {t("questionLabel")} *
-            </label>
-            <Input
-              id="faq-question"
-              maxLength={PUBLIC_CONTENT_LIMITS.question}
+
+          <p className="text-[11px] text-body">{t("audienceAllHint")}</p>
+
+          <label className="flex cursor-pointer items-center gap-2 border border-line bg-surface/30 px-3 py-2 text-xs font-semibold text-ink">
+            <input
+              type="checkbox"
               disabled={isFaqSaving}
-              {...faqForm.register("question", {
-                validate: {
-                  required: (value) =>
-                    value.trim().length > 0 || t("questionRequired"),
-                  maxLength: (value) =>
-                    value.trim().length <= PUBLIC_CONTENT_LIMITS.question ||
-                    t("maxLength", { max: PUBLIC_CONTENT_LIMITS.question }),
-                },
-              })}
-              className="mt-1 h-9 rounded-none border-line bg-white text-[13px]"
+              {...faqForm.register("isPublished")}
+              className="size-4 accent-ink"
             />
-            {faqForm.formState.errors.question ? (
-              <p className="mt-1 text-xs text-rose-700">
-                {faqForm.formState.errors.question.message}
-              </p>
-            ) : null}
-          </div>
-          <div>
-            <label
-              htmlFor="faq-answer"
-              className="block text-xs font-semibold text-ink"
-            >
-              {t("answerLabel")} *
-            </label>
-            <textarea
-              id="faq-answer"
-              rows={3}
-              maxLength={PUBLIC_CONTENT_LIMITS.answer}
-              disabled={isFaqSaving}
-              {...faqForm.register("answer", {
-                validate: {
-                  required: (value) =>
-                    value.trim().length > 0 || t("answerRequired"),
-                  maxLength: (value) =>
-                    value.trim().length <= PUBLIC_CONTENT_LIMITS.answer ||
-                    t("maxLength", { max: PUBLIC_CONTENT_LIMITS.answer }),
-                },
+            <span>{t("faqPublishedLabel")}</span>
+          </label>
+
+          <div className="space-y-3 border-t border-line pt-3">
+            <div role="tablist" className="flex items-center gap-4 border-b border-line">
+              {(["en", "rw"] as const).map((locale) => {
+                const active = activeFaqLocale === locale;
+                const complete = locale === "en" ? enComplete : rwComplete;
+                return (
+                  <button
+                    key={locale}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveFaqLocale(locale)}
+                    className={`cursor-pointer border-b-2 pb-2 text-xs font-semibold transition-colors ${
+                      active
+                        ? "border-ink text-ink"
+                        : "border-transparent text-body hover:text-ink"
+                    }`}
+                  >
+                    {locale === "en" ? t("faqTabEn") : t("faqTabRw")}{" "}
+                    <span
+                      className={
+                        complete ? "text-emerald-700" : "text-amber-700"
+                      }
+                    >
+                      ({complete ? t("faqLangComplete") : t("faqLangIncomplete")})
+                    </span>
+                  </button>
+                );
               })}
-              className="mt-1 w-full rounded-none border border-line bg-white p-2.5 text-[13px]"
-            />
-            {faqForm.formState.errors.answer ? (
-              <p className="mt-1 text-xs text-rose-700">
-                {faqForm.formState.errors.answer.message}
-              </p>
-            ) : null}
+            </div>
+
+            <div className={activeFaqLocale === "en" ? "space-y-3" : "hidden"}>
+              <div>
+                <label
+                  htmlFor="faq-en-question"
+                  className="block text-xs font-semibold text-ink"
+                >
+                  {t("questionLabel")} (EN)
+                </label>
+                <Input
+                  id="faq-en-question"
+                  maxLength={PUBLIC_CONTENT_LIMITS.question}
+                  disabled={isFaqSaving}
+                  {...faqForm.register("enQuestion")}
+                  className="mt-1 h-9 rounded-none border-line bg-white text-[13px]"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="faq-en-answer"
+                  className="block text-xs font-semibold text-ink"
+                >
+                  {t("answerLabel")} (EN)
+                </label>
+                <textarea
+                  id="faq-en-answer"
+                  rows={3}
+                  maxLength={PUBLIC_CONTENT_LIMITS.answer}
+                  disabled={isFaqSaving}
+                  {...faqForm.register("enAnswer")}
+                  className="mt-1 w-full rounded-none border border-line bg-white p-2.5 text-[13px]"
+                />
+              </div>
+            </div>
+
+            <div className={activeFaqLocale === "rw" ? "space-y-3" : "hidden"}>
+              <div>
+                <label
+                  htmlFor="faq-rw-question"
+                  className="block text-xs font-semibold text-ink"
+                >
+                  {t("questionLabel")} (RW)
+                </label>
+                <Input
+                  id="faq-rw-question"
+                  maxLength={PUBLIC_CONTENT_LIMITS.question}
+                  disabled={isFaqSaving}
+                  {...faqForm.register("rwQuestion")}
+                  className="mt-1 h-9 rounded-none border-line bg-white text-[13px]"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="faq-rw-answer"
+                  className="block text-xs font-semibold text-ink"
+                >
+                  {t("answerLabel")} (RW)
+                </label>
+                <textarea
+                  id="faq-rw-answer"
+                  rows={3}
+                  maxLength={PUBLIC_CONTENT_LIMITS.answer}
+                  disabled={isFaqSaving}
+                  {...faqForm.register("rwAnswer")}
+                  className="mt-1 w-full rounded-none border border-line bg-white p-2.5 text-[13px]"
+                />
+              </div>
+            </div>
           </div>
         </form>
       </ModalDialog>

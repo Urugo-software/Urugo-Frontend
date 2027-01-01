@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { howItWorksData } from "@/data/how-it-works-data";
 import type { RoleType } from "@/types";
+import { HowItWorksFaqSection } from "./HowItWorksFaqSection";
 import RoleBannerCTA from "./RoleBannerCTA";
 import RoleTabSelector from "./RoleTabSelector";
 import StepFlowGrid from "./StepFlowGrid";
@@ -37,6 +38,7 @@ function HowItWorksTabs() {
       <RoleTabSelector activeRole={activeRole} onRoleChange={setActiveRole} />
       <StepFlowGrid steps={localizedSteps} roleId={activeRole} />
       <RoleBannerCTA banner={localizedBanner} roleId={activeRole} />
+      <HowItWorksFaqSection role={activeRole} />
     </div>
   );
 }
