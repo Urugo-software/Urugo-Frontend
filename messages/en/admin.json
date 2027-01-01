@@ -1338,11 +1338,15 @@
       },
       "credentialUpdatedMeta": "Updated {time} by {actor}",
       "unknownActor": "Administrator",
+      "storageUnavailableTitle": "Credential storage unavailable",
       "storageReasons": {
         "ok": "Ready",
         "key_missing": "Secure credential storage unavailable: AI_CREDENTIAL_ENCRYPTION_KEY is not configured.",
         "key_invalid": "Secure credential storage unavailable: AI_CREDENTIAL_ENCRYPTION_KEY is invalid.",
-        "table_missing": "Secure credential storage unavailable: database migration has not been applied yet."
+        "table_missing": "Secure credential storage is temporarily unavailable. Please contact your system administrator or try again later."
+      },
+      "errorCodes": {
+        "CREDENTIAL_STORAGE_UNAVAILABLE": "Secure credential storage is temporarily unavailable. Please contact your system administrator or try again later."
       },
       "testConnection": "Test connection",
       "testingConnection": "Testing...",
