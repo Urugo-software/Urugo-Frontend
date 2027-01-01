@@ -9,210 +9,252 @@ import { useTranslations } from "next-intl";
 import { ModalDialog } from "@/components/shared/ModalDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useAdminWorkspace } from "@/store/admin-workspace.store";
-import type { PublicFaqItem } from "@/types/admin";
-import { createSafeId } from "@/utils/format";
+import {
+  useAdminPublicContent,
+  useAdminPublicFaqs,
+  useCreatePublicFaq,
+  useDeletePublicFaq,
+  useUpdatePublicAnnouncement,
+  useUpdatePublicFaq,
+  useUpdateSupportContacts,
+} from "@/hooks/query/useAdminPublicContent";
+import { useAuthSession } from "@/hooks/query/useAuthSession";
+import type {
+  ApiPublicFaq,
+  UpdateAnnouncementPayload,
+  UpdateSupportContactsPayload,
+} from "@/lib/api/admin-public-content.api";
+import { hasSessionPermission } from "@/utils/admin-permissions";
+import { AdminQueryState } from "../shared/AdminQueryState";
 import { AdminShellSection } from "../shared/AdminShellSection";
 import { PublicAnnouncementSection } from "./PublicAnnouncementSection";
-import { PublicFaqsSection, normalizeFaqAudience } from "./PublicFaqsSection";
+import { PublicFaqsSection } from "./PublicFaqsSection";
 import { SupportContactsSection } from "./SupportContactsSection";
-import type { FaqFormValues, PublicSettingsFormValues } from "./types";
+import type { FaqFormValues } from "./types";
+import { PUBLIC_CONTENT_LIMITS, normalizeFaqAudience } from "./validation";
+
+function extractApiError(error: unknown, fallback: string): string {
+  if (error instanceof Error && error.message.trim()) {
+    return error.message;
+  }
+  return fallback;
+}
 
 export function AdminPublicContentView() {
   const t = useTranslations("admin.publicContent");
   const tActions = useTranslations("common.actions");
   const tCommon = useTranslations("admin.common");
 
-  const publicContent = useAdminWorkspace((s) => s.publicContent);
-  const properties = useAdminWorkspace((s) => s.properties);
-  const updatePublicContent = useAdminWorkspace((s) => s.updatePublicContent);
+  const session = useAuthSession();
+  const canView = hasSessionPermission(session.data, "settings.view");
+  const canManage = hasSessionPermission(session.data, "settings.manage");
 
-  const [faqsDraft, setFaqsDraft] = useState<PublicFaqItem[] | null>(null);
+  const contentQuery = useAdminPublicContent(canView);
+  const faqsQuery = useAdminPublicFaqs(undefined, canView);
+
+  const updateAnnouncement = useUpdatePublicAnnouncement();
+  const updateContacts = useUpdateSupportContacts();
+  const createFaq = useCreatePublicFaq();
+  const updateFaq = useUpdatePublicFaq();
+  const deleteFaq = useDeletePublicFaq();
+
   const [faqModalOpen, setFaqModalOpen] = useState(false);
   const [editingFaqId, setEditingFaqId] = useState<string | null>(null);
+  const [faqModalError, setFaqModalError] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
     kind: "success" | "error";
     text: string;
   } | null>(null);
 
-  const featuredIds = publicContent.featuredPropertyIds;
-  const faqs = faqsDraft ?? publicContent.faqs;
-
-  const verifiedProperties = properties.filter(
-    (p) => p.verification === "Verified" && !p.isSuspended,
-  );
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    watch,
-    formState: { errors, isDirty, isSubmitting },
-  } = useForm<PublicSettingsFormValues>({
-    defaultValues: {
-      enabled: publicContent.announcement.enabled,
-      title: publicContent.announcement.title,
-      message: publicContent.announcement.message,
-      ctaLabel: publicContent.announcement.ctaLabel,
-      ctaHref: publicContent.announcement.ctaHref,
-      supportPhone: publicContent.supportPhone,
-      supportEmail: publicContent.supportEmail,
-      reason: "",
-    },
-  });
-
   const faqForm = useForm<FaqFormValues>({
-    defaultValues: { audience: "Home Seeker", question: "", answer: "" },
+    defaultValues: { audience: "HOME_SEEKER", question: "", answer: "" },
   });
-
-  const watched = watch();
-  const hasUnsavedChanges = isDirty || faqsDraft !== null;
 
   const openAddFaq = () => {
     setEditingFaqId(null);
-    faqForm.reset({ audience: "Home Seeker", question: "", answer: "" });
+    setFaqModalError(null);
+    faqForm.reset({ audience: "HOME_SEEKER", question: "", answer: "" });
     setFaqModalOpen(true);
   };
 
-  const openEditFaq = (faq: PublicFaqItem) => {
+  const openEditFaq = (faq: ApiPublicFaq) => {
     setEditingFaqId(faq.id);
+    setFaqModalError(null);
     faqForm.reset({
-      audience: normalizeFaqAudience(faq.audience) ?? "Home Seeker",
+      audience: normalizeFaqAudience(faq.audience) ?? "HOME_SEEKER",
       question: faq.question,
       answer: faq.answer,
     });
     setFaqModalOpen(true);
   };
 
-  const handleSaveFaq = faqForm.handleSubmit((values) => {
-    if (editingFaqId) {
-      setFaqsDraft(
-        faqs.map((f) => (f.id === editingFaqId ? { ...f, ...values } : f)),
-      );
-    } else {
-      setFaqsDraft([...faqs, { id: createSafeId("faq"), ...values }]);
-    }
-    setFeedback(null);
-    setFaqModalOpen(false);
-    setEditingFaqId(null);
-  });
-
-  const handleDiscard = () => {
-    reset({
-      enabled: publicContent.announcement.enabled,
-      title: publicContent.announcement.title,
-      message: publicContent.announcement.message,
-      ctaLabel: publicContent.announcement.ctaLabel,
-      ctaHref: publicContent.announcement.ctaHref,
-      supportPhone: publicContent.supportPhone,
-      supportEmail: publicContent.supportEmail,
-      reason: "",
-    });
-    setFaqsDraft(null);
-    setFeedback(null);
-  };
-
-  const onSaveAll = (values: PublicSettingsFormValues) => {
+  const handleSaveAnnouncement = async (
+    payload: UpdateAnnouncementPayload,
+  ): Promise<boolean> => {
     setFeedback(null);
     try {
-      updatePublicContent(
-        {
-          announcement: {
-            enabled: values.enabled,
-            title: values.title.trim(),
-            message: values.message.trim(),
-            ctaLabel: values.ctaLabel.trim(),
-            ctaHref: values.ctaHref.trim(),
-          },
-          featuredPropertyIds: publicContent.featuredPropertyIds,
-          faqs,
-          supportPhone: values.supportPhone.trim(),
-          supportEmail: values.supportEmail.trim(),
-        },
-        values.reason.trim(),
-      );
-      reset({
-        enabled: values.enabled,
-        title: values.title.trim(),
-        message: values.message.trim(),
-        ctaLabel: values.ctaLabel.trim(),
-        ctaHref: values.ctaHref.trim(),
-        supportPhone: values.supportPhone.trim(),
-        supportEmail: values.supportEmail.trim(),
-        reason: "",
-      });
-      setFaqsDraft(null);
-      setFeedback({ kind: "success", text: t("savedToast") });
-      toast.success(t("savedToast"));
+      await updateAnnouncement.mutateAsync(payload);
+      const msg = t("announcementSavedToast");
+      setFeedback({ kind: "success", text: msg });
+      toast.success(msg);
+      return true;
     } catch (error) {
-      const msg =
-        error instanceof Error ? error.message : tCommon("actionFailed");
+      const msg = extractApiError(error, tCommon("actionFailed"));
       setFeedback({ kind: "error", text: msg });
       toast.error(msg);
+      return false;
     }
   };
 
-  return (
-    <AdminShellSection
-      title={t("title")}
-      description={t("description")}
-      hideBadge={false}
-      badgeText={t("localWorkspaceBadge")}
-    >
-      <div className="space-y-4">
-        <p className="text-xs text-amber-800">{t("localWorkspaceNotice")}</p>
+  const handleSaveContacts = async (
+    payload: UpdateSupportContactsPayload,
+  ): Promise<boolean> => {
+    setFeedback(null);
+    try {
+      await updateContacts.mutateAsync(payload);
+      const msg = t("contactsSavedToast");
+      setFeedback({ kind: "success", text: msg });
+      toast.success(msg);
+      return true;
+    } catch (error) {
+      const msg = extractApiError(error, tCommon("actionFailed"));
+      setFeedback({ kind: "error", text: msg });
+      toast.error(msg);
+      return false;
+    }
+  };
 
-        <div className="grid gap-3 sm:grid-cols-3">
-          <div className="border border-line bg-white px-4 py-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-body">
-              {t("summaryBannerLabel")}
+  const handleSaveFaq = faqForm.handleSubmit(async (values) => {
+    setFeedback(null);
+    setFaqModalError(null);
+    const payload = {
+      audience: values.audience,
+      question: values.question.trim(),
+      answer: values.answer.trim(),
+    };
+    try {
+      if (editingFaqId) {
+        await updateFaq.mutateAsync({ id: editingFaqId, payload });
+        const msg = t("faqUpdatedToast");
+        setFeedback({ kind: "success", text: msg });
+        toast.success(msg);
+      } else {
+        await createFaq.mutateAsync(payload);
+        const msg = t("faqCreatedToast");
+        setFeedback({ kind: "success", text: msg });
+        toast.success(msg);
+      }
+      setFaqModalOpen(false);
+      setEditingFaqId(null);
+    } catch (error) {
+      const msg = extractApiError(error, tCommon("actionFailed"));
+      setFaqModalError(msg);
+      toast.error(msg);
+    }
+  });
+
+  const handleDeleteFaq = async (id: string) => {
+    setFeedback(null);
+    setDeletingId(id);
+    try {
+      await deleteFaq.mutateAsync(id);
+      const msg = t("faqDeletedToast");
+      setFeedback({ kind: "success", text: msg });
+      toast.success(msg);
+    } catch (error) {
+      const msg = extractApiError(error, tCommon("actionFailed"));
+      setFeedback({ kind: "error", text: msg });
+      toast.error(msg);
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const isLoading =
+    session.isLoading ||
+    (canView && (contentQuery.isLoading || faqsQuery.isLoading));
+  const isError =
+    canView && (contentQuery.isError || faqsQuery.isError);
+  const content = contentQuery.data;
+  const faqs = faqsQuery.data ?? [];
+  const isFaqSaving = createFaq.isPending || updateFaq.isPending;
+
+  if (!session.isLoading && !canView) {
+    return (
+      <AdminShellSection title={t("title")} description={t("description")}>
+        <div className="border border-line bg-white p-6 text-xs text-body">
+          {t("noViewPermission")}
+        </div>
+      </AdminShellSection>
+    );
+  }
+
+  return (
+    <AdminShellSection title={t("title")} description={t("description")}>
+      {isLoading || isError || !content ? (
+        <AdminQueryState
+          isLoading={isLoading}
+          isError={isError}
+          loadingLabel={t("loading")}
+          onRetry={() => {
+            void contentQuery.refetch();
+            void faqsQuery.refetch();
+          }}
+        />
+      ) : (
+        <div className="space-y-5">
+          {!canManage ? (
+            <p className="border border-line bg-surface/40 px-4 py-2.5 text-xs text-body">
+              {t("readOnlyNotice")}
             </p>
+          ) : null}
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="border border-line bg-white px-4 py-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-body">
+                {t("summaryBannerLabel")}
+              </p>
+              <p
+                className={`mt-1 text-[13px] font-bold ${
+                  content.announcement.enabled
+                    ? "text-emerald-700"
+                    : "text-body"
+                }`}
+              >
+                {content.announcement.enabled
+                  ? t("statusActive")
+                  : t("statusInactive")}
+              </p>
+            </div>
+            <div className="border border-line bg-white px-4 py-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-body">
+                {t("summaryFaqsLabel")}
+              </p>
+              <p className="mt-1 text-[13px] font-bold tabular-nums text-ink">
+                {faqs.length}
+              </p>
+            </div>
+          </div>
+
+          {feedback ? (
             <p
-              className={`mt-1 text-[13px] font-bold ${
-                watched.enabled ? "text-emerald-700" : "text-body"
+              role={feedback.kind === "error" ? "alert" : "status"}
+              className={`text-xs font-semibold ${
+                feedback.kind === "success"
+                  ? "text-emerald-700"
+                  : "text-rose-700"
               }`}
             >
-              {watched.enabled ? t("statusActive") : t("statusInactive")}
+              {feedback.text}
             </p>
-          </div>
-          <div className="border border-line bg-white px-4 py-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-body">
-              {t("summaryFeaturedLabel")}
-            </p>
-            <p className="mt-1 text-[13px] font-bold tabular-nums text-ink">
-              {featuredIds.length} / {verifiedProperties.length}
-            </p>
-          </div>
-          <div className="border border-line bg-white px-4 py-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-body">
-              {t("summaryFaqsLabel")}
-            </p>
-            <p className="mt-1 text-[13px] font-bold tabular-nums text-ink">
-              {faqs.length}
-            </p>
-          </div>
-        </div>
+          ) : null}
 
-        {feedback ? (
-          <p
-            role="status"
-            className={`text-xs font-semibold ${
-              feedback.kind === "success" ? "text-emerald-700" : "text-rose-700"
-            }`}
-          >
-            {feedback.text}
-          </p>
-        ) : null}
-
-        <form onSubmit={handleSubmit(onSaveAll)} className="space-y-5">
           <PublicAnnouncementSection
-            register={register}
-            errors={errors}
-            enabled={watched.enabled}
-            title={watched.title}
-            message={watched.message}
-            ctaLabel={watched.ctaLabel}
-            ctaHref={watched.ctaHref}
+            data={content.announcement}
+            canManage={canManage}
+            isSaving={updateAnnouncement.isPending}
+            onSave={handleSaveAnnouncement}
           />
 
           <section className="flex flex-wrap items-center justify-between gap-4 border border-line bg-white p-5">
@@ -220,9 +262,7 @@ export function AdminPublicContentView() {
               <h3 className="text-[13px] font-bold text-ink">
                 {t("featuredTitle")}
               </h3>
-              <p className="text-xs text-body">
-                {t("featuredMovedDesc", { count: featuredIds.length })}
-              </p>
+              <p className="text-xs text-body">{t("featuredLinkDesc")}</p>
             </div>
             <Link
               href="/admin/property-gallery"
@@ -235,29 +275,29 @@ export function AdminPublicContentView() {
 
           <PublicFaqsSection
             faqs={faqs}
+            canManage={canManage}
+            deletingId={deletingId}
             onAdd={openAddFaq}
             onEdit={openEditFaq}
-            onRemove={(id) => {
-              setFaqsDraft(faqs.filter((f) => f.id !== id));
-              setFeedback(null);
-            }}
+            onRemove={handleDeleteFaq}
           />
 
           <SupportContactsSection
-            register={register}
-            errors={errors}
-            hasUnsavedChanges={hasUnsavedChanges}
-            isSaving={isSubmitting}
-            onDiscard={handleDiscard}
+            data={content.supportContacts}
+            canManage={canManage}
+            isSaving={updateContacts.isPending}
+            onSave={handleSaveContacts}
           />
-        </form>
-      </div>
+        </div>
+      )}
 
       <ModalDialog
         open={faqModalOpen}
         onClose={() => {
+          if (isFaqSaving) return;
           setFaqModalOpen(false);
           setEditingFaqId(null);
+          setFaqModalError(null);
         }}
         title={editingFaqId ? t("editFaq") : t("addFaq")}
         footer={
@@ -265,25 +305,44 @@ export function AdminPublicContentView() {
             <Button
               type="button"
               variant="outline"
+              disabled={isFaqSaving}
               onClick={() => {
                 setFaqModalOpen(false);
                 setEditingFaqId(null);
+                setFaqModalError(null);
               }}
-              className="h-9 rounded-none border-line text-xs font-semibold"
+              className="h-9 rounded-none border-line bg-white text-xs font-semibold text-ink hover:bg-surface"
             >
               {tActions("cancel")}
             </Button>
             <Button
               type="submit"
               form="public-faq-form"
-              className="h-9 rounded-none border border-ink bg-white px-4 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-white"
+              disabled={isFaqSaving}
+              className="h-9 rounded-none border border-ink bg-white px-4 text-xs font-semibold text-ink transition-colors hover:bg-ink hover:text-white disabled:opacity-50"
             >
-              {editingFaqId ? tActions("saveChanges") : tActions("add")}
+              {isFaqSaving
+                ? t("saving")
+                : editingFaqId
+                  ? tActions("saveChanges")
+                  : tActions("add")}
             </Button>
           </>
         }
       >
-        <form id="public-faq-form" onSubmit={handleSaveFaq} className="space-y-3">
+        <form
+          id="public-faq-form"
+          onSubmit={handleSaveFaq}
+          className="space-y-3"
+        >
+          {faqModalError ? (
+            <p
+              role="alert"
+              className="border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700"
+            >
+              {faqModalError}
+            </p>
+          ) : null}
           <div>
             <label
               htmlFor="faq-audience"
@@ -293,13 +352,14 @@ export function AdminPublicContentView() {
             </label>
             <select
               id="faq-audience"
+              disabled={isFaqSaving}
               {...faqForm.register("audience")}
               className="mt-1 h-9 w-full rounded-none border border-line bg-white px-3 text-[13px]"
             >
-              <option value="All">{t("audienceTargetAll")}</option>
-              <option value="Home Seeker">{t("audienceHomeSeeker")}</option>
-              <option value="Landlord">{t("audienceLandlord")}</option>
-              <option value="Renter">{t("audienceRenter")}</option>
+              <option value="ALL">{t("audienceTargetAll")}</option>
+              <option value="HOME_SEEKER">{t("audienceHomeSeeker")}</option>
+              <option value="LANDLORD">{t("audienceLandlord")}</option>
+              <option value="RENTER">{t("audienceRenter")}</option>
             </select>
             <p className="mt-1 text-[11px] text-body">
               {t("audienceAllHint")}
@@ -314,8 +374,16 @@ export function AdminPublicContentView() {
             </label>
             <Input
               id="faq-question"
+              maxLength={PUBLIC_CONTENT_LIMITS.question}
+              disabled={isFaqSaving}
               {...faqForm.register("question", {
-                required: t("questionRequired"),
+                validate: {
+                  required: (value) =>
+                    value.trim().length > 0 || t("questionRequired"),
+                  maxLength: (value) =>
+                    value.trim().length <= PUBLIC_CONTENT_LIMITS.question ||
+                    t("maxLength", { max: PUBLIC_CONTENT_LIMITS.question }),
+                },
               })}
               className="mt-1 h-9 rounded-none border-line bg-white text-[13px]"
             />
@@ -335,8 +403,16 @@ export function AdminPublicContentView() {
             <textarea
               id="faq-answer"
               rows={3}
+              maxLength={PUBLIC_CONTENT_LIMITS.answer}
+              disabled={isFaqSaving}
               {...faqForm.register("answer", {
-                required: t("answerRequired"),
+                validate: {
+                  required: (value) =>
+                    value.trim().length > 0 || t("answerRequired"),
+                  maxLength: (value) =>
+                    value.trim().length <= PUBLIC_CONTENT_LIMITS.answer ||
+                    t("maxLength", { max: PUBLIC_CONTENT_LIMITS.answer }),
+                },
               })}
               className="mt-1 w-full rounded-none border border-line bg-white p-2.5 text-[13px]"
             />

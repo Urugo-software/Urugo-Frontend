@@ -1,18 +1,37 @@
-import type { AdminPropertyRecord } from "@/types/admin";
+import type { ApiGalleryProperty } from "@/lib/api/admin-property-gallery.api";
 
-const LOCAL_GALLERY_PHOTOS = [
-  "/assets/home/prop1.jpg",
-  "/assets/home/prop2.jpg",
-  "/assets/home/prop3.jpg",
-  "/assets/home/prop4.jpg",
-  "/assets/home/prop5.jpg",
-  "/assets/home/pc1.jpg",
-  "/assets/home/pc2.jpg",
-  "/assets/home/pc3.jpg",
-  "/assets/home/im1.webp",
-  "/assets/home/im2.webp",
-  "/assets/home/im3.webp",
-  "/assets/home/im4.webp",
+export const MIN_GALLERY_REASON_LENGTH = 5;
+
+export const GALLERY_DISTRICTS = [
+  "BUGESERA",
+  "BURERA",
+  "GAKENKE",
+  "GASABO",
+  "GATSIBO",
+  "GICUMBI",
+  "GISAGARA",
+  "HUYE",
+  "KAMONYI",
+  "KARONGI",
+  "KAYONZA",
+  "KICUKIRO",
+  "KIREHE",
+  "MUHANGA",
+  "MUSANZE",
+  "NGOMA",
+  "NGORORERO",
+  "NYABIHU",
+  "NYAGATARE",
+  "NYAMAGABE",
+  "NYAMASHEKE",
+  "NYANZA",
+  "NYARUGENGE",
+  "RUBAVU",
+  "RUHANGO",
+  "RULINDO",
+  "RUSIZI",
+  "RUTSIRO",
+  "RWAMAGANA",
 ] as const;
 
 const MASONRY_ASPECTS = [
@@ -31,42 +50,43 @@ function stableHash(input: string): number {
   return hash;
 }
 
-/**
- * Only verified, non-suspended, actively listed properties may be featured.
- * Rejected, pending, draft, suspended, unavailable, or archived listings are excluded.
- */
-export function isPropertyEligibleToFeature(property: AdminPropertyRecord): boolean {
-  if (property.isSuspended) return false;
-  if (property.verification !== "Verified") return false;
-  return property.listingStatus === "Published";
-}
-
-export function getEligibilityReasonKey(
-  property: AdminPropertyRecord,
-): "reasonSuspended" | "reasonUnverified" | "reasonNotListed" | null {
-  if (property.isSuspended) return "reasonSuspended";
-  if (property.verification !== "Verified") return "reasonUnverified";
-  if (property.listingStatus !== "Published") return "reasonNotListed";
-  return null;
-}
-
-/** Returns deterministic local preview photo paths for a property record. */
-export function getPropertyGalleryPhotos(propertyId: string): string[] {
-  const seed = stableHash(propertyId);
-  const count = 3;
-  const photos: string[] = [];
-  for (let i = 0; i < count; i++) {
-    photos.push(LOCAL_GALLERY_PHOTOS[(seed + i * 3) % LOCAL_GALLERY_PHOTOS.length]!);
-  }
-  return photos;
-}
-
 export function getMasonryAspectClass(propertyId: string): string {
   return MASONRY_ASPECTS[stableHash(propertyId) % MASONRY_ASPECTS.length]!;
 }
 
+/** Returns valid non-empty photo URLs from backend property_photos. */
+export function getPropertyPhotos(photos: readonly string[] | null | undefined): string[] {
+  if (!Array.isArray(photos)) return [];
+  return photos
+    .filter((src): src is string => typeof src === "string" && src.trim().length > 0)
+    .map((src) => src.trim());
+}
+
+/** Formats backend district and province without inventing unsupported fields. */
+export function formatGalleryLocation(
+  property: Pick<ApiGalleryProperty, "district" | "province">,
+): string {
+  const parts = [property.district, property.province]
+    .map((p) => (typeof p === "string" ? p.trim() : ""))
+    .filter(Boolean);
+  return parts.length > 0 ? parts.join(", ") : "—";
+}
+
+export function formatDistrictLabel(district: string): string {
+  if (!district) return "";
+  return district.charAt(0).toUpperCase() + district.slice(1).toLowerCase();
+}
+
+export function validateGalleryReason(raw: string): boolean {
+  return raw.trim().length >= MIN_GALLERY_REASON_LENGTH;
+}
+
 /** Pure array reorder helper that preserves all other items' relative order. */
-export function reorderIds(ids: string[], fromIndex: number, toIndex: number): string[] {
+export function reorderIds(
+  ids: string[],
+  fromIndex: number,
+  toIndex: number,
+): string[] {
   if (
     fromIndex === toIndex ||
     fromIndex < 0 ||
@@ -81,4 +101,21 @@ export function reorderIds(ids: string[], fromIndex: number, toIndex: number): s
   if (moved === undefined) return ids;
   next.splice(toIndex, 0, moved);
   return next;
+}
+
+/** Checks that candidateIds contains every currently featured ID exactly once. */
+export function isExactFeaturedIdSet(
+  candidateIds: string[],
+  currentFeaturedIds: string[],
+): boolean {
+  if (candidateIds.length === 0 || candidateIds.length !== currentFeaturedIds.length) {
+    return false;
+  }
+  const currentSet = new Set(currentFeaturedIds);
+  const seen = new Set<string>();
+  for (const id of candidateIds) {
+    if (!id.trim() || seen.has(id) || !currentSet.has(id)) return false;
+    seen.add(id);
+  }
+  return seen.size === currentSet.size;
 }

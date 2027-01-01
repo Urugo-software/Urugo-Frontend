@@ -1,321 +1,448 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import toast from "react-hot-toast";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useAdminWorkspace } from "@/store/admin-workspace.store";
-import type { AdminPropertyRecord } from "@/types/admin";
+import {
+  useAdminFeaturedGallery,
+  useAdminPropertyGallery,
+  useReorderFeaturedProperties,
+  useSetPropertyFeatured,
+} from "@/hooks/query/useAdminPropertyGallery";
+import { useAuthSession } from "@/hooks/query/useAuthSession";
+import type {
+  ApiGalleryProperty,
+  GalleryFeaturedFilter,
+} from "@/lib/api/admin-property-gallery.api";
+import { hasSessionPermission } from "@/utils/admin-permissions";
+import { AdminQueryState } from "../shared/AdminQueryState";
 import { AdminShellSection } from "../shared/AdminShellSection";
 import { FeaturedOrderStrip } from "./FeaturedOrderStrip";
 import {
-  getEligibilityReasonKey,
-  isPropertyEligibleToFeature,
+  GALLERY_DISTRICTS,
+  formatDistrictLabel,
+  isExactFeaturedIdSet,
   reorderIds,
+  validateGalleryReason,
 } from "./gallery-helpers";
 import { PropertyGalleryCard } from "./PropertyGalleryCard";
 import { PropertyGalleryDetailModal } from "./PropertyGalleryDetailModal";
 
-type FeaturedFilter = "all" | "featured" | "not_featured";
+const PAGE_LIMIT = 24;
+
+function extractErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof Error && error.message.trim()) {
+    return error.message;
+  }
+  return fallback;
+}
 
 export function AdminPropertyGalleryView() {
   const t = useTranslations("admin.propertyGallery");
   const tCommon = useTranslations("admin.common");
 
-  const properties = useAdminWorkspace((s) => s.properties);
-  const publicContent = useAdminWorkspace((s) => s.publicContent);
-  const updatePublicContent = useAdminWorkspace((s) => s.updatePublicContent);
+  const session = useAuthSession();
+  const canView = hasSessionPermission(session.data, "properties.view");
+  const canReview = hasSessionPermission(session.data, "properties.review");
 
   const [search, setSearch] = useState("");
-  const [featuredFilter, setFeaturedFilter] = useState<FeaturedFilter>("all");
-  const [typeFilter, setTypeFilter] = useState("ALL");
-  const [locationFilter, setLocationFilter] = useState("ALL");
-  const [detailPropertyId, setDetailPropertyId] = useState<string | null>(null);
+  const [featuredFilter, setFeaturedFilter] =
+    useState<GalleryFeaturedFilter>("all");
+  const [districtFilter, setDistrictFilter] = useState("");
+  const [page, setPage] = useState(1);
+  const [auditReason, setAuditReason] = useState("");
+  const [detailProperty, setDetailProperty] =
+    useState<ApiGalleryProperty | null>(null);
   const [feedback, setFeedback] = useState<{
     kind: "success" | "error";
     text: string;
   } | null>(null);
 
-  const featuredIds = publicContent.featuredPropertyIds;
-  const featuredSet = useMemo(() => new Set(featuredIds), [featuredIds]);
+  const reasonInputRef = useRef<HTMLInputElement>(null);
 
-  const propertyById = useMemo(
-    () => new Map(properties.map((p) => [p.id, p])),
-    [properties],
+  const galleryQuery = useAdminPropertyGallery(
+    {
+      search: search.trim() || undefined,
+      featured: featuredFilter,
+      district: districtFilter || undefined,
+      page,
+      limit: PAGE_LIMIT,
+    },
+    canView,
   );
+  const featuredQuery = useAdminFeaturedGallery(canView);
 
-  // Preserve manual order and keep only properties that still exist and are eligible.
+  const setFeaturedMutation = useSetPropertyFeatured();
+  const reorderMutation = useReorderFeaturedProperties();
+
+  const properties = galleryQuery.data?.items ?? [];
+  const pagination = galleryQuery.data?.pagination ?? {
+    page: 1,
+    limit: PAGE_LIMIT,
+    total: 0,
+    totalPages: 1,
+  };
+
   const featuredProperties = useMemo(
-    () =>
-      featuredIds
-        .map((id) => propertyById.get(id))
-        .filter((p): p is AdminPropertyRecord => Boolean(p)),
-    [featuredIds, propertyById],
+    () => featuredQuery.data?.items ?? [],
+    [featuredQuery.data?.items],
   );
+  const totalFeatured = featuredQuery.data?.pagination.total ?? 0;
 
-  const propertyTypes = useMemo(
-    () => [...new Set(properties.map((p) => p.type))].sort(),
-    [properties],
-  );
-
-  const locations = useMemo(
-    () => [...new Set(properties.map((p) => p.district || p.location))].sort(),
-    [properties],
-  );
-
-  const filteredProperties = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return properties.filter((p) => {
-      if (featuredFilter === "featured" && !featuredSet.has(p.id)) return false;
-      if (featuredFilter === "not_featured" && featuredSet.has(p.id)) return false;
-      if (typeFilter !== "ALL" && p.type !== typeFilter) return false;
-      const locKey = p.district || p.location;
-      if (locationFilter !== "ALL" && locKey !== locationFilter) return false;
-      if (q) {
-        const match =
-          p.title.toLowerCase().includes(q) ||
-          p.landlordName.toLowerCase().includes(q) ||
-          p.id.toLowerCase().includes(q) ||
-          p.location.toLowerCase().includes(q);
-        if (!match) return false;
-      }
-      return true;
+  const featuredPositionById = useMemo(() => {
+    const map = new Map<string, number>();
+    featuredProperties.forEach((p, idx) => {
+      map.set(p.id, p.featuredOrder ?? idx + 1);
     });
-  }, [properties, featuredFilter, featuredSet, typeFilter, locationFilter, search]);
+    return map;
+  }, [featuredProperties]);
 
-  const saveFeaturedOrder = (nextIds: string[], reason: string, successText: string) => {
+  const isBusy = setFeaturedMutation.isPending || reorderMutation.isPending;
+
+  const requireAuditReason = (): string | null => {
+    if (!validateGalleryReason(auditReason)) {
+      const msg = t("reasonRequired");
+      setFeedback({ kind: "error", text: msg });
+      toast.error(msg);
+      reasonInputRef.current?.focus();
+      return null;
+    }
+    return auditReason.trim();
+  };
+
+  const handleToggleFeature = async (property: ApiGalleryProperty) => {
+    if (!canReview) return;
+    const isCurrentlyFeatured =
+      property.isFeatured || featuredPositionById.has(property.id);
+
+    if (!isCurrentlyFeatured && !property.eligibleToFeature) {
+      const msg = t("ineligibleReason");
+      setFeedback({ kind: "error", text: msg });
+      toast.error(msg);
+      return;
+    }
+
+    const reason = requireAuditReason();
+    if (!reason) return;
+
     setFeedback(null);
     try {
-      updatePublicContent(
-        { ...publicContent, featuredPropertyIds: nextIds },
-        reason,
+      await setFeaturedMutation.mutateAsync({
+        propertyId: property.id,
+        payload: {
+          isFeatured: !isCurrentlyFeatured,
+          reason,
+        },
+      });
+      const msg = isCurrentlyFeatured
+        ? t("unfeaturedToast", { title: property.title })
+        : t("featuredToast", { title: property.title });
+      setFeedback({ kind: "success", text: msg });
+      toast.success(msg);
+      setDetailProperty((prev) =>
+        prev && prev.id === property.id
+          ? {
+              ...prev,
+              isFeatured: !isCurrentlyFeatured,
+              featuredOrder: isCurrentlyFeatured ? null : prev.featuredOrder,
+            }
+          : prev,
       );
-      setFeedback({ kind: "success", text: successText });
-      toast.success(successText);
     } catch (error) {
-      const msg =
-        error instanceof Error ? error.message : tCommon("actionFailed");
+      const msg = extractErrorMessage(error, tCommon("actionFailed"));
       setFeedback({ kind: "error", text: msg });
       toast.error(msg);
     }
   };
 
-  const handleToggleFeature = (property: AdminPropertyRecord) => {
-    const isCurrentlyFeatured = featuredSet.has(property.id);
-    if (isCurrentlyFeatured) {
-      const nextIds = featuredIds.filter((id) => id !== property.id);
-      saveFeaturedOrder(
-        nextIds,
-        `Unfeatured property ${property.id} from gallery`,
-        t("unfeaturedToast", { title: property.title }),
-      );
-      return;
-    }
-
-    if (!isPropertyEligibleToFeature(property)) {
-      const reasonKey = getEligibilityReasonKey(property);
-      const msg = reasonKey ? t(reasonKey) : t("ineligibleBadge");
+  const handleReorder = async (fromIndex: number, toIndex: number) => {
+    if (!canReview) return;
+    const currentIds = featuredProperties.map((p) => p.id);
+    if (totalFeatured !== currentIds.length) {
+      const msg = t("featuredLimitWarning", {
+        loaded: currentIds.length,
+        total: totalFeatured,
+      });
       setFeedback({ kind: "error", text: msg });
       toast.error(msg);
       return;
     }
 
-    const nextIds = [...featuredIds, property.id];
-    saveFeaturedOrder(
-      nextIds,
-      `Featured property ${property.id} from gallery`,
-      t("featuredToast", { title: property.title }),
-    );
-  };
+    const nextIds = reorderIds(currentIds, fromIndex, toIndex);
+    if (nextIds === currentIds) return;
+    if (!isExactFeaturedIdSet(nextIds, currentIds)) return;
 
-  const handleReorder = (fromIndex: number, toIndex: number) => {
-    const nextIds = reorderIds(featuredIds, fromIndex, toIndex);
-    if (nextIds === featuredIds) return;
-    saveFeaturedOrder(
-      nextIds,
-      "Reordered featured properties display order",
-      t("reorderedToast"),
-    );
-  };
+    const reason = requireAuditReason();
+    if (!reason) return;
 
-  const detailProperty = detailPropertyId
-    ? propertyById.get(detailPropertyId) ?? null
-    : null;
-  const detailPosition = detailProperty
-    ? (() => {
-        const idx = featuredIds.indexOf(detailProperty.id);
-        return idx >= 0 ? idx + 1 : null;
-      })()
-    : null;
+    setFeedback(null);
+    try {
+      await reorderMutation.mutateAsync({
+        propertyIds: nextIds,
+        reason,
+      });
+      const msg = t("reorderedToast");
+      setFeedback({ kind: "success", text: msg });
+      toast.success(msg);
+    } catch (error) {
+      const msg = extractErrorMessage(error, tCommon("actionFailed"));
+      setFeedback({ kind: "error", text: msg });
+      toast.error(msg);
+    }
+  };
 
   const hasFilters =
     search.trim().length > 0 ||
     featuredFilter !== "all" ||
-    typeFilter !== "ALL" ||
-    locationFilter !== "ALL";
+    districtFilter.length > 0;
 
   const resetFilters = () => {
     setSearch("");
     setFeaturedFilter("all");
-    setTypeFilter("ALL");
-    setLocationFilter("ALL");
+    setDistrictFilter("");
+    setPage(1);
   };
 
+  const isLoading =
+    session.isLoading ||
+    (canView &&
+      ((galleryQuery.isLoading && !galleryQuery.data) ||
+        (featuredQuery.isLoading && !featuredQuery.data)));
+  const isError = canView && (galleryQuery.isError || featuredQuery.isError);
+
+  if (!session.isLoading && !canView) {
+    return (
+      <AdminShellSection title={t("title")} description={t("description")}>
+        <div className="border border-line bg-white p-6 text-xs text-body">
+          {t("noViewPermission")}
+        </div>
+      </AdminShellSection>
+    );
+  }
+
   return (
-    <AdminShellSection
-      title={t("title")}
-      description={t("description")}
-      hideBadge={false}
-      badgeText={t("localPreviewBadge")}
-    >
-      <div className="space-y-4">
-        <p className="text-xs font-medium text-amber-800">
-          {t("localPreviewNotice")}
-        </p>
-
-        {feedback ? (
-          <p
-            role="status"
-            className={`text-xs font-semibold ${
-              feedback.kind === "success" ? "text-emerald-700" : "text-rose-700"
-            }`}
-          >
-            {feedback.text}
-          </p>
-        ) : null}
-
-        <FeaturedOrderStrip
-          featuredProperties={featuredProperties}
-          onReorder={handleReorder}
-          onUnfeature={(id) => {
-            const p = propertyById.get(id);
-            if (p) handleToggleFeature(p);
+    <AdminShellSection title={t("title")} description={t("description")}>
+      {isLoading || isError ? (
+        <AdminQueryState
+          isLoading={isLoading}
+          isError={isError}
+          loadingLabel={t("loading")}
+          onRetry={() => {
+            void galleryQuery.refetch();
+            void featuredQuery.refetch();
           }}
-          onOpenDetail={setDetailPropertyId}
         />
+      ) : (
+        <div className="space-y-4">
+          {!canReview ? (
+            <p className="border border-line bg-surface/40 px-4 py-2.5 text-xs text-body">
+              {t("readOnlyNotice")}
+            </p>
+          ) : null}
 
-        <section className="space-y-3 border border-line bg-white p-4">
-          <div className="grid gap-2.5 md:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]">
-            <div className="relative">
-              <Search
-                aria-hidden="true"
-                className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-body"
-              />
+          {canReview ? (
+            <section className="space-y-2 border border-line bg-white p-4">
+              <label
+                htmlFor="gallery-audit-reason"
+                className="block text-xs font-semibold text-ink"
+              >
+                {t("auditReasonLabel")} *
+              </label>
               <Input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder={t("searchPlaceholder")}
-                aria-label={t("searchPlaceholder")}
-                className="h-9 rounded-none border-line bg-white pl-8 text-[13px]"
+                ref={reasonInputRef}
+                id="gallery-audit-reason"
+                value={auditReason}
+                onChange={(e) => setAuditReason(e.target.value)}
+                placeholder={t("auditReasonPlaceholder")}
+                className="h-9 rounded-none border-line bg-white text-[13px]"
               />
+              <p className="text-[11px] text-body">{t("auditReasonHint")}</p>
+            </section>
+          ) : null}
+
+          {feedback ? (
+            <p
+              role={feedback.kind === "error" ? "alert" : "status"}
+              className={`text-xs font-semibold ${
+                feedback.kind === "success"
+                  ? "text-emerald-700"
+                  : "text-rose-700"
+              }`}
+            >
+              {feedback.text}
+            </p>
+          ) : null}
+
+          <FeaturedOrderStrip
+            featuredProperties={featuredProperties}
+            canReview={canReview}
+            isBusy={isBusy}
+            totalFeatured={totalFeatured}
+            onReorder={handleReorder}
+            onUnfeature={handleToggleFeature}
+            onOpenDetail={setDetailProperty}
+          />
+
+          <section className="space-y-3 border border-line bg-white p-4">
+            <div className="grid gap-2.5 md:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
+              <div className="relative">
+                <Search
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-body"
+                />
+                <Input
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder={t("searchPlaceholder")}
+                  aria-label={t("searchPlaceholder")}
+                  className="h-9 rounded-none border-line bg-white pl-8 text-[13px]"
+                />
+              </div>
+
+              <select
+                value={featuredFilter}
+                onChange={(e) => {
+                  setFeaturedFilter(e.target.value as GalleryFeaturedFilter);
+                  setPage(1);
+                }}
+                aria-label={t("filterFeaturedLabel")}
+                className="h-9 rounded-none border border-line bg-white px-3 text-xs font-medium text-ink"
+              >
+                <option value="all">{t("filterAll")}</option>
+                <option value="featured">{t("filterFeatured")}</option>
+                <option value="not_featured">{t("filterNotFeatured")}</option>
+              </select>
+
+              <select
+                value={districtFilter}
+                onChange={(e) => {
+                  setDistrictFilter(e.target.value);
+                  setPage(1);
+                }}
+                aria-label={t("filterLocationLabel")}
+                className="h-9 rounded-none border border-line bg-white px-3 text-xs font-medium text-ink"
+              >
+                <option value="">{t("filterAllLocations")}</option>
+                {GALLERY_DISTRICTS.map((district) => (
+                  <option key={district} value={district}>
+                    {formatDistrictLabel(district)}
+                  </option>
+                ))}
+              </select>
+
+              {hasFilters ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={resetFilters}
+                  className="h-9 rounded-none border-line bg-white px-3 text-xs font-semibold text-ink hover:bg-surface"
+                >
+                  {t("resetFilters")}
+                </Button>
+              ) : null}
             </div>
 
-            <select
-              value={featuredFilter}
-              onChange={(e) => setFeaturedFilter(e.target.value as FeaturedFilter)}
-              aria-label={t("filterFeaturedLabel")}
-              className="h-9 rounded-none border border-line bg-white px-3 text-xs font-medium text-ink"
-            >
-              <option value="all">{t("filterAll")}</option>
-              <option value="featured">{t("filterFeatured")}</option>
-              <option value="not_featured">{t("filterNotFeatured")}</option>
-            </select>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs tabular-nums text-body">
+                {t("resultsCount", {
+                  shown: properties.length,
+                  total: pagination.total,
+                })}
+              </p>
+              {pagination.totalPages > 1 ? (
+                <div className="flex items-center gap-2 text-xs">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={page <= 1 || galleryQuery.isFetching}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="h-8 rounded-none border-line bg-white px-2.5 text-xs font-semibold text-ink hover:bg-surface disabled:opacity-40"
+                  >
+                    <ChevronLeft aria-hidden="true" className="mr-1 size-3.5" />
+                    {t("previousPage")}
+                  </Button>
+                  <span className="tabular-nums text-body">
+                    {t("pageIndicator", {
+                      page: pagination.page,
+                      totalPages: pagination.totalPages,
+                    })}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={
+                      page >= pagination.totalPages || galleryQuery.isFetching
+                    }
+                    onClick={() =>
+                      setPage((p) => Math.min(pagination.totalPages, p + 1))
+                    }
+                    className="h-8 rounded-none border-line bg-white px-2.5 text-xs font-semibold text-ink hover:bg-surface disabled:opacity-40"
+                  >
+                    {t("nextPage")}
+                    <ChevronRight aria-hidden="true" className="ml-1 size-3.5" />
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+          </section>
 
-            <select
-              value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value)}
-              aria-label={t("filterTypeLabel")}
-              className="h-9 rounded-none border border-line bg-white px-3 text-xs font-medium text-ink"
-            >
-              <option value="ALL">{t("filterAllTypes")}</option>
-              {propertyTypes.map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={locationFilter}
-              onChange={(e) => setLocationFilter(e.target.value)}
-              aria-label={t("filterLocationLabel")}
-              className="h-9 rounded-none border border-line bg-white px-3 text-xs font-medium text-ink"
-            >
-              <option value="ALL">{t("filterAllLocations")}</option>
-              {locations.map((loc) => (
-                <option key={loc} value={loc}>
-                  {loc}
-                </option>
-              ))}
-            </select>
-
-            {hasFilters ? (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={resetFilters}
-                className="h-9 rounded-none border-line px-3 text-xs font-semibold text-ink hover:bg-surface"
-              >
-                {t("resetFilters")}
-              </Button>
-            ) : null}
-          </div>
-
-          <p className="text-xs text-body tabular-nums">
-            {t("resultsCount", {
-              shown: filteredProperties.length,
-              total: properties.length,
-            })}
-          </p>
-        </section>
-
-        {filteredProperties.length === 0 ? (
-          <div className="border border-line bg-white px-6 py-12 text-center">
-            <p className="text-[13px] font-semibold text-ink">
-              {properties.length === 0
-                ? t("emptyNoneTitle")
-                : t("emptyFilteredTitle")}
-            </p>
-            <p className="mt-1 text-xs text-body">
-              {properties.length === 0
-                ? t("emptyNoneDesc")
-                : t("emptyFilteredDesc")}
-            </p>
-            {hasFilters ? (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={resetFilters}
-                className="mt-4 h-8 rounded-none border-line px-3 text-xs font-semibold"
-              >
-                {t("resetFilters")}
-              </Button>
-            ) : null}
-          </div>
-        ) : (
-          <div className="columns-1 gap-5 sm:columns-2 lg:columns-3">
-            {filteredProperties.map((property) => {
-              const posIdx = featuredIds.indexOf(property.id);
-              return (
+          {properties.length === 0 ? (
+            <div className="border border-line bg-white px-6 py-12 text-center">
+              <p className="text-[13px] font-semibold text-ink">
+                {hasFilters ? t("emptyFilteredTitle") : t("emptyNoneTitle")}
+              </p>
+              <p className="mt-1 text-xs text-body">
+                {hasFilters ? t("emptyFilteredDesc") : t("emptyNoneDesc")}
+              </p>
+              {hasFilters ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={resetFilters}
+                  className="mt-4 h-8 rounded-none border-line bg-white px-3 text-xs font-semibold text-ink hover:bg-surface"
+                >
+                  {t("resetFilters")}
+                </Button>
+              ) : null}
+            </div>
+          ) : (
+            <div className="columns-1 gap-5 sm:columns-2 lg:columns-3">
+              {properties.map((property) => (
                 <PropertyGalleryCard
                   key={property.id}
                   property={property}
-                  featuredPosition={posIdx >= 0 ? posIdx + 1 : null}
+                  featuredPosition={
+                    featuredPositionById.get(property.id) ??
+                    property.featuredOrder
+                  }
+                  canReview={canReview}
+                  isBusy={isBusy}
                   onToggleFeature={handleToggleFeature}
-                  onOpenDetail={setDetailPropertyId}
+                  onOpenDetail={setDetailProperty}
                 />
-              );
-            })}
-          </div>
-        )}
-      </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       <PropertyGalleryDetailModal
         property={detailProperty}
-        featuredPosition={detailPosition}
-        onClose={() => setDetailPropertyId(null)}
+        featuredPosition={
+          detailProperty
+            ? (featuredPositionById.get(detailProperty.id) ??
+              detailProperty.featuredOrder)
+            : null
+        }
+        canReview={canReview}
+        isBusy={isBusy}
+        onClose={() => setDetailProperty(null)}
         onToggleFeature={handleToggleFeature}
       />
     </AdminShellSection>
