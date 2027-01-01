@@ -9,6 +9,7 @@ import {
   type UpdateFaqPayload,
   type UpdateSupportContactsPayload,
 } from "@/lib/api/admin-public-content.api";
+import { PUBLIC_CONTENT_QUERY_KEY } from "@/hooks/query/usePublicContent";
 
 export const publicContentKeys = {
   all: ["admin-public-content"] as const,
@@ -41,6 +42,7 @@ export function useUpdatePublicAnnouncement() {
       adminPublicContentApi.updateAnnouncement(payload),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: publicContentKeys.content() });
+      void qc.invalidateQueries({ queryKey: PUBLIC_CONTENT_QUERY_KEY });
     },
   });
 }

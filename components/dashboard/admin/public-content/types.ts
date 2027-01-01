@@ -6,6 +6,7 @@ export interface AnnouncementFormValues {
   message: string;
   ctaLabel: string;
   ctaHref: string;
+  targets: string[];
   reason: string;
 }
 

@@ -8,6 +8,7 @@ export interface ApiPublicAnnouncement {
   message: string;
   ctaLabel: string;
   ctaHref: string;
+  targets: string[];
 }
 
 export interface ApiPublicSupportContacts {
